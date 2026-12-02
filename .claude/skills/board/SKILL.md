@@ -1,0 +1,32 @@
+---
+name: board
+type: Skill
+description: Run the work board: read what the owner put in Go, build it, open the PR, merge green PRs, tag releases and keep every card, link and field up to date. Use at session start, after merging, or when the owner says board, backlog or priorities.
+---
+# Board
+
+The project board "On-call agent: work board" (`gh project view 1 --owner murilobellatini`) is the source of truth for what to build and in which order. See `CONSTITUTION.md` (Backlog first).
+
+## Columns
+
+- **Backlog**: ideas and asks, not started.
+- **Blocked (unblock me)**: waiting on something. The `Waiting on` field says what.
+- **Go (Claude works)**: the owner approved it. Build it now, highest `Priority` first.
+- **Review (you check)**: a pull request that says `Closes #n` is open.
+- **Done**: the owner accepted it.
+
+## Fields
+
+- `Priority`: 1 Highest, 2 High, 3 Medium, 4 Low. The owner changes it.
+- `Package`: Interview Dec 7, Delivery, Open source, Future ideas (one colour each).
+- `PRD`: link to the PRD in `specs/releases/`. Written when the card moves to Go.
+- `Waiting on`: only for Blocked cards.
+
+## Routine
+
+1. List the board: `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Go, by `Priority`.
+2. For a card: write its PRD and SPEC items first (skill `spec`), then build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field, move the card to Review.
+3. Merge only green PRs: `gh pr merge N --squash --delete-branch`. Never force push. If a branch is behind, merge `main` into it.
+4. After a merge that bumps `VERSION`: tag `vX.Y.Z` on the merge commit and push the tag. The release workflow publishes the release.
+5. Move cards (`gh project item-edit`) and keep every issue body with a `## Links` section of clickable references (PRD, spec, docs, PR).
+6. New ask from the owner: create the issue, add it to the board in Backlog, give it a short title (under 6 words) and a `Package`.
