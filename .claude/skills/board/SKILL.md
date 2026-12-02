@@ -27,6 +27,7 @@ The project board "On-call agent: work board" (`gh project view 1 --owner murilo
 1. List the board: `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Go, by `Priority`.
 2. Build each Go card in its own worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), one sub-agent per card, so cards run in parallel and in isolation. For a card: write its PRD and SPEC items first (skill `spec`), then build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field, move the card to Review.
 3. Do not wait on CI yourself: start a background sub-agent to watch the PR and merge it when green. Merge only green PRs: `gh pr merge N --squash --delete-branch`. Never force push. If a branch is behind, merge `main` into it.
-4. After a merge that bumps `VERSION`: tag `vX.Y.Z` on the merge commit and push the tag. The release workflow publishes the release.
-5. Move cards (`gh project item-edit`) and keep every issue body with a `## Links` section of clickable references (PRD, spec, docs, PR).
-6. New ask from the owner: create the issue, add it to the board in Backlog, give it a short title (under 6 words) and a `Package`.
+4. After every merge, delete the branch (`git push origin --delete <branch>`, `git branch -d <branch>`) and remove the worktree (`git worktree remove ~/worktrees/<topic>`, then `git worktree prune`).
+5. After a merge that bumps `VERSION`: tag `vX.Y.Z` on the merge commit and push the tag. The release workflow publishes the release.
+6. Move cards (`gh project item-edit`) and keep every issue body with a `## Links` section of clickable references (PRD, spec, docs, PR).
+7. New ask from the owner: create the issue, add it to the board in Backlog, give it a short title (under 6 words) and a `Package`.
