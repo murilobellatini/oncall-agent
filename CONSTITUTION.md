@@ -15,6 +15,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **Low token use:** small one-job files (about 300 lines), descriptive names, no dead code, a short README index per folder, quiet tests.
 - **Evidence over claims:** numbers in READMEs (test count, steps, tokens) instead of adjectives.
 - **Sparse docs:** each section opens with one short paragraph; bullets only when needed.
+- **Digestible slides:** every slide has one idea and stays inside a budget (words, cards, links, images), so a viewer takes it in at a glance.
+- **Readable history:** every commit subject says in plain words what happened, in under 60 characters, so an architect or product owner gets it in 3 seconds.
 - **Spec first:** no feature without an epic and acceptance criteria in `specs/`; every criterion names its test.
 
 ## Enforcement map
@@ -26,4 +28,22 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Zero-cost tests | tests use `ScriptedLLM` and a mocked HTTP client only |
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
 | Spec first | every AC in `specs/EPIC-*.md` names a test; `AGENTS.md` makes agents follow it |
-| Versioned releases | `VERSION`, `CHANGELOG.md`, git tag |
+| Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
+| Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
+| Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |
+| Branching | `scripts/hooks/pre-push` (branch names, no direct push to main) |
+
+## Branching and versions
+
+The repository is trunk-based: `main` is always releasable, work happens on short-lived branches, and releases are tags. Every change reaches `main` through a pull request with green CI and is squashed into one readable commit.
+
+- **Branches:** `feat/<topic>` for features, `fix/<topic>` for fixes, and `docs/`, `ci/`, `chore/`, `refactor/`, `test/` for the rest. Lowercase words with dashes.
+- **Versions (SemVer):** a `feat` is a minor bump, a `fix` is a patch bump, a breaking change is a major bump and is proposed first. Pre-1.0, breaking changes bump the minor.
+- **Tags:** after merging, tag `vX.Y.Z` on `main`. The release workflow checks `VERSION`, runs the tests and publishes the GitHub release with its notes.
+- **Hotfix:** a `fix/` branch from `main`, a patch tag. No long-lived release branches.
+
+## Commit messages
+
+One line, `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf. The squash commit takes the pull request title, so the history reads like a changelog.
+
+Good: `feat(slides): two-step landing page`. Bad: `feat: PRD per release, quality and security gates, OKF check, narrated playground (v0.8.0)`.

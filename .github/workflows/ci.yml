@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   test:
     name: "Tests and traceability (no network, no key)"
@@ -81,9 +85,9 @@ jobs:
       - name: "2. Explain this job in the run summary"
         run: python3 scripts/ci_explain.py secrets
       - name: "3. Scan every commit for passwords, tokens and keys"
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --no-banner --exit-code 1
 
   audit:
     name: "Dependency audit (pip-audit)"
@@ -103,3 +107,18 @@ jobs:
         run: python scripts/ci_explain.py audit
       - name: "5. Check dependencies for known vulnerabilities"
         run: pip-audit -r requirements.txt
+
+  commits:
+    name: "Readable history (pull request title)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: "1. Check out the code"
+        uses: actions/checkout@v4
+      - name: "2. Explain this job in the run summary"
+        run: python3 scripts/ci_explain.py commits
+      - name: "3. Check the title reads at a glance"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/check_commit_msg.py --text "$TITLE"

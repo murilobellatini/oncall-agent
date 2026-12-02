@@ -1,0 +1,21 @@
+"""Every slide stays inside the digestibility budget (CONSTITUTION: digestible slides)."""
+
+from importlib import util
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = util.spec_from_file_location("cs", ROOT / "scripts" / "check_slides.py")
+assert spec and spec.loader
+cs = util.module_from_spec(spec)
+spec.loader.exec_module(cs)
+
+
+def test_slides_are_digestible() -> None:
+    assert cs.violations(ROOT / "docs" / "index.html") == []
+
+
+def test_checker_catches_an_overloaded_slide(tmp_path: Path) -> None:
+    page = tmp_path / "p.html"
+    cards = "".join('<div class="card">x</div>' for _ in range(6))
+    page.write_text(f'<section id="s"><h2>one two three</h2>{cards}</section>')
+    assert any("cards 6" in v for v in cs.violations(page))

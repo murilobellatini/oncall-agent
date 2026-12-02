@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Keep every slide digestible: fail when a section of docs/index.html holds too much at once.
+
+Budgets per section (static HTML only; text filled in by the page script is not counted):
+words, cards or tiles, link chips, images, collapsible blocks, and the length of the headline.
+
+Usage: python scripts/check_slides.py [path]
+"""
+
+from __future__ import annotations
+
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+
+BUDGET = {"words": 55, "cards": 4, "links": 4, "images": 1, "details": 1, "headline_words": 8}
+SKIP = {"script", "style", "svg", "noscript"}
+
+
+class Slides(HTMLParser):
+    """Collect the counts of every <section> in a page."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.sections: dict[str, dict[str, int]] = {}
+        self.current: str | None = None
+        self.depth_skip = 0
+        self.in_h2 = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        a = dict(attrs)
+        classes = (a.get("class") or "").split()
+        if tag == "section":
+            self.current = a.get("id") or f"section-{len(self.sections) + 1}"
+            self.sections[self.current] = dict.fromkeys(BUDGET, 0)
+        if self.current is None:
+            return
+        c = self.sections[self.current]
+        if tag in SKIP:
+            self.depth_skip += 1
+        if "card" in classes or "tile" in classes:
+            c["cards"] += 1
+        if tag == "a" and "chip" in classes:
+            c["links"] += 1
+        if tag == "img" and "v" in classes:
+            c["images"] += 1
+        if tag == "details":
+            c["details"] += 1
+        self.in_h2 = tag == "h2"
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in SKIP and self.depth_skip:
+            self.depth_skip -= 1
+        if tag == "h2":
+            self.in_h2 = False
+        if tag == "section":
+            self.current = None
+
+    def handle_data(self, data: str) -> None:
+        if self.current is None or self.depth_skip:
+            return
+        n = len(data.split())
+        self.sections[self.current]["words"] += n
+        if self.in_h2:
+            self.sections[self.current]["headline_words"] += n
+
+
+def violations(path: Path) -> list[str]:
+    parser = Slides()
+    parser.feed(path.read_text())
+    out = []
+    for name, counts in parser.sections.items():
+        for key, limit in BUDGET.items():
+            if counts[key] > limit:
+                out.append(f"slide '{name}': {key} {counts[key]} is over the budget of {limit}")
+    return out
+
+
+def main() -> int:
+    path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "docs" / "index.html"
+    bad = violations(path)
+    print("\n".join(bad) if bad else f"all slides inside the budget {BUDGET}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Commit subjects must read at a glance: type(scope): plain words, at most 60 characters.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+python3 scripts/check_commit_msg.py "$1"

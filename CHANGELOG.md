@@ -5,6 +5,19 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.10.0 - 2026-12-03
+
+A two-step, mobile-first landing page, a script that keeps every slide digestible, trunk-based branching with readable history, and releases built by CI.
+
+**What changed**
+
+- Landing page: step 1 is a pulsing agent icon with its coloured mode, step 2 is the server health it is healing.
+- `scripts/check_slides.py` fails the build when a slide gets too dense (words, cards, links, images).
+- Constitution: trunk-based branching, feat and fix branches, semver tags, one-line commit subjects; enforced by hooks and CI.
+- Release workflow publishes the GitHub release from a version tag.
+- Sound: a synthesized sci-fi sweep replaces the swipe sound, and each agent mode has its own tone.
+- GitHub: Dependabot alerts and security updates on; branch protection and Projects need a paid plan or a token scope.
+
 ## 0.9.0 - 2026-12-03
 
 A calmer pitch that a stranger follows in two minutes, plus release notes and CI runs that explain themselves first.

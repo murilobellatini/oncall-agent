@@ -22,6 +22,10 @@ The agent is protected at runtime by guardrails in code, and the code itself is 
 | OKF test | every markdown file has `type` and a title or description | tests |
 | Isolation | no network and no real key in tests | `tests/conftest.py` |
 | Traceability | each acceptance criterion maps to a passing test | CI summary |
+| Digestible slides | at most 55 words, 4 cards, 4 links, 1 image per slide | tests, `scripts/check_slides.py` |
+| Readable history | commit subjects and PR titles: `type(scope): plain words`, 60 characters | commit-msg hook, CI `commits` |
+| Branching | no direct push to main, branch names `feat/`, `fix/` and so on | pre-push hook |
+| Release workflow | the tag must match VERSION and a PRD must exist; then tests and the GitHub release | CI `release` |
 | Nightly run | four scenarios against real Gemini, checked against expected outcomes | CI `nightly-run` |
 
 Runtime guardrails (allowlist, rollback first, protected database, paging rule, budgets, harness verification) are described in [architecture.md](architecture.md) and enforced by `src/incident_agent/safety/`.
@@ -33,4 +37,4 @@ Runtime guardrails (allowlist, rollback first, protected database, paging rule, 
 
 ## Not yet, and why
 
-Code scanning (CodeQL), secret-scanning push protection and branch protection on a private repo need a paid GitHub plan. They are tracked in the issue "Enable features that need a paid GitHub plan".
+Code scanning (CodeQL), secret-scanning push protection and server-side branch protection on a private repo need a paid GitHub plan or a public repo. Until then the pre-push hook blocks direct pushes to main on the owner's machine. They are tracked in the issue "Enable features that need a paid GitHub plan".

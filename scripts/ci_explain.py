@@ -58,6 +58,15 @@ TEXT: dict[str, tuple[str, str, list[str]]] = {
             "If it fails, upgrade the named package.",
         ],
     ),
+    "commits": (
+        "Readable history",
+        "This job checks the pull request title, because the squash commit on main takes it. A product owner or architect should understand what happened in three seconds.",
+        [
+            "Format: `type(scope): plain words`, at most 60 characters.",
+            "Types: feat, fix, docs, ci, chore, refactor, test, perf.",
+            "If it fails, edit the pull request title.",
+        ],
+    ),
     "nightly": (
         "Nightly run",
         "Every night at 03:14 UTC, the time of the original incident, the agent handles four simulated incidents for real against Gemini. Each result is compared with the outcome we expect, so this is a small nightly evaluation of the agent.",
