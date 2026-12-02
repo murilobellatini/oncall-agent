@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# After a pull on main, delete local branches whose pull request is merged or closed.
+[ "$(git branch --show-current)" = main ] || exit 0
+scripts/clean_branches.sh || echo "post-merge: branch cleanup skipped"

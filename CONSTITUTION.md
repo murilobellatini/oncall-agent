@@ -22,6 +22,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **Parallel in isolation:** each card in Go is built in its own git worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), usually by its own sub-agent, so work never mixes and the main checkout stays clean.
 - **Everything is an issue:** anything the owner asks becomes an issue with its own PRD (one issue, one PRD, one release) before any work starts.
 - **Clean up after merge:** once a pull request is merged, delete its branch (remote and local) and remove its worktree (`git worktree remove`, then `git worktree prune`). Nothing obsolete stays behind.
+- **Short issues and PRs:** every issue, pull request and doc follows the skill `write-short`: one short paragraph, then bullets only if needed, as short as possible so anyone understands it.
 - **Never wait:** the main agent stays free for the owner. Waiting on CI, merges, releases or any slow process is done by a background sub-agent with a self-contained brief (what to watch, what to do on green, what to report). The main agent reports in one line and moves on.
 
 ## Enforcement map
@@ -34,6 +35,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
 | Spec first | every AC in `specs/SPEC.md` names a test; `AGENTS.md` makes agents follow it |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
+| Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` runs `scripts/clean_branches.sh` on `git pull` in main |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |

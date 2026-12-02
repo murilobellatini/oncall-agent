@@ -29,5 +29,5 @@ The project board "On-call agent: work board" (`gh project view 1 --owner murilo
 3. Do not wait on CI yourself: start a background sub-agent to watch the PR and merge it when green. Merge only green PRs: `gh pr merge N --squash --delete-branch`. Never force push. If a branch is behind, merge `main` into it.
 4. After every merge, delete the branch (`git push origin --delete <branch>`, `git branch -d <branch>`) and remove the worktree (`git worktree remove ~/worktrees/<topic>`, then `git worktree prune`).
 5. After a merge that bumps `VERSION`: tag `vX.Y.Z` on the merge commit and push the tag. The release workflow publishes the release.
-6. Move cards (`gh project item-edit`) and keep every issue body with a `## Links` section of clickable references (PRD, spec, docs, PR).
-7. New ask from the owner: create the issue, add it to the board in Backlog, give it a short title (under 6 words) and a `Package`.
+6. Move cards (`gh project item-edit`). Every issue body, comment and closing comment follows the skill `write-short`, with a `## Links` section of clickable references (PRD, spec, docs, PR).
+7. New ask from the owner: use the skill `issue` (Priority and Package always, Waiting on if Blocked).
