@@ -24,10 +24,12 @@ The project board "On-call agent: work board" (`gh project view 1 --owner murilo
 
 ## Routine
 
+0. **Only the owner moves a card to Go.** Never do it yourself. Cards outside Go get issues, PRDs, specs and mocks, never code.
+0. **Sync.** At session start, after every merge and every ~30 minutes in a long session (`/loop 30m`), run `python scripts/sync_board.py`. It moves Go cards with an open or merged PR to Review, and closes issues the owner moved to Done. Only the owner moves cards to Go and to Done.
 1. List the board: `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Go, by `Priority`.
 2. Build each Go card in its own worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), one sub-agent per card, so cards run in parallel and in isolation. For a card: write its PRD and SPEC items first (skill `spec`), then build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field, move the card to Review.
 3. Do not wait on CI yourself: start a background sub-agent to watch the PR and merge it when green. Merge only green PRs: `gh pr merge N --squash --delete-branch`. Never force push. If a branch is behind, merge `main` into it.
 4. After every merge, delete the branch (`git push origin --delete <branch>`, `git branch -d <branch>`) and remove the worktree (`git worktree remove ~/worktrees/<topic>`, then `git worktree prune`).
 5. After a merge that bumps `VERSION`: tag `vX.Y.Z` on the merge commit and push the tag. The release workflow publishes the release.
-6. Move cards (`gh project item-edit`). Every issue body, comment and closing comment follows the skill `write-short`, with a `## Links` section of clickable references (PRD, spec, docs, PR).
+6. Move cards (`gh project item-edit`). Every issue body, comment and closing comment follows the skill `write-short`, with working links inside the text (PRD, spec, docs, PR). Landing a PR and moving its card: skill `close`.
 7. New ask from the owner: use the skill `issue` (Priority and Package always, Waiting on if Blocked).

@@ -8,7 +8,7 @@ description: Deliver an approved spec in small releases, keeping the owner up to
 Ship thin slices of an approved spec, one release at a time. The owner sees progress after every slice and can stop at any point.
 
 ## Backlog
-Only build cards in the Go column (skill `board`). Move the card to Review when the pull request opens; the owner moves it to Done. The pull request says `Closes #<issue>`. Issues, PRs and comments follow the skill `write-short`, with links to the PRD, spec and PR.
+Only build cards the owner moved to Go (skill `board`); never move one there yourself. Before Go, only write the PRD, spec and mock. Move the card to Review when the pull request opens; the owner moves it to Done. The pull request says `Closes #<issue>`. Issues, PRs and comments follow the skill `write-short`, with links to the PRD, spec and PR.
 
 ## Isolation (enforced, not promised)
 - One branch and one worktree per release (needed when another agent works in the same repo): `git worktree add ../oncall-agent-wt/release-X.Y.Z -b release/X.Y.Z`.
