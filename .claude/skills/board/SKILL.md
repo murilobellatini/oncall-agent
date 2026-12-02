@@ -24,6 +24,7 @@ The project board "On-call agent: work board" (`gh project view 1 --owner murilo
 
 ## Routine
 
+0. **Only the owner moves a card to Go.** Never do it yourself. Cards outside Go get issues, PRDs, specs and mocks, never code.
 1. List the board: `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Go, by `Priority`.
 2. Build each Go card in its own worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), one sub-agent per card, so cards run in parallel and in isolation. For a card: write its PRD and SPEC items first (skill `spec`), then build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field, move the card to Review.
 3. Do not wait on CI yourself: start a background sub-agent to watch the PR and merge it when green. Merge only green PRs: `gh pr merge N --squash --delete-branch`. Never force push. If a branch is behind, merge `main` into it.

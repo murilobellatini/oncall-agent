@@ -25,6 +25,9 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **Short issues and PRs:** every issue, pull request and doc follows the skill `write-short`: one short paragraph, then bullets only if needed, as short as possible so anyone understands it.
 - **Never wait:** the main agent stays free for the owner. Waiting on CI, merges, releases or any slow process is done by a background sub-agent with a self-contained brief (what to watch, what to do on green, what to report). The main agent reports in one line and moves on.
 - **Sub-agents by default:** the main chat only talks to the owner and plans. Anything that waits (CI, merge, release) and any independent task (a card, a PR, an audit, a batch of issue edits) runs in a background sub-agent with a self-contained brief: goal, links, what to do on green, what to report in one line. Do it inline only when it takes seconds and depends on the previous step. A shell `sleep` or `--watch` in the main chat is not a sub-agent.
+- **Board transparency:** the board shows everything being collected (issue, requirements, PRD link, Priority, Package, Waiting on), so the owner sees it all and alone decides what is built next.
+- **Go is the owner's gate:** nothing is built until the owner moves its card to Go, by hand. Agents never move a card to Go. Before that they may create issues, write PRDs, specs, mocks and decision notes, and collect requirements in the issue. Coding, tests, scripts, hooks and any change that is not documentation wait for Go. A pull request that closes a card not in Go is not merged.
+- **Docstrings everywhere:** every function, method and class has a docstring that says in plain words what it does, so anyone can understand it without reading the body.
 
 ## Enforcement map
 
@@ -36,6 +39,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
 | Spec first | every AC in `specs/SPEC.md` names a test; `AGENTS.md` makes agents follow it |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
+| Go is the owner's gate | `AGENTS.md`, skills `board`, `issue`, `deliver`, `close`; a CI check that the card is in Go before merge (planned in the issue, built after Go) |
+| Docstrings everywhere | ruff docstring rules in CI (planned in the issue, built after Go) |
 | Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` runs `scripts/clean_branches.sh` on `git pull` in main |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
