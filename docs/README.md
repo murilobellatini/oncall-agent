@@ -11,6 +11,7 @@ This index lists every file in `docs/` and what it holds.
 | [guide.md](guide.md) | Developer guide: run options, folder map, extend live |
 | [index.html](index.html) | Pitch as slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/publish_pi.sh` |
 | [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
+| [tools.md](tools.md) | The nine tools: what each does, returns, assumes and is guarded by |
 | [traceability.md](traceability.md) | Each acceptance criterion, its test and pass/fail (generated) |
 | [open-source.md](open-source.md) | Licence, what it is built on, credits, giving back |
 | [guardrails-and-security.md](guardrails-and-security.md) | Quality and security gates from commit to runtime |
