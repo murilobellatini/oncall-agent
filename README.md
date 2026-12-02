@@ -27,7 +27,7 @@ This table is a map: pick the row that matches what you want and open the file.
 | Read the loop | [src/incident_agent/core/agent.py](src/incident_agent/core/agent.py) |
 | See the safety rules | [src/incident_agent/safety/guardrails.py](src/incident_agent/safety/guardrails.py) |
 | See the report schema | [src/incident_agent/report/schema.py](src/incident_agent/report/schema.py) |
-| Follow the rules (human or AI) | [CONSTITUTION.md](CONSTITUTION.md), [AGENTS.md](AGENTS.md) |
+| Follow the rules (human or AI) | [CONSTITUTION.md](CONSTITUTION.md), [AGENTS.md](AGENTS.md), [skills](docs/skills.md) |
 | See each criterion pass (traceability) | [docs/traceability.md](docs/traceability.md) |
 | See how I work (spec-driven) | [docs/sdd.md](docs/sdd.md) |
 | Read the numbers (p99, SLO) | [docs/metrics-explained.md](docs/metrics-explained.md) |
@@ -128,9 +128,11 @@ Each likely change request maps to one place in the code:
 
 Each version is tagged and has a [release ↗](https://github.com/murilobellatini/oncall-agent/releases "Opens an external site") with its changelog. GitHub Actions runs the tests and the traceability report on every push and pull request, and runs the four scenarios against real Gemini every night at 03:14 UTC, checking each result against its expected outcome. Setup: add the repo secret `GEMINI_API_KEY`.
 
-## Work with AI tools
+## Ready for any AI
 
-The repo is spec-driven and tool-neutral. `AGENTS.md` holds the workflow; Codex reads it directly, and Claude Code, Copilot, Cursor and Gemini point to it. In Claude Code, two skills in `.claude/skills/`: `spec` (PRD, mock, acceptance criteria, test strategy, owner approves) and `deliver` (small isolated releases, production only when approved). `/epic <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/install-hooks.sh` once to block pushes with failing tests.
+![ai tools](docs/diagrams/ai-tools.svg)
+
+The repo carries its own process, so any AI coding tool can pick it up: `AGENTS.md` is the single source (Codex reads it directly), and Claude Code, GitHub Copilot, Cursor and Gemini CLI each point to it. Six skills hold the work process: `spec`, `deliver`, `mock`, `decide`, `hooks`, `visual-docs` (index in [docs/skills.md](docs/skills.md)). In Claude Code, `/epic <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/install-hooks.sh` once to block pushes with failing tests.
 
 ## Open source
 

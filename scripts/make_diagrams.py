@@ -245,10 +245,37 @@ def tools() -> str:
     return svg(330, b, "Tools grouped by risk")
 
 
+def always_on() -> str:
+    """Today a run is triggered per incident; next an always-on intake starts runs by itself."""
+    b = box(40, 60, 210, 100, "Alerts", "03:14 · four at once", BAD)
+    b += card(300, 60, 250, 100, "NEXT · EPIC-002", ["Intake + grouping", "one incident"], WARN, True)
+    b += card(600, 60, 250, 100, "SHIPPED", ["Agent run", "one per incident"], OK)
+    b += box(900, 60, 340, 100, "Report or page", "RESOLVED or ESCALATED", ACC)
+    b += arrow([(250, 110), (300, 110)], WARN) + arrow([(550, 110), (600, 110)]) + arrow([(850, 110), (900, 110)])
+    b += txt(640, 214, "Today a command (or the nightly CI at 03:14) starts a run. Next, an always-on intake starts runs by itself.", 16, "#ffffff")
+    b += txt(640, 242, "Solid = shipped, dashed = next.", 14, MUTE)
+    return svg(270, b, "From per-incident runs to always-on")
+
+
+def ai_tools() -> str:
+    """One source of truth, read by every AI coding tool."""
+    tools = [("CLAUDE CODE", ["CLAUDE.md", "skills in .claude/skills"], ">_", 40, 30), ("GITHUB COPILOT", ["copilot-instructions.md", "prompts in .github"], "</>", 40, 150),
+             ("OPENAI CODEX", ["AGENTS.md", "read directly"], ">_", 40, 270), ("CURSOR", [".cursor/rules", "points to AGENTS.md"], "</>", 880, 70),
+             ("GEMINI CLI", ["GEMINI.md", "points to AGENTS.md"], ">_", 880, 210)]
+    b = box(470, 130, 340, 130, "AGENTS.md + skills", "one source of truth", ACC)
+    for kicker, lines, glyph, x, y in tools:
+        b += card(x, y, 360, 100, kicker, lines, OK)
+        b += f'<circle cx="{x + 28}" cy="{y + 50}" r="0"/>'
+        cx = x + 360 if x < 400 else x
+        b += arrow([(cx, y + 50), (470 if x < 400 else 810, 195)], MUTE).replace('marker-end="url(#a)"', "")
+    b += txt(640, 404, "Clone the repo, open it in any AI coding tool: the process comes with it.", 16, "#ffffff")
+    return svg(430, b, "AI coding tools reading one source of truth")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in (("overview", overview), ("layers", layers), ("loop", loop), ("decision", decision),
-                     ("cascade", cascade), ("latency", latency), ("tools", tools), ("sdd-lifecycle", sdd_lifecycle), ("sdd-trace", sdd_trace), ("sdd-isolation", sdd_isolation), ("sdd-stats", sdd_stats), ("scenarios", scenarios), ("trust", trust)):
+                     ("cascade", cascade), ("latency", latency), ("always-on", always_on), ("ai-tools", ai_tools), ("tools", tools), ("sdd-lifecycle", sdd_lifecycle), ("sdd-trace", sdd_trace), ("sdd-isolation", sdd_isolation), ("sdd-stats", sdd_stats), ("scenarios", scenarios), ("trust", trust)):
         (OUT / f"{name}.svg").write_text(fn())
         print("wrote", f"docs/diagrams/{name}.svg")
 

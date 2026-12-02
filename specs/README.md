@@ -22,6 +22,7 @@ One epic exists so far:
 | Doc | Title | Release |
 |---|---|---|
 | [PRD](PRD.md) | 24/7 on-call AI agent: why, who, roadmap | product level |
+| [EPIC-002](EPIC-002-always-on-alert-intake.md) | Always-on alert intake (draft) | after approval |
 | [EPIC-001](EPIC-001-autonomous-incident-response.md) | Autonomous incident response | v0.1.0 core, v0.2.0 contract fixes |
 
 ## Backlog

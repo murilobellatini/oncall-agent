@@ -1,0 +1,16 @@
+---
+type: Index
+title: Skills
+---
+# Skills
+
+Plain-markdown work-process skills any AI coding tool can follow. Each is one folder with a `SKILL.md`, sparse and under 60 lines. The usual flow is spec, mock, decide, deliver, with hooks as the gate and visual-docs for diagrams.
+
+| Skill | When to use it | Folder |
+|---|---|---|
+| spec | Before building: PRD, mock, acceptance criteria, test strategy | [.claude/skills/spec](../.claude/skills/spec/SKILL.md) |
+| mock | Show the result (output, screenshots, clickable HTML) before any code | [.claude/skills/mock](../.claude/skills/mock/SKILL.md) |
+| decide | The owner faces a choice: options, recommendation, trade-offs | [.claude/skills/decide](../.claude/skills/decide/SKILL.md) |
+| deliver | After a go: small releases, tests, tags, status updates | [.claude/skills/deliver](../.claude/skills/deliver/SKILL.md) |
+| hooks | Install or debug the pre-push test gate | [.claude/skills/hooks](../.claude/skills/hooks/SKILL.md) |
+| visual-docs | Banners and diagrams for repo docs | [.claude/skills/visual-docs](../.claude/skills/visual-docs/SKILL.md) |

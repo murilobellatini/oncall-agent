@@ -7,18 +7,19 @@ description: Deliver an approved epic in small releases, keeping the owner up to
 Ship thin slices of an approved epic, one release at a time. The owner sees progress after every slice and can stop at any point.
 
 ## Isolation (enforced, not promised)
-- One branch and one worktree per release: `git worktree add ../oncall-agent-wt/release-X.Y.Z -b release/X.Y.Z`.
+- One branch and one worktree per release (needed when another agent works in the same repo): `git worktree add ../oncall-agent-wt/release-X.Y.Z -b release/X.Y.Z`.
 - Tests cannot reach the network or a real key (`tests/conftest.py`). `.env` never leaves the owner's machine.
 - `scripts/install-hooks.sh` installs a pre-push hook: red tests cannot be pushed.
 - Production is off by default. Deploying needs an explicit "ship to prod" from the owner; without it, stop after the tag.
 
 ## Loop per slice
 1. Write the test for the next acceptance criterion, then the code (small, `CONSTITUTION.md`).
-2. Run `.venv/bin/python -m pytest -q`. All green.
+2. Test in batches: write the code for the slice, then run only the tests it touches, once, not after every edit. The full suite runs in the pre-push hook (`hooks` skill). Never in parallel with other heavy jobs.
 3. Bump `VERSION`, add a `CHANGELOG.md` line, tag `vX.Y.Z`, commit with Conventional Commits, push, then `gh release create vX.Y.Z --notes "$(python scripts/release_notes.py vX.Y.Z)"`: notes link the PRD, epics, mocks and traceability report at that tag.
 4. Tell the owner in the status format: one bold topic line, a small table `What | Status`, one **Next:** line, one question.
-5. Include "what you can test now": the exact command or link.
-6. If a slice changes a contract, propose it first as a breaking change and wait.
+5. Include a "what you can test now" list: the exact command or link, one line each, so the owner is never stuck.
+6. Merge only when the full tests pass and the change is low risk. Never force push. Remove the worktree after merging.
+7. If a slice changes a contract, propose it first as a breaking change and wait.
 
 ## Done
 Run `scripts/trace_report.py` to refresh `docs/traceability.md` (pass or fail per criterion). Epic status updated, every AC names a passing test, scope check refreshed, release notes in `CHANGELOG.md`.

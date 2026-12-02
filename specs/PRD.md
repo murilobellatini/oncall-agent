@@ -10,6 +10,12 @@ status: v0.4.2 case 1 shipped
 
 An AI agent that takes the first shift of every incident, around the clock, so people are woken up only when a human decision is really needed. The 3 a.m. bad deploy is its first case, not its limit: the same loop, tools and guardrails serve any incident that can be investigated with data and fixed with a few safe actions.
 
+## How it runs
+
+The agent is built to run all the time: every alert starts an investigation, and the 3 a.m. alert burst is simply its first trigger. Today a run is started by a command, or by the nightly CI job that replays the 03:14 incident. The always-on intake is the next epic ([EPIC-002](EPIC-002-always-on-alert-intake.md)).
+
+![always on](../docs/diagrams/always-on.svg)
+
 ## Problem
 
 - Night pages break sleep and attention, and most are routine.

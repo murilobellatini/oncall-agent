@@ -1,4 +1,7 @@
 # Changelog
+## 0.6.0 - 2026-12-03
+- Self-contained for any AI tool: six sanitized work-process skills (spec, deliver, mock, decide, hooks, visual-docs), docs/skills.md, AI-tools diagram.
+- Always-on story: PRD section, EPIC-002 draft (alert intake), diagram; trace report supports planned criteria.
 ## 0.5.1 - 2026-12-03
 - Release notes now link PRD, epics, mocks and traceability report at each tag (scripts/release_notes.py); all releases updated.
 - Open source: CONTRIBUTING.md, docs/open-source.md (what it is built on, credits), slide and README section.
