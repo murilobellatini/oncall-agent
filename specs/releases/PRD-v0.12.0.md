@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.12.0 Leaner slides that sell solution, architecture and delivery
 release: v0.12.0
-epic: none (presentation)
+spec: none (presentation)
 status: shipped
 backfilled: false
 ---
@@ -20,6 +20,14 @@ backfilled: false
 - Wide diagrams scroll sideways on a phone instead of shrinking
 
 **Out of scope:** new product features.
+
+## Tasks
+
+- [x] Tap the agent to skip to the next mode; repeated steps in one mode run quickly; the hero is silent
+- [x] Playground: three-step hint, incident tabs with a short subtitle, one state view, simple bars, no speed controls (a `?speed=` parameter for tests)
+- [x] Page split into `index.html` (markup), `slides.css`, `app.js`, `sound.js`, `icons.js`; link chips filled from one repo path
+- [x] New slides: Architecture (layers) and Delivery pipeline (branch to nightly), using generated diagrams
+- [x] Wide diagrams scroll sideways on a phone instead of shrinking
 
 ## Acceptance
 

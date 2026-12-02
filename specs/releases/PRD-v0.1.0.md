@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.1.0 First working agent
 release: v0.1.0
-epic: [EPIC-001](../EPIC-001-autonomous-incident-response.md)
+spec: specs/SPEC.md
 status: shipped
 backfilled: true
 ---
@@ -20,9 +20,16 @@ backfilled: true
 
 **Out of scope:** Docs polish, CI, specs.
 
+## Tasks
+
+- [x] Tool-calling loop over raw HTTP
+- [x] Nine stub tools and a simulated world
+- [x] Guardrails, post-action verification, IncidentReport
+- [x] Four scenarios, README and playbook
+
 ## Acceptance
 
-Baseline: the assignment steps 1 to 5 (investigate, root cause, act, escalate, report). Formalised later as [EPIC-001](../EPIC-001-autonomous-incident-response.md) S1 to S5.
+Baseline: the assignment steps 1 to 5 (investigate, root cause, act, escalate, report). Formalised later as [SPEC](../SPEC.md) S1 to S5.
 
 ## Evidence
 

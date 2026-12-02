@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build release notes with full traceability: changelog + permalinks to PRD, epics, mocks and traceability report at that tag.
+"""Build release notes with full traceability: changelog + permalinks to PRD, spec, mocks and traceability report at that tag.
 
 Usage: python scripts/release_notes.py vX.Y.Z            print the notes
        python scripts/release_notes.py --publish-all     (re)write notes of every existing release with gh
@@ -48,15 +48,15 @@ def notes(tag: str) -> str:
     lead, bullets = changelog_parts(tag.lstrip("v"))
     body = f"{lead}\n\n### What changed\n\n{bullets}" if bullets else "See CHANGELOG.md."
     link = lambda label, path: f"- [{label}]({REPO}/blob/{tag}/{path})" if exists(tag, path) else ""  # noqa: E731
-    epics = [
-        p for p in git("ls-tree", "-r", "--name-only", tag, "specs").splitlines() if re.search(r"specs/EPIC-.*\.md$", p)
-    ]
     rp = f"specs/releases/PRD-{tag}.md"
     rows = [
         link(f"PRD for {tag}", rp) if exists(tag, rp) else f"- [PRD for {tag} (backfilled)]({REPO}/blob/main/{rp})",
         link("Product requirements (product level)", "specs/PRD.md"),
     ]
-    rows += [link(f"Epic: {Path(p).stem}", p) for p in epics]
+    rows.append(
+        link("Spec (acceptance criteria)", "specs/SPEC.md")
+        or f"- [Spec (acceptance criteria)]({REPO}/blob/main/specs/SPEC.md)"
+    )
     if exists(tag, "specs/mocks"):
         rows.append(f"- [Mocks]({REPO}/tree/{tag}/specs/mocks)")
     rows += [

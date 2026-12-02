@@ -1,4 +1,4 @@
-"""The agentic loop itself: termination, restricted last steps, denials fed back (EPIC-001 S8)."""
+"""The agentic loop itself: termination, restricted last steps, denials fed back (specs/SPEC.md S8)."""
 
 import json
 

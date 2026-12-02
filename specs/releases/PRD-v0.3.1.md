@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.3.1 Spec-driven development explained
 release: v0.3.1
-epic: none (docs)
+spec: none (docs)
 status: shipped
 backfilled: true
 ---
@@ -19,6 +19,13 @@ backfilled: true
 - Slides updated
 
 **Out of scope:** More skills.
+
+## Tasks
+
+- [x] docs/sdd.md
+- [x] Four SDD diagrams
+- [x] visual-docs skill
+- [x] Slides updated
 
 ## Acceptance
 

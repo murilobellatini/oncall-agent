@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.10.0 Two-step landing page, digestible slides, trunk branching and readable history
 release: v0.10.0
-epic: none (presentation and process)
+spec: none (presentation and process)
 status: shipped
 backfilled: false
 ---
@@ -21,6 +21,15 @@ backfilled: false
 - GitHub: branch protection and Projects where the plan allows, Dependabot alerts on
 
 **Out of scope:** rewriting old commit history (no force push), live model calls in the browser.
+
+## Tasks
+
+- [x] Landing page: step 1 shows a pulsing agent icon with its colored mode; step 2 shows the server health it is tweaking
+- [x] `scripts/check_slides.py` plus a test and a CI step: budgets for words, cards, links, images per slide
+- [x] Constitution: trunk-based branching, feature and fix branches, semver tags; enforced by hooks
+- [x] Commit format check (hook and CI) and a release workflow that publishes releases from tags
+- [x] Synthesized sci-fi sound for slide and mode changes
+- [x] GitHub: branch protection and Projects where the plan allows, Dependabot alerts on
 
 ## Acceptance
 

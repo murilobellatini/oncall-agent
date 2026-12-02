@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.8.0 One PRD per release, quality gates, OKF check, tracked decisions
 release: v0.8.0
-epic: none (process and tooling)
+spec: none (process and tooling)
 status: shipped
 backfilled: false
 ---
@@ -20,6 +20,14 @@ backfilled: false
 - GitHub labels, milestones and issues for the owner's open decisions
 
 **Out of scope:** CodeQL (needs GitHub Advanced Security), branch protection (plan limit), making the repo public.
+
+## Tasks
+
+- [x] PRD per release (backfilled for v0.1.0 to v0.7.0), template, hygiene test that the current version has a PRD, release notes link to it
+- [x] Ruff (with security rules), mypy, gitleaks, pip-audit, Dependabot, pre-commit and pre-push hooks, SECURITY.md, CODEOWNERS, PR template
+- [x] OKF front matter on all markdown files plus a test that enforces it
+- [x] Skills flow diagram, guardrails and security page
+- [x] GitHub labels, milestones and issues for the owner's open decisions
 
 ## Acceptance
 

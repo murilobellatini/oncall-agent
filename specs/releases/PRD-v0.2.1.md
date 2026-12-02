@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.2.1 License, benchmark, role fit
 release: v0.2.1
-epic: none (docs)
+spec: none (docs)
 status: shipped
 backfilled: true
 ---
@@ -19,6 +19,13 @@ backfilled: true
 - SRE glossary
 
 **Out of scope:** Making the repo public.
+
+## Tasks
+
+- [x] Apache-2.0 LICENSE and NOTICE
+- [x] docs/market-benchmark.md
+- [x] docs/industry-ai-fit.md
+- [x] SRE glossary
 
 ## Acceptance
 

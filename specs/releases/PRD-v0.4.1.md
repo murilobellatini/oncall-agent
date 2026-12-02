@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.4.1 CI and nightly real run
 release: v0.4.1
-epic: none (infra)
+spec: none (infra)
 status: shipped
 backfilled: true
 ---
@@ -18,6 +18,12 @@ backfilled: true
 - GitHub releases for every version
 
 **Out of scope:** Dependency and security scans.
+
+## Tasks
+
+- [x] ci and nightly-run workflows
+- [x] scripts/check_run.py outcome check
+- [x] GitHub releases for every version
 
 ## Acceptance
 

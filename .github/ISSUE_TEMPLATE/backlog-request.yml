@@ -1,0 +1,24 @@
+name: Backlog request
+description: Ask for something. It starts as proposed; the owner moves it to ready before anything is built.
+title: "ask: "
+labels: [proposed]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when (acceptance criteria)
+      description: One line per criterion, ideally Given/When/Then.
+    validations:
+      required: true

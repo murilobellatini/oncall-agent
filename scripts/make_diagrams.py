@@ -302,7 +302,7 @@ def sdd_lifecycle() -> str:
     )
     steps = [
         ("O", "Idea", "the goal, in one line"),
-        ("A", "PRD + criteria", "and a test plan"),
+        ("A", "PRD + spec", "tasks, tests first"),
         ("A", "Mock", "result shown first"),
         ("O", "Approve", "mock and criteria"),
         ("A", "Build a slice", "tests first, then code"),
@@ -334,9 +334,9 @@ def sdd_lifecycle() -> str:
 
 def sdd_trace() -> str:
     cols = [
-        ("REQUIREMENT", ["Escalate only if", "it cannot resolve"], "assignment PDF"),
-        ("STORY", ["S4 Escalate", "only if needed"], "specs/EPIC-001"),
-        ("ACCEPTANCE CRITERION", ["AC4.1 page denied", "before a safe fix"], "Given / When / Then"),
+        ("PRD", ["Escalate only if", "it cannot resolve"], "specs/releases/PRD-v0.2.0"),
+        ("SPEC", ["AC4.1 page denied", "before a safe fix"], "specs/SPEC.md"),
+        ("TASK", ["Add the", "paging guard"], "checklist in the PRD"),
         ("TEST", ["test_contract.py", "test_early_page..."], "pytest, no network"),
         ("RELEASE", ["v0.2.0", "tagged, changelog"], "git tag"),
     ]
@@ -379,7 +379,7 @@ def sdd_stats() -> str:
         tags = 0
     tiles = [
         (_count(r"^def test_", "test_*.py", ROOT / "tests"), "tests, zero network"),
-        (_count(r"\*\*AC\d", "EPIC-*.md", ROOT / "specs"), "acceptance criteria"),
+        (_count(r"\*\*AC[A-Z-]*\d", "SPEC.md", ROOT / "specs"), "acceptance criteria"),
         (tags, "tagged releases"),
         (_count(r'Scenario\("', "scenarios.py", ROOT / "src"), "replayable scenarios"),
     ]
@@ -428,7 +428,7 @@ def tools() -> str:
 def always_on() -> str:
     """Today a run is triggered per incident; next an always-on intake starts runs by itself."""
     b = box(40, 60, 210, 100, "Alerts", "03:14 · four at once", BAD)
-    b += card(300, 60, 250, 100, "NEXT · EPIC-002", ["Intake + grouping", "one incident"], WARN, True)
+    b += card(300, 60, 250, 100, "NEXT · PLANNED", ["Intake + grouping", "one incident"], WARN, True)
     b += card(600, 60, 250, 100, "SHIPPED", ["Agent run", "one per incident"], OK)
     b += box(900, 60, 340, 100, "Report or page", "RESOLVED or ESCALATED", ACC)
     b += arrow([(250, 110), (300, 110)], WARN) + arrow([(550, 110), (600, 110)]) + arrow([(850, 110), (900, 110)])

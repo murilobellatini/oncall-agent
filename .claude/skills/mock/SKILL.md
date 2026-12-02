@@ -22,4 +22,4 @@ Challenge the idea with a mock. It is cheap to change and fast to decide. Nothin
 - Mind relative paths so images load from the mock folder.
 
 ## Output
-Save in `specs/mocks/EPIC-NNN/` (PNG plus HTML). Never build or deploy before the go.
+Save in `specs/mocks/<topic>/` (PNG plus HTML). Never build or deploy before the go.

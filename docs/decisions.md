@@ -57,4 +57,4 @@ Three things are left out, each with a known path.
 
 ## Would sub-agents help?
 
-Not at 12 steps. They would help when many services must be investigated in parallel: one read-only investigator per service, all behind the same Guard, merged by the main loop. That is a candidate for a next epic, not a need today.
+Not at 12 steps. They would help when many services must be investigated in parallel: one read-only investigator per service, all behind the same Guard, merged by the main loop. That is a candidate for a next spec item, not a need today.

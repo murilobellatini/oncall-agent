@@ -1,4 +1,4 @@
-"""Tool contract from the assignment PDF + the paging rule (specs/EPIC-001: AC-3, AC-7)."""
+"""Tool contract from the assignment PDF + the paging rule (specs/SPEC.md: AC4.1, AC6.1)."""
 
 from incident_agent.safety.guardrails import Guard
 from incident_agent.safety.policy import Policy

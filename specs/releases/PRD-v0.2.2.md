@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.2.2 Constitution and AI-tool pointers
 release: v0.2.2
-epic: none (process)
+spec: none (process)
 status: shipped
 backfilled: true
 ---
@@ -15,9 +15,15 @@ backfilled: true
 
 - CONSTITUTION.md with enforcement tests
 - AGENTS.md plus pointers for Claude Code, Copilot, Cursor, Gemini
-- Epic template and /epic command
+- Spec template and /spec command
 
 **Out of scope:** Skills.
+
+## Tasks
+
+- [x] CONSTITUTION.md with enforcement tests
+- [x] AGENTS.md plus pointers for Claude Code, Copilot, Cursor, Gemini
+- [x] Spec template and /spec command
 
 ## Acceptance
 

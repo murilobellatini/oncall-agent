@@ -11,15 +11,15 @@ I decide what is built and which architecture calls to make. The AI does the hea
 
 I am in the loop at three gates only: the idea, the approval of the mock and criteria, and the production release. Everything between is AI work that I can review at any time.
 
-- **Spec:** one-page epic, stories, acceptance criteria in Given/When/Then, a test strategy. Skill: `.claude/skills/spec`.
+- **Spec:** a PRD per release, acceptance criteria in Given/When/Then in the living SPEC, tasks, a test strategy. Skill: `.claude/skills/spec`.
 - **Deliver:** small slices, tests first, a tag and changelog per release, status after every slice. Skill: `.claude/skills/deliver`.
-- **Pragmatic by design:** the whole ceremony is one file per epic, not a process document.
+- **Pragmatic by design:** the whole ceremony is a PRD, a spec and a checklist, not a process document.
 
 ## Every line is traceable
 
 ![trace](diagrams/sdd-trace.svg)
 
-Each source requirement maps to a story, each story to acceptance criteria, each criterion to a named test, and each test to a release. The full chain for this repo is in [EPIC-001](../specs/EPIC-001-autonomous-incident-response.md).
+Each source requirement maps to a story, each story to acceptance criteria, each criterion to a named test, and each test to a release. The full chain for this repo is in [SPEC](../specs/SPEC.md).
 
 ## Isolation is enforced
 
@@ -35,4 +35,4 @@ The numbers are counted from the repo by `scripts/make_diagrams.py` each time it
 
 ## Use it with your own AI tool
 
-`AGENTS.md` holds the workflow and is read by Codex directly. Claude Code, Copilot, Cursor and Gemini each have a one-line pointer to it. `/epic <idea>` starts the spec skill. The principles and the check that enforces each are in [CONSTITUTION.md](../CONSTITUTION.md).
+`AGENTS.md` holds the workflow and is read by Codex directly. Claude Code, Copilot, Cursor and Gemini each have a one-line pointer to it. `/spec <idea>` starts the spec skill. The principles and the check that enforces each are in [CONSTITUTION.md](../CONSTITUTION.md).

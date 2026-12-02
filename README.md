@@ -24,9 +24,9 @@ Safety rules live in code, not in the prompt. Every release has a PRD, every cri
 
 | Release | In one line |
 |---|---|
+| [v0.13.0](https://github.com/murilobellatini/oncall-agent/releases/tag/v0.13.0) | No epics: PRD, spec and tasks; GitHub issues as the backlog |
 | [v0.12.0](https://github.com/murilobellatini/oncall-agent/releases/tag/v0.12.0) | Leaner slides: solution, architecture and delivery pipeline first |
 | [v0.11.0](https://github.com/murilobellatini/oncall-agent/releases/tag/v0.11.0) | A short README, animated transparent diagrams, browser end-to-end tests |
-| [v0.10.0](https://github.com/murilobellatini/oncall-agent/releases/tag/v0.10.0) | Two-step landing page, slide budget, trunk branching, readable history |
 
 All releases: [CHANGELOG](CHANGELOG.md).
 

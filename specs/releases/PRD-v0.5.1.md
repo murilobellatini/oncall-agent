@@ -2,14 +2,14 @@
 type: PRD
 title: PRD v0.5.1 Traceable releases and open-source docs
 release: v0.5.1
-epic: none (process)
+spec: none (process)
 status: shipped
 backfilled: true
 ---
 # PRD v0.5.1: Traceable releases and open-source docs
 
 **Problem:** Release notes did not point to the specs, and open-source intent was undocumented.
-**Goal:** Every release links PRD, epic, mocks and traceability; document what the repo stands on.
+**Goal:** Every release links PRD, spec, mocks and traceability; document what the repo stands on.
 
 ## Scope
 
@@ -18,6 +18,12 @@ backfilled: true
 - Open source slide
 
 **Out of scope:** Making the repo public.
+
+## Tasks
+
+- [x] scripts/release_notes.py
+- [x] CONTRIBUTING.md and docs/open-source.md
+- [x] Open source slide
 
 ## Acceptance
 

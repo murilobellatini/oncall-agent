@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.4.2 Fix found by CI
 release: v0.4.2
-epic: [EPIC-001](../EPIC-001-autonomous-incident-response.md)
+spec: specs/SPEC.md
 status: shipped
 backfilled: true
 ---
@@ -17,9 +17,13 @@ backfilled: true
 
 **Out of scope:** Anything else.
 
+## Tasks
+
+- [x] Create runs/ before saving a report
+
 ## Acceptance
 
-AC7.2 (clean clone runs) in [EPIC-001](../EPIC-001-autonomous-incident-response.md); the nightly run passed afterwards.
+AC7.2 (clean clone runs) in [SPEC](../SPEC.md); the nightly run passed afterwards.
 
 ## Evidence
 

@@ -17,7 +17,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **Sparse docs:** each section opens with one short paragraph; bullets only when needed.
 - **Digestible slides:** every slide has one idea and stays inside a budget (words, cards, links, images), so a viewer takes it in at a glance.
 - **Readable history:** every commit subject says in plain words what happened, in under 60 characters, so an architect or product owner gets it in 3 seconds.
-- **Spec first:** no feature without an epic and acceptance criteria in `specs/`; every criterion names its test.
+- **Spec first:** no feature without a PRD, a spec with acceptance criteria and tasks; every criterion names its test.
+- **Backlog first:** every request becomes a GitHub issue on the project board "On-call agent: work board". The board is the single source of truth for priority: columns Backlog, Blocked, Go, Review, Done; the `Order` field ranks the work (1 is first) and the owner changes it. Only cards in Go are specified and built; a card moves to Review when a pull request that says `Closes #n` is open, and to Done when the owner accepts it.
 
 ## Enforcement map
 
@@ -27,7 +28,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | No secrets in code or git | `tests/unit/test_repo_hygiene.py`, `.gitignore` for `.env` |
 | Zero-cost tests | tests use `ScriptedLLM` and a mocked HTTP client only |
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
-| Spec first | every AC in `specs/EPIC-*.md` names a test; `AGENTS.md` makes agents follow it |
+| Spec first | every AC in `specs/SPEC.md` names a test; `AGENTS.md` makes agents follow it |
+| Backlog first | project board columns and `Order`, PR template asks for the issue number |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |
