@@ -21,6 +21,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **Backlog first:** every request becomes a GitHub issue on the project board "On-call agent: work board". The board is the single source of truth for priority: columns Backlog, Blocked, Go, Review, Done; the `Order` field ranks the work (1 is first) and the owner changes it. Only cards in Go are specified and built; a card moves to Review when a pull request that says `Closes #n` is open, and to Done when the owner accepts it.
 - **Parallel in isolation:** each card in Go is built in its own git worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), usually by its own sub-agent, so work never mixes and the main checkout stays clean.
 - **Everything is an issue:** anything the owner asks becomes an issue with its own PRD (one issue, one PRD, one release) before any work starts.
+- **Clean up after merge:** once a pull request is merged, delete its branch (remote and local) and remove its worktree (`git worktree remove`, then `git worktree prune`). Nothing obsolete stays behind.
 - **Never wait:** the main agent stays free for the owner. Waiting on CI, merges, releases or any slow process is done by a background sub-agent with a self-contained brief (what to watch, what to do on green, what to report). The main agent reports in one line and moves on.
 
 ## Enforcement map
