@@ -1,0 +1,21 @@
+---
+name: close
+type: Skill
+description: Land a pull request and close its issue: merge on green, close with a linked comment, move the board card, clean up branch and worktree. Use when a PR is ready to merge, after it merged, or when an issue is done or dropped.
+---
+# close: land the PR, close the issue, move the card
+
+Nothing is left half-open. Write every comment with the skill `write-short`.
+
+## Steps
+1. **Green first.** Merge only when all checks pass: `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`. Never wait in the main chat: run the watch in the background. Never merge on red.
+2. **Close the issue.** The PR says `Closes #n`, so the merge closes it. If it did not, close it by hand. Add one short comment: what was done, with the PR, PRD, release and docs linked inside the text. Open each link once to check it works.
+3. **Move the card.**
+   - Merged and waiting for the owner: **Review**. The owner moves it to Done.
+   - Accepted by the owner: **Done**.
+   - Dropped: comment why, close as not planned, move to **Done**.
+   - Stuck: **Blocked**, and fill `Waiting on`.
+   - Commands: `gh project item-edit` (ids from `gh project field-list 1 --owner murilobellatini --format json`).
+4. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.
+5. **Clean up.** Remove the worktree (`git worktree remove`, then `git worktree prune`). Then `git pull` in main: GitHub already deleted the remote branch and the `post-merge` hook deletes the local one. Check with `scripts/clean_branches.sh --dry-run`.
+6. **Report in one line** with the links.

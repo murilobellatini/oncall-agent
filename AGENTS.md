@@ -9,7 +9,7 @@ This repo is spec-driven: Murilo decides what ships, the AI drafts specs, builds
 
 ## Workflow (spec-driven development)
 
-Skills in `.claude/skills/` are plain markdown any agent can follow (index: `docs/skills.md`): `spec` (PRD, mock, acceptance criteria, tasks, test strategy; the owner approves), `issue` (new ask, complete card), `write-short` (the owner's writing style), `deliver` (small releases, isolated, production only when approved), `mock`, `decide`, `hooks`, `visual-docs`. Steps in short:
+Skills in `.claude/skills/` are plain markdown any agent can follow (index: `docs/skills.md`): `spec` (PRD, mock, acceptance criteria, tasks, test strategy; the owner approves), `issue` (new ask, complete card), `close` (land a PR, close the issue, move the card), `write-short` (the owner's writing style), `deliver` (small releases, isolated, production only when approved), `mock`, `decide`, `hooks`, `visual-docs`. Steps in short:
 
 0. **Everything is an issue.** Anything the owner asks becomes an issue with its own PRD first (one issue, one PRD, one release).
 0. **Parallel in isolation.** Build each Go card in its own git worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), usually by a sub-agent.
