@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.5.0 PRD, slides as entry point, rename
 release: v0.5.0
-epic: product-level PRD
+spec: product-level PRD
 status: shipped
 backfilled: true
 ---
@@ -18,6 +18,12 @@ backfilled: true
 - Repo renamed to oncall-agent
 
 **Out of scope:** Live demo.
+
+## Tasks
+
+- [x] specs/PRD.md and the new-incident-case issue template
+- [x] Slides as the entry point: agenda, storyline, links, favicon, metadata
+- [x] Repo renamed to oncall-agent
 
 ## Acceptance
 

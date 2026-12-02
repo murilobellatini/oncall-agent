@@ -5,6 +5,17 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.13.0 - 2026-12-03
+
+A simpler spec-driven model without epics, and a backlog the owner steers on GitHub: every request becomes an issue first, and only issues marked ready are built.
+
+**What changed**
+
+- `specs/SPEC.md` replaces the epic files; every release PRD now has a task checklist; the SDD diagrams show PRD, spec, task, test, release.
+- Backlog intake: issues labelled proposed, ready, doing and done, a backlog-request issue template, and a PR template that asks for the issue.
+- `/spec` replaces `/epic`.
+- `docs/notebooklm-brief.md`: a copy-paste brief that produces a six-slide answer to the assignment.
+
 ## 0.12.0 - 2026-12-03
 
 Leaner slides that put the solution, the architecture and the delivery process first, with a first screen you can tap through and a playground that explains itself.

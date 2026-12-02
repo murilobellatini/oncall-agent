@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.6.0 Self-contained for any AI, always-on story
 release: v0.6.0
-epic: [EPIC-002](../EPIC-002-always-on-alert-intake.md)
+spec: specs/SPEC.md (next)
 status: shipped
 backfilled: true
 ---
@@ -15,14 +15,21 @@ backfilled: true
 
 - Six sanitized skills and docs/skills.md
 - AI-tools diagram
-- PRD section 'How it runs' and EPIC-002 draft
+- PRD section 'How it runs' and SPEC next section
 - Trace report supports planned criteria
 
 **Out of scope:** Building the intake.
 
+## Tasks
+
+- [x] Six sanitized skills and docs/skills.md
+- [x] AI-tools diagram
+- [x] PRD section 'How it runs' and SPEC next section
+- [x] Trace report supports planned criteria
+
 ## Acceptance
 
-EPIC-002 acceptance criteria are marked planned.
+SPEC next-section acceptance criteria are marked planned.
 
 ## Evidence
 

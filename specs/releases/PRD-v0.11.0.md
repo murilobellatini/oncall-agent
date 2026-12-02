@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.11.0 A short README, animated diagrams, simpler live replay and browser tests
 release: v0.11.0
-epic: none (presentation and quality)
+spec: none (presentation and quality)
 status: shipped
 backfilled: false
 ---
@@ -21,6 +21,15 @@ backfilled: false
 - Playwright tests for the slides in CI, in the release workflow and in pre-push
 
 **Out of scope:** Terraform or any cloud infrastructure, an agent that fixes failing pull requests (tracked as a decision issue).
+
+## Tasks
+
+- [x] README as a short entry point in the style of well-known open-source projects; the detail moves to `docs/guide.md`
+- [x] Transparent diagrams with flowing arrows, adaptive to light and dark, plus an always-dark variant for the slides
+- [x] Live replay step 2: colored state on top, one short action line, simple metrics
+- [x] Sound on by default (audio starts at the first tap or key, a browser rule), quieter scroll tone, faster hero loop
+- [x] Honest wording of the market claim: autonomy is earned in tiers
+- [x] Playwright tests for the slides in CI, in the release workflow and in pre-push
 
 ## Acceptance
 

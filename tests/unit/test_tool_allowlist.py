@@ -1,4 +1,4 @@
-"""Single agent by decision: the model has exactly nine tools plus submit_report, none spawns agents (EPIC-001 S9)."""
+"""Single agent by decision: nine tools plus submit_report, none spawns agents (specs/SPEC.md S9)."""
 
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC
 from incident_agent.tools.registry import TOOLS, declarations

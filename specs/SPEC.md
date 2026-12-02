@@ -1,11 +1,13 @@
 ---
-type: Epic
-title: EPIC-001 Autonomous incident response
-description: Agent that investigates, fixes safely, verifies, and escalates only when needed.
-status: v0.4.0 complete
+type: Spec
+title: Living spec, acceptance criteria and tasks
+description: What the agent must do, as acceptance criteria that each name the test proving them, plus the task checklist.
 source: docs/reference/Interview_Assignment.pdf
+status: v0.4.0 behaviour complete, always-on intake planned
 ---
-# EPIC-001 Autonomous incident response
+# Spec
+
+This is the living spec. Each acceptance criterion (AC) names the test that proves it, and the PRD of each release says which ids it touches. The product why is in [PRD](PRD.md), the per release scope in [releases](releases/README.md).
 
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report.
 **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards.
@@ -61,16 +63,6 @@ At 12 steps one agent is enough; sub-agents would add tokens and failure modes (
 - **AC9.1** The allowlist is exactly the nine assignment tools; none spawns another agent. *Test: `unit/test_tool_allowlist`*
 - **AC9.2** The model sees those nine tools plus `submit_report`, nothing else. *Test: `unit/test_tool_allowlist`*
 
-## Tasks
-
-- [x] T1 Simulated world and nine tool stubs (S1, S6)
-- [x] T2 Agent loop with step budget (S1, S8)
-- [x] T3 Guardrails: allowlist, rollback first, protected services, paging rule (S3, S4, S9)
-- [x] T4 Harness verification and final status (S3, S4)
-- [x] T5 IncidentReport schema and renderer (S5)
-- [x] T6 Gemini client with model fallback (S7)
-- [x] T7 Tool contract as in the PDF (S6)
-
 Pass or fail per criterion, from the latest test run: [docs/traceability.md](../docs/traceability.md).
 
 ## Traceability to the PDF
@@ -88,3 +80,50 @@ Every requirement in the assignment PDF maps to a story:
 | LLM calls real | S7 |
 | Tools as listed | S6 |
 | Explain architecture, assumptions, tradeoffs, report | `docs/architecture.md`, `docs/decisions.md` |
+
+## Next: always-on alert intake (planned)
+
+Draft, waiting for owner approval (mock first).
+
+**Goal:** the agent watches around the clock. The four alerts at 03:14 are simply the first trigger: they arrive, are grouped into one incident, and start one agent run with no human involved.
+**Users:** the on-call engineer, who is woken only by an escalation.
+**Success:** a replayed 03:14 alert burst becomes exactly one incident and one run, within 5 seconds of arrival.
+**Out of scope:** real monitoring vendors (a generic JSON webhook only), concurrent fixes on the same service, learning from past incidents.
+
+Today a run is started by a command, or by the nightly CI job that replays the 03:14 incident. This replaces the command with an always-on intake.
+
+### N1 Alert intake
+- **AC-N1.1** A valid alert posted to the intake creates an incident record. *Test: planned*
+- **AC-N1.2** An invalid or unauthenticated alert is rejected and nothing runs. *Test: planned*
+
+### N2 Grouping
+- **AC-N2.1** Alerts about related services within 5 minutes join one incident. *Test: planned*
+- **AC-N2.2** The four 03:14 alerts produce exactly one incident. *Test: planned*
+
+### N3 Always-on runner
+- **AC-N3.1** One agent run starts per new incident, with a limit on concurrent runs. *Test: planned*
+- **AC-N3.2** If the runner restarts, open incidents resume or escalate; none is lost. *Test: planned*
+
+### N4 Owner control
+- **AC-N4.1** A kill switch switches the agent to recommend-only without a restart. *Test: planned*
+- **AC-N4.2** A health endpoint reports the runner alive and the last incident time. *Test: planned*
+
+## Tasks
+
+Done:
+
+- [x] T1 Simulated world and nine tool stubs (S1, S6)
+- [x] T2 Agent loop with step budget (S1, S8)
+- [x] T3 Guardrails: allowlist, rollback first, protected services, paging rule (S3, S4, S9)
+- [x] T4 Harness verification and final status (S3, S4)
+- [x] T5 IncidentReport schema and renderer (S5)
+- [x] T6 Gemini client with model fallback (S7)
+- [x] T7 Tool contract as in the PDF (S6)
+
+Planned (always-on intake):
+
+- [ ] N1 Mock of the flow (alerts, intake, runs, report) for owner approval
+- [ ] N2 Intake and grouping (S1, S2)
+- [ ] N3 Runner with concurrency limit and recovery (S3)
+- [ ] N4 Kill switch and health (S4)
+- [ ] N5 Nightly CI replays the 03:14 burst through the intake

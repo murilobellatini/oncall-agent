@@ -14,9 +14,17 @@ description: Copy to specs/releases/PRD-vX.Y.Z.md before starting the release.
 
 **Out of scope:** what does not.
 
+## Tasks
+
+- [ ] task, one per scope item
+
+## Spec
+
+Links to the ids in [SPEC](../SPEC.md) this release adds or changes (for example S4, AC4.1).
+
 ## Acceptance
 
-Epic and criteria ids (for example EPIC-001 AC4.1), or how a documentation release is checked.
+Criteria ids in [SPEC](../SPEC.md) (for example AC4.1), or how a documentation release is checked.
 
 ## Evidence
 

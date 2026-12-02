@@ -6,6 +6,6 @@
 <g transform="translate(54 46.0) scale(3.25)" fill="none" stroke="#5ab0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"/><path d="M7 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1"/><path d="M8 12h8"/><path d="M8 16h5"/></g>
 <g font-family="'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="178" y="83.0" font-size="38" font-weight="700" fill="#ffffff">Spec-driven</text>
-<text x="178" y="117.2" font-size="20" fill="#a9c1e0">Epic, acceptance criteria, tests, version</text>
+<text x="178" y="117.2" font-size="20" fill="#a9c1e0">PRD, spec, tasks, tests, release</text>
 </g>
 </svg>

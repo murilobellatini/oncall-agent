@@ -58,7 +58,7 @@
     "id": "specs",
     "icon": "clipboard",
     "title": "Spec-driven",
-    "subtitle": "Epic, acceptance criteria, tests, version"
+    "subtitle": "PRD, spec, tasks, tests, release"
   },
   {
     "id": "benchmark",

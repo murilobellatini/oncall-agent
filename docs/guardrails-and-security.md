@@ -33,7 +33,7 @@ Runtime guardrails (allowlist, rollback first, protected database, paging rule, 
 
 ## Process controls
 
-- `CODEOWNERS`, a pull request template that asks for epic, acceptance criteria and PRD, and `SECURITY.md` for reports.
+- `CODEOWNERS`, a pull request template that asks for the issue, acceptance criteria and PRD, and `SECURITY.md` for reports.
 - Open decisions live as GitHub issues with labels and milestones, so the spec-driven work is tracked in one place.
 
 ## Not yet, and why

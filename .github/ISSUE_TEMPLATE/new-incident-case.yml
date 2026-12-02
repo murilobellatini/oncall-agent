@@ -5,7 +5,7 @@ labels: [case]
 body:
   - type: markdown
     attributes:
-      value: Follow AGENTS.md. The agent drafts an epic with acceptance criteria first; nothing is built before approval.
+      value: Follow AGENTS.md. The agent drafts a PRD, spec and tasks first; nothing is built before approval.
   - type: textarea
     id: story
     attributes:

@@ -12,7 +12,7 @@ An AI agent that takes the first shift of every incident, around the clock, so p
 
 ## How it runs
 
-The agent is built to run all the time: every alert starts an investigation, and the 3 a.m. alert burst is simply its first trigger. Today a run is started by a command, or by the nightly CI job that replays the 03:14 incident. The always-on intake is the next epic ([EPIC-002](EPIC-002-always-on-alert-intake.md)).
+The agent is built to run all the time: every alert starts an investigation, and the 3 a.m. alert burst is simply its first trigger. Today a run is started by a command, or by the nightly CI job that replays the 03:14 incident. The always-on intake is planned in [SPEC](SPEC.md) (section Next).
 
 ![always on](../docs/diagrams/always-on.svg)
 
@@ -40,7 +40,7 @@ Real infrastructure access, concurrent incidents, learning from past incidents, 
 
 ## Roadmap of cases
 
-Each case is a scenario in `sim/` plus expected outcome plus guardrails, specified as an epic first.
+Each case is a scenario in `sim/` plus expected outcome plus guardrails, specified in the spec first.
 
 - **Case 1: bad deploy leaks connections (shipped).** Rollback is the fix.
 - **Case 2: suspicious sign-in burst (security).** Investigate auth logs, block the source, escalate if an account looks compromised.
@@ -51,4 +51,4 @@ Each case is a scenario in `sim/` plus expected outcome plus guardrails, specifi
 ## Try it, safely
 
 - Today: run it locally in one command (`./setup.sh`, then `run.py --offline`, or with a free Gemini key).
-- Next: a live demo page behind Google sign-in, opened to chosen people later. Needs its own epic and a mock first.
+- Next: a live demo page behind Google sign-in, opened to chosen people later. Needs its own PRD and a mock first.

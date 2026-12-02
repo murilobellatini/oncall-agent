@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.4.0 Agentic loop and traceability
 release: v0.4.0
-epic: [EPIC-001](../EPIC-001-autonomous-incident-response.md)
+spec: specs/SPEC.md
 status: shipped
 backfilled: true
 ---
@@ -13,16 +13,23 @@ backfilled: true
 
 ## Scope
 
-- EPIC-001 S8 and S9
+- SPEC S8 and S9
 - Five new tests
 - scripts/trace_report.py and docs/traceability.md
 - Tools-by-risk diagram
 
 **Out of scope:** Sub-agents.
 
+## Tasks
+
+- [x] SPEC S8 and S9
+- [x] Five new tests
+- [x] scripts/trace_report.py and docs/traceability.md
+- [x] Tools-by-risk diagram
+
 ## Acceptance
 
-AC8.1 to AC8.3, AC9.1, AC9.2 in [EPIC-001](../EPIC-001-autonomous-incident-response.md)
+AC8.1 to AC8.3, AC9.1, AC9.2 in [SPEC](../SPEC.md)
 
 ## Evidence
 

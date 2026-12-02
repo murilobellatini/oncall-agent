@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.3.0 Spec and deliver skills, isolation
 release: v0.3.0
-epic: none (process)
+spec: none (process)
 status: shipped
 backfilled: true
 ---
@@ -19,6 +19,13 @@ backfilled: true
 - docs/metrics-explained.md (p99 and friends)
 
 **Out of scope:** CI.
+
+## Tasks
+
+- [x] Skills spec and deliver
+- [x] Test isolation (no key, no network)
+- [x] pre-push hook
+- [x] docs/metrics-explained.md (p99 and friends)
 
 ## Acceptance
 

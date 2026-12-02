@@ -52,7 +52,7 @@ src/incident_agent/
   report/   IncidentReport schema + terminal renderer
   sim/      deterministic fake fintech: services, metrics, logs, scenarios
 tests/      unit/ (one layer each)   scenarios/ (end to end, scripted LLM)
-specs/      EPIC-001: stories + acceptance criteria, each linked to a test
+specs/      PRD, SPEC (acceptance criteria, each linked to a test), tasks
 docs/       slides, architecture, decisions, playbook, sample runs, banners, reference
 scripts/    make_banners.py, make_diagrams.py
 run.py      CLI        setup.sh  one-command setup        VERSION · CHANGELOG.md
@@ -106,7 +106,7 @@ Each version is tagged and has a [release ↗](https://github.com/murilobellatin
 
 ![ai tools](diagrams/ai-tools.svg)
 
-The repo carries its own process, so any AI coding tool can pick it up: `AGENTS.md` is the single source (Codex reads it directly), and Claude Code, GitHub Copilot, Cursor and Gemini CLI each point to it. Six skills hold the work process: `spec`, `deliver`, `mock`, `decide`, `hooks`, `visual-docs` (index in [docs/skills.md](skills.md)). In Claude Code, `/epic <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/install-hooks.sh` once to block pushes with failing tests.
+The repo carries its own process, so any AI coding tool can pick it up: `AGENTS.md` is the single source (Codex reads it directly), and Claude Code, GitHub Copilot, Cursor and Gemini CLI each point to it. Six skills hold the work process: `spec`, `deliver`, `mock`, `decide`, `hooks`, `visual-docs` (index in [docs/skills.md](skills.md)). In Claude Code, `/spec <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/install-hooks.sh` once to block pushes with failing tests.
 
 ## Open source
 

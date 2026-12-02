@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.7.0 Playground and a clearer agenda
 release: v0.7.0
-epic: none (docs)
+spec: none (docs)
 status: shipped
 backfilled: true
 ---
@@ -19,6 +19,13 @@ backfilled: true
 - scripts/make_playground.py
 
 **Out of scope:** Live model calls in the browser.
+
+## Tasks
+
+- [x] Playground with four scenarios, gauges, controls
+- [x] Try-the-guard widget
+- [x] Colour-coded agenda, animated hero
+- [x] scripts/make_playground.py
 
 ## Acceptance
 

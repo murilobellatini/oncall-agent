@@ -2,7 +2,7 @@
 type: PRD
 title: PRD v0.2.0 Tool contract and paging rule
 release: v0.2.0
-epic: [EPIC-001](../EPIC-001-autonomous-incident-response.md)
+spec: specs/SPEC.md
 status: shipped
 backfilled: true
 ---
@@ -15,14 +15,21 @@ backfilled: true
 
 - Tool return types as in the PDF
 - Paging denied before a fix attempt
-- EPIC-001 with acceptance criteria
+- SPEC with acceptance criteria
 - Assignment PDF kept as reference
 
 **Out of scope:** New scenarios.
 
+## Tasks
+
+- [x] Tool return types as in the PDF
+- [x] Paging denied before a fix attempt
+- [x] SPEC with acceptance criteria
+- [x] Assignment PDF kept as reference
+
 ## Acceptance
 
-AC4.1, AC6.1, AC6.2 in [EPIC-001](../EPIC-001-autonomous-incident-response.md)
+AC4.1, AC6.1, AC6.2 in [SPEC](../SPEC.md)
 
 ## Evidence
 
