@@ -20,3 +20,23 @@ Short, plain, easy to scan. The reader can always ask for more.
 - Is every relevant thing a working link, inside the text?
 - Could a newcomer follow it in 10 seconds?
 - Is anything left that nobody would miss? Delete it.
+
+## Example (copy this shape)
+Issue #33, title `Owner-controlled backlog flow`:
+
+```
+You decide what gets built: nothing is coded until you move a card to Go. The rules and tooling for that flow are in [PR #34](https://github.com/murilobellatini/oncall-agent/pull/34), unmerged until you say so.
+
+**Requirements**
+- Only you move a card to Go ([constitution](https://github.com/murilobellatini/oncall-agent/blob/main/CONSTITUTION.md)).
+- Every card shows Priority, Package, PRD and Waiting on ([issue skill](https://github.com/murilobellatini/oncall-agent/blob/main/.claude/skills/issue/SKILL.md)).
+- Closing tells you how to reach Done ([close skill](https://github.com/murilobellatini/oncall-agent/blob/main/.claude/skills/close/SKILL.md)).
+
+**Check before closing**
+- [ ] The rules in [PR #34](https://github.com/murilobellatini/oncall-agent/pull/34) read right.
+- [ ] A new issue lands in Backlog with Priority and Package.
+
+No PRD: tooling only.
+```
+
+Shape: short lead paragraph, a few one-line requirements, a very small manual checklist for the owner, PRD line last.

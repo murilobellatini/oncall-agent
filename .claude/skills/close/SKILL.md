@@ -10,11 +10,11 @@ Nothing is left half-open. Write every comment with the skill `write-short`.
 ## Steps
 1. **Green first.** Merge only when all checks pass: `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`. Never wait in the main chat: hand the whole skill to a background sub-agent with a self-contained brief (PR, issue, card, what to report). Never merge on red.
 2. **Close the issue.** The PR says `Closes #n`, so the merge closes it. If it did not, close it by hand. Add one short comment: what was done, with the PR, PRD, release and docs linked inside the text. Run `scripts/check_links.py` on the comment first.
-   - **Owner action (required).** End the comment with two lines: `To move to Done:` the exact thing the owner checks or does (one or two steps, with the link or command), and `To push back:` how to reject it (reopen, comment what is wrong, move the card back to Go).
+   - **Owner action (required).** Copy the issue's `Check before closing` list into the comment, then end with two lines: `To move to Done:` the exact thing the owner checks or does (one or two steps, with the link or command), and `To push back:` how to reject it (reopen, comment what is wrong, move the card back to Go).
 3. **Move the card.**
    - Merged and waiting for the owner: **Review**, with the owner action in the comment. The owner moves it to Done or pushes back.
    - Accepted by the owner: **Done**.
-   - Dropped: comment why, close as not planned, move to **Done**.
+   - Dropped: comment why, close with `gh issue close --reason "not planned"` (or `duplicate`), move to **Done**. Finished: close as completed.
    - Stuck: **Blocked**, and fill `Waiting on`.
    - Commands: `gh project item-edit` (ids from `gh project field-list 1 --owner murilobellatini --format json`).
 4. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.

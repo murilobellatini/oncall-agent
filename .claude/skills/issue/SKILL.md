@@ -7,8 +7,17 @@ description: Create a backlog issue the right way: short title, template body, o
 
 Every ask becomes an issue on the board "On-call agent: work board". A card is never left without a Priority and a Package.
 
+## Status, in step with GitHub
+| Board | GitHub issue status |
+|---|---|
+| Backlog, Blocked | Backlog |
+| Go | Todo, then In progress when work starts |
+| Review | In review |
+| Done | closed as Done |
+| Dropped | closed as Not planned or Duplicate |
+
 ## Steps
-1. **Title and body.** Write them with the skill `write-short`: title under 6 words, a short lead paragraph (what and why), then bullets only if needed (done when). Use the `backlog-request` template.
+1. **Title and body.** Copy the shape of the example in `write-short`: lead paragraph, `**Requirements**` (few one-line bullets), `**Check before closing**` (the smallest list of manual checks for the owner), PRD line. Write them with the skill `write-short`: title under 6 words, a short lead paragraph (what and why), then bullets only if needed (done when). Use the `backlog-request` template.
 2. **Priority** (required): 1 Critical, 2 High, 3 Medium, 4 Low. Infer it from the ask, the deadline (Interview Dec 7) and the other cards. Unsure? Ask the owner in one line.
 3. **Package** (required): Interview Dec 7, Delivery, Open source or Future ideas. Same rule: infer, else ask.
 4. **Status.** Always Backlog (or Blocked if it waits on something). Never Go: only the owner moves a card to Go, and nothing is built before that.
