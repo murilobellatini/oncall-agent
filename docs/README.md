@@ -11,6 +11,7 @@ This index lists every file in `docs/` and what it holds.
 | [index.html](index.html) | Pitch as slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/publish_pi.sh` |
 | [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
 | [traceability.md](traceability.md) | Each acceptance criterion, its test and pass/fail (generated) |
+| [open-source.md](open-source.md) | Licence, what it is built on, credits, giving back |
 | [sdd.md](sdd.md) | How I work: owner decides, AI drafts and builds; lifecycle, traceability, isolation |
 | [metrics-explained.md](metrics-explained.md) | What p99, error rate, pool and memory mean; what healthy means |
 | [decisions.md](decisions.md) | Choices, what was rejected and why |

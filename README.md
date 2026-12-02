@@ -17,6 +17,7 @@ This table is a map: pick the row that matches what you want and open the file.
 | I want to... | Open |
 |---|---|
 | Know why it exists (PRD) | [specs/PRD.md](specs/PRD.md) |
+| Open source and contributing | [docs/open-source.md](docs/open-source.md), [CONTRIBUTING.md](CONTRIBUTING.md) |
 | See the pitch as slides | [Open the rendered slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site") · file: [docs/index.html](docs/index.html) |
 | Understand the design | [docs/architecture.md](docs/architecture.md) |
 | See why, and what was rejected | [docs/decisions.md](docs/decisions.md) |
@@ -130,6 +131,10 @@ Each version is tagged and has a [release ↗](https://github.com/murilobellatin
 ## Work with AI tools
 
 The repo is spec-driven and tool-neutral. `AGENTS.md` holds the workflow; Codex reads it directly, and Claude Code, Copilot, Cursor and Gemini point to it. In Claude Code, two skills in `.claude/skills/`: `spec` (PRD, mock, acceptance criteria, test strategy, owner approves) and `deliver` (small isolated releases, production only when approved). `/epic <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/install-hooks.sh` once to block pushes with failing tests.
+
+## Open source
+
+Apache-2.0 licensed and built on open source (Python, requests, pytest). Contributions follow the spec-driven path in [CONTRIBUTING.md](CONTRIBUTING.md); the full list of what it stands on is in [docs/open-source.md](docs/open-source.md). The repository is private for now and opens once the owner of the original exercise agrees.
 
 ## License
 

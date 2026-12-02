@@ -1,4 +1,7 @@
 # Changelog
+## 0.5.1 - 2026-12-03
+- Release notes now link PRD, epics, mocks and traceability report at each tag (scripts/release_notes.py); all releases updated.
+- Open source: CONTRIBUTING.md, docs/open-source.md (what it is built on, credits), slide and README section.
 ## 0.5.0 - 2026-12-03
 - Repo renamed to oncall-agent; positioned as a 24/7 on-call AI agent with 3 a.m. as case one.
 - specs/PRD.md (problem, users, goals, case roadmap), issue template `new-incident-case`.

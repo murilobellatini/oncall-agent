@@ -89,5 +89,11 @@
     "icon": "clipboard",
     "title": "Product requirements",
     "subtitle": "Why it exists, who it is for, what comes next"
+  },
+  {
+    "id": "opensource",
+    "icon": "layers",
+    "title": "Open source",
+    "subtitle": "Apache-2.0, built on open source, contributions welcome"
   }
 ]
