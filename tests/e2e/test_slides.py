@@ -33,7 +33,7 @@ def page(browser: object) -> Iterator[object]:
     pg.errors = []  # type: ignore[attr-defined]
     pg.on("pageerror", lambda e: pg.errors.append(str(e)))  # type: ignore[attr-defined]
     pg.on("console", lambda m: pg.errors.append(m.text) if m.type == "error" else None)  # type: ignore[attr-defined]
-    pg.goto(PAGE)
+    pg.goto(PAGE + "?speed=4")  # 4x so the replays finish quickly
     yield pg
     ctx.close()
 
@@ -62,15 +62,11 @@ def test_sound_is_on_by_default_and_can_be_muted(page) -> None:
 def test_playground_resolves_the_clean_incident(page) -> None:
     page.locator("#play").scroll_into_view_if_needed()
     page.locator('.tab[data-k="clean"]').click()
-    for _ in range(2):
-        page.locator("#bSpeed").click()  # 4x
     page.wait_for_function("document.querySelector('#pnow').textContent.startsWith('Resolved')", timeout=30000)
 
 
 def test_playground_escalates_when_the_rollback_is_blocked(page) -> None:
     page.locator('.tab[data-k="rollback_fails"]').click()
-    for _ in range(2):
-        page.locator("#bSpeed").click()
     page.wait_for_function("document.querySelector('#pnow').textContent.startsWith('Escalated')", timeout=30000)
 
 
@@ -80,3 +76,14 @@ def test_guard_allows_a_safe_rollback_and_denies_an_invented_action(page) -> Non
     page.select_option("#gt", "drop_database")
     page.locator("#gb").click()
     assert "allowlist" in page.locator("#gv2").inner_text()
+
+
+def test_tapping_the_agent_skips_to_the_next_mode(page) -> None:
+    page.wait_for_function("document.querySelector('#orb').dataset.mode === 'investigate'", timeout=15000)
+    page.locator("#orb").click()
+    page.wait_for_function("document.querySelector('#orb').dataset.mode !== 'investigate'", timeout=5000)
+
+
+def test_every_slide_link_points_to_the_repo(page) -> None:
+    hrefs = page.eval_on_selector_all("[data-gh]", "els => els.map(e => e.href)")
+    assert hrefs and all(h.startswith("https://github.com/murilobellatini/oncall-agent") for h in hrefs)
