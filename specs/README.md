@@ -3,6 +3,8 @@ type: Process
 title: Spec-driven development
 description: How features enter this repo - PRD/epic first, acceptance criteria, tests, version.
 ---
+![specs](../docs/banners/specs.svg)
+
 # Spec-driven development (SDD)
 
 1. **Source** in `docs/reference/` (assignment PDF, job posting). Never edited.

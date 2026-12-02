@@ -1,10 +1,12 @@
-# Incident Response Agent
+![hero](docs/banners/hero.svg)
 
 An LLM agent that investigates a production incident, fixes what is safe, verifies the fix, and pages a human when it should.
 Raw Gemini function-calling loop, no framework. Safety is enforced in code, not in the prompt.
 
 **Slides:** open `docs/index.html` (hosted version: see link in the repo description).
 **Diagrams:** [docs/architecture.md](docs/architecture.md) · **Decisions:** [docs/decisions.md](docs/decisions.md) · **Interview notes:** [docs/INTERVIEW_PLAYBOOK.md](docs/INTERVIEW_PLAYBOOK.md) · **Real-model runs:** [docs/sample-runs/](docs/sample-runs/)
+
+![incident](docs/banners/incident.svg)
 
 ## The scenario
 
@@ -15,6 +17,8 @@ Raw Gemini function-calling loop, no framework. Safety is enforced in code, not 
 flowchart LR
     D[03:11 v2.3.1 deploy] --> F[fraud-detection: leaks DB sessions] --> P[(postgres: pool 100%)] --> Pay[payment: p99 2400ms] --> Co[checkout: 4.2% errors]
 ```
+
+![loop](docs/banners/loop.svg)
 
 ## How it works
 
@@ -30,6 +34,8 @@ Three ideas to remember:
 1. **Model proposes, code disposes.** Allowlist, rollback-before-restart, protected Postgres, budgets, all in `safety/`.
 2. **The harness verifies.** After any change it reads the alert metrics. The model never grades itself.
 3. **Split of trust.** The model writes judgment. The harness writes facts: timeline, actions, status, escalation.
+
+![architecture](docs/banners/architecture.svg)
 
 ## Folder map
 
@@ -65,6 +71,8 @@ Dependencies point down only: `core` uses everything, `sim` uses nothing. Replac
 Model: `GEMINI_MODEL` env var, default `gemini-flash-latest`, falls back to other Flash models when Google returns 503.
 Each run prints `REASONING` and `DECISION` per step, then the report, and saves JSON to `runs/`.
 
+![guardrails](docs/banners/guardrails.svg)
+
 ## Guardrails
 
 | Rule | Why |
@@ -77,6 +85,8 @@ Each run prints `REASONING` and `DECISION` per step, then the report, and saves 
 | Max 3 actions, 12 steps | Cost and runaway control |
 | Confidence < 0.7, unhealthy, or no report forces a page | Escalation is a floor |
 | Injection patterns in logs flagged | Defence in depth |
+
+![report](docs/banners/report.svg)
 
 ## IncidentReport
 

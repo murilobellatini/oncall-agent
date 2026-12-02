@@ -6,6 +6,8 @@ title: Architecture
 
 Diagrams render on GitHub. Slides version: [index.html](index.html).
 
+![architecture](banners/architecture.svg)
+
 ## 1. Layers (who depends on whom)
 
 ```mermaid
@@ -25,6 +27,8 @@ flowchart TB
 ```
 
 Rule: arrows point down only. `sim/` knows nothing about the agent, so it can be replaced by real APIs.
+
+![loop](banners/loop.svg)
 
 ## 2. One step of the loop
 
@@ -54,6 +58,8 @@ sequenceDiagram
     end
 ```
 
+![escalation](banners/escalation.svg)
+
 ## 3. Who decides the final status
 
 ```mermaid
@@ -71,6 +77,8 @@ flowchart TD
     P --> ESC
 ```
 
+![scenarios](banners/scenarios.svg)
+
 ## 4. Scenario outcomes
 
 ```mermaid
@@ -80,6 +88,8 @@ flowchart LR
     I --> C3[injection: log says restart postgres] --> D[Guard denies] --> R1
     I --> C4[flaky_tools: timeouts] --> RT[retry once] --> R1
 ```
+
+![report](banners/report.svg)
 
 ## 5. Trust split in the IncidentReport
 
