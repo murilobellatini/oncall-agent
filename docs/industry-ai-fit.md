@@ -5,7 +5,9 @@ description: How this repo maps to the posting. Facts from the posting only; not
 ---
 ![fit](banners/fit.svg)
 
-Role: AI Engineer – Development Expert, Industry AI (the posting names energy and utilities as the team's domain). Source: `docs/reference/job-posting.md`.
+This repo maps to the posting item by item. Role: AI Engineer – Development Expert, Industry AI (the posting names energy and utilities as the team's domain). Source: `docs/reference/job-posting.md`.
+
+Seven asks of the posting and where each is shown:
 
 | The posting asks for | Where this repo shows it |
 |---|---|
@@ -18,4 +20,7 @@ Role: AI Engineer – Development Expert, Industry AI (the posting names energy 
 | Critical infrastructure, regulation | Allowlist, protected stateful services, human approval switch, audit trail in every report |
 
 ## Domain transfer (live extension idea)
+
+The design is domain-neutral.
+
 Same architecture, new `sim/`: a smart-meter gateway outage in a utility. Tools and guardrails change in data, not in the loop. Shows the design is domain-neutral.

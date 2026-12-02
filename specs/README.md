@@ -7,6 +7,8 @@ description: How features enter this repo - PRD/epic first, acceptance criteria,
 
 # Spec-driven development (SDD)
 
+No feature enters without a spec, acceptance criteria and a test that proves them. Five steps:
+
 1. **Source** in `docs/reference/` (assignment PDF, job posting). Never edited.
 2. **Epic** in `specs/EPIC-NNN-*.md`: stories, each with acceptance criteria (AC) in Given/When/Then.
 3. **Trace**: every AC names the test that proves it. No test, no "done".
@@ -14,6 +16,8 @@ description: How features enter this repo - PRD/epic first, acceptance criteria,
 5. **Scope check**: `docs/reference/scope-check.md` compares source vs solution before every release.
 
 Roles: Murilo decides what ships next and the architecture calls. Claude drafts the spec, builds, tests; Murilo approves.
+
+One epic exists so far:
 
 | Epic | Title | Release |
 |---|---|---|

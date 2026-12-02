@@ -5,9 +5,11 @@ Raw Gemini function-calling loop, no framework. Safety is enforced in code, not 
 
 **SRE** = Site Reliability Engineering, the practice of keeping production systems reliable. This agent does an SRE's first-responder job at 3 a.m.
 
-**v0.2.0** · Apache-2.0 · 15 tests, no network · 4 scenarios · real Gemini runs in [docs/sample-runs](docs/sample-runs/)
+**v0.2.1** · Apache-2.0 · 15 tests, no network · 4 scenarios · real Gemini runs in [docs/sample-runs](docs/sample-runs/)
 
 ## Start here (2 minutes)
+
+This table is a map: pick the row that matches what you want and open the file.
 
 | I want to... | Open |
 |---|---|
@@ -24,6 +26,8 @@ Raw Gemini function-calling loop, no framework. Safety is enforced in code, not 
 
 ## Run
 
+One setup script, then one command per scenario. Every run prints `REASONING` and `DECISION` per step, then the report, and saves JSON to `runs/`.
+
 ```bash
 ./setup.sh                      # venv + deps + tests. Optional: ./setup.sh path/to/file-with-GEMINI_API_KEY
 .venv/bin/python run.py                                  # clean scenario, real Gemini
@@ -35,13 +39,14 @@ Raw Gemini function-calling loop, no framework. Safety is enforced in code, not 
 ```
 
 Key: `GEMINI_API_KEY` in env or a git-ignored `.env` (free AI Studio key works). Model: `GEMINI_MODEL`, default `gemini-flash-latest`, with fallback when Google returns 503.
-Every run prints `REASONING` and `DECISION` per step, then the report, and saves JSON to `runs/`.
 
 ![incident](docs/banners/incident.svg)
 
-`fraud-detection-service v2.3.1` deploys at 03:11 UTC and leaks DB sessions. By 03:14 the Postgres pool is full, `payment-service` p99 goes 480 to 2400 ms, `checkout-service` errors go 0.1 to 4.2%. Correct fix: roll back.
+The test incident: `fraud-detection-service v2.3.1` deploys at 03:11 UTC and leaks DB sessions. By 03:14 the Postgres pool is full, `payment-service` p99 goes 480 to 2400 ms, `checkout-service` errors go 0.1 to 4.2%. Correct fix: roll back.
 
 ![loop](docs/banners/loop.svg)
+
+Three rules shape the loop:
 
 1. **Model proposes, code disposes.** Allowlist, rollback-before-restart, protected Postgres, budgets, all in `safety/`.
 2. **The harness verifies.** After any change it reads the alert metrics. The model never grades itself.
@@ -49,9 +54,11 @@ Every run prints `REASONING` and `DECISION` per step, then the report, and saves
 
 ![overview](docs/diagrams/overview.svg)
 
-More diagrams: [docs/architecture.md](docs/architecture.md).
+More diagrams are in [docs/architecture.md](docs/architecture.md).
 
 ![architecture](docs/banners/architecture.svg)
+
+The code is split in layers, one job each:
 
 ```
 src/incident_agent/
@@ -72,6 +79,8 @@ Dependencies point down only: `core` uses everything, `sim` uses nothing. Replac
 
 ![guardrails](docs/banners/guardrails.svg)
 
+Nine rules in code limit what the model can do. Each rule and its reason:
+
 | Rule | Why |
 |---|---|
 | Tool allowlist | Model cannot invent actions |
@@ -86,11 +95,15 @@ Dependencies point down only: `core` uses everything, `sim` uses nothing. Replac
 
 ![report](docs/banners/report.svg)
 
+The report has these fields:
+
 `status` · `summary` · `root_cause {description, category, culprit_service, confidence}` · `evidence[]` · `timeline[]` ·
 `actions[] {args, outcome, verified_healthy}` · `ruled_out[]` · `residual_risk[]` · `follow_ups[] {owner, priority}` ·
 `escalation {paged, team, reason}` · `meta {tokens, tool_errors, guardrail_denials, injection_flags, status_overridden}`.
 
 ## Extend live
+
+Each likely change request maps to one place in the code:
 
 | Curveball | Where |
 |---|---|

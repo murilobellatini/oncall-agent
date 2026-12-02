@@ -12,6 +12,8 @@ source: docs/reference/Interview_Assignment.pdf
 
 ## Stories and acceptance criteria
 
+Seven stories, each with acceptance criteria (AC) that name the test proving them.
+
 ### S1 Investigate (PDF 1)
 - **AC1.1** Given the alerts, when the agent runs, then it calls read tools (deployments, deps, metrics, logs) before any action. *Test: `scenarios/test_clean`*
 - **AC1.2** Every tool call prints a one-sentence REASONING and the DECISION. *Test: `scenarios/test_clean`*
@@ -47,6 +49,9 @@ source: docs/reference/Interview_Assignment.pdf
 - **AC7.3** Four scenarios run: clean, rollback_fails, injection, flaky_tools.
 
 ## Traceability to the PDF
+
+Every requirement in the assignment PDF maps to a story:
+
 | PDF requirement | Stories |
 |---|---|
 | Investigates using the tools | S1 |

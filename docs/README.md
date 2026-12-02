@@ -4,6 +4,8 @@ title: Docs index
 ---
 # Docs
 
+This index lists every file in `docs/` and what it holds.
+
 | File | What |
 |---|---|
 | [index.html](index.html) | Pitch as slides (open in a browser) |

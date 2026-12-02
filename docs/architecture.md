@@ -4,7 +4,7 @@ title: Architecture
 ---
 # Architecture
 
-Diagrams render on GitHub. Slides version: [index.html](index.html).
+The agent is one loop with a guard in front of every tool and a harness that checks the result. Diagrams render on GitHub; the slides version is [index.html](index.html).
 
 ![architecture](banners/architecture.svg)
 
@@ -25,6 +25,8 @@ flowchart LR
 ![cascade](diagrams/cascade.svg)
 
 ## 1. Layers (who depends on whom)
+
+Arrows point down only, so `sim/` can be replaced by real APIs.
 
 ![layers](diagrams/layers.svg)
 
@@ -49,11 +51,13 @@ flowchart TB
 
 </details>
 
-Rule: arrows point down only. `sim/` knows nothing about the agent, so it can be replaced by real APIs.
+`sim/` knows nothing about the agent.
 
 ![loop](banners/loop.svg)
 
 ## 2. One step of the loop
+
+The model proposes a call, the guard checks it, the tool runs, and after any change the harness re-reads the 4 alert metrics.
 
 ![loop](diagrams/loop.svg)
 
@@ -92,6 +96,8 @@ sequenceDiagram
 
 ## 3. Who decides the final status
 
+The harness decides, never the model: unhealthy metrics or confidence below 0.7 force a page.
+
 ![decision](diagrams/decision.svg)
 
 <details>
@@ -118,6 +124,8 @@ flowchart TD
 
 ## 4. Scenario outcomes
 
+Four scenarios start from the same v2.3.1 leak and end in RESOLVED or ESCALATED.
+
 ![scenarios](diagrams/scenarios.svg)
 
 <details>
@@ -137,6 +145,8 @@ flowchart LR
 
 ## 5. Trust split in the IncidentReport
 
+The model writes judgment and the harness writes facts, so the audit trail cannot be forged.
+
 ![trust](diagrams/trust.svg)
 
 | Written by the model (judgment) | Written by the harness (facts) |
@@ -146,6 +156,8 @@ flowchart LR
 | residual risk, follow-ups | status, escalation, tokens, denials |
 
 ## 6. Folder map
+
+One folder per layer, one job per file.
 
 ```
 src/incident_agent/
