@@ -71,5 +71,11 @@
     "icon": "clipboard",
     "title": "Fit with the role",
     "subtitle": "Posting requirements mapped to this repo"
+  },
+  {
+    "id": "metrics",
+    "icon": "check",
+    "title": "Reading the numbers",
+    "subtitle": "What p99, error rate, pool and memory mean"
   }
 ]

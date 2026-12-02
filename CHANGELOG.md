@@ -1,4 +1,8 @@
 # Changelog
+## 0.3.0 - 2026-12-02
+- Skills `spec` (PRD, mock, ACs, test strategy) and `deliver` (small isolated releases, prod only when approved).
+- Isolation: tests block network and real key; pre-push hook.
+- docs/metrics-explained.md with p99 diagram: what each alert means and what healthy is.
 ## 0.2.2 - 2026-12-02
 - CONSTITUTION.md with enforcement tests, AGENTS.md and pointers for Claude Code, Copilot, Cursor, Gemini, epic template and /epic command.
 ## 0.2.1 - 2026-12-02

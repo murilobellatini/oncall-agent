@@ -4,6 +4,8 @@ This repo is spec-driven: Murilo decides what ships, the AI drafts specs, builds
 
 ## Workflow (spec-driven development)
 
+Two skills drive it, written in `.claude/skills/` as plain markdown any agent can follow: `spec` (PRD, mock, acceptance criteria, test strategy; the owner approves) and `deliver` (small releases, isolated, production only when approved). Steps in short:
+
 1. Read `CONSTITUTION.md` and the epic in `specs/` that your task touches.
 2. No epic for the change? Draft one from `specs/TEMPLATE-EPIC.md`, ask for approval, then build.
 3. Write or update the test that proves each acceptance criterion, then the code.

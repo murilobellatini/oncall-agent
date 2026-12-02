@@ -23,6 +23,7 @@ This table is a map: pick the row that matches what you want and open the file.
 | See the safety rules | [src/incident_agent/safety/guardrails.py](src/incident_agent/safety/guardrails.py) |
 | See the report schema | [src/incident_agent/report/schema.py](src/incident_agent/report/schema.py) |
 | Follow the rules (human or AI) | [CONSTITUTION.md](CONSTITUTION.md), [AGENTS.md](AGENTS.md) |
+| Read the numbers (p99, SLO) | [docs/metrics-explained.md](docs/metrics-explained.md) |
 | Run it | below |
 
 ## Run
@@ -118,7 +119,7 @@ Each likely change request maps to one place in the code:
 
 ## Work with AI tools
 
-The repo is spec-driven and tool-neutral. `AGENTS.md` holds the workflow; Codex reads it directly, and Claude Code, Copilot, Cursor and Gemini point to it. In Claude Code, `/epic <idea>` drafts a new epic from `specs/TEMPLATE-EPIC.md`; Copilot has the same prompt.
+The repo is spec-driven and tool-neutral. `AGENTS.md` holds the workflow; Codex reads it directly, and Claude Code, Copilot, Cursor and Gemini point to it. In Claude Code, two skills in `.claude/skills/`: `spec` (PRD, mock, acceptance criteria, test strategy, owner approves) and `deliver` (small isolated releases, production only when approved). `/epic <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/install-hooks.sh` once to block pushes with failing tests.
 
 ## License
 

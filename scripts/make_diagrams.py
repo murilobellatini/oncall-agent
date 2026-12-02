@@ -132,10 +132,29 @@ def trust() -> str:
     return svg(360, b, "Split of trust in the IncidentReport")
 
 
+def latency() -> str:
+    """What p99 means: 99 of 100 payments are faster than the line."""
+    before = [12, 36, 28, 13, 6, 3, 1.2, .4] + [0] * 20
+    after = [4, 12, 16, 14, 11, 9, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2, 1.8, 1.5, 1.2, 1, .8, .6, .5, .4, .3, .2, .2, .2, .2]
+    b = ""
+    for x0, counts, p99, title, c in ((40, before, 480, "Normal: p99 = 480 ms", OK), (660, after, 2400, "03:14: p99 = 2400 ms", BAD)):
+        b += txt(x0, 52, title, 24, "#ffffff", 700, "start") + txt(x0, 80, "each bar = how many payments took that long", 15, "#a9c1e0", 400, "start")
+        for i, n in enumerate(counts):
+            h = n * 4.0
+            b += f'<rect x="{x0 + i * 20 + 1}" y="{250 - h}" width="18" height="{h}" rx="3" fill="{ACC}" fill-opacity=".65"/>'
+        x = x0 + p99 * 0.2
+        b += f'<line x1="{x}" y1="100" x2="{x}" y2="250" stroke="{c}" stroke-width="3" stroke-dasharray="6 4"/>' + txt(x + 8, 112, "p99", 16, c, 700, "start")
+        b += f'<line x1="{x0}" y1="250" x2="{x0 + 560}" y2="250" stroke="{MUTE}"/>'
+        for ms in (0, 1000, 2000):
+            b += txt(x0 + ms * 0.2, 272, f"{ms} ms", 13, MUTE)
+    b += txt(640, 316, "p99: 99 of every 100 payments are faster than the dashed line. The slowest 1% are slower.", 17, "#ffffff")
+    return svg(340, b, "What p99 latency means")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in (("overview", overview), ("layers", layers), ("loop", loop), ("decision", decision),
-                     ("cascade", cascade), ("scenarios", scenarios), ("trust", trust)):
+                     ("cascade", cascade), ("latency", latency), ("scenarios", scenarios), ("trust", trust)):
         (OUT / f"{name}.svg").write_text(fn())
         print("wrote", f"docs/diagrams/{name}.svg")
 
