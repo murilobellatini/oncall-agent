@@ -122,6 +122,11 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: python3 scripts/check_commit_msg.py --text "$TITLE"
+      - name: "4. Check the links in the description work"
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_links.py --text "$BODY"
 
   e2e:
     name: "Browser end-to-end tests (Playwright)"

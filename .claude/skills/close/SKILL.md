@@ -9,7 +9,7 @@ Nothing is left half-open. Write every comment with the skill `write-short`.
 
 ## Steps
 1. **Green first.** Merge only when all checks pass: `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`. Never wait in the main chat: run the watch in the background. Never merge on red.
-2. **Close the issue.** The PR says `Closes #n`, so the merge closes it. If it did not, close it by hand. Add one short comment: what was done, with the PR, PRD, release and docs linked inside the text. Open each link once to check it works.
+2. **Close the issue.** The PR says `Closes #n`, so the merge closes it. If it did not, close it by hand. Add one short comment: what was done, with the PR, PRD, release and docs linked inside the text. Run `scripts/check_links.py` on the comment first.
 3. **Move the card.**
    - Merged and waiting for the owner: **Review**. The owner moves it to Done.
    - Accepted by the owner: **Done**.

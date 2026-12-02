@@ -11,7 +11,7 @@ Short, plain, easy to scan. The reader can always ask for more.
 1. **Lead paragraph.** One to three plain sentences: what and why. No heading above it.
 2. **Bullets only if needed.** Each one a short fact or step, no sub-bullets. Checklists (`- [ ]`) for steps to do.
 3. **Cut.** No filler, no jargon, no repeated context, no history of how you got there.
-4. **Links inside the text.** Issue, PR, PRD, spec, doc, file, run, release: each one a clickable link placed where it is mentioned, not in a separate list. Do this on create, in every comment and in the closing comment. Use full URLs (`https://github.com/murilobellatini/oncall-agent/blob/main/<path>`), and open each new link once to check it works.
+4. **Links inside the text.** Issue, PR, PRD, spec, doc, file, run, release: each one a clickable link placed where it is mentioned, not in a separate list. Do this on create, in every comment and in the closing comment. Use full URLs (`https://github.com/murilobellatini/oncall-agent/blob/main/<path>`), and check every link before posting: `python scripts/check_links.py --text "<text>"`. A file that exists only on a branch is linked as `blob/<branch>/<path>` until merged; `blob/main` works only after the merge. CI runs the same check on every PR description.
 5. **Titles** under 6 words, plain. Commits and PR titles follow `CONSTITUTION.md` (`type(scope): words`, 60 characters).
 6. **Replies to the owner.** Bare minimum first, offer more in one line.
 

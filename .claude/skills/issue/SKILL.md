@@ -17,6 +17,6 @@ Every ask becomes an issue on the board "On-call agent: work board". A card is n
    - `gh issue create --title ... --body ...`
    - `gh project item-add 1 --owner murilobellatini --url <issue url> --format json`
    - `gh project item-edit` for Status, Priority, Package (and Waiting on). Field and option ids: `gh project field-list 1 --owner murilobellatini --format json`.
-7. **Links and PRD.** Links sit inside the body text (PRD, spec, docs, related issues, PR). Every issue names its PRD (`specs/releases/PRD-vX.Y.Z.md`), or says "No PRD: <why>" for tooling. Set the `PRD` field when a PRD exists. Check each link works. Add new links as soon as they exist.
+7. **Links and PRD.** Links sit inside the body text (PRD, spec, docs, related issues, PR). Every issue names its PRD (`specs/releases/PRD-vX.Y.Z.md`), or says "No PRD: <why>" for tooling. Set the `PRD` field when a PRD exists. Check links with `scripts/check_links.py` before creating. Add new links as soon as they exist.
 8. **Close.** Use the skill `close`.
 9. **Check.** Read the card back; Priority, Package and Status are set. Report the link in one line.
