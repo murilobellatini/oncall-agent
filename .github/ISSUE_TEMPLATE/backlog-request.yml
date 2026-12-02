@@ -1,7 +1,6 @@
 name: Backlog request
-description: Ask for something. It starts as proposed; the owner moves it to ready before anything is built.
+description: Ask for something. It lands in Backlog on the board; the owner moves it to Go before anything is built.
 title: "ask: "
-labels: [proposed]
 body:
   - type: textarea
     id: what
