@@ -1,9 +1,19 @@
 """Single agent by decision: the model has exactly nine tools plus submit_report, none spawns agents (EPIC-001 S9)."""
+
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC
 from incident_agent.tools.registry import TOOLS, declarations
 
-NINE = {"get_service_dependencies", "get_recent_deployments", "get_error_logs", "get_metrics_history", "get_runbook",
-        "rollback_deployment", "restart_service", "scale_out", "page_oncall"}
+NINE = {
+    "get_service_dependencies",
+    "get_recent_deployments",
+    "get_error_logs",
+    "get_metrics_history",
+    "get_runbook",
+    "rollback_deployment",
+    "restart_service",
+    "scale_out",
+    "page_oncall",
+}
 
 
 def test_allowlist_is_exactly_the_nine_tools():

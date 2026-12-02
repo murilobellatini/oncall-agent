@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Fast gate on staged python (lint, format) and staged secrets. No tests here.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+files=$(git diff --cached --name-only --diff-filter=ACM -- '*.py')
+if [ -n "$files" ]; then
+  # shellcheck disable=SC2086
+  .venv/bin/ruff check --force-exclude -q $files && .venv/bin/ruff format --force-exclude --check -q $files \
+    || { echo "pre-commit: ruff failed (fix: .venv/bin/ruff check --fix . && .venv/bin/ruff format .)"; exit 1; }
+fi
+gl=$(command -v gitleaks || ls "$HOME/.local/bin/gitleaks" 2>/dev/null)
+if [ -n "$gl" ]; then
+  "$gl" protect --staged --no-banner -l warn || { echo "pre-commit: gitleaks found a secret"; exit 1; }
+else
+  echo "pre-commit: warning, gitleaks not installed, secret scan skipped"
+fi

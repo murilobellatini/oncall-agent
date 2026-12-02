@@ -1,5 +1,6 @@
 ---
 name: decide
+type: Skill
 description: Write a short decision note before the owner chooses (build or not, buy, which option or direction): options, one recommendation with reasons, what we give up. Use whenever the owner faces a choice.
 ---
 # decide: a decision note, then the owner decides

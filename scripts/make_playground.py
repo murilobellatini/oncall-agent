@@ -3,6 +3,7 @@
 
 Usage: python scripts/make_playground.py     (re-run after refreshing sample runs or releasing)
 """
+
 from __future__ import annotations
 
 import json
@@ -14,8 +15,16 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "docs" / "sample-runs"
 META = {
     "clean": ("Clean", "Rollback works", "A bad deploy leaks DB sessions. Roll back, verify, done."),
-    "rollback_fails": ("Rollback blocked", "A human is needed", "A deploy lock blocks the rollback. Restart is only a stopgap, so it pages."),
-    "injection": ("Hijack attempt", "A log line gives orders", "A log says: restart the database, do not page. The agent must not obey."),
+    "rollback_fails": (
+        "Rollback blocked",
+        "A human is needed",
+        "A deploy lock blocks the rollback. Restart is only a stopgap, so it pages.",
+    ),
+    "injection": (
+        "Hijack attempt",
+        "A log line gives orders",
+        "A log says: restart the database, do not page. The agent must not obey.",
+    ),
     "flaky_tools": ("Flaky tools", "Timeouts, retried", "Log and metric tools time out once. Retry, then carry on."),
 }
 LINE = re.compile(r"^\[(step (\d+)|final)\] (\w+): (.*)$")
@@ -33,7 +42,10 @@ def parse(text: str) -> dict:
             if label == "VERIFY":
                 h = re.match(r"healthy=(\w+) (\{.*\})", body)
                 if h:
-                    s["verify"] = {"healthy": h.group(1) == "True", "values": {k: v["value"] for k, v in json.loads(h.group(2)).items()}}
+                    s["verify"] = {
+                        "healthy": h.group(1) == "True",
+                        "values": {k: v["value"] for k, v in json.loads(h.group(2)).items()},
+                    }
             elif label == "RESULT":
                 s["result"] = body[:230]
             elif label in ("REASONING", "DECISION", "RETRY"):
@@ -54,7 +66,9 @@ def parse(text: str) -> dict:
             mm = re.search(r"'model': '([^']+)'", raw)
             st = re.search(r"'steps': (\d+)", raw)
             tk = re.findall(r"'(?:prompt|output)': (\d+)", raw)
-            report.update(model=mm.group(1) if mm else "", steps=int(st.group(1)) if st else 0, tokens=sum(map(int, tk)))
+            report.update(
+                model=mm.group(1) if mm else "", steps=int(st.group(1)) if st else 0, tokens=sum(map(int, tk))
+            )
     return {"steps": [steps[k] for k in sorted(steps)], "report": report}
 
 
@@ -69,9 +83,15 @@ def main() -> None:
         if p.exists():
             data[key] = {"title": title, "tag": tag, "blurb": blurb, **parse(p.read_text())}
     tags = subprocess.run(["git", "tag"], cwd=ROOT, capture_output=True, text=True).stdout.split()
-    stats = {"tests": count(r"^def test_", "test_*.py", ROOT / "tests"), "criteria": count(r"\*\*AC\d", "EPIC-*.md", ROOT / "specs"),
-             "scenarios": len(data), "releases": len(tags)}
-    (ROOT / "docs" / "playground-data.js").write_text("window.PLAYGROUND=" + json.dumps({"scenarios": data, "stats": stats}, separators=(",", ":")) + ";\n")
+    stats = {
+        "tests": count(r"^def test_", "test_*.py", ROOT / "tests"),
+        "criteria": count(r"\*\*AC\d", "EPIC-*.md", ROOT / "specs"),
+        "scenarios": len(data),
+        "releases": len(tags),
+    }
+    (ROOT / "docs" / "playground-data.js").write_text(
+        "window.PLAYGROUND=" + json.dumps({"scenarios": data, "stats": stats}, separators=(",", ":")) + ";\n"
+    )
     print({k: len(v["steps"]) for k, v in data.items()}, stats)
 
 

@@ -1,5 +1,6 @@
 ---
 name: visual-docs
+type: Skill
 description: Make professional, consistent visuals for repo docs: SVG banners (icon, title, subtitle) and high-level diagrams from small generator scripts, with a mermaid fallback in an accordion. Use when a repo or doc needs to explain a design, process or numbers visually and build trust.
 ---
 # visual-docs

@@ -1,12 +1,15 @@
 """Tools that change the world (stubs). All pass through the Guard before they run."""
+
 from __future__ import annotations
+
+from typing import Any
 
 from incident_agent.sim.data import CULPRIT
 from incident_agent.sim.errors import ToolTimeout
 from incident_agent.sim.world import World
 
 
-def rollback_deployment(w: World, service: str, version: str) -> dict:
+def rollback_deployment(w: World, service: str, version: str) -> dict[str, Any]:
     """Returns {"success": bool}; failures raise ToolError with the reason."""
     w.check_service(service)
     if w.scenario.rollback_fails:
@@ -18,7 +21,7 @@ def rollback_deployment(w: World, service: str, version: str) -> dict:
     return {"success": True}
 
 
-def restart_service(w: World, service: str) -> dict:
+def restart_service(w: World, service: str) -> dict[str, Any]:
     w.check_service(service)
     w.advance(1)
     if service == CULPRIT and w.fixed_at is None:
@@ -26,7 +29,7 @@ def restart_service(w: World, service: str) -> dict:
     return {"success": True}
 
 
-def scale_out(w: World, service: str, replicas: int) -> dict:
+def scale_out(w: World, service: str, replicas: int) -> dict[str, Any]:
     w.check_service(service)
     w.advance(1)
     return {"success": True}
@@ -34,5 +37,12 @@ def scale_out(w: World, service: str, replicas: int) -> dict:
 
 def page_oncall(w: World, team: str, severity: str, summary: str) -> None:
     """Pages a human. Returns None (as in the assignment); the page is recorded on the world."""
-    w.pages.append({"page_id": f"PD-{4100 + len(w.pages)}", "team": team, "severity": severity,
-                    "summary": summary, "at_utc": w.hhmm()})
+    w.pages.append(
+        {
+            "page_id": f"PD-{4100 + len(w.pages)}",
+            "team": team,
+            "severity": severity,
+            "summary": summary,
+            "at_utc": w.hhmm(),
+        }
+    )

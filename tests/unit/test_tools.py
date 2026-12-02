@@ -1,4 +1,5 @@
 """Tools fail loudly on bad input."""
+
 import pytest
 
 from incident_agent.sim.errors import ToolError

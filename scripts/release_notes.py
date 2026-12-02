@@ -4,6 +4,7 @@
 Usage: python scripts/release_notes.py vX.Y.Z            print the notes
        python scripts/release_notes.py --publish-all     (re)write notes of every existing release with gh
 """
+
 from __future__ import annotations
 
 import re
@@ -36,22 +37,37 @@ def changelog_body(version: str) -> str:
 def notes(tag: str) -> str:
     body = changelog_body(tag.lstrip("v")) or "See CHANGELOG.md."
     link = lambda label, path: f"- [{label}]({REPO}/blob/{tag}/{path})" if exists(tag, path) else ""  # noqa: E731
-    epics = [p for p in git("ls-tree", "-r", "--name-only", tag, "specs").splitlines() if re.search(r"specs/EPIC-.*\.md$", p)]
-    rows = [link("Product requirements (PRD)", "specs/PRD.md")]
+    epics = [
+        p for p in git("ls-tree", "-r", "--name-only", tag, "specs").splitlines() if re.search(r"specs/EPIC-.*\.md$", p)
+    ]
+    rp = f"specs/releases/PRD-{tag}.md"
+    rows = [
+        link(f"PRD for {tag}", rp) if exists(tag, rp) else f"- [PRD for {tag} (backfilled)]({REPO}/blob/main/{rp})",
+        link("Product requirements (product level)", "specs/PRD.md"),
+    ]
     rows += [link(f"Epic: {Path(p).stem}", p) for p in epics]
     if exists(tag, "specs/mocks"):
         rows.append(f"- [Mocks]({REPO}/tree/{tag}/specs/mocks)")
-    rows += [link("Traceability report (criterion, test, result)", "docs/traceability.md"), link("Constitution", "CONSTITUTION.md")]
+    rows += [
+        link("Traceability report (criterion, test, result)", "docs/traceability.md"),
+        link("Constitution", "CONSTITUTION.md"),
+    ]
     ts = tags()
     i = ts.index(tag)
-    rows.append(f"- [Changes since {ts[i - 1]}]({REPO}/compare/{ts[i - 1]}...{tag})" if i else f"- [Source at {tag}]({REPO}/tree/{tag})")
+    rows.append(
+        f"- [Changes since {ts[i - 1]}]({REPO}/compare/{ts[i - 1]}...{tag})"
+        if i
+        else f"- [Source at {tag}]({REPO}/tree/{tag})"
+    )
     return f"{body}\n\n### Traceability at this release\n\n" + "\n".join(r for r in rows if r) + "\n"
 
 
 def main() -> None:
     if sys.argv[1] == "--publish-all":
         for tag in tags():
-            subprocess.run(["gh", "release", "edit", tag, "--notes", notes(tag)], cwd=ROOT, check=False, capture_output=True)
+            subprocess.run(
+                ["gh", "release", "edit", tag, "--notes", notes(tag)], cwd=ROOT, check=False, capture_output=True
+            )
             print("updated", tag)
     else:
         print(notes(sys.argv[1]))

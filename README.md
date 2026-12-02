@@ -16,7 +16,7 @@ This table is a map: pick the row that matches what you want and open the file.
 
 | I want to... | Open |
 |---|---|
-| Know why it exists (PRD) | [specs/PRD.md](specs/PRD.md) |
+| Know why it exists (PRD) | [specs/PRD.md](specs/PRD.md); one PRD per release in [specs/releases](specs/releases/README.md) |
 | Open source and contributing | [docs/open-source.md](docs/open-source.md), [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Watch it work (playground) | [Open the slides, chapter 6 ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/#play "Opens an external site") |
 | See the pitch as slides | [Open the rendered slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site") · file: [docs/index.html](docs/index.html) |
@@ -28,6 +28,7 @@ This table is a map: pick the row that matches what you want and open the file.
 | Read the loop | [src/incident_agent/core/agent.py](src/incident_agent/core/agent.py) |
 | See the safety rules | [src/incident_agent/safety/guardrails.py](src/incident_agent/safety/guardrails.py) |
 | See the report schema | [src/incident_agent/report/schema.py](src/incident_agent/report/schema.py) |
+| See the quality and security gates | [docs/guardrails-and-security.md](docs/guardrails-and-security.md) |
 | Follow the rules (human or AI) | [CONSTITUTION.md](CONSTITUTION.md), [AGENTS.md](AGENTS.md), [skills](docs/skills.md) |
 | See each criterion pass (traceability) | [docs/traceability.md](docs/traceability.md) |
 | See how I work (spec-driven) | [docs/sdd.md](docs/sdd.md) |

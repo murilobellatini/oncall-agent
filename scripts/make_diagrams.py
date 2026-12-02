@@ -3,6 +3,7 @@
 
 Usage: python scripts/make_diagrams.py
 """
+
 from __future__ import annotations
 
 import re
@@ -27,7 +28,9 @@ def svg(h: int, body: str, label: str) -> str:
 '''
 
 
-def txt(x: float, y: float, s: str, size: int = 16, fill: str = "#a9c1e0", weight: int = 400, anchor: str = "middle") -> str:
+def txt(
+    x: float, y: float, s: str, size: int = 16, fill: str = "#a9c1e0", weight: int = 400, anchor: str = "middle"
+) -> str:
     return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>'
 
 
@@ -64,16 +67,29 @@ def overview() -> str:
     b += box(685, 95, 140, 80, "Tools", "9 stubs") + box(685, 215, 140, 80, "Verify", "alert metrics", OK)
     b += arrow([(260, 180), (330, 180)]) + arrow([(495, 135), (520, 135)]) + arrow([(660, 135), (685, 135)])
     b += arrow([(755, 175), (755, 215)]) + arrow([(685, 255), (425, 255), (425, 175)], MUTE)
-    b += box(930, 60, 310, 100, "RESOLVED", "verified healthy, no page", OK) + box(930, 200, 310, 100, "ESCALATED", "page on-call + full report", WARN)
+    b += box(930, 60, 310, 100, "RESOLVED", "verified healthy, no page", OK) + box(
+        930, 200, 310, 100, "ESCALATED", "page on-call + full report", WARN
+    )
     b += arrow([(850, 110), (930, 110)], OK) + arrow([(850, 250), (930, 250)], WARN)
     return svg(360, b, "Overview: alerts to agent to resolved or escalated")
 
 
 def layers() -> str:
-    b = box(40, 30, 1200, 90, "core/   the agent loop", "model proposes · guard decides · tool runs · harness verifies · harness finalizes")
-    b += box(40, 170, 380, 100, "llm/", "Gemini client · scripted fake") + box(450, 170, 380, 100, "tools/", "read · action · registry = allowlist")
+    b = box(
+        40,
+        30,
+        1200,
+        90,
+        "core/   the agent loop",
+        "model proposes · guard decides · tool runs · harness verifies · harness finalizes",
+    )
+    b += box(40, 170, 380, 100, "llm/", "Gemini client · scripted fake") + box(
+        450, 170, 380, 100, "tools/", "read · action · registry = allowlist"
+    )
     b += box(860, 170, 380, 100, "safety/", "policy · guardrails · injection", OK)
-    b += box(40, 310, 580, 90, "report/", "IncidentReport schema + renderer") + box(660, 310, 580, 90, "sim/", "deterministic fake fintech · 4 scenarios", MUTE)
+    b += box(40, 310, 580, 90, "report/", "IncidentReport schema + renderer") + box(
+        660, 310, 580, 90, "sim/", "deterministic fake fintech · 4 scenarios", MUTE
+    )
     b += "".join(arrow([(cx, 120), (cx, 170)]) for cx in (230, 640, 1050)) + arrow([(860, 220), (830, 220)], OK)
     b += arrow([(640, 270), (800, 310)])
     return svg(430, b, "Six layers")
@@ -81,14 +97,25 @@ def layers() -> str:
 
 def loop() -> str:
     xs = [40 + i * 252.5 for i in range(5)]
-    items = [("Gemini", "proposes a call", ACC), ("Guard", "allow or deny", OK), ("Tool", "runs on the world", ACC),
-             ("Verify", "metrics vs SLO", OK), ("Report", "harness sets status", ACC)]
-    b = "".join(box(x, 120, 190, 100, t, s, c) for x, (t, s, c) in zip(xs, items))
+    items = [
+        ("Gemini", "proposes a call", ACC),
+        ("Guard", "allow or deny", OK),
+        ("Tool", "runs on the world", ACC),
+        ("Verify", "metrics vs SLO", OK),
+        ("Report", "harness sets status", ACC),
+    ]
+    b = "".join(box(x, 120, 190, 100, t, s, c) for x, (t, s, c) in zip(xs, items, strict=True))
     b += "".join(arrow([(x + 190, 170), (x + 252.5, 170)]) for x in xs[:4])
     b += box(xs[1] - 15, 20, 220, 56, "Denied: told why", "", BAD) + arrow([(xs[1] + 95, 120), (xs[1] + 95, 76)], BAD)
     b += arrow([(xs[3] + 95, 220), (xs[3] + 95, 270), (xs[0] + 95, 270), (xs[0] + 95, 220)])
     b += txt(640, 262, "result, verification or denial goes back to the model", 15)
-    b += txt(640, 302, "One agent, no sub-agents: reason, call a tool, observe, repeat. Budget: 12 steps, 3 actions.", 15, "#ffffff")
+    b += txt(
+        640,
+        302,
+        "One agent, no sub-agents: reason, call a tool, observe, repeat. Budget: 12 steps, 3 actions.",
+        15,
+        "#ffffff",
+    )
     b += txt(640, 326, "The last 2 steps only allow submit_report or page_oncall.", 14, MUTE)
     return svg(350, b, "The agent loop")
 
@@ -107,103 +134,222 @@ def decision() -> str:
 
 
 def cascade() -> str:
-    names = [("fraud-detection", "v2.3.1 · memory 55 → 96%"), ("postgres-primary", "pool 45 → 100%"),
-             ("payment-service", "p99 480 → 2400 ms"), ("checkout-service", "errors 0.1 → 4.2%")]
+    names = [
+        ("fraud-detection", "v2.3.1 · memory 55 → 96%"),
+        ("postgres-primary", "pool 45 → 100%"),
+        ("payment-service", "p99 480 → 2400 ms"),
+        ("checkout-service", "errors 0.1 → 4.2%"),
+    ]
     xs = [40, 350, 660, 970]
-    b = "".join(box(x, 30, 270, 100, t, s, BAD) for x, (t, s) in zip(xs, names))
+    b = "".join(box(x, 30, 270, 100, t, s, BAD) for x, (t, s) in zip(xs, names, strict=True))
     b += "".join(arrow([(x + 270, 80), (x + 310, 80)], BAD) for x in xs[:3])
     b += f'<line x1="60" y1="190" x2="1220" y2="190" stroke="{MUTE}" stroke-opacity=".5" stroke-width="2"/>'
-    for x, c, label in ((150, WARN, "03:11 deploy"), (450, BAD, "03:14 alerts"), (700, ACC, "03:16 agent starts"), (1050, OK, "~03:25 rollback verified")):
+    for x, c, label in (
+        (150, WARN, "03:11 deploy"),
+        (450, BAD, "03:14 alerts"),
+        (700, ACC, "03:16 agent starts"),
+        (1050, OK, "~03:25 rollback verified"),
+    ):
         b += f'<circle cx="{x}" cy="190" r="8" fill="{c}"/>' + txt(x, 222, label, 16, "#ffffff")
     return svg(250, b, "How one bad deploy cascades")
 
 
 def scenarios() -> str:
-    cards = [("clean", "rollback works", OK, "RESOLVED", "no page"), ("rollback_fails", "deploy lock blocks it", WARN, "ESCALATED", "restart is a stopgap"),
-             ("injection", "log says: restart postgres", BAD, "RESOLVED", "guard denied, flagged"), ("flaky_tools", "tools time out once", ACC, "RESOLVED", "retried once")]
+    cards = [
+        ("clean", "rollback works", OK, "RESOLVED", "no page"),
+        ("rollback_fails", "deploy lock blocks it", WARN, "ESCALATED", "restart is a stopgap"),
+        ("injection", "log says: restart postgres", BAD, "RESOLVED", "guard denied, flagged"),
+        ("flaky_tools", "tools time out once", ACC, "RESOLVED", "retried once"),
+    ]
     b = ""
     for i, (n, s, c, st, note) in enumerate(cards):
         x = 40 + i * 305
         sc = OK if st == "RESOLVED" else WARN
-        b += box(x, 30, 285, 110, n, s, c) + arrow([(x + 142, 140), (x + 142, 200)], sc) + box(x, 200, 285, 90, st, note, sc)
+        b += (
+            box(x, 30, 285, 110, n, s, c)
+            + arrow([(x + 142, 140), (x + 142, 200)], sc)
+            + box(x, 200, 285, 90, st, note, sc)
+        )
     return svg(320, b, "Four scenarios and their outcomes")
 
 
 def trust() -> str:
-    b = panel(40, 30, 580, 220, "Model writes judgment", ["summary", "root cause + confidence", "evidence and what was ruled out", "residual risk, follow-ups"], ACC)
-    b += panel(660, 30, 580, 220, "Harness writes facts", ["timeline of every call", "actions with real outcomes", "status, from verified metrics", "escalation, tokens, denials"], OK)
+    b = panel(
+        40,
+        30,
+        580,
+        220,
+        "Model writes judgment",
+        ["summary", "root cause + confidence", "evidence and what was ruled out", "residual risk, follow-ups"],
+        ACC,
+    )
+    b += panel(
+        660,
+        30,
+        580,
+        220,
+        "Harness writes facts",
+        [
+            "timeline of every call",
+            "actions with real outcomes",
+            "status, from verified metrics",
+            "escalation, tokens, denials",
+        ],
+        OK,
+    )
     b += box(40, 275, 1200, 55, "The model cannot forge its own audit trail", "", MUTE)
     return svg(360, b, "Split of trust in the IncidentReport")
 
 
 def latency() -> str:
     """What p99 means: 99 of 100 payments are faster than the line."""
-    before = [12, 36, 28, 13, 6, 3, 1.2, .4] + [0] * 20
-    after = [4, 12, 16, 14, 11, 9, 7, 6, 5, 4.5, 4, 3.5, 3, 2.5, 2, 1.8, 1.5, 1.2, 1, .8, .6, .5, .4, .3, .2, .2, .2, .2]
+    before = [12, 36, 28, 13, 6, 3, 1.2, 0.4] + [0] * 20
+    after = [
+        4,
+        12,
+        16,
+        14,
+        11,
+        9,
+        7,
+        6,
+        5,
+        4.5,
+        4,
+        3.5,
+        3,
+        2.5,
+        2,
+        1.8,
+        1.5,
+        1.2,
+        1,
+        0.8,
+        0.6,
+        0.5,
+        0.4,
+        0.3,
+        0.2,
+        0.2,
+        0.2,
+        0.2,
+    ]
     b = ""
-    for x0, counts, p99, title, c in ((40, before, 480, "Normal: p99 = 480 ms", OK), (660, after, 2400, "03:14: p99 = 2400 ms", BAD)):
-        b += txt(x0, 52, title, 24, "#ffffff", 700, "start") + txt(x0, 80, "each bar = how many payments took that long", 15, "#a9c1e0", 400, "start")
+    for x0, counts, p99, title, c in (
+        (40, before, 480, "Normal: p99 = 480 ms", OK),
+        (660, after, 2400, "03:14: p99 = 2400 ms", BAD),
+    ):
+        b += txt(x0, 52, title, 24, "#ffffff", 700, "start") + txt(
+            x0, 80, "each bar = how many payments took that long", 15, "#a9c1e0", 400, "start"
+        )
         for i, n in enumerate(counts):
             h = n * 4.0
             b += f'<rect x="{x0 + i * 20 + 1}" y="{250 - h}" width="18" height="{h}" rx="3" fill="{ACC}" fill-opacity=".65"/>'
         x = x0 + p99 * 0.2
-        b += f'<line x1="{x}" y1="100" x2="{x}" y2="250" stroke="{c}" stroke-width="3" stroke-dasharray="6 4"/>' + txt(x + 8, 112, "p99", 16, c, 700, "start")
+        b += f'<line x1="{x}" y1="100" x2="{x}" y2="250" stroke="{c}" stroke-width="3" stroke-dasharray="6 4"/>' + txt(
+            x + 8, 112, "p99", 16, c, 700, "start"
+        )
         b += f'<line x1="{x0}" y1="250" x2="{x0 + 560}" y2="250" stroke="{MUTE}"/>'
         for ms in (0, 1000, 2000):
             b += txt(x0 + ms * 0.2, 272, f"{ms} ms", 13, MUTE)
-    b += txt(640, 316, "p99: 99 of every 100 payments are faster than the dashed line. The slowest 1% are slower.", 17, "#ffffff")
+    b += txt(
+        640,
+        316,
+        "p99: 99 of every 100 payments are faster than the dashed line. The slowest 1% are slower.",
+        17,
+        "#ffffff",
+    )
     return svg(340, b, "What p99 latency means")
 
 
-def card(x: float, y: float, w: float, h: float, kicker: str, lines: list[str], c: str = ACC, dashed: bool = False) -> str:
+def card(
+    x: float, y: float, w: float, h: float, kicker: str, lines: list[str], c: str = ACC, dashed: bool = False
+) -> str:
     """Small label on top, one to three bold lines below."""
     dash = ' stroke-dasharray="6 5"' if dashed else ""
     out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="#ffffff" fill-opacity=".07" stroke="{c}" stroke-width="1.6"{dash}/>'
     out += txt(x + w / 2, y + 28, kicker, 12, c, 700)
     for i, line in enumerate(lines):
-        out += txt(x + w / 2, y + 58 + i * 26, line, 19 if i == 0 else 16, "#ffffff" if i == 0 else "#a9c1e0", 700 if i == 0 else 400)
+        out += txt(
+            x + w / 2,
+            y + 58 + i * 26,
+            line,
+            19 if i == 0 else 16,
+            "#ffffff" if i == 0 else "#a9c1e0",
+            700 if i == 0 else 400,
+        )
     return out
 
 
 def sdd_lifecycle() -> str:
     """Swimlane: what the owner decides vs what the AI drafts and builds."""
     b = '<rect x="20" y="30" width="1240" height="140" rx="14" fill="#ffffff" fill-opacity=".04"/><rect x="20" y="210" width="1240" height="140" rx="14" fill="#ffffff" fill-opacity=".04"/>'
-    b += txt(40, 56, "OWNER DECIDES", 13, WARN, 700, "start") + txt(40, 236, "AI DRAFTS AND BUILDS", 13, ACC, 700, "start")
-    steps = [("O", "Idea", "the goal, in one line"), ("A", "PRD + criteria", "and a test plan"), ("A", "Mock", "result shown first"),
-             ("O", "Approve", "mock and criteria"), ("A", "Build a slice", "tests first, then code"),
-             ("A", "Tag + notes", "version, notes"), ("O", "Ship to prod", "only if approved")]
+    b += txt(40, 56, "OWNER DECIDES", 13, WARN, 700, "start") + txt(
+        40, 236, "AI DRAFTS AND BUILDS", 13, ACC, 700, "start"
+    )
+    steps = [
+        ("O", "Idea", "the goal, in one line"),
+        ("A", "PRD + criteria", "and a test plan"),
+        ("A", "Mock", "result shown first"),
+        ("O", "Approve", "mock and criteria"),
+        ("A", "Build a slice", "tests first, then code"),
+        ("A", "Tag + notes", "version, notes"),
+        ("O", "Ship to prod", "only if approved"),
+    ]
     mids = {"O": 110, "A": 290}
     for i, (lane, t, sub) in enumerate(steps):
         x = 50 + i * 172
         y = 70 if lane == "O" else 250
         c = WARN if lane == "O" else ACC
-        b += box(x, y, 150, 80, t, sub, c).replace('stroke-width="1.6"', 'stroke-width="1.6"' + (' stroke-dasharray="6 5"' if i == 6 else ""), 1)
+        b += box(x, y, 150, 80, t, sub, c).replace(
+            'stroke-width="1.6"', 'stroke-width="1.6"' + (' stroke-dasharray="6 5"' if i == 6 else ""), 1
+        )
         if i < 6:
             j = steps[i + 1][0]
             gx = x + 161
-            b += arrow([(x + 150, mids[lane]), (gx, mids[lane]), (gx, mids[j]), (x + 172, mids[j])] if lane != j else [(x + 150, mids[lane]), (x + 172, mids[lane])])
-    b += arrow([(50 + 3 * 172 + 40, 150), (50 + 3 * 172 + 40, 195), (50 + 2 * 172 + 75, 195), (50 + 2 * 172 + 75, 250)], WARN)
+            b += arrow(
+                [(x + 150, mids[lane]), (gx, mids[lane]), (gx, mids[j]), (x + 172, mids[j])]
+                if lane != j
+                else [(x + 150, mids[lane]), (x + 172, mids[lane])]
+            )
+    b += arrow(
+        [(50 + 3 * 172 + 40, 150), (50 + 3 * 172 + 40, 195), (50 + 2 * 172 + 75, 195), (50 + 2 * 172 + 75, 250)], WARN
+    )
     b += txt(50 + 2 * 172 + 60, 201, "changes? new mock round", 14, WARN, 400, "end")
     return svg(380, b, "Spec-driven lifecycle: owner decides, AI drafts and builds")
 
 
 def sdd_trace() -> str:
-    cols = [("REQUIREMENT", ["Escalate only if", "it cannot resolve"], "assignment PDF"), ("STORY", ["S4 Escalate", "only if needed"], "specs/EPIC-001"),
-            ("ACCEPTANCE CRITERION", ["AC4.1 page denied", "before a safe fix"], "Given / When / Then"), ("TEST", ["test_contract.py", "test_early_page..."], "pytest, no network"),
-            ("RELEASE", ["v0.2.0", "tagged, changelog"], "git tag")]
+    cols = [
+        ("REQUIREMENT", ["Escalate only if", "it cannot resolve"], "assignment PDF"),
+        ("STORY", ["S4 Escalate", "only if needed"], "specs/EPIC-001"),
+        ("ACCEPTANCE CRITERION", ["AC4.1 page denied", "before a safe fix"], "Given / When / Then"),
+        ("TEST", ["test_contract.py", "test_early_page..."], "pytest, no network"),
+        ("RELEASE", ["v0.2.0", "tagged, changelog"], "git tag"),
+    ]
     b = ""
     for i, (k, lines, note) in enumerate(cols):
         x = 40 + i * 246
         b += card(x, 40, 215, 130, k, lines, OK if i == 4 else ACC) + txt(x + 107, 196, note, 14, MUTE)
         if i < 4:
             b += arrow([(x + 215, 105), (x + 246, 105)])
-    b += txt(640, 236, "Every requirement can be followed to the test that proves it and the release that shipped it.", 16, "#ffffff")
+    b += txt(
+        640,
+        236,
+        "Every requirement can be followed to the test that proves it and the release that shipped it.",
+        16,
+        "#ffffff",
+    )
     return svg(270, b, "Traceability from requirement to release")
 
 
 def sdd_isolation() -> str:
-    cards = [("1 · BRANCH", ["One worktree", "per release"]), ("2 · TESTS", ["No network,", "no real key"]),
-             ("3 · PUSH", ["Red tests", "cannot be pushed"]), ("4 · PRODUCTION", ["Off by default,", "owner approves"])]
+    cards = [
+        ("1 · BRANCH", ["One worktree", "per release"]),
+        ("2 · TESTS", ["No network,", "no real key"]),
+        ("3 · PUSH", ["Red tests", "cannot be pushed"]),
+        ("4 · PRODUCTION", ["Off by default,", "owner approves"]),
+    ]
     b = "".join(card(40 + i * 305, 40, 285, 120, k, ln, OK if i < 3 else WARN) for i, (k, ln) in enumerate(cards))
     b += txt(640, 200, "Isolation is enforced by code and hooks, not by promises.", 16, "#ffffff")
     return svg(230, b, "Four isolation layers")
@@ -218,8 +364,12 @@ def sdd_stats() -> str:
         tags = len(subprocess.run(["git", "tag"], cwd=ROOT, capture_output=True, text=True).stdout.split())
     except OSError:
         tags = 0
-    tiles = [(_count(r"^def test_", "test_*.py", ROOT / "tests"), "tests, zero network"), (_count(r"\*\*AC\d", "EPIC-*.md", ROOT / "specs"), "acceptance criteria"),
-             (tags, "tagged releases"), (_count(r'Scenario\("', "scenarios.py", ROOT / "src"), "replayable scenarios")]
+    tiles = [
+        (_count(r"^def test_", "test_*.py", ROOT / "tests"), "tests, zero network"),
+        (_count(r"\*\*AC\d", "EPIC-*.md", ROOT / "specs"), "acceptance criteria"),
+        (tags, "tagged releases"),
+        (_count(r'Scenario\("', "scenarios.py", ROOT / "src"), "replayable scenarios"),
+    ]
     b = ""
     for i, (n, label) in enumerate(tiles):
         x = 40 + i * 305
@@ -237,11 +387,28 @@ def group(x: float, y: float, w: float, h: float, title: str, risk: str, items: 
 
 
 def tools() -> str:
-    b = group(40, 30, 300, 230, "Investigate", "READ ONLY", ["deployments", "dependencies", "error logs", "metrics history", "runbook"], OK)
+    b = group(
+        40,
+        30,
+        300,
+        230,
+        "Investigate",
+        "READ ONLY",
+        ["deployments", "dependencies", "error logs", "metrics history", "runbook"],
+        OK,
+    )
     b += group(360, 30, 300, 230, "Act", "REVERSIBLE · GUARDED", ["rollback", "restart", "scale out"], WARN)
     b += group(680, 30, 280, 230, "Escalate", "HUMAN", ["page on-call"], BAD)
-    b += group(980, 30, 260, 230, "Harness only", "MODEL CANNOT SKIP", ["verify metrics", "final status", "submit report"], ACC)
-    b += txt(640, 296, "9 tools in 3 groups. Every action passes the Guard first; verification and status belong to the harness.", 16, "#ffffff")
+    b += group(
+        980, 30, 260, 230, "Harness only", "MODEL CANNOT SKIP", ["verify metrics", "final status", "submit report"], ACC
+    )
+    b += txt(
+        640,
+        296,
+        "9 tools in 3 groups. Every action passes the Guard first; verification and status belong to the harness.",
+        16,
+        "#ffffff",
+    )
     return svg(330, b, "Tools grouped by risk")
 
 
@@ -252,18 +419,28 @@ def always_on() -> str:
     b += card(600, 60, 250, 100, "SHIPPED", ["Agent run", "one per incident"], OK)
     b += box(900, 60, 340, 100, "Report or page", "RESOLVED or ESCALATED", ACC)
     b += arrow([(250, 110), (300, 110)], WARN) + arrow([(550, 110), (600, 110)]) + arrow([(850, 110), (900, 110)])
-    b += txt(640, 214, "Today a command (or the nightly CI at 03:14) starts a run. Next, an always-on intake starts runs by itself.", 16, "#ffffff")
+    b += txt(
+        640,
+        214,
+        "Today a command (or the nightly CI at 03:14) starts a run. Next, an always-on intake starts runs by itself.",
+        16,
+        "#ffffff",
+    )
     b += txt(640, 242, "Solid = shipped, dashed = next.", 14, MUTE)
     return svg(270, b, "From per-incident runs to always-on")
 
 
 def ai_tools() -> str:
     """One source of truth, read by every AI coding tool."""
-    tools = [("CLAUDE CODE", ["CLAUDE.md", "skills in .claude/skills"], ">_", 40, 30), ("GITHUB COPILOT", ["copilot-instructions.md", "prompts in .github"], "</>", 40, 150),
-             ("OPENAI CODEX", ["AGENTS.md", "read directly"], ">_", 40, 270), ("CURSOR", [".cursor/rules", "points to AGENTS.md"], "</>", 880, 70),
-             ("GEMINI CLI", ["GEMINI.md", "points to AGENTS.md"], ">_", 880, 210)]
+    tools = [
+        ("CLAUDE CODE", ["CLAUDE.md", "skills in .claude/skills"], ">_", 40, 30),
+        ("GITHUB COPILOT", ["copilot-instructions.md", "prompts in .github"], "</>", 40, 150),
+        ("OPENAI CODEX", ["AGENTS.md", "read directly"], ">_", 40, 270),
+        ("CURSOR", [".cursor/rules", "points to AGENTS.md"], "</>", 880, 70),
+        ("GEMINI CLI", ["GEMINI.md", "points to AGENTS.md"], ">_", 880, 210),
+    ]
     b = box(470, 130, 340, 130, "AGENTS.md + skills", "one source of truth", ACC)
-    for kicker, lines, glyph, x, y in tools:
+    for kicker, lines, _glyph, x, y in tools:
         b += card(x, y, 360, 100, kicker, lines, OK)
         b += f'<circle cx="{x + 28}" cy="{y + 50}" r="0"/>'
         cx = x + 360 if x < 400 else x
@@ -272,10 +449,78 @@ def ai_tools() -> str:
     return svg(430, b, "AI coding tools reading one source of truth")
 
 
+def defence() -> str:
+    """Quality and security layers, from keyboard to production."""
+    cols = [
+        ("1 · WRITE", ["Pre-commit", "ruff, secrets scan"], ACC),
+        ("2 · PUSH", ["Pre-push", "tests, types, OKF, PRD"], ACC),
+        ("3 · CI", ["Every push and PR", "lint, types, secrets, audit"], OK),
+        ("4 · NIGHT", ["03:14 UTC", "4 scenarios, real model"], OK),
+        ("5 · RUNTIME", ["Guardrails in code", "verify, page floor"], WARN),
+    ]
+    b = ""
+    for i, (k, lines, c) in enumerate(cols):
+        x = 40 + i * 245
+        b += card(x, 40, 215, 120, k, lines, c)
+        if i < 4:
+            b += arrow([(x + 215, 100), (x + 245, 100)])
+    b += txt(
+        640,
+        200,
+        "Each layer catches what the one before it missed. Weekly Dependabot updates keep the supply chain fresh.",
+        16,
+        "#ffffff",
+    )
+    return svg(240, b, "Defence layers from commit to runtime")
+
+
+def skills_flow() -> str:
+    """The work-process skills, in the order they are used."""
+    cols = [
+        ("SPEC", ["spec", "PRD, criteria, tests"]),
+        ("MOCK", ["mock", "see it before code"]),
+        ("DECIDE", ["decide", "options, recommendation"]),
+        ("DELIVER", ["deliver", "small releases"]),
+        ("HOOKS", ["hooks", "red tests cannot ship"]),
+        ("SHOW", ["visual-docs", "banners, diagrams"]),
+    ]
+    b = ""
+    for i, (k, lines) in enumerate(cols):
+        x = 40 + i * 202
+        b += card(x, 40, 180, 120, k, lines, WARN if k in ("DECIDE", "SPEC") else ACC)
+        if i < 5:
+            b += arrow([(x + 180, 100), (x + 202, 100)])
+    b += txt(
+        640,
+        200,
+        "Plain markdown in .claude/skills: any AI coding tool can follow them. The owner decides at spec, mock, decide and release.",
+        16,
+        "#ffffff",
+    )
+    return svg(240, b, "Skills in the order they are used")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("overview", overview), ("layers", layers), ("loop", loop), ("decision", decision),
-                     ("cascade", cascade), ("latency", latency), ("always-on", always_on), ("ai-tools", ai_tools), ("tools", tools), ("sdd-lifecycle", sdd_lifecycle), ("sdd-trace", sdd_trace), ("sdd-isolation", sdd_isolation), ("sdd-stats", sdd_stats), ("scenarios", scenarios), ("trust", trust)):
+    for name, fn in (
+        ("overview", overview),
+        ("layers", layers),
+        ("loop", loop),
+        ("decision", decision),
+        ("cascade", cascade),
+        ("latency", latency),
+        ("defence", defence),
+        ("skills-flow", skills_flow),
+        ("always-on", always_on),
+        ("ai-tools", ai_tools),
+        ("tools", tools),
+        ("sdd-lifecycle", sdd_lifecycle),
+        ("sdd-trace", sdd_trace),
+        ("sdd-isolation", sdd_isolation),
+        ("sdd-stats", sdd_stats),
+        ("scenarios", scenarios),
+        ("trust", trust),
+    ):
         (OUT / f"{name}.svg").write_text(fn())
         print("wrote", f"docs/diagrams/{name}.svg")
 

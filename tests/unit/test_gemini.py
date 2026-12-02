@@ -1,4 +1,5 @@
 """Gemini client: retries, then falls back to the next model (HTTP mocked)."""
+
 from incident_agent.llm import gemini
 
 
@@ -16,7 +17,9 @@ def test_fallback_after_503(monkeypatch):
     def fake_post(url, **kw):
         calls.append(url)
         ok = "gemini-3.5-flash" in url
-        return Resp(200, {"candidates": [{"content": {"role": "model", "parts": [{"text": "hi"}]}}]}) if ok else Resp(503)
+        return (
+            Resp(200, {"candidates": [{"content": {"role": "model", "parts": [{"text": "hi"}]}}]}) if ok else Resp(503)
+        )
 
     monkeypatch.setattr(gemini.requests, "post", fake_post)
     monkeypatch.setattr(gemini.time, "sleep", lambda s: None)

@@ -3,6 +3,7 @@
 
 Usage: python scripts/check_run.py <scenario>   Writes a summary row to $GITHUB_STEP_SUMMARY when set.
 """
+
 from __future__ import annotations
 
 import json
@@ -23,8 +24,10 @@ def main(scenario: str) -> int:
         r = json.loads(runs[-1].read_text())
         meta, got = r["meta"], r["status"]
         ok = got == EXPECTED[scenario]
-        line = (f"| {scenario} | {got} (expected {EXPECTED[scenario]}) | {meta.get('steps')} steps | "
-                f"{sum(meta.get('tokens', {}).values())} tokens | {meta.get('model')} | {'✅' if ok else '❌'} |")
+        line = (
+            f"| {scenario} | {got} (expected {EXPECTED[scenario]}) | {meta.get('steps')} steps | "
+            f"{sum(meta.get('tokens', {}).values())} tokens | {meta.get('model')} | {'✅' if ok else '❌'} |"
+        )
     head = "| Scenario | Status | Steps | Tokens | Model | OK |\n|---|---|---|---|---|---|\n"
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     text = f"{head}{line}\n"

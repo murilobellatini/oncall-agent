@@ -1,0 +1,18 @@
+line-length = 120
+target-version = "py312"
+
+# Owned by the spec process, kept byte-identical.
+extend-exclude = ["tests/unit/test_repo_hygiene.py"]
+
+[lint]
+select = ["E", "F", "I", "B", "S", "UP", "SIM", "C4"]
+
+[lint.per-file-ignores]
+# Long literal lines: the LLM prompt (wrapping would change its text) and doc/SVG generators (inline data tables).
+"src/incident_agent/core/prompts.py" = ["E501"]
+"scripts/make_*.py" = ["E501"]
+"scripts/trace_report.py" = ["E501"]
+"scripts/release_notes.py" = ["E501"]
+# Dev tooling and tests run git/gh/pytest with fixed argument lists, no user input.
+"scripts/**" = ["S603", "S607"]
+"tests/**" = ["S101", "S603", "S607"]

@@ -1,0 +1,14 @@
+---
+type: Template
+title: Pull request template
+description: Checklist every pull request completes before review.
+---
+
+## Checklist
+
+- [ ] Epic and AC ids named
+- [ ] Test names listed for each AC
+- [ ] PRD for this release exists
+- [ ] Traceability report refreshed
+- [ ] Changelog and version bumped
+- [ ] No secrets in the diff

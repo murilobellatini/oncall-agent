@@ -1,10 +1,12 @@
 """Gemini REST client with function calling and a model fallback chain.
 Raw HTTP on purpose: no SDK, nothing hidden."""
+
 from __future__ import annotations
 
 import os
 import time
 from dataclasses import dataclass, field
+from typing import Any
 
 import requests
 
@@ -19,15 +21,16 @@ class LLMError(Exception):
 
 @dataclass
 class LLMResponse:
-    content: dict  # {"role": "model", "parts": [...]}, appended to history verbatim
-    usage: dict = field(default_factory=dict)
+    content: dict[str, Any]  # {"role": "model", "parts": [...]}, appended to history verbatim
+    usage: dict[str, Any] = field(default_factory=dict)
 
 
 class GeminiClient:
     """`model` is the model that answered last (or the first choice before any call)."""
 
-    def __init__(self, model: str | None = None, api_key: str | None = None, timeout: int = 90,
-                 retries: int = 3) -> None:
+    def __init__(
+        self, model: str | None = None, api_key: str | None = None, timeout: int = 90, retries: int = 3
+    ) -> None:
         first = model or os.environ.get("GEMINI_MODEL", "")
         self.chain = list(dict.fromkeys([m for m in (first, *FALLBACK_MODELS) if m]))
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
@@ -36,20 +39,27 @@ class GeminiClient:
         self.timeout, self.retries = timeout, retries
         self.model = self.chain[0]
 
-    def generate(self, system: str, history: list[dict], decls: list[dict],
-                 only: list[str] | None = None) -> LLMResponse:
+    def generate(
+        self, system: str, history: list[dict[str, Any]], decls: list[dict[str, Any]], only: list[str] | None = None
+    ) -> LLMResponse:
         """One model turn. `only` forces a call to one of the named functions (used at the step budget)."""
         mode = {"mode": "ANY", "allowedFunctionNames": only} if only else {"mode": "AUTO"}
-        body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": history,
-                "tools": [{"functionDeclarations": decls}], "toolConfig": {"functionCallingConfig": mode},
-                "generationConfig": {"temperature": 0.2}}
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": history,
+            "tools": [{"functionDeclarations": decls}],
+            "toolConfig": {"functionCallingConfig": mode},
+            "generationConfig": {"temperature": 0.2},
+        }
         data = self._post_with_fallback(body)
         cand = (data.get("candidates") or [{}])[0]
         usage = data.get("usageMetadata", {})
-        return LLMResponse(cand.get("content") or {"role": "model", "parts": []},
-                           {"prompt": usage.get("promptTokenCount", 0), "output": usage.get("candidatesTokenCount", 0)})
+        return LLMResponse(
+            cand.get("content") or {"role": "model", "parts": []},
+            {"prompt": usage.get("promptTokenCount", 0), "output": usage.get("candidatesTokenCount", 0)},
+        )
 
-    def _post_with_fallback(self, body: dict) -> dict:
+    def _post_with_fallback(self, body: dict[str, Any]) -> dict[str, Any]:
         """Try the last good model first, then the rest of the chain."""
         order = [self.model] + [m for m in self.chain if m != self.model]
         errors = []
@@ -63,20 +73,22 @@ class GeminiClient:
             return data
         raise LLMError("all models failed: " + " | ".join(errors))
 
-    def _post(self, model: str, body: dict) -> dict:
+    def _post(self, model: str, body: dict[str, Any]) -> dict[str, Any]:
         last = ""
         for attempt in range(self.retries):
             try:
-                r = requests.post(URL.format(model=model), json=body, timeout=self.timeout,
-                                  headers={"x-goog-api-key": self.api_key})
+                r = requests.post(
+                    URL.format(model=model), json=body, timeout=self.timeout, headers={"x-goog-api-key": self.api_key}
+                )
             except requests.RequestException as e:
                 last = type(e).__name__
             else:
                 if r.status_code == 200:
-                    return r.json()
+                    data: dict[str, Any] = r.json()
+                    return data
                 last = f"HTTP {r.status_code}: {r.text[:160]}"
                 if r.status_code not in RETRY_STATUS:
                     break
             if attempt < self.retries - 1:
-                time.sleep(2 ** attempt)
+                time.sleep(2**attempt)
         raise LLMError(last)

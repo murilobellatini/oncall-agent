@@ -3,6 +3,7 @@
 
 Usage: python scripts/make_banners.py        (re-run after editing banners.json or VERSION)
 """
+
 from __future__ import annotations
 
 import json
@@ -24,8 +25,12 @@ ICONS: dict[str, list[str]] = {
     "bell": ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10 21a2 2 0 0 0 4 0"],
     "search": ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "M16 16l5 5"],
     "wrench": ["M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"],
-    "clipboard": ["M9 4h6v3H9z", "M7 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1",
-                  "M8 12h8", "M8 16h5"],
+    "clipboard": [
+        "M9 4h6v3H9z",
+        "M7 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1",
+        "M8 12h8",
+        "M8 16h5",
+    ],
 }
 
 
@@ -36,8 +41,14 @@ def banner_svg(b: dict, version: str) -> str:
     icon = "".join(f'<path d="{d}"/>' for d in ICONS[b["icon"]])
     isz = 120 if large else 78
     grid = "".join(f'<path d="M{x} 0V{h}" />' for x in range(640, w, 64))
-    tag = (f'<text x="{w - 48}" y="{h - 30}" text-anchor="end" font-size="16" fill="#7f9bbf" letter-spacing="2">'
-           f'AI-NATIVE · SPEC-DRIVEN · v{escape(version)}</text>') if large else ""
+    tag = (
+        (
+            f'<text x="{w - 48}" y="{h - 30}" text-anchor="end" font-size="16" fill="#7f9bbf" letter-spacing="2">'
+            f"AI-NATIVE · SPEC-DRIVEN · v{escape(version)}</text>"
+        )
+        if large
+        else ""
+    )
     tsz, ssz = (54, 24) if large else (38, 20)
     ty = h / 2 - (6 if large else 2)
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(b["title"])}">

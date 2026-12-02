@@ -1,14 +1,16 @@
 """IncidentReport schema. Split of trust: the model writes the judgment fields,
 the harness writes the facts (timeline, actions, status, escalation, meta)."""
+
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+from typing import Any
 
 CATEGORIES = ("bad_deploy", "resource_exhaustion", "dependency_failure", "capacity", "config_change", "unknown")
 _S, _N, _A, _O = "STRING", "NUMBER", "ARRAY", "OBJECT"
 
 
-def _obj(**props: dict) -> dict:
+def _obj(**props: dict[str, Any]) -> dict[str, Any]:
     return {"type": _O, "properties": props, "required": list(props)}
 
 
@@ -18,14 +20,19 @@ SUBMIT_REPORT_SPEC = {
     "parameters": _obj(
         summary={"type": _S},
         agent_believes_resolved={"type": "BOOLEAN"},
-        root_cause=_obj(description={"type": _S}, culprit_service={"type": _S},
-                        category={"type": _S, "description": "one of " + ", ".join(CATEGORIES)},
-                        confidence={"type": _N, "description": "0.0 to 1.0, calibrated"}),
+        root_cause=_obj(
+            description={"type": _S},
+            culprit_service={"type": _S},
+            category={"type": _S, "description": "one of " + ", ".join(CATEGORIES)},
+            confidence={"type": _N, "description": "0.0 to 1.0, calibrated"},
+        ),
         evidence={"type": _A, "items": _obj(source={"type": _S}, finding={"type": _S})},
         ruled_out={"type": _A, "items": _obj(hypothesis={"type": _S}, why={"type": _S})},
         residual_risk={"type": _A, "items": {"type": _S}},
-        follow_ups={"type": _A, "items": _obj(item={"type": _S}, owner={"type": _S},
-                                              priority={"type": _S, "description": "P1, P2 or P3"})},
+        follow_ups={
+            "type": _A,
+            "items": _obj(item={"type": _S}, owner={"type": _S}, priority={"type": _S, "description": "P1, P2 or P3"}),
+        },
     ),
 }
 
@@ -35,21 +42,21 @@ class IncidentReport:
     incident_id: str
     status: str  # RESOLVED | ESCALATED (decided by the harness, never by the model)
     summary: str
-    root_cause: dict
-    evidence: list[dict]
-    timeline: list[dict]
-    actions: list[dict]
-    ruled_out: list[dict]
+    root_cause: dict[str, Any]
+    evidence: list[dict[str, Any]]
+    timeline: list[dict[str, Any]]
+    actions: list[dict[str, Any]]
+    ruled_out: list[dict[str, Any]]
     residual_risk: list[str]
-    follow_ups: list[dict]
-    escalation: dict
-    meta: dict = field(default_factory=dict)
+    follow_ups: list[dict[str, Any]]
+    escalation: dict[str, Any]
+    meta: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
-def validate_agent_fields(a: dict) -> list[str]:
+def validate_agent_fields(a: dict[str, Any]) -> list[str]:
     """Return a list of problems with the model-written part of the report."""
     errs: list[str] = []
     if not isinstance(a.get("summary"), str) or not a["summary"].strip():

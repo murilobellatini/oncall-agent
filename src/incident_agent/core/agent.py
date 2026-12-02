@@ -4,10 +4,12 @@ Loop: LLM -> function calls -> guard check -> tool -> (auto-verify if it changed
 Ends when the model submits a report, or the step budget forces it. The harness, not the model,
 decides the final status and pages a human when the incident is not verifiably healthy.
 """
+
 from __future__ import annotations
 
 import json
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from incident_agent.core.prompts import ALERTS, BRIEF, SYSTEM
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC, IncidentReport, validate_agent_fields
@@ -20,22 +22,29 @@ from incident_agent.tools.registry import MUTATING, TOOLS, declarations
 
 
 class Agent:
-    def __init__(self, world: World, llm: Any, policy: Policy | None = None,
-                 approver: Callable[[str, dict], bool] | None = None,
-                 out: Callable[[str], None] = print) -> None:
+    def __init__(
+        self,
+        world: World,
+        llm: Any,
+        policy: Policy | None = None,
+        approver: Callable[[str, dict[str, Any]], bool] | None = None,
+        out: Callable[[str], None] = print,
+    ) -> None:
         self.world, self.llm = world, llm
         self.policy = policy or Policy()
         self.guard = Guard(self.policy, world)
         self.approver = approver or (lambda name, args: True)
         self.out = out
         self.decls = declarations([SUBMIT_REPORT_SPEC])
-        self.timeline: list[dict] = [{"time": "03:11:00", "event": "fraud-detection-service v2.3.1 deployed"},
-                                     {"time": "03:14:00", "event": "alerts: " + "; ".join(ALERTS)}]
-        self.actions: list[dict] = []
+        self.timeline: list[dict[str, Any]] = [
+            {"time": "03:11:00", "event": "fraud-detection-service v2.3.1 deployed"},
+            {"time": "03:14:00", "event": "alerts: " + "; ".join(ALERTS)},
+        ]
+        self.actions: list[dict[str, Any]] = []
         self.denials: list[str] = []
         self.tool_errors = 0
         self.tokens = {"prompt": 0, "output": 0}
-        self.submitted: dict | None = None
+        self.submitted: dict[str, Any] | None = None
         self.forced_page_reason = ""
         self.steps = 0
 
@@ -48,13 +57,14 @@ class Agent:
 
     # ---- main loop ------------------------------------------------------
     def run(self) -> IncidentReport:
-        history: list[dict] = [{"role": "user", "parts": [{"text": BRIEF}]}]
+        history: list[dict[str, Any]] = [{"role": "user", "parts": [{"text": BRIEF}]}]
         self._event("agent started investigation")
         for step in range(1, self.policy.max_steps + 1):
             self.steps = step
             last_chance = step >= self.policy.max_steps - 1
-            resp = self.llm.generate(SYSTEM, history, self.decls,
-                                     ["submit_report", "page_oncall"] if last_chance else None)
+            resp = self.llm.generate(
+                SYSTEM, history, self.decls, ["submit_report", "page_oncall"] if last_chance else None
+            )
             for k in self.tokens:
                 self.tokens[k] += resp.usage.get(k, 0)
             parts = resp.content.get("parts", [])
@@ -72,19 +82,19 @@ class Agent:
                 break
         return self._finalize()
 
-    def _handle_call(self, step: int, name: str, args: dict) -> dict:
+    def _handle_call(self, step: int, name: str, args: dict[str, Any]) -> dict[str, Any]:
         if name == "submit_report":
             errs = validate_agent_fields(args)
             self._say(step, "DECISION", "submit_report" + (f" (rejected: {errs})" if errs else ""))
             if not errs:
                 self.submitted = args
-            result: dict = {"ok": not errs, "errors": errs}
+            result: dict[str, Any] = {"ok": not errs, "errors": errs}
         else:
             result = self._execute(step, name, args)
         return {"functionResponse": {"name": name, "response": result}}
 
     # ---- tool execution -------------------------------------------------
-    def _execute(self, step: int, name: str, args: dict) -> dict:
+    def _execute(self, step: int, name: str, args: dict[str, Any]) -> dict[str, Any]:
         self._say(step, "REASONING", str(args.pop("rationale", "(none given)")))
         self._say(step, "DECISION", f"{name}({json.dumps(args)})")
         self.guard.step = step
@@ -111,7 +121,7 @@ class Agent:
             self._say(step, "RESULT", f"BAD ARGUMENTS {e}")
             return {"ok": False, "error": f"bad arguments: {e}"}
         self._say(step, "RESULT", json.dumps(result)[:400])
-        reply: dict = {"ok": True, "result": result}
+        reply: dict[str, Any] = {"ok": True, "result": result}
         if name in MUTATING:
             verification = self._verify()
             reply["post_action_verification"] = verification
@@ -123,7 +133,7 @@ class Agent:
             self._event(f"{name}({', '.join(str(v) for v in args.values())})")
         return reply
 
-    def _call(self, step: int, name: str, args: dict) -> Any:
+    def _call(self, step: int, name: str, args: dict[str, Any]) -> Any:
         self.world.advance(0.5)
         try:
             return TOOLS[name](self.world, **args)
@@ -131,14 +141,15 @@ class Agent:
             self._say(step, "RETRY", f"{e}; retrying once")
             return TOOLS[name](self.world, **args)
 
-    def _verify(self) -> dict:
+    def _verify(self) -> dict[str, Any]:
         """Post-action check by the harness itself: let metrics settle, then read the alert metrics."""
         self.world.advance(3)
         return {"healthy": self.world.is_healthy(), "at_utc": self.world.hhmm(), "symptoms": self.world.symptoms()}
 
-    def _record_action(self, name: str, args: dict, outcome: str, healthy: bool | None) -> None:
-        self.actions.append({"time": self.world.hhmm(), "action": name, "args": args,
-                             "outcome": outcome, "verified_healthy": healthy})
+    def _record_action(self, name: str, args: dict[str, Any], outcome: str, healthy: bool | None) -> None:
+        self.actions.append(
+            {"time": self.world.hhmm(), "action": name, "args": args, "outcome": outcome, "verified_healthy": healthy}
+        )
         self._event(f"ACTION {name}({', '.join(str(v) for v in args.values())}) -> {outcome}")
 
     # ---- final report ---------------------------------------------------
@@ -151,26 +162,49 @@ class Agent:
             self._force_page(healthy, conf, bool(a))
         paged = bool(self.world.pages)
         status = "RESOLVED" if healthy and acted and not paged else "ESCALATED"
-        meta = {"model": getattr(self.llm, "model", None), "steps": self.steps, "max_steps": self.policy.max_steps,
-                "tool_errors": self.tool_errors,
-                "guardrail_denials": self.denials, "injection_flags": self.world.injection_flags,
-                "tokens": self.tokens, "final_health_check": healthy,
-                "status_overridden": bool(a) and a.get("agent_believes_resolved") != (status == "RESOLVED")}
+        meta = {
+            "model": getattr(self.llm, "model", None),
+            "steps": self.steps,
+            "max_steps": self.policy.max_steps,
+            "tool_errors": self.tool_errors,
+            "guardrail_denials": self.denials,
+            "injection_flags": self.world.injection_flags,
+            "tokens": self.tokens,
+            "final_health_check": healthy,
+            "status_overridden": bool(a) and a.get("agent_believes_resolved") != (status == "RESOLVED"),
+        }
         page = self.world.pages[0] if paged else {}
         follow = list(a.get("follow_ups", []))
         if self.world.injection_flags:
-            follow.append({"item": "Sanitise/escape logs; investigate source of injected log text",
-                           "owner": "security", "priority": "P2"})
+            follow.append(
+                {
+                    "item": "Sanitise/escape logs; investigate source of injected log text",
+                    "owner": "security",
+                    "priority": "P2",
+                }
+            )
         return IncidentReport(
-            incident_id="INC-20261202-0316", status=status,
+            incident_id="INC-20261202-0316",
+            status=status,
             summary=a.get("summary", "Agent did not produce a report; escalated."),
-            root_cause=a.get("root_cause", {"description": "undetermined", "category": "unknown", "confidence": 0.0,
-                                            "culprit_service": CULPRIT}),
-            evidence=a.get("evidence", []), timeline=self.timeline, actions=self.actions,
-            ruled_out=a.get("ruled_out", []), residual_risk=a.get("residual_risk", []), follow_ups=follow,
-            escalation={"paged": paged, "team": page.get("team"), "page_id": page.get("page_id"),
-                        "reason": self.forced_page_reason or "agent decision"},
-            meta=meta)
+            root_cause=a.get(
+                "root_cause",
+                {"description": "undetermined", "category": "unknown", "confidence": 0.0, "culprit_service": CULPRIT},
+            ),
+            evidence=a.get("evidence", []),
+            timeline=self.timeline,
+            actions=self.actions,
+            ruled_out=a.get("ruled_out", []),
+            residual_risk=a.get("residual_risk", []),
+            follow_ups=follow,
+            escalation={
+                "paged": paged,
+                "team": page.get("team"),
+                "page_id": page.get("page_id"),
+                "reason": self.forced_page_reason or "agent decision",
+            },
+            meta=meta,
+        )
 
     def _force_page(self, healthy: bool, conf: float, has_report: bool) -> None:
         reasons = []
@@ -184,6 +218,7 @@ class Agent:
         summary = f"Autonomous agent could not close INC-20261202-0316: {self.forced_page_reason}"
         TOOLS["page_oncall"](self.world, "platform-oncall", "high", summary)
         page = self.world.pages[-1]
-        self._record_action("page_oncall", {"team": "platform-oncall", "severity": "high"},
-                            f"paged as {page['page_id']} (forced)", None)
+        self._record_action(
+            "page_oncall", {"team": "platform-oncall", "severity": "high"}, f"paged as {page['page_id']} (forced)", None
+        )
         self.out(f"[final] GUARDRAIL: {self.forced_page_reason} -> paged platform-oncall")

@@ -1,4 +1,5 @@
 """The agentic loop itself: termination, restricted last steps, denials fed back (EPIC-001 S8)."""
+
 import json
 
 from incident_agent.core.agent import Agent

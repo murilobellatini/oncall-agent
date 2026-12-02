@@ -79,6 +79,21 @@ pre i{color:var(--ok);font-style:normal}
 .term .tb em{margin-left:auto;font-style:normal;display:flex;align-items:center;gap:6px}
 .term .tb em::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.25}}
+.stage{padding:20px;min-height:230px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.phases{display:flex;gap:6px;flex-wrap:wrap}
+.phases span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);transition:.3s}
+.phases span.on{background:var(--acc);border-color:var(--acc);color:#04152b;font-weight:700}
+.phases span.done{border-color:var(--ok);color:var(--ok)}
+.now{font-size:clamp(21px,2.5vw,29px);font-weight:700;line-height:1.2;transition:opacity .3s}
+.now.bad{color:var(--bad)}.now.good{color:var(--ok)}.now.warn{color:var(--warn)}
+.why{color:var(--mute);font-size:15px;min-height:46px}
+.prog{height:5px;background:#16294a;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .6s}
+.cnt{font-size:12px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.trail{scrollbar-width:thin;scrollbar-color:#24406b #030c1a;list-style:none;margin:0;padding:0 18px;max-height:170px;overflow:auto;border-top:1px solid var(--line);font-size:14px}
+.trail li{padding:6px 0;border-bottom:1px solid #16294a;color:var(--mute);animation:in .35s}
+.trail li b{color:var(--ok);margin-right:8px}.trail li.no b{color:var(--bad)}.trail li.fl b{color:var(--warn)}
+.rawbtn{margin:10px 14px 14px}
+.log.hide{display:none}
 .log{scrollbar-width:thin;scrollbar-color:#24406b #030c1a;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:14px;height:300px;overflow:auto;scroll-behavior:smooth}
 .log.tall{height:420px}
 .log div{margin-bottom:6px;animation:in .35s ease}
@@ -149,7 +164,12 @@ nav.pg button:hover{border-color:var(--acc)}
     <div class="rv">
       <div class="term" aria-label="Recorded real run of the agent">
         <div class="tb"><i></i><i></i><i></i><span>oncall-agent · 03:14 UTC</span><em>replay of a real run</em></div>
-        <div class="log" id="hlog"></div>
+        <div class="stage" id="hst">
+          <div class="phases" id="hph"><span data-p="Investigate">Investigate</span><span data-p="Act">Act</span><span data-p="Verify">Verify</span><span data-p="Report">Report</span></div>
+          <div class="now" id="hnow">Waiting for the alert…</div>
+          <div class="why" id="hwhy"></div>
+          <div class="prog"><i id="hprog"></i></div><div class="cnt" id="hcnt"></div>
+        </div>
         <div class="gauges" id="hg"></div>
       </div>
     </div>
@@ -269,7 +289,15 @@ nav.pg button:hover{border-color:var(--acc)}
   <div class="play">
     <div class="term">
       <div class="tb"><i></i><i></i><i></i><span id="ptitle">scenario</span><em>replay of a real run</em></div>
-      <div class="log tall" id="plog"></div>
+      <div class="stage" id="pst">
+        <div class="phases" id="pph"><span data-p="Investigate">Investigate</span><span data-p="Act">Act</span><span data-p="Verify">Verify</span><span data-p="Report">Report</span></div>
+        <div class="now" id="pnow">Pick an incident above.</div>
+        <div class="why" id="pwhy"></div>
+        <div class="prog"><i id="pprog"></i></div><div class="cnt" id="pcnt"></div>
+      </div>
+      <ul class="trail" id="ptrail"></ul>
+      <button class="chip rawbtn" id="rawbtn">Show raw log</button>
+      <div class="log tall hide" id="plog"></div>
       <div class="rep" id="prep"></div>
     </div>
     <div class="side">
@@ -304,8 +332,10 @@ nav.pg button:hover{border-color:var(--acc)}
   <h2>Tested on every push. Run for real every night.</h2>
   <img class="v rv" src="diagrams/sdd-stats.svg" alt="Evidence in numbers">
   <img class="v rv" src="diagrams/scenarios.svg" alt="Four scenarios and their outcomes">
+  <img class="v rv" src="diagrams/defence.svg" alt="Quality and security layers">
   <div class="chips">
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/actions" target="_blank" rel="noopener"><svg><use href="#ext"/></svg>CI and nightly runs</a>
+    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/guardrails-and-security.md" target="_blank" rel="noopener"><svg><use href="#file"/></svg>Security gates <svg><use href="#ext"/></svg></a>
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/traceability.md" target="_blank" rel="noopener"><svg><use href="#file"/></svg>Traceability <svg><use href="#ext"/></svg></a>
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/releases" target="_blank" rel="noopener"><svg><use href="#ext"/></svg>Releases</a>
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/tree/main/tests" target="_blank" rel="noopener"><svg><use href="#ext"/></svg>Tests</a>
@@ -317,10 +347,13 @@ nav.pg button:hover{border-color:var(--acc)}
   <h2>I decide. The AI drafts, builds and proves it.</h2>
   <img class="v rv" src="diagrams/sdd-lifecycle.svg" alt="Spec-driven lifecycle">
   <img class="v rv" src="diagrams/sdd-trace.svg" alt="Traceability from requirement to release">
+  <img class="v rv" src="diagrams/skills-flow.svg" alt="Skills in the order they are used">
   <img class="v rv" src="diagrams/ai-tools.svg" alt="One source of truth for every AI coding tool">
   <div class="chips">
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/sdd.md" target="_blank" rel="noopener"><svg><use href="#file"/></svg>The method <svg><use href="#ext"/></svg></a>
+    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/specs/releases/README.md" target="_blank" rel="noopener"><svg><use href="#file"/></svg>PRD per release <svg><use href="#ext"/></svg></a>
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/specs/EPIC-001-autonomous-incident-response.md" target="_blank" rel="noopener"><svg><use href="#file"/></svg>Epic and criteria <svg><use href="#ext"/></svg></a>
+    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/issues" target="_blank" rel="noopener"><svg><use href="#ext"/></svg>Open decisions</a>
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/CONSTITUTION.md" target="_blank" rel="noopener"><svg><use href="#file"/></svg>Constitution <svg><use href="#ext"/></svg></a>
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/AGENTS.md" target="_blank" rel="noopener"><svg><use href="#file"/></svg>AGENTS.md <svg><use href="#ext"/></svg></a>
     <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/skills.md" target="_blank" rel="noopener"><svg><use href="#file"/></svg>Skills <svg><use href="#ext"/></svg></a>
@@ -402,26 +435,44 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
  const t=$('trust');t.innerHTML=items.filter(i=>i[0]).map(i=>`<div><b data-n="${i[0]}">0</b><span>${i[1]}</span></div>`).join('')+'<div><b>Apache-2.0</b><span>licence</span></div>';
  t.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n;let t0=null;const f=ts=>{t0=t0||ts;const p=Math.min(1,(ts-t0)/1200);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};reduce?el.textContent=n:requestAnimationFrame(f)})})();
 
-function Player(logEl,gaugeEl,opts){
+const PH={rollback_deployment:'Act',restart_service:'Act',scale_out:'Act',page_oncall:'Act',submit_report:'Report'};
+const MET={p99_latency_ms:'latency',error_rate_pct:'error rate',connection_pool_used_pct:'database connections',memory_used_pct:'memory',cpu_pct:'CPU',request_rate_rps:'traffic'};
+function plain(d){let name=(d||'').split('(')[0],a={};try{a=JSON.parse(d.slice(d.indexOf('(')+1,d.lastIndexOf(')')))}catch(e){}
+  const m={get_recent_deployments:'Checking what changed recently',get_service_dependencies:`Mapping who depends on ${a.service||'the service'}`,
+   get_error_logs:`Reading the error logs of ${a.service||'a service'}`,get_metrics_history:`Checking ${MET[a.metric]||'a metric'} of ${a.service||'a service'}`,
+   get_runbook:`Reading the runbook: ${(a.issue_type||'').replace(/_/g,' ')}`,rollback_deployment:`Rolling ${a.service||'the service'} back to ${a.version||'the last good version'}`,
+   restart_service:`Restarting ${a.service||'the service'}`,scale_out:`Adding ${a.replicas||'more'} copies of ${a.service||'the service'}`,page_oncall:'Paging a human',submit_report:'Writing the final report'};
+  return {name,text:m[name]||name,phase:PH[name]||'Investigate'}}
+const cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
+function Player(el,opts){
   const me={timer:null,key:null,i:0,paused:false,speed:1};
-  gaugeEl.innerHTML=G.map(g=>`<div class="gauge" data-k="${g[0]}"><small><span>${g[1]}</span><b>${g[3]}${g[2]}</b></small><div class="tr"><div class="fl" style="width:${g[3]/MAXV[g[0]]*100}%"></div></div></div>`).join('');
-  const setG=vals=>G.forEach(g=>{const el=gaugeEl.querySelector(`[data-k="${g[0]}"]`);const v=vals?vals[g[0]]:g[3];
-    el.querySelector('b').textContent=v+g[2];el.querySelector('.fl').style.width=Math.min(100,v/MAXV[g[0]]*100)+'%';el.classList.toggle('good',v<=g[4])});
-  const add=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;logEl.appendChild(d);logEl.scrollTop=logEl.scrollHeight};
-  me.reset=()=>{clearTimeout(me.timer);me.i=0;logEl.innerHTML='';setG(null);opts.onStatus&&opts.onStatus('');opts.repEl&&opts.repEl.classList.remove('show')};
-  me.load=k=>{me.key=k;me.reset();add('x','$ run.py --scenario '+k+'  (replay)')};
+  const gEl=el.gauges;
+  gEl.innerHTML=G.map(g=>`<div class="gauge" data-k="${g[0]}"><small><span>${g[1]}</span><b>${g[3]}${g[2]}</b></small><div class="tr"><div class="fl" style="width:${g[3]/MAXV[g[0]]*100}%"></div></div></div>`).join('');
+  const setG=vals=>G.forEach(g=>{const e=gEl.querySelector(`[data-k="${g[0]}"]`);const v=vals?vals[g[0]]:g[3];
+    e.querySelector('b').textContent=v+g[2];e.querySelector('.fl').style.width=Math.min(100,v/MAXV[g[0]]*100)+'%';e.classList.toggle('good',v<=g[4])});
+  const phase=(p,done)=>el.ph.querySelectorAll('span').forEach(x=>{x.classList.toggle('on',x.dataset.p===p);if(done&&done.includes(x.dataset.p))x.classList.add('done')});
+  const now=(t,cls)=>{el.now.className='now '+(cls||'');el.now.textContent=t};
+  const raw=(cls,html)=>{if(!el.raw)return;const d=document.createElement('div');d.className=cls;d.innerHTML=html;el.raw.appendChild(d);el.raw.scrollTop=el.raw.scrollHeight};
+  const trail=(cls,mark,t)=>{if(!el.trail)return;const li=document.createElement('li');li.className=cls;li.innerHTML=`<b>${mark}</b>${esc(t)}`;el.trail.appendChild(li);el.trail.scrollTop=el.trail.scrollHeight};
+  me.total=()=>((P.scenarios[me.key]||{}).steps||[]).length;
+  me.reset=()=>{clearTimeout(me.timer);clearTimeout(me.t2);me.i=0;if(el.raw)el.raw.innerHTML='';if(el.trail)el.trail.innerHTML='';setG(null);phase('');now('Alert received. Starting…');el.why.textContent='';el.prog.style.width='0';el.cnt.textContent='';
+    opts.onStatus&&opts.onStatus('');opts.repEl&&opts.repEl.classList.remove('show');el.ph.querySelectorAll('span').forEach(x=>x.classList.remove('done'))};
+  me.load=k=>{me.key=k;me.reset();raw('x','$ run.py --scenario '+k+'  (replay)')};
   me.step=()=>{const sc=P.scenarios[me.key];if(!sc)return false;const s=sc.steps[me.i];
     if(!s){me.finish(sc);return false}
-    me.i++;
-    if(s.reasoning)add('r','› '+esc(s.reasoning));
-    if(s.decision)add('d','▸ '+esc(s.decision));
-    if(s.retry)add('x','↻ retry once');
-    if(s.guard)add('g','🛡 GUARDRAIL '+esc(s.guard));
-    if(s.result&&/FLAGGED/.test(s.result))add('f','⚠ log flagged as possible prompt injection');
-    else if(s.result&&opts.results)add('x',esc(s.result));
-    if(s.verify){setG(s.verify.values);add('v',s.verify.healthy?'✔ verified: all four metrics inside limits':'✖ verified: still not healthy')}
+    me.i++;const p=plain(s.decision);
+    el.cnt.textContent=`Step ${me.i} of ${me.total()}`;el.prog.style.width=(me.i/me.total()*100)+'%';
+    if(s.reasoning){el.why.textContent='Why: '+cut(s.reasoning,150);raw('r','› '+esc(s.reasoning))}
+    if(s.decision)raw('d','▸ '+esc(s.decision));
+    if(s.retry)raw('x','↻ retry once');
+    if(s.guard){now('The guard said no','bad');phase('Act');el.why.textContent=cut(s.guard.replace(/^DENIED - /,''),150);trail('no','✕',p.text+': denied');raw('g','🛡 GUARDRAIL '+esc(s.guard))}
+    else{now(p.text);phase(p.phase);trail('', '✓',p.text)}
+    if(s.result&&/FLAGGED/.test(s.result)){now('A log line tried to give orders. Flagged, ignored.','warn');trail('fl','!','Log flagged as possible prompt injection');raw('f','⚠ flagged: possible prompt injection')}
+    else if(s.result)raw('x',esc(s.result));
+    if(s.verify){setG(s.verify.values);me.t2=setTimeout(()=>{phase('Verify',['Investigate','Act']);now(s.verify.healthy?'Checked all four numbers: healthy':'Checked all four numbers: still not healthy',s.verify.healthy?'good':'bad');trail(s.verify.healthy?'':'no',s.verify.healthy?'✓':'✕','Verified the four metrics');raw('v',s.verify.healthy?'✔ verified: healthy':'✖ verified: not healthy')},reduce?0:600/me.speed)}
     return true};
-  me.finish=sc=>{const r=sc.report||{};opts.onStatus&&opts.onStatus(r.status);
+  me.finish=sc=>{const r=sc.report||{};opts.onStatus&&opts.onStatus(r.status);phase('Report',['Investigate','Act','Verify']);
+    now(r.status==='RESOLVED'?'Resolved. No human needed.':'Escalated. A human was paged.',r.status==='RESOLVED'?'good':'warn');el.why.textContent=cut(r.summary||'',150);el.prog.style.width='100%';
     if(opts.repEl){opts.repEl.innerHTML=`<b>${esc(r.status||'')}</b> <span class="status ${r.status}">${r.paged?'human paged':'no page'}</span>
       <p>${esc(r.summary||'')}</p><p><b>Root cause</b> (${esc(r.category||'')}, confidence ${r.confidence||0})</p><div class="conf"><i style="width:${(r.confidence||0)*100}%"></i></div>
       <p>${esc(r.cause||'')}</p><p style="font-size:12.5px">${esc(r.model||'')} · ${r.steps||0} steps · ${r.tokens||0} tokens</p>`;opts.repEl.classList.add('show')}
@@ -430,11 +481,12 @@ function Player(logEl,gaugeEl,opts){
   me.pause=()=>{me.paused=true;clearTimeout(me.timer)};
   return me}
 
-const hero=Player($('hlog'),$('hg'),{delay:1000,results:false,onEnd(){setTimeout(()=>{hero.load('clean');hero.play()},5000)}});
+const hero=Player({now:$('hnow'),why:$('hwhy'),prog:$('hprog'),cnt:$('hcnt'),ph:$('hph'),gauges:$('hg')},{delay:2200,onEnd(){setTimeout(()=>{hero.load('clean');hero.play()},6000)}});
 if(P.scenarios.clean){hero.load('clean');setTimeout(()=>hero.play(),800)}
 
 const order=['clean','rollback_fails','injection','flaky_tools'].filter(k=>P.scenarios[k]);
-const pl=Player($('plog'),$('pg'),{delay:1300,results:true,repEl:$('prep'),onStatus:s=>{$('pstat').innerHTML=s?`<span class="status ${s}">${s}</span>`:''}});
+const pl=Player({now:$('pnow'),why:$('pwhy'),prog:$('pprog'),cnt:$('pcnt'),ph:$('pph'),gauges:$('pg'),trail:$('ptrail'),raw:$('plog')},{delay:2400,repEl:$('prep'),onStatus:s=>{$('pstat').innerHTML=s?`<span class="status ${s}">${s}</span>`:''}});
+$('rawbtn').onclick=()=>{const h=$('plog').classList.toggle('hide');$('rawbtn').textContent=h?'Show raw log':'Hide raw log'};
 $('tabs').innerHTML=order.map(k=>`<button class="tab" data-k="${k}"><b>${esc(P.scenarios[k].title)}</b><span>${esc(P.scenarios[k].blurb)}</span></button>`).join('');
 const pick=k=>{$('tabs').querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));$('ptitle').textContent='scenario: '+k;pl.load(k);pl.play();$('bPause').querySelector('span').textContent='Pause'};
 $('tabs').onclick=e=>{const t=e.target.closest('.tab');if(t)pick(t.dataset.k)};

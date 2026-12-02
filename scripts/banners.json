@@ -95,5 +95,17 @@
     "icon": "layers",
     "title": "Open source",
     "subtitle": "Apache-2.0, built on open source, contributions welcome"
+  },
+  {
+    "id": "security",
+    "icon": "shield",
+    "title": "Quality and security gates",
+    "subtitle": "Lint, types, secrets, audit, tests: before push and in CI"
+  },
+  {
+    "id": "skills",
+    "icon": "clipboard",
+    "title": "Skills any AI can follow",
+    "subtitle": "Spec, mock, decide, deliver, hooks"
   }
 ]

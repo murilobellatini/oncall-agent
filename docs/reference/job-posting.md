@@ -1,3 +1,8 @@
+---
+type: Reference
+title: Job posting
+description: The role listing, paraphrased.
+---
 # Job posting: AI Engineer – Development Expert (f/m/d), REF2407W (English paraphrase)
 Source: [StudySmarter listing ↗](https://talents.studysmarter.de/companies/sap-it-business-systeme/ai-engineer-development-expert-f-m-d-46628498/ "Opens an external site")
 Team: Industry AI, Energy and Natural Resources (ENR). On-site, full time.

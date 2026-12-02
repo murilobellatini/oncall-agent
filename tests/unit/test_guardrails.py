@@ -1,4 +1,5 @@
 """Each guardrail denies what it should and allows the safe path."""
+
 from incident_agent.safety.guardrails import Guard
 from incident_agent.safety.policy import Policy
 from incident_agent.sim.scenarios import scenarios
@@ -9,7 +10,9 @@ def test_guardrails():
     w = World(scenarios()["clean"])
     g = Guard(Policy(), w)
     assert g.check("rollback_deployment", {"service": "fraud-detection-service", "version": "v2.3.0"}) is None
-    assert "previous known-good" in g.check("rollback_deployment", {"service": "fraud-detection-service", "version": "v9"})
+    assert "previous known-good" in g.check(
+        "rollback_deployment", {"service": "fraud-detection-service", "version": "v9"}
+    )
     assert "no deployment" in g.check("rollback_deployment", {"service": "payment-service", "version": "v5.8.1"})
     assert "protected" in g.check("restart_service", {"service": "postgres-primary"})
     assert "rollback is preferred" in g.check("restart_service", {"service": "fraud-detection-service"})

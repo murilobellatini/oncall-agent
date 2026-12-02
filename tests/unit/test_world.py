@@ -1,4 +1,5 @@
 """World simulation: the incident has the expected shape."""
+
 from incident_agent.sim.scenarios import scenarios
 from incident_agent.sim.world import World
 

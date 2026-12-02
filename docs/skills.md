@@ -2,6 +2,10 @@
 type: Index
 title: Skills
 ---
+![skills](banners/skills.svg)
+
+![flow](diagrams/skills-flow.svg)
+
 # Skills
 
 Plain-markdown work-process skills any AI coding tool can follow. Each is one folder with a `SKILL.md`, sparse and under 60 lines. The usual flow is spec, mock, decide, deliver, with hooks as the gate and visual-docs for diagrams.

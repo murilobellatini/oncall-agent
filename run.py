@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """CLI: python run.py [--scenario clean|rollback_fails|injection|flaky_tools] [--offline]"""
+
 from __future__ import annotations
 
 import argparse

@@ -1,5 +1,6 @@
 ---
 name: spec
+type: Skill
 description: Turn an idea into a validated spec in one go: PRD, mock for the owner to approve, acceptance criteria and test strategy. Use before building any feature or release, for any AI tool that reads AGENTS.md.
 ---
 # spec: from idea to approved spec

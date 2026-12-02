@@ -1,3 +1,8 @@
+---
+type: Report
+title: Scope check
+description: Source requirements against the solution.
+---
 # Scope check: PDF assignment vs solution (2026-12-02)
 | PDF requirement | Status | Note |
 |---|---|---|

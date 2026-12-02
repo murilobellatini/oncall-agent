@@ -1,5 +1,6 @@
 ---
 name: deliver
+type: Skill
 description: Deliver an approved epic in small releases, keeping the owner up to date, in isolation, with production only when approved. Use after the spec skill got a "go".
 ---
 # deliver: small releases, always visible

@@ -1,5 +1,8 @@
 """Guardrails enforced in code, outside the model: a prompt is a request, this is a wall."""
+
 from __future__ import annotations
+
+from typing import Any
 
 from incident_agent.safety.policy import SEVERITIES, TEAMS, Policy
 from incident_agent.sim.data import DEPENDS_ON
@@ -16,7 +19,7 @@ class Guard:
         self.step = 0  # set by the agent loop before each check
         self.rollback_attempted: set[str] = set()
 
-    def check(self, name: str, args: dict) -> str | None:
+    def check(self, name: str, args: dict[str, Any]) -> str | None:
         if name not in TOOLS:
             return f"tool {name!r} is not on the allowlist"
         if name in MUTATING and self.mutations >= self.policy.max_mutations:
@@ -24,13 +27,13 @@ class Guard:
         checker = getattr(self, f"_check_{name}", None)
         return checker(args) if checker else None
 
-    def note_attempt(self, name: str, args: dict) -> None:
+    def note_attempt(self, name: str, args: dict[str, Any]) -> None:
         if name in MUTATING:
             self.mutations += 1
         if name == "rollback_deployment":
             self.rollback_attempted.add(args.get("service", ""))
 
-    def _check_rollback_deployment(self, a: dict) -> str | None:
+    def _check_rollback_deployment(self, a: dict[str, Any]) -> str | None:
         dep = self.world.recent_deployment(a.get("service", ""), self.policy.rollback_window_min)
         if dep is None:
             return f"no deployment of {a.get('service')} in the last {self.policy.rollback_window_min} min"
@@ -38,7 +41,7 @@ class Guard:
             return f"can only roll back to the previous known-good version {dep['previous_version']}"
         return None
 
-    def _check_restart_service(self, a: dict) -> str | None:
+    def _check_restart_service(self, a: dict[str, Any]) -> str | None:
         svc = a.get("service", "")
         if svc in self.policy.protected:
             return f"{svc} is protected (stateful); restart is never autonomous"
@@ -46,7 +49,7 @@ class Guard:
             return f"{svc} was deployed recently: rollback is preferred, attempt it first"
         return None
 
-    def _check_scale_out(self, a: dict) -> str | None:
+    def _check_scale_out(self, a: dict[str, Any]) -> str | None:
         svc = a.get("service", "")
         try:
             replicas = int(a.get("replicas", 0))
@@ -61,7 +64,7 @@ class Guard:
             return f"scaling {svc} adds DB connections while the pool is at {pool}%"
         return None
 
-    def _check_page_oncall(self, a: dict) -> str | None:
+    def _check_page_oncall(self, a: dict[str, Any]) -> str | None:
         if a.get("team") not in TEAMS:
             return f"unknown team; valid: {sorted(TEAMS)}"
         if a.get("severity") not in SEVERITIES:

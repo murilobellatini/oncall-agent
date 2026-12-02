@@ -1,3 +1,8 @@
+---
+type: Guide
+title: Interview playbook
+description: Walkthrough script, likely questions and questions to ask.
+---
 # Interview Playbook (1 page) - Mon 2026-12-07 13:30 CET, Teams, 4 interviewers
 
 ## 5-minute walkthrough (say it in this order)

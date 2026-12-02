@@ -1,3 +1,8 @@
+---
+type: Index
+title: Reference material
+description: Source documents for the exercise.
+---
 # Reference material
 
 Source documents, never edited:

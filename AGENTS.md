@@ -1,3 +1,8 @@
+---
+type: Guide
+title: Instructions for AI coding agents
+description: Workflow, map and rules for any AI tool working in this repo.
+---
 # AGENTS.md
 
 This repo is spec-driven: Murilo decides what ships, the AI drafts specs, builds and tests. Read this file first, whatever tool you are. Claude Code, Copilot, Codex, Cursor and Gemini all point here.

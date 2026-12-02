@@ -23,3 +23,9 @@ def test_files_about_300_lines_or_less():
 def test_no_api_keys_committed():
     for path in TRACKED_TEXT:
         assert not re.search(r"AIza[0-9A-Za-z_-]{20,}", path.read_text(errors="ignore")), f"key-like string in {path}"
+
+
+def test_current_version_has_a_prd_and_changelog_entry():
+    version = (ROOT / "VERSION").read_text().strip()
+    assert (ROOT / "specs" / "releases" / f"PRD-v{version}.md").exists(), f"write specs/releases/PRD-v{version}.md first"
+    assert f"## {version} " in (ROOT / "CHANGELOG.md").read_text(), "add a CHANGELOG entry"

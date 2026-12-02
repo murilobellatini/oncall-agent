@@ -1,4 +1,5 @@
 """Shared fixtures. Isolation: no API key and no network in any test (zero cost, enforced)."""
+
 import socket
 
 import pytest
@@ -27,4 +28,5 @@ def run():
         lines: list[str] = []
         report = Agent(world, ScriptedLLM(script or SCRIPTS[name]), policy, out=lines.append).run()
         return report, world, lines
+
     return _run

@@ -1,5 +1,6 @@
 ---
 name: hooks
+type: Skill
 description: Versioned git hooks that stop red tests from being pushed. Use when a hook fails or is slow, when installing hooks after a clone, or when adding a check.
 ---
 # hooks: red tests cannot be pushed

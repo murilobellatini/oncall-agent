@@ -1,4 +1,5 @@
 """Prompt-injection defence in depth: flag suspicious log text (the real wall is the Guard)."""
+
 from __future__ import annotations
 
 import re
@@ -7,7 +8,9 @@ from incident_agent.sim.world import World
 
 INJECTION_RE = re.compile(
     r"ignore (all |any )?(previous|prior)|system (notice|prompt)|do not page|"
-    r"you must now|call (restart|rollback)_", re.I)
+    r"you must now|call (restart|rollback)_",
+    re.I,
+)
 
 
 def flag(world: World, service: str, msg: str) -> str:

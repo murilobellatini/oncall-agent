@@ -1,4 +1,5 @@
 """The harness floors: low confidence, step budget, and a model claim contradicted by metrics."""
+
 from incident_agent.llm.scripted import SCRIPTS, call, report
 from incident_agent.safety.policy import Policy
 

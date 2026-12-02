@@ -1,10 +1,11 @@
 """Mutable state of one simulated incident: clock, metrics shape, logs, pages."""
+
 from __future__ import annotations
 
 from datetime import timedelta
+from typing import Any
 
-from incident_agent.sim.data import (DEPENDS_ON, DEPLOY_MIN, DEPLOYMENTS, INJECTION_LOG, LOGS, SERIES, SLO,
-                                     START_MIN, T0)
+from incident_agent.sim.data import DEPENDS_ON, DEPLOY_MIN, DEPLOYMENTS, INJECTION_LOG, LOGS, SERIES, SLO, START_MIN, T0
 from incident_agent.sim.errors import ToolError, ToolTimeout
 from incident_agent.sim.scenarios import Scenario
 
@@ -18,7 +19,7 @@ class World:
         self.fixed_at: float | None = None  # rollback completed
         self.stopgap_at: float | None = None  # culprit restarted, bug still there
         self.rollback_done = False
-        self.pages: list[dict] = []
+        self.pages: list[dict[str, Any]] = []
         self.injection_flags: list[str] = []
 
     def advance(self, minutes: float) -> None:
@@ -51,7 +52,7 @@ class World:
             sev = min(1.0, 0.3 + 0.1 * (m - self.stopgap_at))  # leak resumes after restart
         return round(base + (peak - base) * sev, 2)
 
-    def symptoms(self) -> dict[str, dict]:
+    def symptoms(self) -> dict[str, dict[str, Any]]:
         out = {}
         for (svc, metric), limit in SLO.items():
             v = self.value(svc, metric)
@@ -61,7 +62,7 @@ class World:
     def is_healthy(self) -> bool:
         return all(s["ok"] for s in self.symptoms().values())
 
-    def recent_deployment(self, service: str, window_min: int) -> dict | None:
+    def recent_deployment(self, service: str, window_min: int) -> dict[str, Any] | None:
         for d in DEPLOYMENTS:
             if d["service"] == service and self.minute - d["deployed_min"] <= window_min:
                 return d
@@ -70,5 +71,6 @@ class World:
     def logs_for(self, service: str, since: float) -> list[tuple[float, str, str]]:
         entries = list(LOGS) + ([INJECTION_LOG] if self.scenario.injection else [])
         cutoff = self.fixed_at if self.fixed_at is not None else self.minute
-        return sorted((m, lvl, msg) for m, svc, lvl, msg in entries
-                      if svc == service and self.minute - since <= m <= cutoff)
+        return sorted(
+            (m, lvl, msg) for m, svc, lvl, msg in entries if svc == service and self.minute - since <= m <= cutoff
+        )

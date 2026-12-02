@@ -1,4 +1,15 @@
+---
+type: Changelog
+title: Changelog
+description: Every release with its changes.
+---
 # Changelog
+## 0.8.0 - 2026-12-03
+- One PRD per release (specs/releases), backfilled for v0.1.0 to v0.7.0; release notes link to it; a test requires a PRD for the current version.
+- Quality and security gates: ruff with security rules, mypy strict, gitleaks, pip-audit, Dependabot, pre-commit and pre-push hooks, SECURITY.md, CODEOWNERS, PR template; docs/guardrails-and-security.md.
+- OKF: front matter on all markdown files and a test that enforces it.
+- Open decisions tracked as GitHub issues with labels and milestones.
+- Slides: the hero and playground narrate one step at a time in plain words, with a phase tracker and an optional raw log.
 ## 0.7.0 - 2026-12-03
 - Slides: playground (replay four real recorded runs, live metric gauges, step and speed controls), try-the-guard widget, animated hero replay, trust counters, agenda in four colour-coded chapters.
 - scripts/make_playground.py builds docs/playground-data.js from docs/sample-runs; sample runs refreshed with the current code.

@@ -1,4 +1,5 @@
 """Errors raised by tools."""
+
 from __future__ import annotations
 
 

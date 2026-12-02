@@ -1,4 +1,5 @@
 """Prompts: system instruction, incident brief and alert list."""
+
 from __future__ import annotations
 
 SYSTEM = """You are an autonomous incident-response agent at a fintech. You act at 03:16 UTC.
@@ -19,5 +20,9 @@ BRIEF = """Alerts fired at 03:14 UTC:
 - fraud-detection-service memory pressure
 fraud-detection-service v2.3.1 was deployed at 03:11 UTC. Investigate and resolve."""
 
-ALERTS = ["payment-service p99 480->2400ms", "checkout-service errors 0.1->4.2%",
-          "postgres-primary connection pool exhausted", "fraud-detection-service memory pressure"]
+ALERTS = [
+    "payment-service p99 480->2400ms",
+    "checkout-service errors 0.1->4.2%",
+    "postgres-primary connection pool exhausted",
+    "fraud-detection-service memory pressure",
+]
