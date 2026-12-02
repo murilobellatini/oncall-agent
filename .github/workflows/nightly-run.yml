@@ -1,0 +1,37 @@
+name: nightly-run
+# Every night at 03:14 UTC (the incident time): the agent runs for real against Gemini, one job per scenario.
+# Each run is checked against the expected outcome, so this is a small nightly eval.
+on:
+  schedule:
+    - cron: "14 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [clean, rollback_fails, injection, flaky_tools]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run the agent (real Gemini)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python run.py --scenario ${{ matrix.scenario }} | tee run-output.txt
+      - name: Check outcome and summarise
+        if: always()
+        run: python scripts/check_run.py ${{ matrix.scenario }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: run-${{ matrix.scenario }}
+          path: |
+            run-output.txt
+            runs/*.json

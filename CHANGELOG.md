@@ -1,4 +1,7 @@
 # Changelog
+## 0.4.1 - 2026-12-02
+- GitHub Actions: `ci` (tests and traceability on every push and PR) and `nightly-run` (4 scenarios against real Gemini at 03:14 UTC, checked against expected outcomes).
+- scripts/check_run.py, scripts/publish_pi.sh, GitHub releases for every version.
 ## 0.4.0 - 2026-12-02
 - EPIC-001: PRD block, tasks, S8 (agentic loop) and S9 (one agent, nine tools) with 5 new tests.
 - scripts/trace_report.py and docs/traceability.md: pass/fail per acceptance criterion.

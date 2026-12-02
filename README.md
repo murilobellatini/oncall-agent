@@ -1,7 +1,10 @@
 ![hero](docs/banners/hero.svg)
 
-An LLM agent that investigates a production incident, fixes what is safe, verifies the fix, and pages a human only when needed.
-Raw Gemini function-calling loop, no framework. Safety is enforced in code, not in the prompt.
+**What it is:** a Python agent that handles a 3 a.m. production incident on its own. It finds the cause, applies the safest fix, checks that it worked, and wakes a human only if it must.
+
+**Try it in one minute:** `./setup.sh` then `.venv/bin/python run.py --offline` (no key needed). With a free Gemini key, drop `--offline` to use the real model.
+
+**Why trust it:** safety rules live in code, not in the prompt; the harness checks the metrics instead of believing the model; every acceptance criterion maps to a passing test; it runs for real every night in CI ([Actions ↗](https://github.com/murilobellatini/sap-incident-agent/actions "Opens an external site")).
 
 **SRE** = Site Reliability Engineering, the practice of keeping production systems reliable. This agent does an SRE's first-responder job at 3 a.m.
 
@@ -118,6 +121,10 @@ Each likely change request maps to one place in the code:
 | Cost cap | `Policy.max_steps`; tokens are in `meta.tokens`, add a budget check in `core/agent.py` |
 | Human approval | `--require-approval <tool>`; swap `approver` for chat or ticketing |
 | Second incident | one `Agent` per incident, lease on mutating tools per service |
+
+## Releases and CI
+
+Each version is tagged and has a [release ↗](https://github.com/murilobellatini/sap-incident-agent/releases "Opens an external site") with its changelog. GitHub Actions runs the tests and the traceability report on every push and pull request, and runs the four scenarios against real Gemini every night at 03:14 UTC, checking each result against its expected outcome. Setup: add the repo secret `GEMINI_API_KEY`.
 
 ## Work with AI tools
 
