@@ -66,6 +66,7 @@ def banner_svg(b: dict, version: str) -> str:
 
 
 def main() -> None:
+    """Main."""
     version = (ROOT / "VERSION").read_text().strip()
     OUT.mkdir(parents=True, exist_ok=True)
     for b in json.loads((ROOT / "scripts" / "banners.json").read_text()):

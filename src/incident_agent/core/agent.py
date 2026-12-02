@@ -22,6 +22,8 @@ from incident_agent.tools.registry import MUTATING, TOOLS, declarations
 
 
 class Agent:
+    """The Agent helper."""
+
     def __init__(
         self,
         world: World,
@@ -30,6 +32,7 @@ class Agent:
         approver: Callable[[str, dict[str, Any]], bool] | None = None,
         out: Callable[[str], None] = print,
     ) -> None:
+        """Set up the instance."""
         self.world, self.llm = world, llm
         self.policy = policy or Policy()
         self.guard = Guard(self.policy, world)
@@ -50,13 +53,16 @@ class Agent:
 
     # ---- output helpers -------------------------------------------------
     def _say(self, step: int, label: str, text: str) -> None:
+        """Say."""
         self.out(f"[step {step:02d}] {label}: {text}")
 
     def _event(self, text: str) -> None:
+        """Event."""
         self.timeline.append({"time": self.world.hhmm(), "event": text})
 
     # ---- main loop ------------------------------------------------------
     def run(self) -> IncidentReport:
+        """Run."""
         history: list[dict[str, Any]] = [{"role": "user", "parts": [{"text": BRIEF}]}]
         self._event("agent started investigation")
         for step in range(1, self.policy.max_steps + 1):
@@ -83,6 +89,7 @@ class Agent:
         return self._finalize()
 
     def _handle_call(self, step: int, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        """Handle call."""
         if name == "submit_report":
             errs = validate_agent_fields(args)
             self._say(step, "DECISION", "submit_report" + (f" (rejected: {errs})" if errs else ""))
@@ -95,6 +102,7 @@ class Agent:
 
     # ---- tool execution -------------------------------------------------
     def _execute(self, step: int, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        """Execute."""
         self._say(step, "REASONING", str(args.pop("rationale", "(none given)")))
         self._say(step, "DECISION", f"{name}({json.dumps(args)})")
         self.guard.step = step
@@ -134,6 +142,7 @@ class Agent:
         return reply
 
     def _call(self, step: int, name: str, args: dict[str, Any]) -> Any:
+        """Call."""
         self.world.advance(0.5)
         try:
             return TOOLS[name](self.world, **args)
@@ -147,6 +156,7 @@ class Agent:
         return {"healthy": self.world.is_healthy(), "at_utc": self.world.hhmm(), "symptoms": self.world.symptoms()}
 
     def _record_action(self, name: str, args: dict[str, Any], outcome: str, healthy: bool | None) -> None:
+        """Record action."""
         self.actions.append(
             {"time": self.world.hhmm(), "action": name, "args": args, "outcome": outcome, "verified_healthy": healthy}
         )
@@ -154,6 +164,7 @@ class Agent:
 
     # ---- final report ---------------------------------------------------
     def _finalize(self) -> IncidentReport:
+        """Finalize."""
         a = self.submitted or {}
         conf = float((a.get("root_cause") or {}).get("confidence", 0) or 0)
         healthy = self.world.is_healthy()
@@ -207,6 +218,7 @@ class Agent:
         )
 
     def _force_page(self, healthy: bool, conf: float, has_report: bool) -> None:
+        """Force page."""
         reasons = []
         if not healthy:
             reasons.append("alert metrics not verifiably back within SLO")

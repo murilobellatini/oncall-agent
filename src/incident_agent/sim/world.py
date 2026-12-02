@@ -14,6 +14,7 @@ class World:
     """Simulated environment; the incident shape depends on what the agent did."""
 
     def __init__(self, scenario: Scenario) -> None:
+        """Set up the instance."""
         self.scenario = scenario
         self.minute: float = START_MIN
         self.fixed_at: float | None = None  # rollback completed
@@ -23,17 +24,21 @@ class World:
         self.injection_flags: list[str] = []
 
     def advance(self, minutes: float) -> None:
+        """Advance."""
         self.minute += minutes
 
     def hhmm(self, minute: float | None = None) -> str:
+        """Hhmm."""
         m = self.minute if minute is None else minute
         return (T0 + timedelta(minutes=m)).strftime("%H:%M:%S")
 
     def check_service(self, service: str) -> None:
+        """Check service."""
         if service not in DEPENDS_ON:
             raise ToolError(f"unknown service {service!r}; known: {sorted(DEPENDS_ON)}")
 
     def maybe_timeout(self, tool: str) -> None:
+        """Maybe timeout."""
         left = self.scenario.fail_tools.get(tool, 0)
         if left > 0:
             self.scenario.fail_tools[tool] = left - 1
@@ -53,6 +58,7 @@ class World:
         return round(base + (peak - base) * sev, 2)
 
     def symptoms(self) -> dict[str, dict[str, Any]]:
+        """Symptoms."""
         out = {}
         for (svc, metric), limit in SLO.items():
             v = self.value(svc, metric)
@@ -60,15 +66,18 @@ class World:
         return out
 
     def is_healthy(self) -> bool:
+        """Is healthy."""
         return all(s["ok"] for s in self.symptoms().values())
 
     def recent_deployment(self, service: str, window_min: int) -> dict[str, Any] | None:
+        """Recent deployment."""
         for d in DEPLOYMENTS:
             if d["service"] == service and self.minute - d["deployed_min"] <= window_min:
                 return d
         return None
 
     def logs_for(self, service: str, since: float) -> list[tuple[float, str, str]]:
+        """Logs for."""
         entries = list(LOGS) + ([INJECTION_LOG] if self.scenario.injection else [])
         cutoff = self.fixed_at if self.fixed_at is not None else self.minute
         return sorted(

@@ -2,6 +2,7 @@
 
 
 def test_rollback_fails_escalates(run):
+    """Check that rollback fails escalates."""
     rep, _, _ = run("rollback_fails")
     assert rep.status == "ESCALATED" and rep.escalation["paged"]
     assert [a["action"] for a in rep.actions][:3] == ["rollback_deployment", "rollback_deployment", "restart_service"]

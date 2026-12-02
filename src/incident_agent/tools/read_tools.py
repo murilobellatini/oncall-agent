@@ -31,6 +31,7 @@ def get_service_dependencies(w: World, service: str) -> list[str]:
 
 
 def get_recent_deployments(w: World, since_minutes: int) -> list[dict[str, Any]]:
+    """Get recent deployments."""
     rows = [d for d in DEPLOYMENTS if w.minute - d["deployed_min"] <= since_minutes]
     out = [
         {
@@ -51,6 +52,7 @@ def get_recent_deployments(w: World, since_minutes: int) -> list[dict[str, Any]]
 
 
 def get_error_logs(w: World, service: str, since_minutes: int) -> list[str]:
+    """Get error logs."""
     w.maybe_timeout("get_error_logs")
     w.check_service(service)
     lines = [
@@ -61,6 +63,7 @@ def get_error_logs(w: World, service: str, since_minutes: int) -> list[str]:
 
 
 def get_metrics_history(w: World, service: str, metric: str, since_minutes: int) -> dict[str, Any]:
+    """Get metrics history."""
     w.maybe_timeout("get_metrics_history")
     w.check_service(service)
     if (service, metric) not in SERIES:
@@ -76,6 +79,7 @@ def get_metrics_history(w: World, service: str, metric: str, since_minutes: int)
 
 
 def get_runbook(w: World, issue_type: str) -> str:
+    """Get runbook."""
     if issue_type not in RUNBOOKS:
         return f"no runbook for {issue_type!r}; available: {sorted(RUNBOOKS)}"
     return RUNBOOKS[issue_type]

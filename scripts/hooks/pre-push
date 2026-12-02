@@ -14,3 +14,7 @@ done
 .venv/bin/ruff check -q . && .venv/bin/ruff format --check -q . || { echo "pre-push: ruff failed, push blocked"; exit 1; }
 .venv/bin/mypy >/dev/null || { echo "pre-push: mypy failed, push blocked"; exit 1; }
 CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 .venv/bin/python -m pytest -q || { echo "pre-push: tests failed, push blocked"; exit 1; }
+.venv/bin/python scripts/check_docstrings.py >/dev/null || { .venv/bin/python scripts/check_docstrings.py; echo "pre-push: missing docstrings, push blocked"; exit 1; }
+# Go gate: only when gh is signed in and the branch already has a PR; skipped quietly otherwise.
+body="$(gh pr view --json body -q .body 2>/dev/null)" && [ -n "$body" ] && { .venv/bin/python scripts/check_go_gate.py --text "$body" || { echo "pre-push: the card is not in Go, push blocked"; exit 1; }; }
+exit 0

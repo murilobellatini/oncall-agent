@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 
 @dataclass
 class Scenario:
+    """The Scenario helper."""
+
     name: str
     description: str
     rollback_fails: bool = False

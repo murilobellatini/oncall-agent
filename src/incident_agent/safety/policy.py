@@ -10,6 +10,8 @@ SEVERITIES = {"critical", "high", "medium", "low"}
 
 @dataclass(frozen=True)
 class Policy:
+    """The Policy helper."""
+
     max_steps: int = 12
     min_confidence: float = 0.7  # below this the harness pages a human
     max_mutations: int = 3

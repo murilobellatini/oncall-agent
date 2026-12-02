@@ -13,6 +13,7 @@ EXEMPT = {"README.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.m
 
 
 def markdown_files() -> list[Path]:
+    """Markdown files."""
     out = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
         cwd=ROOT,
@@ -23,11 +24,13 @@ def markdown_files() -> list[Path]:
 
 
 def front_matter(path: Path) -> dict[str, str]:
+    """Front matter."""
     m = re.match(r"---\n(.*?)\n---\n", path.read_text(), re.S)
     return dict(re.findall(r"^(\w+):\s*(.*)$", m.group(1), re.M)) if m else {}
 
 
 def test_every_markdown_file_has_okf_front_matter():
+    """Check that every markdown file has okf front matter."""
     bad = []
     for path in markdown_files():
         fm = front_matter(path)

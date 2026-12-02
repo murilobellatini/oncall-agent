@@ -11,10 +11,12 @@ spec.loader.exec_module(cs)
 
 
 def test_slides_are_digestible() -> None:
+    """Check that slides are digestible."""
     assert cs.violations(ROOT / "docs" / "index.html") == []
 
 
 def test_checker_catches_an_overloaded_slide(tmp_path: Path) -> None:
+    """Check that checker catches an overloaded slide."""
     page = tmp_path / "p.html"
     cards = "".join('<div class="card">x</div>' for _ in range(6))
     page.write_text(f'<section id="s"><h2>one two three</h2>{cards}</section>')
