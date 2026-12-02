@@ -24,6 +24,9 @@ Skills in `.claude/skills/` are plain markdown any agent can follow (index: `doc
 
 ## Rules
 
+- Trunk-based: work on `feat/<topic>` or `fix/<topic>`, open a pull request, squash into `main`, tag `vX.Y.Z` (see CONSTITUTION.md). Never push to main directly.
+- Commit subjects and PR titles: `type(scope): plain words`, at most 60 characters.
+- Keep each slide inside the budget: `python scripts/check_slides.py`.
 - Safety lives in code (`safety/`), never only in a prompt. The harness verifies outcomes; the model never grades itself.
 - Never call the real LLM in tests. Never print or commit keys (`.env` is git-ignored).
 - Docs are sparse: one leading paragraph per section, bullets only when needed. Regenerate banners and diagrams with `scripts/make_banners.py` and `scripts/make_diagrams.py`.

@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
-# Blocks a push when lint, types or tests fail. Install once: scripts/install-hooks.sh
+# Branching rules, then lint, types and tests. Install once: scripts/install-hooks.sh
+# Rules: no direct push to main (use a feature or fix branch and a pull request); branch names feat/..., fix/..., docs/...
 cd "$(git rev-parse --show-toplevel)" || exit 1
+while read -r _ _ remote_ref _; do
+  case "$remote_ref" in
+    refs/heads/main)
+      [ "${ALLOW_MAIN_PUSH:-0}" = "1" ] || { echo "pre-push: do not push to main. Use a feat/ or fix/ branch and a pull request."; exit 1; } ;;
+    refs/heads/*)
+      b="${remote_ref#refs/heads/}"
+      echo "$b" | grep -qE '^(feat|fix|docs|ci|chore|refactor|test)/[a-z0-9][a-z0-9._-]*$' || { echo "pre-push: branch '$b' must look like feat/<topic> or fix/<topic>"; exit 1; } ;;
+  esac
+done
 .venv/bin/ruff check -q . && .venv/bin/ruff format --check -q . || { echo "pre-push: ruff failed, push blocked"; exit 1; }
 .venv/bin/mypy >/dev/null || { echo "pre-push: mypy failed, push blocked"; exit 1; }
 PWQ_OFF=1 .venv/bin/python -m pytest -q || { echo "pre-push: tests failed, push blocked"; exit 1; }

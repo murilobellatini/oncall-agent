@@ -1,0 +1,41 @@
+name: "Release: build the GitHub release from a version tag"
+# Runs when a tag like v0.10.0 is pushed. It checks the tag matches VERSION, runs the tests,
+# then publishes the release with its leading paragraph, change list and traceability links.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: "Publish release ${{ github.ref_name }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "1. Check out the code and its tags"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: "2. Install Python 3.12 and cache packages"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: "3. Install runtime and test packages"
+        run: pip install -r requirements.txt
+      - name: "4. Check the tag matches VERSION and a PRD exists"
+        run: |
+          test "v$(cat VERSION)" = "${{ github.ref_name }}" || { echo "tag ${{ github.ref_name }} does not match VERSION $(cat VERSION)"; exit 1; }
+          test -f "specs/releases/PRD-${{ github.ref_name }}.md" || { echo "missing specs/releases/PRD-${{ github.ref_name }}.md"; exit 1; }
+      - name: "5. Run all tests"
+        run: python -m pytest -q
+      - name: "6. Write the release notes"
+        run: python scripts/release_notes.py "${{ github.ref_name }}" > notes.md
+      - name: "7. Publish the GitHub release"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="$(grep -m1 '^# PRD' "specs/releases/PRD-${{ github.ref_name }}.md" | sed 's/^# PRD //; s/^v[0-9.]*: /&/')"
+          gh release create "${{ github.ref_name }}" --title "$title" --notes-file notes.md --latest

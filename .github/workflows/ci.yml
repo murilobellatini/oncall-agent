@@ -103,3 +103,18 @@ jobs:
         run: python scripts/ci_explain.py audit
       - name: "5. Check dependencies for known vulnerabilities"
         run: pip-audit -r requirements.txt
+
+  commits:
+    name: "Readable history (pull request title)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: "1. Check out the code"
+        uses: actions/checkout@v4
+      - name: "2. Explain this job in the run summary"
+        run: python3 scripts/ci_explain.py commits
+      - name: "3. Check the title reads at a glance"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/check_commit_msg.py --text "$TITLE"

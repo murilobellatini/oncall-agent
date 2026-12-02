@@ -13,6 +13,10 @@ Ship thin slices of an approved epic, one release at a time. The owner sees prog
 - `scripts/install-hooks.sh` installs a pre-push hook: red tests cannot be pushed.
 - Production is off by default. Deploying needs an explicit "ship to prod" from the owner; without it, stop after the tag.
 
+## Branch and merge
+
+Work on `feat/<topic>` or `fix/<topic>` from `main`. Commit subjects follow `type(scope): plain words` (60 characters). Open a pull request with the same title, wait for green CI, squash-merge, pull `main`, then tag `vX.Y.Z`; the release workflow publishes the release.
+
 ## Loop per slice
 1. Write the test for the next acceptance criterion, then the code (small, `CONSTITUTION.md`).
 2. Test in batches: write the code for the slice, then run only the tests it touches, once, not after every edit. The full suite runs in the pre-push hook (`hooks` skill). Never in parallel with other heavy jobs.
