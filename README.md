@@ -13,7 +13,7 @@ This table is a map: pick the row that matches what you want and open the file.
 
 | I want to... | Open |
 |---|---|
-| See the pitch as slides | [docs/index.html](docs/index.html) |
+| See the pitch as slides | [Open the rendered slides ↗](https://muriloapps.dpdns.org/downloads/sap-agent/ "Opens an external site") · file: [docs/index.html](docs/index.html) |
 | Understand the design | [docs/architecture.md](docs/architecture.md) |
 | See why, and what was rejected | [docs/decisions.md](docs/decisions.md) |
 | See what exists in the market, and why build | [docs/market-benchmark.md](docs/market-benchmark.md) |
