@@ -1,4 +1,7 @@
 # Changelog
+## 0.7.0 - 2026-12-03
+- Slides: playground (replay four real recorded runs, live metric gauges, step and speed controls), try-the-guard widget, animated hero replay, trust counters, agenda in four colour-coded chapters.
+- scripts/make_playground.py builds docs/playground-data.js from docs/sample-runs; sample runs refreshed with the current code.
 ## 0.6.0 - 2026-12-03
 - Self-contained for any AI tool: six sanitized work-process skills (spec, deliver, mock, decide, hooks, visual-docs), docs/skills.md, AI-tools diagram.
 - Always-on story: PRD section, EPIC-002 draft (alert intake), diagram; trace report supports planned criteria.

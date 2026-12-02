@@ -18,6 +18,7 @@ This table is a map: pick the row that matches what you want and open the file.
 |---|---|
 | Know why it exists (PRD) | [specs/PRD.md](specs/PRD.md) |
 | Open source and contributing | [docs/open-source.md](docs/open-source.md), [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Watch it work (playground) | [Open the slides, chapter 6 ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/#play "Opens an external site") |
 | See the pitch as slides | [Open the rendered slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site") · file: [docs/index.html](docs/index.html) |
 | Understand the design | [docs/architecture.md](docs/architecture.md) |
 | See why, and what was rejected | [docs/decisions.md](docs/decisions.md) |

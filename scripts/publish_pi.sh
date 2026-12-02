@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 dest="$HOME/projects/downloads/oncall-agent"
 mkdir -p "$dest"
-cp docs/index.html docs/favicon.svg docs/og.png docs/apple-touch-icon.png "$dest/"
+cp docs/index.html docs/playground-data.js docs/favicon.svg docs/og.png docs/apple-touch-icon.png "$dest/"
 cp -r docs/diagrams docs/banners "$dest/"
 sudo -n pi-web-deploy downloads
 echo "https://muriloapps.dpdns.org/downloads/oncall-agent/"

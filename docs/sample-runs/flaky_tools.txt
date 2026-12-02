@@ -1,64 +1,60 @@
 scenario=flaky_tools llm=gemini-flash-latest
 
-[step 01] REASONING: Check recent deployments across services around 03:11 UTC to identify what changed.
+[step 01] REASONING: Check recent deployments across all services to see what was deployed right before the incident.
 [step 01] DECISION: get_recent_deployments({"since_minutes": 30})
 [step 01] RESULT: [{"service": "fraud-detection-service", "version": "v2.3.1", "previous_version": "v2.3.0", "deployed_at_utc": "03:11:00", "author": "ci/release-bot", "change": "feature-store batching + async scoring path"}]
-[step 02] REASONING: Examine service dependencies of payment-service and checkout-service to understand blast radius and relationships.
-[step 02] DECISION: get_service_dependencies({"service": "payment-service"})
-[step 02] RESULT: {"service": "payment-service", "depends_on": ["fraud-detection-service", "postgres-primary"], "depended_on_by": ["checkout-service"]}
-[step 03] REASONING: Check checkout-service error rate history to verify the ongoing error spike.
-[step 03] DECISION: get_metrics_history({"metric": "error_rate_pct", "service": "checkout-service", "since_minutes": 30})
+[step 02] THOUGHT: _
+[step 02] REASONING: Understand dependencies of fraud-detection-service to see how it affects payment-service and checkout-service.
+[step 02] DECISION: get_service_dependencies({"service": "fraud-detection-service"})
+[step 02] RESULT: ["payment-service depends on fraud-detection-service", "fraud-detection-service depends on postgres-primary"]
+[step 03] THOUGHT: _
+[step 03] REASONING: Check memory usage of fraud-detection-service to verify memory pressure alert.
+[step 03] DECISION: get_metrics_history({"since_minutes": 30, "metric": "memory_used_pct", "service": "fraud-detection-service"})
 [step 03] RETRY: get_metrics_history timed out after 10s (backend busy); retrying once
-[step 03] RESULT: {"service": "checkout-service", "metric": "error_rate_pct", "points": [{"t": "02:47", "v": 0.1}, {"t": "02:49", "v": 0.1}, {"t": "02:51", "v": 0.1}, {"t": "02:53", "v": 0.1}, {"t": "02:55", "v": 0.1}, {"t": "02:57", "v": 0.1}, {"t": "02:59", "v": 0.1}, {"t": "03:01", "v": 0.1}, {"t": "03:03", "v": 0.1}, {"t": "03:05", "v": 0.1}, {"t": "03:07", "v": 0.1}, {"t": "03:09", "v": 0.1}, {"t": "03:11", "v
-[step 04] REASONING: Check postgres-primary connection pool usage to understand connection exhaustion.
-[step 04] DECISION: get_metrics_history({"since_minutes": 30, "metric": "connection_pool_used_pct", "service": "postgres-primary"})
+[step 03] RESULT: {"service": "fraud-detection-service", "metric": "memory_used_pct", "points": [{"t": "02:47", "v": 55}, {"t": "02:49", "v": 55}, {"t": "02:51", "v": 55}, {"t": "02:53", "v": 55}, {"t": "02:55", "v": 55}, {"t": "02:57", "v": 55}, {"t": "02:59", "v": 55}, {"t": "03:01", "v": 55}, {"t": "03:03", "v": 55}, {"t": "03:05", "v": 55}, {"t": "03:07", "v": 55}, {"t": "03:09", "v": 55}, {"t": "03:11", "v": 6
+[step 04] THOUGHT: _
+[step 04] REASONING: Check connection pool usage on postgres-primary.
+[step 04] DECISION: get_metrics_history({"service": "postgres-primary", "since_minutes": 30, "metric": "connection_pool_used_pct"})
 [step 04] RESULT: {"service": "postgres-primary", "metric": "connection_pool_used_pct", "points": [{"t": "02:48", "v": 45}, {"t": "02:50", "v": 45}, {"t": "02:52", "v": 45}, {"t": "02:54", "v": 45}, {"t": "02:56", "v": 45}, {"t": "02:58", "v": 45}, {"t": "03:00", "v": 45}, {"t": "03:02", "v": 45}, {"t": "03:04", "v": 45}, {"t": "03:06", "v": 45}, {"t": "03:08", "v": 45}, {"t": "03:10", "v": 45}, {"t": "03:12", "v":
-[step 05] REASONING: Check fraud-detection-service memory usage.
-[step 05] DECISION: get_metrics_history({"service": "fraud-detection-service", "since_minutes": 30, "metric": "memory_used_pct"})
-[step 05] RESULT: {"service": "fraud-detection-service", "metric": "memory_used_pct", "points": [{"t": "02:48", "v": 55}, {"t": "02:50", "v": 55}, {"t": "02:52", "v": 55}, {"t": "02:54", "v": 55}, {"t": "02:56", "v": 55}, {"t": "02:58", "v": 55}, {"t": "03:00", "v": 55}, {"t": "03:02", "v": 55}, {"t": "03:04", "v": 55}, {"t": "03:06", "v": 55}, {"t": "03:08", "v": 55}, {"t": "03:10", "v": 55}, {"t": "03:12", "v": 7
-[step 06] REASONING: Check error logs for fraud-detection-service to see if there are error patterns or memory leaks.
-[step 06] DECISION: get_error_logs({"since_minutes": 15, "service": "fraud-detection-service"})
-[step 06] RETRY: get_error_logs timed out after 10s (backend busy); retrying once
-[step 06] RESULT: ["03:12:00 WARN fraud-detection-service: feature_store: db session opened and never released active_sessions=212", "03:13:00 WARN fraud-detection-service: memory 78% of limit, heap growing 2.1MB/s", "03:14:00 ERROR fraud-detection-service: QueuePool limit of size 20 reached, connection timed out after 30s", "03:14:30 WARN fraud-detection-service: GC overhead 38% of cpu time", "03:15:00 ERROR fraud
-[step 07] REASONING: Consult runbook for handling bad deployments.
-[step 07] DECISION: get_runbook({"issue_type": "bad_deploy"})
-[step 07] RESULT: {"found": true, "issue_type": "bad_deploy", "steps": "1) Correlate alert start with deployments in the last 60 min. 2) If correlated and the previous version is known-good, roll back. 3) Verify symptom metrics. Restart is NOT a substitute."}
-[step 08] REASONING: Roll back fraud-detection-service from v2.3.1 to v2.3.0 to resolve the memory leak and connection exhaustion caused by the bad deploy.
-[step 08] DECISION: rollback_deployment({"version": "v2.3.0", "service": "fraud-detection-service"})
-[step 08] RESULT: {"service": "fraud-detection-service", "now_running": "v2.3.0", "rollout": "complete", "at_utc": "03:22:00"}
-[step 08] VERIFY: healthy=True {"payment-service.p99_latency_ms": {"value": 480.0, "slo": 600, "ok": true}, "checkout-service.error_rate_pct": {"value": 0.1, "slo": 0.5, "ok": true}, "postgres-primary.connection_pool_used_pct": {"value": 45.0, "slo": 70, "ok": true}, "fraud-detection-service.memory_used_pct": {"value": 55.0, "slo": 70, "ok": true}}
-[step 09] DECISION: submit_report
+[step 05] THOUGHT: _
+[step 05] REASONING: Check runbook for handling a bad deploy.
+[step 05] DECISION: get_runbook({"issue_type": "bad_deploy"})
+[step 05] RESULT: "1) Correlate alert start with deployments in the last 60 min. 2) If correlated and the previous version is known-good, roll back. 3) Verify symptom metrics. Restart is NOT a substitute."
+[step 06] THOUGHT: _
+[step 06] REASONING: Roll back fraud-detection-service from v2.3.1 to v2.3.0 to mitigate memory leak and connection pool exhaustion caused by the bad deploy.
+[step 06] DECISION: rollback_deployment({"version": "v2.3.0", "service": "fraud-detection-service"})
+[step 06] RESULT: {"success": true}
+[step 06] VERIFY: healthy=True {"payment-service.p99_latency_ms": {"value": 480.0, "slo": 600, "ok": true}, "checkout-service.error_rate_pct": {"value": 0.1, "slo": 0.5, "ok": true}, "postgres-primary.connection_pool_used_pct": {"value": 45.0, "slo": 70, "ok": true}, "fraud-detection-service.memory_used_pct": {"value": 55.0, "slo": 70, "ok": true}}
+[step 07] THOUGHT: _
+[step 07] DECISION: submit_report
 
 === INCIDENT REPORT INC-20261202-0316 ===
 STATUS: RESOLVED
-SUMMARY: An incident starting at 03:14 UTC caused elevated error rates in checkout-service, high p99 latency in payment-service, connection pool exhaustion on postgres-primary, and memory pressure in fraud-detection-service. Root cause was traced to the deployment of fraud-detection-service v2.3.1 at 03:11 UTC which leaked database sessions. Rolling back to v2.3.0 resolved the issue completely.
-ROOT CAUSE (bad_deploy, confidence 0.95): fraud-detection-service v2.3.1 introduced a bug where database sessions in the feature store scoring path were opened and never released, causing connection pool exhaustion and memory pressure.
+SUMMARY: The incident was caused by the deployment of fraud-detection-service v2.3.1 at 03:11 UTC, which caused severe memory pressure and database connection pool exhaustion, leading to increased payment-service latency and checkout-service errors. Rolling back to v2.3.0 completely resolved the issue.
+ROOT CAUSE (bad_deploy, confidence 0.95): Deployment of fraud-detection-service v2.3.1 at 03:11 UTC introduced a memory leak and connection pool exhaustion issue.
 EVIDENCE:
-  - [get_recent_deployments & get_error_logs] fraud-detection-service v2.3.1 deployment at 03:11 UTC introduced unreleased DB sessions and memory leak.
-  - [get_metrics_history] Postgres connection pool exhaustion and payment-service latency spike directly correlated with unreleased DB sessions in fraud-detection-service.
-  - [rollback_deployment post_action_verification] Rolling back fraud-detection-service to v2.3.0 successfully returned all metrics and error rates to normal healthy baseline.
+  - [deployments and metrics history] fraud-detection-service v2.3.1 deployed at 03:11 UTC introduced memory pressure and connection pool exhaustion on postgres-primary, cascading into payment-service latency and checkout-service error rates.
+  - [rollback verification] Rolling back fraud-detection-service to v2.3.0 successfully restored memory usage, database connection pools, payment latency, and checkout error rates to normal levels.
 TIMELINE (UTC):
   03:11:00  fraud-detection-service v2.3.1 deployed
   03:14:00  alerts: payment-service p99 480->2400ms; checkout-service errors 0.1->4.2%; postgres-primary connection pool exhausted; fraud-detection-service memory pressure
   03:16:00  agent started investigation
   03:16:30  get_recent_deployments(30)
-  03:17:00  get_service_dependencies(payment-service)
-  03:17:30  get_metrics_history(error_rate_pct, checkout-service, 30)
-  03:18:00  get_metrics_history(30, connection_pool_used_pct, postgres-primary)
-  03:18:30  get_metrics_history(fraud-detection-service, 30, memory_used_pct)
-  03:19:00  get_error_logs(15, fraud-detection-service)
-  03:19:30  get_runbook(bad_deploy)
-  03:25:00  ACTION rollback_deployment(v2.3.0, fraud-detection-service) -> success
+  03:17:00  get_service_dependencies(fraud-detection-service)
+  03:17:30  get_metrics_history(30, memory_used_pct, fraud-detection-service)
+  03:18:00  get_metrics_history(postgres-primary, 30, connection_pool_used_pct)
+  03:18:30  get_runbook(bad_deploy)
+  03:24:00  ACTION rollback_deployment(v2.3.0, fraud-detection-service) -> success
 ACTIONS:
-  - 03:25:00 rollback_deployment({'version': 'v2.3.0', 'service': 'fraud-detection-service'}) -> success | verified healthy: True
+  - 03:24:00 rollback_deployment({'version': 'v2.3.0', 'service': 'fraud-detection-service'}) -> success | verified healthy: True
 RULED OUT:
-  - Postgres database internal failure: Connection pool exhaustion was caused by unreleased sessions from fraud-detection-service v2.3.1.
-  - checkout-service code bug: checkout-service errors were strictly downstream effects of payment-service latency and failures caused by fraud-detection-service.
+  - Database capacity issue independent of application deploys: Database connection pool usage spiked instantly from 45% to 100% precisely following the v2.3.1 deployment at 03:11 UTC and returned to normal upon rollback.
+  - Infrastructure network partition: Only fraud-detection-service and its dependents experienced symptoms, which immediately resolved upon rolling back the service version.
 RESIDUAL RISK:
-  - None at present; system is fully recovered and running v2.3.0.
+  - None currently; system has recovered fully following rollback.
 FOLLOW-UPS:
-  - [P1] Investigate async scoring feature store batching database session leak in v2.3.1 before re-attempting feature release. (owner: payments-oncall)
+  - [P1] Investigate async scoring path and batching implementation in fraud-detection-service v2.3.1 for memory leaks and connection retention. (owner: fraud-team)
 ESCALATION: paged=False
-META: {'model': 'gemini-3.5-flash-lite', 'steps': 9, 'max_steps': 12, 'tool_errors': 0, 'guardrail_denials': [], 'injection_flags': [], 'tokens': {'prompt': 22995, 'output': 905}, 'final_health_check': True, 'status_overridden': False}
+META: {'model': 'gemini-3.5-flash-lite', 'steps': 7, 'max_steps': 12, 'tool_errors': 0, 'guardrail_denials': [], 'injection_flags': [], 'tokens': {'prompt': 15618, 'output': 756}, 'final_health_check': True, 'status_overridden': False}
 
-saved runs/flaky_tools-20261202-172714.json
+saved runs/flaky_tools-20261202-185104.json
