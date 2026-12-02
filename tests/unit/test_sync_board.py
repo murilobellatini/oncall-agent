@@ -9,13 +9,24 @@ sync_board = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sync_board)
 
 
-def test_go_with_open_pr_moves_to_review() -> None:
-    """A card in Go whose pull request is open goes to Review."""
-    assert sync_board.next_move(sync_board.GO, True, ["OPEN"]) == (sync_board.REVIEW, False)
+def test_go_with_open_pr_stays_in_go() -> None:
+    """A card in Go whose pull request is still open stays in Go: Review means merged."""
+    assert sync_board.next_move(sync_board.GO, True, ["OPEN"]) == (None, False)
+
+
+def test_go_with_no_pr_stays_in_go() -> None:
+    """A card in Go with no pull request, or only a closed one, stays in Go."""
+    assert sync_board.next_move(sync_board.GO, True, []) == (None, False)
+    assert sync_board.next_move(sync_board.GO, True, ["CLOSED"]) == (None, False)
+
+
+def test_go_with_follow_up_open_and_merged_moves_to_review() -> None:
+    """A merged pull request moves the card to Review even if a follow-up is open."""
+    assert sync_board.next_move(sync_board.GO, True, ["MERGED", "OPEN"]) == (sync_board.REVIEW, False)
 
 
 def test_go_with_merged_pr_moves_to_review() -> None:
-    """A card in Go whose pull request merged goes to Review, never straight to Done."""
+    """A card in Go whose pull request is merged goes to Review, never straight to Done."""
     assert sync_board.next_move(sync_board.GO, False, ["MERGED"]) == (sync_board.REVIEW, False)
 
 

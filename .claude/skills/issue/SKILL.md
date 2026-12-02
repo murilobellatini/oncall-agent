@@ -11,8 +11,8 @@ Every ask becomes an issue on the board "On-call agent: work board". A card is n
 | Board | GitHub issue status |
 |---|---|
 | Backlog, Blocked | Backlog |
-| Go | Todo, then In progress when work starts |
-| Review | In review |
+| Go | Todo, then In progress when work starts (PR open or not yet merged) |
+| Review | In review (PR merged) |
 | Done | closed as Done |
 | Dropped | closed as Not planned or Duplicate |
 
@@ -27,5 +27,5 @@ Every ask becomes an issue on the board "On-call agent: work board". A card is n
    - `gh project item-add 1 --owner murilobellatini --url <issue url> --format json`
    - `gh project item-edit` for Status, Priority, Package (and Waiting on). Field and option ids: `gh project field-list 1 --owner murilobellatini --format json`.
 7. **Links and PRD.** Links sit inside the body text (PRD, spec, docs, related issues, PR). Every issue names its PRD (`specs/releases/PRD-vX.Y.Z.md`), or says "No PRD: <why>" for tooling. Set the `PRD` field when a PRD exists. Check links with `scripts/check_links.py` before creating. Add new links as soon as they exist.
-8. **Close.** Use the skill `close`.
+8. **Close.** Use the skill `close`. Review means the PR is merged; the owner pushes back by moving the card to Go with remarks.
 9. **Check.** Read the card back; Priority, Package and Status are set. Report the link in one line.
