@@ -7,6 +7,7 @@ from incident_agent.sim.world import World
 
 
 def rollback_deployment(w: World, service: str, version: str) -> dict:
+    """Returns {"success": bool}; failures raise ToolError with the reason."""
     w.check_service(service)
     if w.scenario.rollback_fails:
         w.advance(0.5)
@@ -14,7 +15,7 @@ def rollback_deployment(w: World, service: str, version: str) -> dict:
     w.advance(2)  # rollout time
     w.fixed_at = w.minute
     w.rollback_done = True
-    return {"service": service, "now_running": version, "rollout": "complete", "at_utc": w.hhmm()}
+    return {"success": True}
 
 
 def restart_service(w: World, service: str) -> dict:
@@ -22,17 +23,16 @@ def restart_service(w: World, service: str) -> dict:
     w.advance(1)
     if service == CULPRIT and w.fixed_at is None:
         w.stopgap_at = w.minute  # symptoms drop, the leaking code is still deployed
-    return {"service": service, "restarted": True, "at_utc": w.hhmm()}
+    return {"success": True}
 
 
 def scale_out(w: World, service: str, replicas: int) -> dict:
     w.check_service(service)
     w.advance(1)
-    return {"service": service, "replicas": int(replicas), "at_utc": w.hhmm()}
+    return {"success": True}
 
 
-def page_oncall(w: World, team: str, severity: str, summary: str) -> dict:
-    page = {"page_id": f"PD-{4100 + len(w.pages)}", "team": team, "severity": severity,
-            "summary": summary, "at_utc": w.hhmm()}
-    w.pages.append(page)
-    return {**page, "status": "triggered", "ack_eta_min": 5}
+def page_oncall(w: World, team: str, severity: str, summary: str) -> None:
+    """Pages a human. Returns None (as in the assignment); the page is recorded on the world."""
+    w.pages.append({"page_id": f"PD-{4100 + len(w.pages)}", "team": team, "severity": severity,
+                    "summary": summary, "at_utc": w.hhmm()})

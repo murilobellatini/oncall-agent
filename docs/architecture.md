@@ -1,3 +1,7 @@
+---
+type: Documentation
+title: Architecture
+---
 # Architecture
 
 Diagrams render on GitHub. Slides version: [index.html](index.html).

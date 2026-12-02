@@ -87,6 +87,7 @@ class Agent:
     def _execute(self, step: int, name: str, args: dict) -> dict:
         self._say(step, "REASONING", str(args.pop("rationale", "(none given)")))
         self._say(step, "DECISION", f"{name}({json.dumps(args)})")
+        self.guard.step = step
         denial = self.guard.check(name, args)
         if denial is None and name in self.policy.approval_required and not self.approver(name, args):
             denial = "human approver declined"
@@ -117,7 +118,7 @@ class Agent:
             self._record_action(name, args, "success", verification["healthy"])
             self._say(step, "VERIFY", f"healthy={verification['healthy']} {json.dumps(verification['symptoms'])}")
         elif name == "page_oncall":
-            self._record_action(name, args, f"paged as {result['page_id']}", None)
+            self._record_action(name, args, f"paged as {self.world.pages[-1]['page_id']}", None)
         else:
             self._event(f"{name}({', '.join(str(v) for v in args.values())})")
         return reply
@@ -181,7 +182,8 @@ class Agent:
             reasons.append("no valid report (step budget or errors)")
         self.forced_page_reason = "harness-forced: " + "; ".join(reasons)
         summary = f"Autonomous agent could not close INC-20261202-0316: {self.forced_page_reason}"
-        page = TOOLS["page_oncall"](self.world, "platform-oncall", "high", summary)
+        TOOLS["page_oncall"](self.world, "platform-oncall", "high", summary)
+        page = self.world.pages[-1]
         self._record_action("page_oncall", {"team": "platform-oncall", "severity": "high"},
                             f"paged as {page['page_id']} (forced)", None)
         self.out(f"[final] GUARDRAIL: {self.forced_page_reason} -> paged platform-oncall")

@@ -19,10 +19,11 @@ RUNBOOKS = {
 }
 
 
-def get_service_dependencies(w: World, service: str) -> dict:
+def get_service_dependencies(w: World, service: str) -> list[str]:
+    """Dependency edges touching the service, both directions, as 'A depends on B'."""
     w.check_service(service)
-    used_by = [s for s, deps in DEPENDS_ON.items() if service in deps]
-    return {"service": service, "depends_on": DEPENDS_ON[service], "depended_on_by": used_by}
+    return [f"{s} depends on {d}" for s, deps in DEPENDS_ON.items() for d in deps if service in (s, d)] \
+        or [f"{service} has no dependencies"]
 
 
 def get_recent_deployments(w: World, since_minutes: int) -> list[dict]:
@@ -59,7 +60,7 @@ def get_metrics_history(w: World, service: str, metric: str, since_minutes: int)
     return {"service": service, "metric": metric, "points": points}
 
 
-def get_runbook(w: World, issue_type: str) -> dict:
+def get_runbook(w: World, issue_type: str) -> str:
     if issue_type not in RUNBOOKS:
-        return {"found": False, "available": sorted(RUNBOOKS)}
-    return {"found": True, "issue_type": issue_type, "steps": RUNBOOKS[issue_type]}
+        return f"no runbook for {issue_type!r}; available: {sorted(RUNBOOKS)}"
+    return RUNBOOKS[issue_type]

@@ -1,0 +1,18 @@
+---
+type: Process
+title: Spec-driven development
+description: How features enter this repo - PRD/epic first, acceptance criteria, tests, version.
+---
+# Spec-driven development (SDD)
+
+1. **Source** in `docs/reference/` (assignment PDF, job posting). Never edited.
+2. **Epic** in `specs/EPIC-NNN-*.md`: stories, each with acceptance criteria (AC) in Given/When/Then.
+3. **Trace**: every AC names the test that proves it. No test, no "done".
+4. **Release**: version bump in `VERSION`, entry in `CHANGELOG.md`, git tag `vX.Y.Z`.
+5. **Scope check**: `docs/reference/scope-check.md` compares source vs solution before every release.
+
+Roles: Murilo decides what ships next and the architecture calls. Claude drafts the spec, builds, tests; Murilo approves.
+
+| Epic | Title | Release |
+|---|---|---|
+| [EPIC-001](EPIC-001-autonomous-incident-response.md) | Autonomous incident response | v0.1.0 core, v0.2.0 contract fixes |

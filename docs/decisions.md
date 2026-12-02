@@ -1,3 +1,7 @@
+---
+type: Documentation
+title: Decisions (considered and rejected)
+---
 # Decisions (considered and rejected)
 
 Format: context, decision, why, what I gave up.

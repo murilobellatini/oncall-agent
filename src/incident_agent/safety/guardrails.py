@@ -13,6 +13,7 @@ class Guard:
     def __init__(self, policy: Policy, world: World) -> None:
         self.policy, self.world = policy, world
         self.mutations = 0
+        self.step = 0  # set by the agent loop before each check
         self.rollback_attempted: set[str] = set()
 
     def check(self, name: str, args: dict) -> str | None:
@@ -65,4 +66,6 @@ class Guard:
             return f"unknown team; valid: {sorted(TEAMS)}"
         if a.get("severity") not in SEVERITIES:
             return f"unknown severity; valid: {sorted(SEVERITIES)}"
+        if self.mutations == 0 and self.step < self.policy.max_steps - 1:
+            return "paging is for incidents you could not resolve: attempt a safe fix first"
         return None
