@@ -8,7 +8,28 @@ Diagrams render on GitHub. Slides version: [index.html](index.html).
 
 ![architecture](banners/architecture.svg)
 
+![overview](diagrams/overview.svg)
+
+<details>
+<summary>Mermaid version</summary>
+
+```mermaid
+flowchart LR
+    A[4 alerts 03:14] --> AG[Agent: Gemini, Guard, Tools, Verify]
+    AG --> R[RESOLVED: verified healthy, no page]
+    AG --> E[ESCALATED: page on-call + full report]
+```
+
+</details>
+
+![cascade](diagrams/cascade.svg)
+
 ## 1. Layers (who depends on whom)
+
+![layers](diagrams/layers.svg)
+
+<details>
+<summary>Mermaid version</summary>
 
 ```mermaid
 flowchart TB
@@ -26,11 +47,18 @@ flowchart TB
     SAFETY --> SIM
 ```
 
+</details>
+
 Rule: arrows point down only. `sim/` knows nothing about the agent, so it can be replaced by real APIs.
 
 ![loop](banners/loop.svg)
 
 ## 2. One step of the loop
+
+![loop](diagrams/loop.svg)
+
+<details>
+<summary>Mermaid version</summary>
 
 ```mermaid
 sequenceDiagram
@@ -58,9 +86,16 @@ sequenceDiagram
     end
 ```
 
+</details>
+
 ![escalation](banners/escalation.svg)
 
 ## 3. Who decides the final status
+
+![decision](diagrams/decision.svg)
+
+<details>
+<summary>Mermaid version</summary>
 
 ```mermaid
 flowchart TD
@@ -77,9 +112,16 @@ flowchart TD
     P --> ESC
 ```
 
+</details>
+
 ![scenarios](banners/scenarios.svg)
 
 ## 4. Scenario outcomes
+
+![scenarios](diagrams/scenarios.svg)
+
+<details>
+<summary>Mermaid version</summary>
 
 ```mermaid
 flowchart LR
@@ -89,9 +131,13 @@ flowchart LR
     I --> C4[flaky_tools: timeouts] --> RT[retry once] --> R1
 ```
 
+</details>
+
 ![report](banners/report.svg)
 
 ## 5. Trust split in the IncidentReport
+
+![trust](diagrams/trust.svg)
 
 | Written by the model (judgment) | Written by the harness (facts) |
 |---|---|

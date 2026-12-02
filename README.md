@@ -43,7 +43,9 @@ Every run prints `REASONING` and `DECISION` per step, then the report, and saves
 2. **The harness verifies.** After any change it reads the alert metrics. The model never grades itself.
 3. **Split of trust.** The model writes judgment. The harness writes facts: timeline, actions, status, escalation.
 
-Diagrams: [docs/architecture.md](docs/architecture.md).
+![overview](docs/diagrams/overview.svg)
+
+More diagrams: [docs/architecture.md](docs/architecture.md).
 
 ![architecture](docs/banners/architecture.svg)
 
@@ -58,7 +60,7 @@ src/incident_agent/
 tests/      unit/ (one layer each)   scenarios/ (end to end, scripted LLM)
 specs/      EPIC-001: stories + acceptance criteria, each linked to a test
 docs/       slides, architecture, decisions, playbook, sample runs, banners, reference
-scripts/    make_banners.py
+scripts/    make_banners.py, make_diagrams.py
 run.py      CLI        setup.sh  one-command setup        VERSION · CHANGELOG.md
 ```
 
