@@ -2,8 +2,11 @@
 type: Template
 title: PRD vX.Y.Z Title
 description: Copy to specs/releases/PRD-vX.Y.Z.md before starting the release.
+issue: 0
 ---
 # PRD vX.Y.Z: Title
+
+**Issue:** [#n](https://github.com/murilobellatini/oncall-agent/issues/0)
 
 **Problem:** what hurts today, for whom.
 **Goal:** the outcome, with a number if possible.
