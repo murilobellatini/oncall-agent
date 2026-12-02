@@ -3,7 +3,9 @@
 An LLM agent that investigates a production incident, fixes what is safe, verifies the fix, and pages a human only when needed.
 Raw Gemini function-calling loop, no framework. Safety is enforced in code, not in the prompt.
 
-**v0.2.0** · 15 tests, no network · 4 scenarios · real Gemini runs in [docs/sample-runs](docs/sample-runs/)
+**SRE** = Site Reliability Engineering, the practice of keeping production systems reliable. This agent does an SRE's first-responder job at 3 a.m.
+
+**v0.2.0** · Apache-2.0 · 15 tests, no network · 4 scenarios · real Gemini runs in [docs/sample-runs](docs/sample-runs/)
 
 ## Start here (2 minutes)
 
@@ -12,6 +14,8 @@ Raw Gemini function-calling loop, no framework. Safety is enforced in code, not 
 | See the pitch as slides | [docs/index.html](docs/index.html) |
 | Understand the design | [docs/architecture.md](docs/architecture.md) |
 | See why, and what was rejected | [docs/decisions.md](docs/decisions.md) |
+| See what exists in the market, and why build | [docs/market-benchmark.md](docs/market-benchmark.md) |
+| See the fit with the role | [docs/industry-ai-fit.md](docs/industry-ai-fit.md) |
 | See requirements and acceptance criteria | [specs/EPIC-001](specs/EPIC-001-autonomous-incident-response.md) |
 | Read the loop | [src/incident_agent/core/agent.py](src/incident_agent/core/agent.py) |
 | See the safety rules | [src/incident_agent/safety/guardrails.py](src/incident_agent/safety/guardrails.py) |
@@ -97,3 +101,7 @@ Dependencies point down only: `core` uses everything, `sim` uses nothing. Replac
 | Cost cap | `Policy.max_steps`; tokens are in `meta.tokens`, add a budget check in `core/agent.py` |
 | Human approval | `--require-approval <tool>`; swap `approver` for chat or ticketing |
 | Second incident | one `Agent` per incident, lease on mutating tools per service |
+
+## License
+
+Apache-2.0 (see [LICENSE](LICENSE), [NOTICE](NOTICE)). Links marked ↗ leave this repo.

@@ -1,4 +1,6 @@
 # Changelog
+## 0.2.1 - 2026-12-02
+- Apache-2.0 license, market benchmark, role-fit doc, SRE glossary, banner set extended.
 ## 0.2.0 - 2026-12-02
 - Tool return types match the assignment PDF (S6).
 - Paging denied before a safe fix is attempted (AC4.1).

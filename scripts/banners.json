@@ -1,12 +1,75 @@
 [
-  {"id": "hero", "icon": "shield", "title": "Autonomous Incident Response Agent", "subtitle": "Investigates. Fixes what is safe. Verifies. Pages a human only when needed.", "size": "large"},
-  {"id": "incident", "icon": "alert", "title": "The incident", "subtitle": "One bad deploy, four alerts, 03:14 UTC"},
-  {"id": "architecture", "icon": "layers", "title": "Architecture", "subtitle": "Six layers, one job each"},
-  {"id": "loop", "icon": "loop", "title": "The agent loop", "subtitle": "Model proposes, code disposes"},
-  {"id": "guardrails", "icon": "shield", "title": "Guardrails", "subtitle": "A prompt is a request. Code is a wall."},
-  {"id": "verification", "icon": "check", "title": "Verification", "subtitle": "The harness checks the metrics, not the model"},
-  {"id": "report", "icon": "file", "title": "IncidentReport", "subtitle": "Built for the on-call human at 3 a.m."},
-  {"id": "escalation", "icon": "bell", "title": "Escalation", "subtitle": "Not healthy or not confident: a human is paged"},
-  {"id": "scenarios", "icon": "wrench", "title": "Scenarios", "subtitle": "Four incidents, all replayable"},
-  {"id": "specs", "icon": "clipboard", "title": "Spec-driven", "subtitle": "Epic, acceptance criteria, tests, version"}
+  {
+    "id": "hero",
+    "icon": "shield",
+    "title": "Autonomous Incident Response Agent",
+    "subtitle": "Investigates. Fixes what is safe. Verifies. Pages a human only when needed.",
+    "size": "large"
+  },
+  {
+    "id": "incident",
+    "icon": "alert",
+    "title": "The incident",
+    "subtitle": "One bad deploy, four alerts, 03:14 UTC"
+  },
+  {
+    "id": "architecture",
+    "icon": "layers",
+    "title": "Architecture",
+    "subtitle": "Six layers, one job each"
+  },
+  {
+    "id": "loop",
+    "icon": "loop",
+    "title": "The agent loop",
+    "subtitle": "Model proposes, code disposes"
+  },
+  {
+    "id": "guardrails",
+    "icon": "shield",
+    "title": "Guardrails",
+    "subtitle": "A prompt is a request. Code is a wall."
+  },
+  {
+    "id": "verification",
+    "icon": "check",
+    "title": "Verification",
+    "subtitle": "The harness checks the metrics, not the model"
+  },
+  {
+    "id": "report",
+    "icon": "file",
+    "title": "IncidentReport",
+    "subtitle": "Built for the on-call human at 3 a.m."
+  },
+  {
+    "id": "escalation",
+    "icon": "bell",
+    "title": "Escalation",
+    "subtitle": "Not healthy or not confident: a human is paged"
+  },
+  {
+    "id": "scenarios",
+    "icon": "wrench",
+    "title": "Scenarios",
+    "subtitle": "Four incidents, all replayable"
+  },
+  {
+    "id": "specs",
+    "icon": "clipboard",
+    "title": "Spec-driven",
+    "subtitle": "Epic, acceptance criteria, tests, version"
+  },
+  {
+    "id": "benchmark",
+    "icon": "search",
+    "title": "Market benchmark",
+    "subtitle": "What exists, build or buy, where to focus"
+  },
+  {
+    "id": "fit",
+    "icon": "clipboard",
+    "title": "Fit with the role",
+    "subtitle": "Posting requirements mapped to this repo"
+  }
 ]

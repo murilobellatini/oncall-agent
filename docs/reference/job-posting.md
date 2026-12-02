@@ -1,5 +1,5 @@
 # Job posting: AI Engineer – Development Expert (f/m/d), REF2407W (English paraphrase)
-Source: https://talents.studysmarter.de/companies/sap-it-business-systeme/ai-engineer-development-expert-f-m-d-46628498/
+Source: [StudySmarter listing ↗](https://talents.studysmarter.de/companies/sap-it-business-systeme/ai-engineer-development-expert-f-m-d-46628498/ "Opens an external site")
 Team: Industry AI, Energy and Natural Resources (ENR). On-site, full time.
 
 Do: architecture, design, delivery of solutions and agents (utilities / distributed energy); turn product requirements into cloud-native architectures; own end-to-end technical solution and new agentic use cases; lead architectural governance and technology decisions; customer-facing on requirements.
