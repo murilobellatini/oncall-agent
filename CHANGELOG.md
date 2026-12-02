@@ -1,4 +1,6 @@
 # Changelog
+## 0.3.1 - 2026-12-02
+- docs/sdd.md: visual explanation of the spec-driven workflow (lifecycle, traceability, isolation, evidence), 4 new diagrams, skill visual-docs, slides updated.
 ## 0.3.0 - 2026-12-02
 - Skills `spec` (PRD, mock, ACs, test strategy) and `deliver` (small isolated releases, prod only when approved).
 - Isolation: tests block network and real key; pre-push hook.

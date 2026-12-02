@@ -39,6 +39,7 @@ nav{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;z-index:5}
 nav a{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);text-decoration:none;font-weight:700}
 .pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--mute);margin:0 6px 6px 0}
 @media(max-width:600px){section{padding:32px 16px}}
+img.v{width:100%;height:auto;border-radius:14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -165,6 +166,21 @@ ruled_out[]   hypothesis + why not
 residual_risk[]   follow_ups[] (owner, priority)
 escalation    paged, team, reason          (harness)
 meta          tokens, denials, injection flags</pre>
+</section>
+
+<section id="s8b">
+  <div class="tag">How I work</div>
+  <h2>I decide. The AI drafts, builds and proves it.</h2>
+  <p class="lead">Spec first, mock approved by me, tests before code, production only with my approval.</p>
+  <img class="v" src="diagrams/sdd-lifecycle.svg" alt="Spec-driven lifecycle">
+  <img class="v" src="diagrams/sdd-trace.svg" alt="Traceability from requirement to release">
+</section>
+
+<section id="s8c">
+  <div class="tag">Reading the numbers</div>
+  <h2>What p99 means</h2>
+  <p class="lead">99 of 100 payments are faster than the line. At 1,200 requests per second, the slowest 1% is 12 payments every second.</p>
+  <img class="v" src="diagrams/latency.svg" alt="p99 latency before and during the incident">
 </section>
 
 <section id="s9">

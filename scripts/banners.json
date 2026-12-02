@@ -77,5 +77,11 @@
     "icon": "check",
     "title": "Reading the numbers",
     "subtitle": "What p99, error rate, pool and memory mean"
+  },
+  {
+    "id": "sdd",
+    "icon": "clipboard",
+    "title": "Spec-driven development",
+    "subtitle": "I decide. The AI drafts, builds and proves it."
   }
 ]

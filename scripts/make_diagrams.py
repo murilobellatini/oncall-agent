@@ -5,10 +5,13 @@ Usage: python scripts/make_diagrams.py
 """
 from __future__ import annotations
 
+import re
+import subprocess
 from html import escape
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "docs" / "diagrams"
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "docs" / "diagrams"
 W = 1280
 ACC, OK, BAD, WARN, MUTE = "#5ab0ff", "#4cd08a", "#ff7b72", "#e3b341", "#7f9bbf"
 FONT = "'Segoe UI',Helvetica,Arial,sans-serif"
@@ -151,10 +154,83 @@ def latency() -> str:
     return svg(340, b, "What p99 latency means")
 
 
+def card(x: float, y: float, w: float, h: float, kicker: str, lines: list[str], c: str = ACC, dashed: bool = False) -> str:
+    """Small label on top, one to three bold lines below."""
+    dash = ' stroke-dasharray="6 5"' if dashed else ""
+    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="#ffffff" fill-opacity=".07" stroke="{c}" stroke-width="1.6"{dash}/>'
+    out += txt(x + w / 2, y + 28, kicker, 12, c, 700)
+    for i, line in enumerate(lines):
+        out += txt(x + w / 2, y + 58 + i * 26, line, 19 if i == 0 else 16, "#ffffff" if i == 0 else "#a9c1e0", 700 if i == 0 else 400)
+    return out
+
+
+def sdd_lifecycle() -> str:
+    """Swimlane: what the owner decides vs what the AI drafts and builds."""
+    b = '<rect x="20" y="30" width="1240" height="140" rx="14" fill="#ffffff" fill-opacity=".04"/><rect x="20" y="210" width="1240" height="140" rx="14" fill="#ffffff" fill-opacity=".04"/>'
+    b += txt(40, 56, "OWNER DECIDES", 13, WARN, 700, "start") + txt(40, 236, "AI DRAFTS AND BUILDS", 13, ACC, 700, "start")
+    steps = [("O", "Idea", "the goal, in one line"), ("A", "PRD + criteria", "and a test plan"), ("A", "Mock", "result shown first"),
+             ("O", "Approve", "mock and criteria"), ("A", "Build a slice", "tests first, then code"),
+             ("A", "Tag + notes", "version, notes"), ("O", "Ship to prod", "only if approved")]
+    mids = {"O": 110, "A": 290}
+    for i, (lane, t, sub) in enumerate(steps):
+        x = 50 + i * 172
+        y = 70 if lane == "O" else 250
+        c = WARN if lane == "O" else ACC
+        b += box(x, y, 150, 80, t, sub, c).replace('stroke-width="1.6"', 'stroke-width="1.6"' + (' stroke-dasharray="6 5"' if i == 6 else ""), 1)
+        if i < 6:
+            j = steps[i + 1][0]
+            gx = x + 161
+            b += arrow([(x + 150, mids[lane]), (gx, mids[lane]), (gx, mids[j]), (x + 172, mids[j])] if lane != j else [(x + 150, mids[lane]), (x + 172, mids[lane])])
+    b += arrow([(50 + 3 * 172 + 40, 150), (50 + 3 * 172 + 40, 195), (50 + 2 * 172 + 75, 195), (50 + 2 * 172 + 75, 250)], WARN)
+    b += txt(50 + 2 * 172 + 60, 201, "changes? new mock round", 14, WARN, 400, "end")
+    return svg(380, b, "Spec-driven lifecycle: owner decides, AI drafts and builds")
+
+
+def sdd_trace() -> str:
+    cols = [("REQUIREMENT", ["Escalate only if", "it cannot resolve"], "assignment PDF"), ("STORY", ["S4 Escalate", "only if needed"], "specs/EPIC-001"),
+            ("ACCEPTANCE CRITERION", ["AC4.1 page denied", "before a safe fix"], "Given / When / Then"), ("TEST", ["test_contract.py", "test_early_page..."], "pytest, no network"),
+            ("RELEASE", ["v0.2.0", "tagged, changelog"], "git tag")]
+    b = ""
+    for i, (k, lines, note) in enumerate(cols):
+        x = 40 + i * 246
+        b += card(x, 40, 215, 130, k, lines, OK if i == 4 else ACC) + txt(x + 107, 196, note, 14, MUTE)
+        if i < 4:
+            b += arrow([(x + 215, 105), (x + 246, 105)])
+    b += txt(640, 236, "Every requirement can be followed to the test that proves it and the release that shipped it.", 16, "#ffffff")
+    return svg(270, b, "Traceability from requirement to release")
+
+
+def sdd_isolation() -> str:
+    cards = [("1 · BRANCH", ["One worktree", "per release"]), ("2 · TESTS", ["No network,", "no real key"]),
+             ("3 · PUSH", ["Red tests", "cannot be pushed"]), ("4 · PRODUCTION", ["Off by default,", "owner approves"])]
+    b = "".join(card(40 + i * 305, 40, 285, 120, k, ln, OK if i < 3 else WARN) for i, (k, ln) in enumerate(cards))
+    b += txt(640, 200, "Isolation is enforced by code and hooks, not by promises.", 16, "#ffffff")
+    return svg(230, b, "Four isolation layers")
+
+
+def _count(pattern: str, glob: str, base: Path) -> int:
+    return sum(len(re.findall(pattern, f.read_text(errors="ignore"), re.M)) for f in base.rglob(glob))
+
+
+def sdd_stats() -> str:
+    try:
+        tags = len(subprocess.run(["git", "tag"], cwd=ROOT, capture_output=True, text=True).stdout.split())
+    except OSError:
+        tags = 0
+    tiles = [(_count(r"^def test_", "test_*.py", ROOT / "tests"), "tests, zero network"), (_count(r"\*\*AC\d", "EPIC-*.md", ROOT / "specs"), "acceptance criteria"),
+             (tags, "tagged releases"), (_count(r'Scenario\("', "scenarios.py", ROOT / "src"), "replayable scenarios")]
+    b = ""
+    for i, (n, label) in enumerate(tiles):
+        x = 40 + i * 305
+        b += f'<rect x="{x}" y="30" width="285" height="110" rx="14" fill="#ffffff" fill-opacity=".07" stroke="{OK}" stroke-width="1.6"/>'
+        b += txt(x + 142, 88, str(n), 44, "#ffffff", 700) + txt(x + 142, 120, label, 16)
+    return svg(170, b, "Evidence in numbers")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in (("overview", overview), ("layers", layers), ("loop", loop), ("decision", decision),
-                     ("cascade", cascade), ("latency", latency), ("scenarios", scenarios), ("trust", trust)):
+                     ("cascade", cascade), ("latency", latency), ("sdd-lifecycle", sdd_lifecycle), ("sdd-trace", sdd_trace), ("sdd-isolation", sdd_isolation), ("sdd-stats", sdd_stats), ("scenarios", scenarios), ("trust", trust)):
         (OUT / f"{name}.svg").write_text(fn())
         print("wrote", f"docs/diagrams/{name}.svg")
 

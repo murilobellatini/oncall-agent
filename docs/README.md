@@ -10,6 +10,7 @@ This index lists every file in `docs/` and what it holds.
 |---|---|
 | [index.html](index.html) | Pitch as slides (open in a browser) |
 | [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
+| [sdd.md](sdd.md) | How I work: owner decides, AI drafts and builds; lifecycle, traceability, isolation |
 | [metrics-explained.md](metrics-explained.md) | What p99, error rate, pool and memory mean; what healthy means |
 | [decisions.md](decisions.md) | Choices, what was rejected and why |
 | [market-benchmark.md](market-benchmark.md) | What exists (AI SRE tools), build or buy, where this repo focuses |
