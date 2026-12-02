@@ -1,0 +1,15 @@
+---
+type: Index
+title: Docs index
+---
+# Docs
+
+| File | What |
+|---|---|
+| [index.html](index.html) | Pitch as slides (open in a browser) |
+| [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
+| [decisions.md](decisions.md) | Choices, what was rejected and why |
+| [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md) | Walkthrough script, curveballs, questions to ask |
+| [sample-runs/](sample-runs/) | Real Gemini outputs per scenario |
+| [reference/](reference/) | Source documents: assignment PDF, job posting, scope check |
+| [banners/](banners/) | Generated SVG banners (`scripts/make_banners.py`) |
