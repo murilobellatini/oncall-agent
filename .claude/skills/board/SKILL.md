@@ -30,4 +30,4 @@ The project board "On-call agent: work board" (`gh project view 1 --owner murilo
 4. After every merge, delete the branch (`git push origin --delete <branch>`, `git branch -d <branch>`) and remove the worktree (`git worktree remove ~/worktrees/<topic>`, then `git worktree prune`).
 5. After a merge that bumps `VERSION`: tag `vX.Y.Z` on the merge commit and push the tag. The release workflow publishes the release.
 6. Move cards (`gh project item-edit`) and keep every issue body with a `## Links` section of clickable references (PRD, spec, docs, PR).
-7. New ask from the owner: create the issue, add it to the board in Backlog, give it a short title (under 6 words) and a `Package`.
+7. New ask from the owner: use the skill `issue` (Priority and Package always, Waiting on if Blocked).
