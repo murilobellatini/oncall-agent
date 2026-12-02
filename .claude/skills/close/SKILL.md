@@ -8,7 +8,7 @@ description: Land a pull request and close its issue: merge on green, close with
 Nothing is left half-open. Write every comment with the skill `write-short`.
 
 ## Steps
-1. **Green first.** Merge only when all checks pass: `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`. Never wait in the main chat: run the watch in the background. Never merge on red.
+1. **Green first.** Merge only when all checks pass: `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`. Never wait in the main chat: hand the whole skill to a background sub-agent with a self-contained brief (PR, issue, card, what to report). Never merge on red.
 2. **Close the issue.** The PR says `Closes #n`, so the merge closes it. If it did not, close it by hand. Add one short comment: what was done, with the PR, PRD, release and docs linked inside the text. Run `scripts/check_links.py` on the comment first.
    - **Owner action (required).** End the comment with two lines: `To move to Done:` the exact thing the owner checks or does (one or two steps, with the link or command), and `To push back:` how to reject it (reopen, comment what is wrong, move the card back to Go).
 3. **Move the card.**

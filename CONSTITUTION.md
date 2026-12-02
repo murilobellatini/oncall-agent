@@ -24,6 +24,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **Clean up after merge:** once a pull request is merged, delete its branch (remote and local) and remove its worktree (`git worktree remove`, then `git worktree prune`). Nothing obsolete stays behind.
 - **Short issues and PRs:** every issue, pull request and doc follows the skill `write-short`: one short paragraph, then bullets only if needed, as short as possible so anyone understands it.
 - **Never wait:** the main agent stays free for the owner. Waiting on CI, merges, releases or any slow process is done by a background sub-agent with a self-contained brief (what to watch, what to do on green, what to report). The main agent reports in one line and moves on.
+- **Sub-agents by default:** the main chat only talks to the owner and plans. Anything that waits (CI, merge, release) and any independent task (a card, a PR, an audit, a batch of issue edits) runs in a background sub-agent with a self-contained brief: goal, links, what to do on green, what to report in one line. Do it inline only when it takes seconds and depends on the previous step. A shell `sleep` or `--watch` in the main chat is not a sub-agent.
 
 ## Enforcement map
 

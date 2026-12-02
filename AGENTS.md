@@ -14,7 +14,7 @@ Skills in `.claude/skills/` are plain markdown any agent can follow (index: `doc
 0. **Everything is an issue.** Anything the owner asks becomes an issue with its own PRD first (one issue, one PRD, one release).
 0. **Parallel in isolation.** Build each Go card in its own git worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), usually by a sub-agent.
 0. **Clean up after merge.** Delete the merged branch (remote and local) and remove its worktree.
-0. **Never wait.** Hand any waiting (CI, merge, release) to a background sub-agent and stay available to the owner.
+0. **Sub-agents by default.** Hand any waiting (CI, merge, release) and any independent task to a background sub-agent with a self-contained brief, and stay available to the owner. A shell `sleep` or `--watch` in the main chat does not count.
 0. **Backlog first.** GitHub issues are the backlog and the project board "On-call agent: work board" is the source of truth for priority. Every new request first becomes an issue on the board (Backlog). Only cards in the Go column are specified and built, in `Order`. Put a card in Review when its PR (`Closes #n`) is open; the owner moves it to Done. Blocked means it waits on something, see `Waiting on`.
 1. Read `CONSTITUTION.md` and the part of `specs/SPEC.md` that your task touches.
 2. No PRD for the change? Draft `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md` with its tasks, add the acceptance criteria to `specs/SPEC.md`, ask for approval, then build.
