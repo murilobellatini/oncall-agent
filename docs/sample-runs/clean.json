@@ -1,0 +1,115 @@
+{
+  "incident_id": "INC-20261202-0316",
+  "status": "RESOLVED",
+  "summary": "At 03:14 UTC, alerts fired for high payment-service p99 latency, checkout-service error rate, postgres-primary connection pool exhaustion, and fraud-detection-service memory pressure. Investigation revealed these were caused by the deployment of fraud-detection-service v2.3.1 at 03:11 UTC. Rolling back fraud-detection-service to v2.3.0 successfully resolved all symptoms and returned the system to a healthy state.",
+  "root_cause": {
+    "category": "bad_deploy",
+    "description": "The v2.3.1 deployment of fraud-detection-service introduced a memory leak and connection pool exhaustion on postgres-primary via the new feature-store batching and async scoring path.",
+    "culprit_service": "fraud-detection-service",
+    "confidence": 0.95
+  },
+  "evidence": [
+    {
+      "source": "get_recent_deployments / get_metrics_history",
+      "finding": "fraud-detection-service v2.3.1 deployed at 03:11 UTC introduced a memory leak and connection pool exhaustion on postgres-primary due to feature-store batching / async scoring path."
+    },
+    {
+      "finding": "Rolling back fraud-detection-service to v2.3.0 restored all metrics (memory, connection pool, latency, error rate) to normal levels.",
+      "source": "rollback_deployment post_action_verification"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "03:11:00",
+      "event": "fraud-detection-service v2.3.1 deployed"
+    },
+    {
+      "time": "03:14:00",
+      "event": "alerts: payment-service p99 480->2400ms; checkout-service errors 0.1->4.2%; postgres-primary connection pool exhausted; fraud-detection-service memory pressure"
+    },
+    {
+      "time": "03:16:00",
+      "event": "agent started investigation"
+    },
+    {
+      "time": "03:16:30",
+      "event": "get_recent_deployments(30)"
+    },
+    {
+      "time": "03:17:00",
+      "event": "get_service_dependencies(fraud-detection-service)"
+    },
+    {
+      "time": "03:17:30",
+      "event": "get_metrics_history failed: no metric 'error_rate_pct' for fraud-detection-service; available: ['memory_used_pct']"
+    },
+    {
+      "time": "03:18:00",
+      "event": "get_metrics_history(memory_used_pct, 30, fraud-detection-service)"
+    },
+    {
+      "time": "03:18:30",
+      "event": "get_metrics_history(30, postgres-primary, connection_pool_used_pct)"
+    },
+    {
+      "time": "03:19:00",
+      "event": "get_runbook(bad_deploy)"
+    },
+    {
+      "time": "03:24:30",
+      "event": "ACTION rollback_deployment(v2.3.0, fraud-detection-service) -> success"
+    }
+  ],
+  "actions": [
+    {
+      "time": "03:24:30",
+      "action": "rollback_deployment",
+      "args": {
+        "version": "v2.3.0",
+        "service": "fraud-detection-service"
+      },
+      "outcome": "success",
+      "verified_healthy": true
+    }
+  ],
+  "ruled_out": [
+    {
+      "hypothesis": "Postgres database failure independent of application deploy",
+      "why": "Connection pool exhaustion and memory pressure on fraud-detection-service precisely coincided with the v2.3.1 deployment at 03:11 UTC, and rolling back immediately resolved all symptoms."
+    },
+    {
+      "why": "Both services depend on fraud-detection-service, whose v2.3.1 deployment directly caused resource exhaustion across the chain.",
+      "hypothesis": "Payment-service or checkout-service code issue"
+    }
+  ],
+  "residual_risk": [
+    "None; service successfully rolled back to stable version v2.3.0."
+  ],
+  "follow_ups": [
+    {
+      "item": "Investigate memory leak and connection pool issues in fraud-detection-service v2.3.1 feature-store batching / async scoring path before re-attempting release.",
+      "owner": "fraud-team",
+      "priority": "P1"
+    }
+  ],
+  "escalation": {
+    "paged": false,
+    "team": null,
+    "page_id": null,
+    "reason": "agent decision"
+  },
+  "meta": {
+    "model": "gemini-3.5-flash-lite",
+    "steps": 8,
+    "max_steps": 12,
+    "tool_errors": 1,
+    "guardrail_denials": [],
+    "injection_flags": [],
+    "tokens": {
+      "prompt": 17955,
+      "output": 887
+    },
+    "final_health_check": true,
+    "status_overridden": false
+  }
+}

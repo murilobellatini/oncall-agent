@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.14.0 - 2026-12-03
+
+A six-slide deck that answers the assignment: five deliverables, architecture, assumptions, tradeoffs and the IncidentReport, each led by a diagram and linked to the code.
+
+**What changed**
+
+- `docs/deck.html` with a drill-down per scenario (log and report side by side); numbers come from the committed reports through `scripts/make_deck.py`.
+- The four report JSONs in `docs/sample-runs/`, next to their logs.
+- A `tradeoffs` diagram; a link to the deck from the landing page.
+
 ## 0.13.1 - 2026-12-03
 
 A one-page table of the nine tools, so a reader sees what each does, returns, assumes and is guarded by.
