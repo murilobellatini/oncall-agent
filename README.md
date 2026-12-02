@@ -5,7 +5,7 @@ Raw Gemini function-calling loop, no framework. Safety is enforced in code, not 
 
 **SRE** = Site Reliability Engineering, the practice of keeping production systems reliable. This agent does an SRE's first-responder job at 3 a.m.
 
-**v0.2.1** · Apache-2.0 · 15 tests, no network · 4 scenarios · real Gemini runs in [docs/sample-runs](docs/sample-runs/)
+**v0.2.1** · Apache-2.0 · 18 tests, no network · 4 scenarios · real Gemini runs in [docs/sample-runs](docs/sample-runs/)
 
 ## Start here (2 minutes)
 
@@ -22,6 +22,7 @@ This table is a map: pick the row that matches what you want and open the file.
 | Read the loop | [src/incident_agent/core/agent.py](src/incident_agent/core/agent.py) |
 | See the safety rules | [src/incident_agent/safety/guardrails.py](src/incident_agent/safety/guardrails.py) |
 | See the report schema | [src/incident_agent/report/schema.py](src/incident_agent/report/schema.py) |
+| Follow the rules (human or AI) | [CONSTITUTION.md](CONSTITUTION.md), [AGENTS.md](AGENTS.md) |
 | Run it | below |
 
 ## Run
@@ -114,6 +115,10 @@ Each likely change request maps to one place in the code:
 | Cost cap | `Policy.max_steps`; tokens are in `meta.tokens`, add a budget check in `core/agent.py` |
 | Human approval | `--require-approval <tool>`; swap `approver` for chat or ticketing |
 | Second incident | one `Agent` per incident, lease on mutating tools per service |
+
+## Work with AI tools
+
+The repo is spec-driven and tool-neutral. `AGENTS.md` holds the workflow; Codex reads it directly, and Claude Code, Copilot, Cursor and Gemini point to it. In Claude Code, `/epic <idea>` drafts a new epic from `specs/TEMPLATE-EPIC.md`; Copilot has the same prompt.
 
 ## License
 

@@ -1,4 +1,6 @@
 # Changelog
+## 0.2.2 - 2026-12-02
+- CONSTITUTION.md with enforcement tests, AGENTS.md and pointers for Claude Code, Copilot, Cursor, Gemini, epic template and /epic command.
 ## 0.2.1 - 2026-12-02
 - Apache-2.0 license, market benchmark, role-fit doc, SRE glossary, banner set extended.
 ## 0.2.0 - 2026-12-02

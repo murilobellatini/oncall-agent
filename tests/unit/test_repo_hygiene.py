@@ -1,0 +1,25 @@
+"""Enforces CONSTITUTION.md mechanically: method length, file size, no secrets."""
+import ast
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SRC = sorted((ROOT / "src").rglob("*.py"))
+TRACKED_TEXT = [p for d in ("src", "tests", "docs", "specs") for p in (ROOT / d).rglob("*") if p.suffix in {".py", ".md", ".html"}]
+
+
+def test_methods_under_70_lines():
+    for path in SRC:
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                assert node.end_lineno - node.lineno + 1 < 70, f"{path.name}:{node.name} is too long"
+
+
+def test_files_about_300_lines_or_less():
+    for path in SRC:
+        assert len(path.read_text().splitlines()) <= 300, f"{path.name} exceeds 300 lines"
+
+
+def test_no_api_keys_committed():
+    for path in TRACKED_TEXT:
+        assert not re.search(r"AIza[0-9A-Za-z_-]{20,}", path.read_text(errors="ignore")), f"key-like string in {path}"
