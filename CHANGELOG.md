@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.13.1 - 2026-12-03
+
+A one-page table of the nine tools, so a reader sees what each does, returns, assumes and is guarded by.
+
+**What changed**
+
+- `docs/tools.md`, linked from the README and the Solution slide.
+
 ## 0.13.0 - 2026-12-03
 
 A simpler spec-driven model without epics, and a backlog the owner steers on GitHub: every request becomes an issue first, and only issues marked ready are built.

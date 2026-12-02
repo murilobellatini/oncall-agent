@@ -63,6 +63,10 @@ At 12 steps one agent is enough; sub-agents would add tokens and failure modes (
 - **AC9.1** The allowlist is exactly the nine assignment tools; none spawns another agent. *Test: `unit/test_tool_allowlist`*
 - **AC9.2** The model sees those nine tools plus `submit_report`, nothing else. *Test: `unit/test_tool_allowlist`*
 
+### T1 The nine tools on one page (v0.13.1)
+- **AC-T1.1** `docs/tools.md` lists every tool in the registry. *Test: `unit/test_tools_page`*
+- **AC-T1.2** The page is linked from the README and from the slides. *Test: `unit/test_tools_page`*
+
 Pass or fail per criterion, from the latest test run: [docs/traceability.md](../docs/traceability.md).
 
 ## Traceability to the PDF

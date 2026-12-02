@@ -42,7 +42,7 @@ All releases: [CHANGELOG](CHANGELOG.md).
 
 | You are | Start with |
 |---|---|
-| **A reviewer** | [Slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"), [Architecture](docs/architecture.md), [Traceability](docs/traceability.md) |
+| **A reviewer** | [Slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"), [Architecture](docs/architecture.md), [The nine tools](docs/tools.md), [Traceability](docs/traceability.md) |
 | **A developer** | [Developer guide](docs/guide.md), [Guardrails and security](docs/guardrails-and-security.md) |
 | **An AI coding tool** | [AGENTS.md](AGENTS.md), [Constitution](CONSTITUTION.md), [Skills](docs/skills.md) |
 | **A contributor** | [Contributing](CONTRIBUTING.md), [Open decisions](https://github.com/murilobellatini/oncall-agent/issues), [PRD per release](specs/releases/README.md) |
