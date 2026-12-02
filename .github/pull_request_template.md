@@ -6,6 +6,8 @@ description: Checklist every pull request completes before review.
 
 ## Checklist
 
+One short paragraph: what changed and why. Then bullets only if needed.
+
 Closes #<issue>
 
 - [ ] Spec AC ids named
