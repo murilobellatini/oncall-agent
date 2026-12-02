@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.12.0 - 2026-12-03
+
+Leaner slides that put the solution, the architecture and the delivery process first, with a first screen you can tap through and a playground that explains itself.
+
+**What changed**
+
+- Tap the agent to skip to the next mode; steps inside one mode run quickly; the hero is silent.
+- Playground: three-step hint, incident tabs with a short subtitle, one colored state, simple bars.
+- The page is split into small files (markup, styles, player, sound, icons) and reuses the generated diagrams; the HTML is about a third of its old size.
+- New Architecture and Delivery-pipeline slides; chapters are now Problem, Solution, Architecture, Delivery.
+- Wide diagrams scroll sideways on a phone instead of shrinking.
+
 ## 0.11.0 - 2026-12-03
 
 A short README that routes you to the right place, diagrams that are transparent and animated, a simpler live replay, and browser tests that run before every release.

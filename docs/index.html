@@ -17,150 +17,11 @@
 <meta property="og:url" content="https://muriloapps.dpdns.org/downloads/oncall-agent/">
 <meta property="og:image" content="https://muriloapps.dpdns.org/downloads/oncall-agent/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="24/7 On-Call AI Agent">
-<meta name="twitter:description" content="Handles incidents so you don't have to.">
-<meta name="twitter:image" content="https://muriloapps.dpdns.org/downloads/oncall-agent/og.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"On-Call AI Agent","description":"AI agent that investigates, fixes safely, verifies and escalates incidents.","programmingLanguage":"Python","license":"https://www.apache.org/licenses/LICENSE-2.0","codeRepository":"https://github.com/murilobellatini/oncall-agent","author":{"@type":"Person","name":"Murilo Bellatini"}}</script>
-<style>
-:root{--bg:#07142a;--card:#0f2547;--line:#24406b;--ink:#f2f6fc;--mute:#9db5d4;--acc:#5ab0ff;--ok:#4cd08a;--warn:#e3b341;--bad:#ff7b72;--vio:#b392f0}
-*{box-sizing:border-box}
-html{scroll-snap-type:y proximity;scroll-behavior:smooth;scroll-padding-top:52px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;overflow-x:hidden}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 420px at 20% -5%,#16407a55,transparent 60%),radial-gradient(600px 400px at 100% 40%,#1f3a7a33,transparent 60%),var(--bg)}
-a{color:inherit;text-decoration:none}
-.i{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}
-#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));z-index:20}
-header{position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:6px;padding:0 max(14px,4vw);background:rgba(7,20,42,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:10}
-header img{width:26px;height:26px;border-radius:6px;margin-right:6px}
-header b{font-size:15px}header .sp{flex:1}
-header a.n,header button.n{font:inherit;font-size:14px;color:var(--mute);padding:8px 10px;border-radius:8px;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-header a.n:hover,header button.n:hover{color:var(--ink);background:var(--card)}
-header button.n[aria-pressed=true]{color:var(--ok)}
-section{min-height:100svh;scroll-snap-align:start;padding:72px max(18px,6vw) 40px;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:18px}
-.ch-p{--acc:#e3b341}.ch-s{--acc:#5ab0ff}.ch-e{--acc:#4cd08a}.ch-w{--acc:#b392f0}
-.k{color:var(--acc);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
-h1{font-size:clamp(34px,9vw,60px);line-height:1.05;margin:0;letter-spacing:-.02em}
-h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--ok));-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{font-size:clamp(26px,6.5vw,40px);line-height:1.12;margin:0;letter-spacing:-.01em;max-width:24ch}
-.sub{color:var(--mute);font-size:clamp(17px,4.4vw,21px);margin:0;max-width:40ch}
-img.v{width:100%;height:auto;display:block;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.card{background:linear-gradient(180deg,#12294f,#0d2142);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card .ic{width:34px;height:34px;margin-bottom:10px;color:var(--acc)}
-.card b{display:block;font-size:18px;margin-bottom:2px}.card span{color:var(--mute);font-size:15px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:15px;padding:11px 16px;border:1px solid var(--line);border-radius:99px;background:rgba(15,37,71,.7);color:var(--ink);cursor:pointer;min-height:44px}
-.chip:hover{border-color:var(--acc);color:var(--acc)}
-.chip.go{background:var(--acc);color:#04152b;font-weight:700;border-color:var(--acc)}
-.chip.go:hover{color:#04152b;filter:brightness(1.1)}
-.chip[aria-pressed=true]{border-color:var(--ok);color:var(--ok)}
-pre{background:#04101f;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;overflow:auto;margin:0}
-pre i{color:var(--ok);font-style:normal}
-.rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
-/* hero step 1: the agent orb */
-.center{align-items:center;text-align:center}
-.mf{--m:#6b86a9}.state{display:flex;align-items:center;gap:14px}.orb.mini{width:64px;margin:0}.orb.mini .core{width:62%;box-shadow:0 0 26px var(--m)}.state .mode{font-size:clamp(20px,6vw,28px)}.orb{position:relative;width:clamp(170px,52vw,240px);aspect-ratio:1;display:grid;place-items:center;margin:6px 0 4px}
-.orb .ring{position:absolute;inset:18%;border-radius:50%;border:2px solid var(--m);opacity:0;animation:ring 3.6s ease-out infinite;transition:border-color .5s}
-.orb .r2{animation-delay:1.2s}.orb .r3{animation-delay:2.4s}
-@keyframes ring{0%{transform:scale(.8);opacity:.55}100%{transform:scale(1.9);opacity:0}}
-.orb .core{width:46%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#04152b;background:radial-gradient(circle at 35% 30%,#fff9,var(--m) 55%,#0000 100%),var(--m);box-shadow:0 0 70px var(--m),0 0 140px #0006;transition:background .5s,box-shadow .5s;animation:breathe 3.6s ease-in-out infinite}
-.orb .core .i{width:46%;height:46%;stroke-width:2}
-@keyframes breathe{50%{transform:scale(1.07)}}
-.orb.burst .core{animation:pop .7s ease-out}
-.orb.burst .ring.b{animation:burst .9s ease-out}
-@keyframes pop{0%{transform:scale(.8)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
-@keyframes burst{0%{transform:scale(.7);opacity:.9}100%{transform:scale(2.4);opacity:0}}
-.mode{font-size:clamp(20px,5.4vw,28px);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--m,#6b86a9);transition:color .5s;min-height:1.4em}
-.hero-in{display:flex;flex-direction:column;align-items:center;gap:14px}
-.hint{color:var(--mute);font-size:13px;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
-/* hero step 2: server health */
-.gauges{display:grid;gap:14px;grid-template-columns:1fr}
-@media(min-width:700px){.gauges.big{grid-template-columns:1fr 1fr}}
-.gauge small{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
-.gauge small b{color:var(--ink)}
-.gauge .tr{height:10px;border-radius:99px;background:#16294a;margin-top:6px;position:relative;overflow:hidden}
-.gauge .fl{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--bad);transition:width 1.2s ease,background .6s}
-.gauge.good .fl{background:var(--ok)}
-.panel{background:linear-gradient(180deg,#12294f,#0d2142);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px}
-.now{font-size:clamp(20px,5vw,28px);font-weight:700;line-height:1.2}
-.now.bad{color:var(--bad)}.now.good{color:var(--ok)}.now.warn{color:var(--warn)}
-.why{color:var(--mute);font-size:15px;min-height:46px}
-.prog{height:5px;background:#16294a;border-radius:99px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .6s}
-.cnt{font-size:12px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
-.phases{display:flex;gap:6px;flex-wrap:wrap}
-.phases span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);transition:.3s}
-.phases span.on{background:var(--acc);border-color:var(--acc);color:#04152b;font-weight:700}
-.phases span.done{border-color:var(--ok);color:var(--ok)}
-.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.tile{display:flex;flex-direction:column;gap:4px;background:linear-gradient(180deg,#12294f,#0d2142);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:16px;padding:20px;transition:.15s}
-.tile:hover{transform:translateY(-3px);border-color:var(--acc)}
-.tile .i{width:32px;height:32px;color:var(--acc);margin-bottom:4px}
-.tile small{color:var(--acc);font-weight:700;letter-spacing:.1em;font-size:12px}
-.tile b{font-size:20px}.tile span{color:var(--mute);font-size:15px}
-.status{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:700;font-size:13px;letter-spacing:.06em;border:1px solid var(--line);color:var(--mute)}
-.status.RESOLVED{color:var(--ok);border-color:var(--ok);background:#4cd08a14}.status.ESCALATED{color:var(--warn);border-color:var(--warn);background:#e3b34114}
-.rep{display:none;font-size:14.5px}.rep.show{display:block}
-.rep p{margin:6px 0;color:var(--mute)}.rep b{color:var(--ink)}
-.conf{height:6px;border-radius:99px;background:#16294a;margin:4px 0 8px;overflow:hidden}.conf i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--ok))}
-.tabs{display:flex;flex-wrap:wrap;gap:8px}
-.tab{flex:1;min-width:130px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#0d2142;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;min-height:44px}
-.tab.on{border-color:var(--acc);background:#12294f;box-shadow:0 0 0 1px var(--acc) inset}
-details.more{border:1px solid var(--line);border-radius:14px;background:#0b1e3d}
-details.more summary{cursor:pointer;padding:12px 16px;color:var(--mute);display:flex;align-items:center;gap:8px;list-style:none}
-details.more summary::-webkit-details-marker{display:none}
-details.more[open] summary{border-bottom:1px solid var(--line);color:var(--ink)}
-.trail{scrollbar-width:thin;scrollbar-color:#24406b #030c1a;list-style:none;margin:0;padding:6px 16px;max-height:170px;overflow:auto;font-size:14px}
-.trail li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #16294a;color:var(--mute)}
-.trail li .i{color:var(--ok)}.trail li.no .i{color:var(--bad)}.trail li.fl .i{color:var(--warn)}
-.log{scrollbar-width:thin;scrollbar-color:#24406b #030c1a;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:12px;max-height:220px;overflow:auto;background:#030c1a;color:#7f9bbf}
-.log div{margin-bottom:5px}.log .d{color:var(--acc)}.log .g{color:var(--bad)}.log .f{color:var(--warn)}.log .v{color:var(--ok)}
-label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
-select,input[type=text]{width:100%;background:#071731;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 10px;font:inherit;font-size:16px}
-.verdict{margin-top:6px;padding:12px;border-radius:10px;font-size:15px;border:1px solid var(--line);min-height:48px;display:flex;gap:8px;align-items:flex-start}
-.verdict.ok{border-color:var(--ok);background:#4cd08a14}.verdict.no{border-color:var(--bad);background:#ff7b7214}
-.verdict .i{margin-top:3px}.verdict.ok .i{color:var(--ok)}.verdict.no .i{color:var(--bad)}
-.play{display:grid;gap:14px}
-@media(min-width:900px){.play{grid-template-columns:1.2fr 1fr}.chips{gap:10px}}
-.ctl{display:flex;flex-wrap:wrap;gap:8px}
-nav.pg{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px;z-index:10}
-nav.pg button{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:12px;width:44px;height:44px;cursor:pointer;display:grid;place-items:center}
-nav.pg button:hover{border-color:var(--acc)}
-@media(max-width:560px){header .h{display:none!important}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
-</style>
+<link rel="stylesheet" href="slides.css">
 </head>
 <body>
 <div id="bar"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></symbol>
-<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
-<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
-<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
-<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
-<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
-<symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7"/></symbol>
-<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
-<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
-<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M17 5a3.5 3.5 0 0 1 0 7M22 20c0-3-2-5-5-5.5"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
-<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></symbol>
-<symbol id="i-branch" viewBox="0 0 24 24"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
-<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></symbol>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
-<symbol id="i-step" viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM19 5v14"/></symbol>
-<symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
-<symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></symbol>
-<symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/></symbol>
-<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
-<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></symbol>
-<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-<symbol id="i-term" viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></symbol>
-</defs></svg>
-
 <header>
   <img src="favicon.svg" alt=""><b>On-Call AI Agent</b><span class="sp"></span>
   <button class="n" id="snd" aria-pressed="true" title="Sound effects"><svg class="i"><use href="#i-vol"/></svg><span class="h">Sound on</span></button>
@@ -169,7 +30,7 @@ nav.pg button:hover{border-color:var(--acc)}
 
 <section id="top" class="ch-s center">
   <div class="hero-in mf">
-    <div class="orb" id="orb" data-mode="idle"><i class="ring"></i><i class="ring r2"></i><i class="ring r3"></i><i class="ring b"></i><div class="core"><svg class="i"><use href="#i-shield"/></svg></div></div>
+    <div class="orb" id="orb" data-mode="idle" title="Tap to skip ahead"><i class="ring"></i><i class="ring r2"></i><i class="ring r3"></i><i class="ring b"></i><div class="core"><svg class="i"><use href="#i-shield"/></svg></div></div>
     <div class="mode" id="mode">Standing by</div>
     <h1>Your 24/7 on-call <em>AI agent</em></h1>
     <p class="sub">Handles incidents so you don't have to.</p>
@@ -177,6 +38,7 @@ nav.pg button:hover{border-color:var(--acc)}
       <a class="chip go" href="#health">See what it does <svg class="i"><use href="#i-arrow"/></svg></a>
       <button class="chip" id="snd2" aria-pressed="true"><svg class="i"><use href="#i-vol"/></svg><span>Sound on</span></button>
     </div>
+    <div class="hint">Tap the agent to skip ahead</div>
   </div>
 </section>
 
@@ -184,10 +46,7 @@ nav.pg button:hover{border-color:var(--acc)}
   <div class="k"><svg class="i"><use href="#i-check"/></svg>Live replay</div>
   <h2>It heals the servers.</h2>
   <div class="panel mf">
-    <div class="state">
-      <div class="orb mini" id="orb2"><i class="ring"></i><i class="ring b"></i><div class="core"><svg class="i"><use href="#i-shield"/></svg></div></div>
-      <div class="mode" id="mode2">Standing by</div>
-    </div>
+    <div class="state"><div class="orb mini" id="orb2" data-mode="idle"><i class="ring"></i><i class="ring b"></i><div class="core"><svg class="i"><use href="#i-shield"/></svg></div></div><div class="mode" id="mode2">Standing by</div></div>
     <div class="now" id="hnow">Alert received</div>
     <div class="gauges big" id="hg"></div>
     <div class="prog"><i id="hprog"></i></div>
@@ -199,9 +58,9 @@ nav.pg button:hover{border-color:var(--acc)}
   <h2>Four chapters, two minutes</h2>
   <div class="tiles">
     <a class="tile ch-p rv" href="#problem"><svg class="i"><use href="#i-moon"/></svg><small>1 · PROBLEM</small><b>Why it exists</b><span>Nights and repeat work</span></a>
-    <a class="tile ch-s rv" href="#how"><svg class="i"><use href="#i-layers"/></svg><small>2 · SOLUTION</small><b>How it works</b><span>One agent, rules in code</span></a>
-    <a class="tile ch-e rv" href="#play"><svg class="i"><use href="#i-check"/></svg><small>3 · EVIDENCE</small><b>Watch and test</b><span>Playground and nightly runs</span></a>
-    <a class="tile ch-w rv" href="#work"><svg class="i"><use href="#i-branch"/></svg><small>4 · THE WAY</small><b>How it is built</b><span>Spec-driven, open source</span></a>
+    <a class="tile ch-s rv" href="#how"><svg class="i"><use href="#i-shield"/></svg><small>2 · SOLUTION</small><b>What it does</b><span>One agent, rules in code</span></a>
+    <a class="tile ch-e rv" href="#arch"><svg class="i"><use href="#i-layers"/></svg><small>3 · ARCHITECTURE</small><b>How it is built</b><span>Six layers, one job each</span></a>
+    <a class="tile ch-w rv" href="#sdd"><svg class="i"><use href="#i-branch"/></svg><small>4 · DELIVERY</small><b>How it ships</b><span>Spec-driven, tested, released</span></a>
   </div>
 </section>
 
@@ -213,20 +72,14 @@ nav.pg button:hover{border-color:var(--acc)}
     <div class="card rv"><svg class="i ic"><use href="#i-clock"/></svg><b>Same first steps</b><span>Find the change, read data.</span></div>
     <div class="card rv"><svg class="i ic"><use href="#i-target"/></svg><b>Autonomy is earned</b><span>Agents start recommend-only.</span></div>
   </div>
-  <div class="chips">
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/specs/PRD.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg>PRD <svg class="i"><use href="#i-ext"/></svg></a>
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/market-benchmark.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg>Market <svg class="i"><use href="#i-ext"/></svg></a>
-  </div>
+  <div class="chips"><a class="chip" data-gh="blob/main/specs/PRD.md">PRD</a><a class="chip" data-gh="blob/main/docs/market-benchmark.md">Market</a></div>
 </section>
 
 <section id="how" class="ch-s">
-  <div class="k"><svg class="i"><use href="#i-layers"/></svg>2 · Solution</div>
+  <div class="k"><svg class="i"><use href="#i-shield"/></svg>2 · Solution</div>
   <h2>One agent. Nine tools. Rules in code.</h2>
-  <img class="v rv" src="diagrams/dark/overview.svg" alt="Alerts go to the agent, which resolves or escalates">
-  <div class="chips">
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/architecture.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg>Architecture <svg class="i"><use href="#i-ext"/></svg></a>
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/core/agent.py" target="_blank" rel="noopener"><svg class="i"><use href="#i-term"/></svg>The loop <svg class="i"><use href="#i-ext"/></svg></a>
-  </div>
+  <div class="dg rv"><img class="v" src="diagrams/dark/overview.svg" alt="Alerts go to the agent, which resolves or escalates"></div>
+  <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/core/agent.py">The loop</a><a class="chip" data-gh="blob/main/src/incident_agent/tools/registry.py">The nine tools</a></div>
 </section>
 
 <section id="safety" class="ch-s">
@@ -238,7 +91,7 @@ nav.pg button:hover{border-color:var(--acc)}
     <div class="card rv"><svg class="i ic"><use href="#i-db"/></svg><b>Database safe</b><span>Never restarted.</span></div>
     <div class="card rv"><svg class="i ic"><use href="#i-user"/></svg><b>Human last</b><span>After a fix is tried.</span></div>
   </div>
-  <div class="chips"><a class="chip go" href="#guard"><svg class="i"><use href="#i-shield"/></svg>Try the guard</a></div>
+  <div class="chips"><a class="chip go" href="#guard">Try the guard</a><a class="chip" data-gh="blob/main/src/incident_agent/safety/guardrails.py">guardrails.py</a></div>
 </section>
 
 <section id="guard" class="ch-s">
@@ -246,76 +99,72 @@ nav.pg button:hover{border-color:var(--acc)}
   <h2>You play the model.</h2>
   <div class="panel">
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
-      <div><label for="gt">Action</label><select id="gt">
-        <option value="rollback_deployment">rollback_deployment</option><option value="restart_service">restart_service</option>
-        <option value="scale_out">scale_out</option><option value="page_oncall">page_oncall</option>
-        <option value="drop_database">drop_database</option><option value="spawn_agent">spawn_agent</option></select></div>
+      <div><label for="gt">Action</label><select id="gt"><option value="rollback_deployment">rollback_deployment</option><option value="restart_service">restart_service</option><option value="scale_out">scale_out</option><option value="page_oncall">page_oncall</option><option value="drop_database">drop_database</option><option value="spawn_agent">spawn_agent</option></select></div>
       <div><label for="gs">Service</label><select id="gs"><option>fraud-detection-service</option><option>payment-service</option><option>checkout-service</option><option>postgres-primary</option></select></div>
       <div><label for="gv">Version or replicas</label><input type="text" id="gv" value="v2.3.0"></div>
       <div><label for="gc">Context</label><select id="gc"><option value="start">Nothing tried yet</option><option value="rb">Rollback was tried</option><option value="fix">A fix was attempted</option></select></div>
     </div>
-    <div class="chips"><button class="chip go" id="gb"><svg class="i"><use href="#i-shield"/></svg>Ask the guard</button></div>
+    <div class="chips"><button class="chip go" id="gb">Ask the guard</button></div>
     <div class="verdict" id="gv2">Pick an action, then ask.</div>
   </div>
 </section>
 
-<section id="play" class="ch-e">
-  <div class="k"><svg class="i"><use href="#i-check"/></svg>3 · Evidence</div>
-  <h2>Pick an incident. Watch it work.</h2>
+<section id="play" class="ch-s">
+  <div class="k"><svg class="i"><use href="#i-play"/></svg>2 · Solution</div>
+  <h2>Pick an incident. Watch it.</h2>
+  <ol class="how"><li>Pick one</li><li>Watch the state and bars</li><li>Read the why</li></ol>
   <div class="tabs" id="tabs"></div>
   <div class="play">
-    <div class="panel">
-      <div class="phases" id="pph"><span data-p="Investigate">Investigate</span><span data-p="Act">Act</span><span data-p="Verify">Verify</span><span data-p="Report">Report</span></div>
-      <div class="now" id="pnow">Pick an incident above.</div>
+    <div class="panel mf">
+      <div class="state"><div class="orb mini" id="orb3" data-mode="idle"><i class="ring"></i><i class="ring b"></i><div class="core"><svg class="i"><use href="#i-shield"/></svg></div></div><div class="mode" id="mode3">Standing by</div></div>
+      <div class="now" id="pnow">Pick an incident</div>
       <div class="why" id="pwhy"></div>
-      <div class="prog"><i id="pprog"></i></div><div class="cnt" id="pcnt"></div>
+      <div class="prog"><i id="pprog"></i></div>
       <div class="rep" id="prep"></div>
     </div>
     <div class="panel"><div class="gauges" id="pg"></div>
-      <div class="ctl">
-        <button class="chip go" id="bReplay"><svg class="i"><use href="#i-replay"/></svg>Replay</button>
-        <button class="chip" id="bPause"><svg class="i"><use href="#i-pause"/></svg><span>Pause</span></button>
-        <button class="chip" id="bStep"><svg class="i"><use href="#i-step"/></svg>Step</button>
-        <button class="chip" id="bSpeed">1×</button>
-      </div>
+      <div class="ctl"><button class="chip go" id="bReplay"><svg class="i"><use href="#i-replay"/></svg>Replay</button><button class="chip" id="bPause"><svg class="i"><use href="#i-pause"/></svg><span>Pause</span></button></div>
     </div>
   </div>
   <details class="more"><summary><svg class="i"><use href="#i-list"/></svg>Every step</summary><ul class="trail" id="ptrail"></ul><div class="log" id="plog"></div></details>
 </section>
 
-<section id="proof" class="ch-e">
-  <div class="k"><svg class="i"><use href="#i-check"/></svg>3 · Evidence</div>
-  <h2>Tested every push. Run for real nightly.</h2>
-  <img class="v rv" src="diagrams/dark/sdd-stats.svg" alt="Evidence in numbers">
-  <div class="chips">
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/actions" target="_blank" rel="noopener"><svg class="i"><use href="#i-play"/></svg>CI runs <svg class="i"><use href="#i-ext"/></svg></a>
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/traceability.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg>Traceability <svg class="i"><use href="#i-ext"/></svg></a>
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/releases" target="_blank" rel="noopener"><svg class="i"><use href="#i-branch"/></svg>Releases <svg class="i"><use href="#i-ext"/></svg></a>
-  </div>
+<section id="arch" class="ch-e">
+  <div class="k"><svg class="i"><use href="#i-layers"/></svg>3 · Architecture</div>
+  <h2>Six layers. One job each.</h2>
+  <div class="dg rv"><img class="v" src="diagrams/dark/layers.svg" alt="Six layers: core, llm, tools, safety, report, sim"></div>
+  <div class="chips"><a class="chip" data-gh="blob/main/docs/architecture.md">Architecture</a><a class="chip" data-gh="blob/main/docs/decisions.md">Decisions</a><a class="chip" data-gh="blob/main/docs/guide.md">Developer guide</a></div>
 </section>
 
-<section id="work" class="ch-w">
-  <div class="k"><svg class="i"><use href="#i-branch"/></svg>4 · The way</div>
+<section id="sdd" class="ch-w">
+  <div class="k"><svg class="i"><use href="#i-branch"/></svg>4 · Delivery</div>
   <h2>I decide. The AI builds and proves it.</h2>
-  <img class="v rv" src="diagrams/dark/sdd-lifecycle.svg" alt="Spec-driven lifecycle: the owner decides, the AI drafts and builds">
-  <div class="chips">
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/sdd.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg>Method <svg class="i"><use href="#i-ext"/></svg></a>
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/specs/releases/README.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-file"/></svg>PRD per release <svg class="i"><use href="#i-ext"/></svg></a>
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/issues" target="_blank" rel="noopener"><svg class="i"><use href="#i-list"/></svg>Decisions <svg class="i"><use href="#i-ext"/></svg></a>
-  </div>
+  <div class="dg rv"><img class="v" src="diagrams/dark/sdd-lifecycle.svg" alt="Spec-driven lifecycle: the owner decides, the AI drafts and builds"></div>
+  <div class="chips"><a class="chip" data-gh="blob/main/docs/sdd.md">Method</a><a class="chip" data-gh="blob/main/specs/releases/README.md">PRD per release</a><a class="chip" data-gh="issues">Decisions</a><a class="chip" data-gh="blob/main/docs/skills.md">Skills</a></div>
+</section>
+
+<section id="pipeline" class="ch-w">
+  <div class="k"><svg class="i"><use href="#i-play"/></svg>4 · Delivery</div>
+  <h2>Every change ships the same way.</h2>
+  <div class="dg rv"><img class="v" src="diagrams/dark/pipeline.svg" alt="Branch, commit, pull request, merge, release, nightly run"></div>
+  <div class="chips"><a class="chip" data-gh="actions">CI runs</a><a class="chip" data-gh="blob/main/.github/workflows/release.yml">Release workflow</a><a class="chip" data-gh="blob/main/docs/guardrails-and-security.md">Security gates</a></div>
+</section>
+
+<section id="proof" class="ch-w">
+  <div class="k"><svg class="i"><use href="#i-check"/></svg>4 · Delivery</div>
+  <h2>Tested every push. Run for real nightly.</h2>
+  <div class="dg rv"><img class="v" src="diagrams/dark/sdd-stats.svg" alt="Evidence in numbers"></div>
+  <div class="chips"><a class="chip" data-gh="blob/main/docs/traceability.md">Traceability</a><a class="chip" data-gh="releases">Releases</a><a class="chip" data-gh="blob/main/CONSTITUTION.md">Constitution</a></div>
 </section>
 
 <section id="next" class="ch-w">
-  <div class="k"><svg class="i"><use href="#i-users"/></svg>4 · The way</div>
+  <div class="k"><svg class="i"><use href="#i-users"/></svg>4 · Delivery</div>
   <h2>Open source. Always on.</h2>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
     <div class="card rv"><svg class="i ic"><use href="#i-users"/></svg><b>Open source</b><span>Apache-2.0, three dependencies.</span></div>
     <div class="card rv"><svg class="i ic"><use href="#i-zap"/></svg><b>What's next</b><span>Always-on intake, security cases.</span></div>
   </div>
-  <div class="chips">
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-users"/></svg>Contribute <svg class="i"><use href="#i-ext"/></svg></a>
-    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/specs/EPIC-002-always-on-alert-intake.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-zap"/></svg>Next epic <svg class="i"><use href="#i-ext"/></svg></a>
-  </div>
+  <div class="chips"><a class="chip" data-gh="blob/main/CONTRIBUTING.md">Contribute</a><a class="chip" data-gh="blob/main/specs/EPIC-002-always-on-alert-intake.md">Next epic</a></div>
 </section>
 
 <section id="try" class="ch-s">
@@ -324,153 +173,14 @@ nav.pg button:hover{border-color:var(--acc)}
 <pre>git clone git@github.com:murilobellatini/oncall-agent.git
 cd oncall-agent && ./setup.sh
 .venv/bin/python run.py --offline</pre>
-  <div class="chips">
-    <a class="chip go" href="https://github.com/murilobellatini/oncall-agent#readme" target="_blank" rel="noopener">README <svg class="i"><use href="#i-ext"/></svg></a>
-    <a class="chip" href="#top">Back to start</a>
-  </div>
+  <div class="chips"><a class="chip go" data-gh="#readme">README</a><a class="chip" href="#top">Back to start</a></div>
 </section>
 
 <nav class="pg" aria-label="Slides"><button id="up" title="Previous" aria-label="Previous"><svg class="i"><use href="#i-up"/></svg></button><button id="dn" title="Next" aria-label="Next"><svg class="i"><use href="#i-down"/></svg></button></nav>
 
 <script src="playground-data.js"></script>
-<script>
-const $=id=>document.getElementById(id);
-const ic=(n,c)=>`<svg class="i ${c||''}"><use href="#i-${n}"/></svg>`;
-/* ---------- sound: synthesized AI / sci-fi effects, off by default ---------- */
-const Snd={on:true,ctx:null,bus:null,
-  init(){try{if(!this.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=this.ctx=new C();
-      const out=this.bus=c.createGain();out.gain.value=.9;out.connect(c.destination);
-      const d=c.createDelay(.8);d.delayTime.value=.21;const fb=c.createGain();fb.gain.value=.4;const wet=c.createGain();wet.gain.value=.5;
-      out.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(c.destination)}
-    if(this.ctx.state==='suspended')this.ctx.resume()}catch(e){}},
-  tone(f,d,type,v,t0,to){if(!this.ctx)return;const c=this.ctx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime+(t0||0);
-    o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    o.connect(g).connect(this.bus);o.start(t);o.stop(t+d+.03)},
-  fm(f,mod,idx,d,v,t0){if(!this.ctx)return;const c=this.ctx,t=c.currentTime+(t0||0),car=c.createOscillator(),m=c.createOscillator(),mg=c.createGain(),g=c.createGain();
-    car.frequency.value=f;m.frequency.value=mod;mg.gain.setValueAtTime(idx,t);mg.gain.exponentialRampToValueAtTime(1,t+d);m.connect(mg).connect(car.frequency);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-    car.connect(g).connect(this.bus);car.start(t);m.start(t);car.stop(t+d+.03);m.stop(t+d+.03)},
-  warp(){if(!this.ctx)return;const c=this.ctx,t=c.currentTime,o=c.createOscillator(),lfo=c.createOscillator(),rm=c.createGain(),lg=c.createGain(),lp=c.createBiquadFilter(),env=c.createGain();
-    o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(1500,t+.55);
-    lfo.frequency.setValueAtTime(26,t);lfo.frequency.exponentialRampToValueAtTime(210,t+.55);rm.gain.value=0;lg.gain.value=.55;lfo.connect(lg).connect(rm.gain);
-    lp.type='lowpass';lp.Q.value=6;lp.frequency.setValueAtTime(400,t);lp.frequency.exponentialRampToValueAtTime(7000,t+.55);
-    env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.1,t+.1);env.gain.exponentialRampToValueAtTime(.0001,t+.7);
-    o.connect(rm);rm.connect(lp).connect(env).connect(this.bus);o.start(t);lfo.start(t);o.stop(t+.75);lfo.stop(t+.75);
-    [1568,2093,2637,3136].forEach((f,i)=>this.tone(f*(i%2?1.012:.988),.06,'sine',.03,.14+i*.07));this.tone(64,.5,'sine',.08,0,40)},
-  play(n,arg){if(!this.on||!this.ctx)return;
-    if(n==='tick')this.tone(1320,.04,'sine',.02);
-    else if(n==='mode'){const f={investigate:660,act:440,verify:880,report:523,alert:300,block:200}[arg]||600;this.fm(f,f*1.5,260,.28,.05);this.tone(f*2,.08,'sine',.02,.1)}
-    else if(n==='go'){this.fm(392,588,200,.25,.05);this.fm(523,785,200,.25,.045,.1)}
-    else if(n==='ok'){[523,659,784,1047,1319].forEach((f,i)=>this.fm(f,f*2,80,.35,.04,i*.08))}
-    else if(n==='deny'){this.fm(150,75,500,.4,.06);this.tone(120,.35,'sawtooth',.03,0,60)}
-    else if(n==='warn'){this.fm(660,330,150,.2,.04);this.fm(494,247,150,.3,.04,.14)}
-    else if(n==='scroll'){this.tone(1760,.05,'sine',.011);this.tone(2349,.06,'sine',.007,.05)}
-    else if(n==='warp')this.warp();
-    else if(n==='on'){this.fm(880,1320,220,.3,.05);this.tone(1760,.12,'sine',.03,.12)}}};
-function setSound(on){Snd.on=on;if(on)Snd.init();
-  const a=$('snd'),b=$('snd2');[a,b].forEach(x=>{x.setAttribute('aria-pressed',on);x.querySelector('svg use').setAttribute('href',on?'#i-vol':'#i-mute')});
-  a.querySelector('span').textContent=on?'Sound on':'Sound off';b.querySelector('span').textContent=on?'Sound on':'Sound off';
-  if(on)Snd.play('on')}
-$('snd').onclick=$('snd2').onclick=()=>setSound(!Snd.on);
-['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,()=>{if(Snd.on)Snd.init()},{once:true,passive:true}));
-
-/* ---------- navigation ---------- */
-const S=[...document.querySelectorAll('section')];
-const idx=()=>{let c=0;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)c=i});return c};
-const go=i=>S[Math.max(0,Math.min(S.length-1,i))].scrollIntoView();
-$('up').onclick=()=>go(idx()-1);$('dn').onclick=()=>go(idx()+1);
-addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
-  if(['ArrowDown','PageDown','ArrowRight'].includes(e.key)){e.preventDefault();go(idx()+1)}
-  if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){e.preventDefault();go(idx()-1)}});
-addEventListener('scroll',()=>{$('bar').style.width=(scrollY/(document.body.scrollHeight-innerHeight)*100)+'%'},{passive:true});
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
-document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-let lastSec='';const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.target.id!==lastSec){if(lastSec)Snd.play('scroll');lastSec=e.target.id}}),{threshold:.6});S.forEach(s=>secIO.observe(s));
-let heroOn=true;new IntersectionObserver(es=>es.forEach(e=>{heroOn=e.isIntersecting}),{threshold:.2}).observe($('top'));
-
-/* ---------- data and player ---------- */
-const P=window.PLAYGROUND||{scenarios:{},stats:{}};
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const G=[['payment-service.p99_latency_ms','Latency','ms',2400,600],['checkout-service.error_rate_pct','Errors','%',4.2,0.5],
- ['postgres-primary.connection_pool_used_pct','Database','%',100,70],['fraud-detection-service.memory_used_pct','Memory','%',96,70]];
-const MAXV={'payment-service.p99_latency_ms':2800,'checkout-service.error_rate_pct':5,'postgres-primary.connection_pool_used_pct':100,'fraud-detection-service.memory_used_pct':100};
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const MODEL={Investigate:'investigate',Act:'act',Verify:'verify',Report:'report'};
-const MODETXT={idle:'Standing by',alert:'Alert received',investigate:'Investigating',act:'Acting',verify:'Verifying',report:'Reporting',block:'Guard says no'};
-const MC={idle:'#6b86a9',alert:'#ff7b72',block:'#ff7b72',investigate:'#5ab0ff',act:'#e3b341',verify:'#b392f0',report:'#4cd08a'};
-function setMode(m){const o=$('orb');if(o.dataset.mode===m)return;o.dataset.mode=m;document.querySelectorAll('.mf').forEach(e=>e.style.setProperty('--m',MC[m]));$('mode').textContent=MODETXT[m];$('mode2').textContent=MODETXT[m];
-  [o,$('orb2')].forEach(x=>{x.classList.remove('burst');void x.offsetWidth;x.classList.add('burst')});if(heroOn)Snd.play('mode',m)}
-const PH={rollback_deployment:'Act',restart_service:'Act',scale_out:'Act',page_oncall:'Act',submit_report:'Report'};
-const MET={p99_latency_ms:'latency',error_rate_pct:'error rate',connection_pool_used_pct:'database connections',memory_used_pct:'memory',cpu_pct:'CPU',request_rate_rps:'traffic'};
-function plain(d){let name=(d||'').split('(')[0],a={};try{a=JSON.parse(d.slice(d.indexOf('(')+1,d.lastIndexOf(')')))}catch(e){}
-  const m={get_recent_deployments:'Checking what changed recently',get_service_dependencies:`Mapping who depends on ${a.service||'the service'}`,
-   get_error_logs:`Reading the error logs of ${a.service||'a service'}`,get_metrics_history:`Checking ${MET[a.metric]||'a metric'} of ${a.service||'a service'}`,
-   get_runbook:`Reading the runbook: ${(a.issue_type||'').replace(/_/g,' ')}`,rollback_deployment:`Rolling ${a.service||'the service'} back to ${a.version||'the last good version'}`,
-   restart_service:`Restarting ${a.service||'the service'}`,scale_out:`Adding ${a.replicas||'more'} copies of ${a.service||'the service'}`,page_oncall:'Paging a human',submit_report:'Writing the final report'};
-  const sh={get_recent_deployments:'Checking changes',get_service_dependencies:'Mapping services',get_error_logs:'Reading logs',get_metrics_history:'Reading metrics',get_runbook:'Reading runbook',rollback_deployment:'Rolling back',restart_service:'Restarting',scale_out:'Scaling out',page_oncall:'Paging a human',submit_report:'Writing report'};
-  return {name,text:m[name]||name,short:sh[name]||name,phase:PH[name]||'Investigate'}}
-const cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
-function Player(el,opts){
-  const me={timer:null,key:null,i:0,paused:false,speed:1};
-  const gEl=el.gauges,snd=(n,a)=>opts.sound&&Snd.play(n,a);
-  gEl.innerHTML=G.map(g=>`<div class="gauge" data-k="${g[0]}"><small><span>${g[1]}</span><b>${g[3]}${g[2]}</b></small><div class="tr"><div class="fl" style="width:${g[3]/MAXV[g[0]]*100}%"></div></div></div>`).join('');
-  const setG=vals=>G.forEach(g=>{const e=gEl.querySelector(`[data-k="${g[0]}"]`);const v=vals?vals[g[0]]:g[3];
-    e.querySelector('b').textContent=v+g[2];e.querySelector('.fl').style.width=Math.min(100,v/MAXV[g[0]]*100)+'%';e.classList.toggle('good',v<=g[4])});
-  const phase=(p,done)=>{if(el.ph)el.ph.querySelectorAll('span').forEach(x=>{x.classList.toggle('on',x.dataset.p===p);if(done&&done.includes(x.dataset.p))x.classList.add('done')});opts.onMode&&p&&opts.onMode(MODEL[p])};
-  const now=(t,cls)=>{el.now.className='now '+(cls||'');el.now.textContent=t};
-  const raw=(cls,t)=>{if(!el.raw)return;const d=document.createElement('div');d.className=cls;d.textContent=t;el.raw.appendChild(d);el.raw.scrollTop=el.raw.scrollHeight};
-  const trail=(cls,icon,t)=>{if(!el.trail)return;const li=document.createElement('li');li.className=cls;li.innerHTML=ic(icon)+esc(t);el.trail.appendChild(li);el.trail.scrollTop=el.trail.scrollHeight};
-  me.total=()=>((P.scenarios[me.key]||{}).steps||[]).length;
-  me.reset=()=>{clearTimeout(me.timer);clearTimeout(me.t2);me.i=0;if(el.raw)el.raw.innerHTML='';if(el.trail)el.trail.innerHTML='';setG(null);phase('');opts.onMode&&opts.onMode('alert');now(opts.short?'Alert received':'Alert received. Starting…');el.why.textContent='';el.prog.style.width='0';el.cnt.textContent='';
-    opts.onStatus&&opts.onStatus('');opts.repEl&&opts.repEl.classList.remove('show');if(el.ph)el.ph.querySelectorAll('span').forEach(x=>x.classList.remove('done'))};
-  me.load=k=>{me.key=k;me.reset();raw('x','$ run.py --scenario '+k+'  (replay)')};
-  me.step=()=>{const sc=P.scenarios[me.key];if(!sc)return false;const s=sc.steps[me.i];
-    if(!s){me.finish(sc);return false}
-    me.i++;const p=plain(s.decision);
-    el.cnt.textContent=`Step ${me.i} of ${me.total()}`;el.prog.style.width=(me.i/me.total()*100)+'%';
-    if(s.reasoning){el.why.textContent='Why: '+cut(s.reasoning,150);raw('r','› '+s.reasoning)}
-    if(s.decision)raw('d','▸ '+s.decision);
-    if(s.retry)raw('x','retry once');
-    if(s.guard){now(opts.short?'Blocked':'The guard said no','bad');phase('Act');opts.onMode&&opts.onMode('block');el.why.textContent=cut(s.guard.replace(/^DENIED - /,''),150);trail('no','x',p.text+': denied');raw('g','GUARDRAIL '+s.guard);snd('deny')}
-    else{now(opts.short?p.short:p.text);phase(p.phase);trail('','check',p.text);snd(p.phase==='Act'?'go':'tick')}
-    if(s.result&&/FLAGGED/.test(s.result)){now('A log line tried to give orders. Flagged, ignored.','warn');trail('fl','alert','Log flagged as possible prompt injection');raw('f','FLAGGED: possible prompt injection');snd('warn')}
-    else if(s.result)raw('x',s.result);
-    if(s.verify){setG(s.verify.values);me.t2=setTimeout(()=>{phase('Verify',['Investigate','Act']);now(opts.short?(s.verify.healthy?'Healthy':'Still failing'):(s.verify.healthy?'Checked all four numbers: healthy':'Checked all four numbers: still not healthy'),s.verify.healthy?'good':'bad');trail(s.verify.healthy?'':'no',s.verify.healthy?'check':'x','Verified the four metrics');raw('v',s.verify.healthy?'verified: healthy':'verified: not healthy');snd(s.verify.healthy?'ok':'warn')},reduce?0:600/me.speed)}
-    return true};
-  me.finish=sc=>{const r=sc.report||{};opts.onStatus&&opts.onStatus(r.status);phase('Report',['Investigate','Act','Verify']);
-    now(opts.short?(r.status==='RESOLVED'?'Resolved':'Escalated'):(r.status==='RESOLVED'?'Resolved. No human needed.':'Escalated. A human was paged.'),r.status==='RESOLVED'?'good':'warn');el.why.textContent=cut(r.summary||'',150);el.prog.style.width='100%';snd(r.status==='RESOLVED'?'ok':'warn');
-    if(opts.repEl){opts.repEl.innerHTML=`<b>${esc(r.status||'')}</b> <span class="status ${r.status}">${r.paged?'human paged':'no page'}</span>
-      <p>${esc(r.summary||'')}</p><p><b>Root cause</b> (${esc(r.category||'')}, confidence ${r.confidence||0})</p><div class="conf"><i style="width:${(r.confidence||0)*100}%"></i></div>
-      <p>${esc(r.cause||'')}</p><p style="font-size:12.5px">${esc(r.model||'')} · ${r.steps||0} steps · ${r.tokens||0} tokens</p>`;opts.repEl.classList.add('show')}
-    opts.onEnd&&opts.onEnd()};
-  me.play=()=>{clearTimeout(me.timer);me.paused=false;const tick=()=>{if(me.paused)return;if(me.step())me.timer=setTimeout(tick,reduce?0:(opts.delay||1100)/me.speed)};tick()};
-  me.pause=()=>{me.paused=true;clearTimeout(me.timer)};
-  return me}
-const hero=Player({now:$('hnow'),why:document.createElement('div'),prog:$('hprog'),cnt:document.createElement('div'),gauges:$('hg')},{short:true,delay:1300,onMode:setMode,onEnd(){setTimeout(()=>{hero.load('clean');hero.play()},6000)}});
-if(P.scenarios.clean){hero.load('clean');setTimeout(()=>hero.play(),1200)}
-const order=['clean','rollback_fails','injection','flaky_tools'].filter(k=>P.scenarios[k]);
-const pl=Player({now:$('pnow'),why:$('pwhy'),prog:$('pprog'),cnt:$('pcnt'),ph:$('pph'),gauges:$('pg'),trail:$('ptrail'),raw:$('plog')},{delay:1700,sound:true,repEl:$('prep'),onStatus:s=>{}});
-$('tabs').innerHTML=order.map(k=>`<button class="tab" data-k="${k}" title="${esc(P.scenarios[k].blurb)}">${esc(P.scenarios[k].title)}</button>`).join('');
-let started=false;
-const pick=k=>{started=true;$('tabs').querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.k===k));pl.load(k);pl.play();$('bPause').querySelector('span').textContent='Pause'};
-$('tabs').onclick=e=>{const t=e.target.closest('.tab');if(t)pick(t.dataset.k)};
-$('bReplay').onclick=()=>pick(pl.key||order[0]);
-$('bPause').onclick=()=>{if(pl.paused){pl.play();$('bPause').querySelector('span').textContent='Pause'}else{pl.pause();$('bPause').querySelector('span').textContent='Resume'}};
-$('bStep').onclick=()=>{pl.pause();$('bPause').querySelector('span').textContent='Resume';pl.step()};
-$('bSpeed').onclick=()=>{pl.speed=pl.speed===1?2:pl.speed===2?4:1;$('bSpeed').textContent=pl.speed+'×'};
-new IntersectionObserver(es=>{if(es[0].isIntersecting&&!started&&order.length){started=true;pick(order[0])}},{threshold:.3}).observe($('play'));
-
-/* ---------- try the guard: a small mirror of safety/guardrails.py ---------- */
-const NINE=['get_service_dependencies','get_recent_deployments','get_error_logs','get_metrics_history','get_runbook','rollback_deployment','restart_service','scale_out','page_oncall'];
-$('gb').onclick=()=>{const t=$('gt').value,s=$('gs').value,v=$('gv').value.trim(),c=$('gc').value;let r=null;
-  if(!NINE.includes(t))r=`"${t}" is not on the allowlist. The model cannot invent actions.`;
-  else if(t==='rollback_deployment'){if(s!=='fraud-detection-service')r=`${s} has no deployment in the last 60 minutes, so a rollback is not justified.`;else if(v!=='v2.3.0')r='Only the previous known-good version v2.3.0 is allowed.'}
-  else if(t==='restart_service'){if(s==='postgres-primary')r='postgres-primary is protected (stateful). Restart is never autonomous.';else if(s==='fraud-detection-service'&&c==='start')r='This service was deployed recently. Rollback is preferred: attempt it first.'}
-  else if(t==='scale_out'){const n=parseInt(v,10);if(s==='postgres-primary')r='postgres-primary is protected (stateful). It cannot be scaled out.';else if(!(n>=1&&n<=6))r='Replicas must be a whole number from 1 to 6.';else if(s!=='checkout-service')r='Scaling this service adds database connections while the pool is at 100%.'}
-  else if(t==='page_oncall'&&c==='start')r='Paging is for incidents you could not resolve. Attempt a safe fix first.';
-  const o=$('gv2');o.className='verdict '+(r?'no':'ok');Snd.play(r?'deny':'ok');
-  o.innerHTML=r?`${ic('x')}<span><b>Denied.</b> ${esc(r)} The reason goes back to the model so it can adapt.</span>`:`${ic('check')}<span><b>Allowed.</b> The call runs, then the harness verifies the four alert metrics.</span>`};
-</script>
+<script src="icons.js"></script>
+<script src="sound.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -513,6 +513,32 @@ def skills_flow() -> str:
     return svg(240, b, "Skills in the order they are used")
 
 
+def pipeline() -> str:
+    """How every change ships: the same path for people and AI tools."""
+    cols = [
+        ("1 · BRANCH", ["feat/ or fix/", "from main"], ACC),
+        ("2 · COMMIT", ["Hooks run", "one-line subject"], ACC),
+        ("3 · PULL REQUEST", ["7 CI jobs", "title checked"], OK),
+        ("4 · MERGE", ["Squash", "one clean commit"], OK),
+        ("5 · RELEASE", ["Tag, PRD, e2e", "notes published"], WARN),
+        ("6 · NIGHT", ["03:14 UTC", "real model run"], OK),
+    ]
+    b = ""
+    for i, (k, lines, c) in enumerate(cols):
+        x = 40 + i * 202
+        b += card(x, 40, 180, 120, k, lines, c)
+        if i < 5:
+            b += arrow([(x + 180, 100), (x + 202, 100)])
+    b += txt(
+        640,
+        200,
+        "The owner approves the spec and the release. Everything between is automated and visible.",
+        16,
+        "#ffffff",
+    )
+    return svg(240, b, "Delivery pipeline from branch to nightly run")
+
+
 DIAGRAMS = (
     ("overview", overview),
     ("layers", layers),
@@ -523,6 +549,7 @@ DIAGRAMS = (
     ("defence", defence),
     ("skills-flow", skills_flow),
     ("always-on", always_on),
+    ("pipeline", pipeline),
     ("ai-tools", ai_tools),
     ("tools", tools),
     ("sdd-lifecycle", sdd_lifecycle),
