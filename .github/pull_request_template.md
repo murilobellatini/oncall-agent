@@ -6,9 +6,15 @@ description: Checklist every pull request completes before review.
 
 ## Checklist
 
-One short paragraph: what changed and why. Then bullets only if needed (skill `write-short`).
+Short lead paragraph: what changed and why. Same shape as issues (skill `write-short`).
 
-Closes #<issue>
+**Requirements**
+- One-line bullets, links inside the text.
+
+**Check before merging**
+- [ ] The smallest list of manual checks for the owner.
+
+No PRD: <why>, or the PRD link. Closes #<issue>
 
 - [ ] Spec AC ids named
 - [ ] Test names listed for each AC

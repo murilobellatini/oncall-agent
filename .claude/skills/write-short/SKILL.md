@@ -5,7 +5,7 @@ description: Write issues, pull requests, docs and replies in the owner's style:
 ---
 # write-short: the owner's style
 
-Short, plain, easy to scan. The reader can always ask for more.
+Short, plain, easy to scan. The reader can always ask for more. Issues, pull requests and closing comments all use the same shape (see the example); a PR says `Check before merging` where an issue says `Check before closing`.
 
 ## Rules
 1. **Lead paragraph.** One to three plain sentences: what and why. No heading above it.
