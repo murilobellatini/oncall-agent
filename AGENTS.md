@@ -11,7 +11,7 @@ This repo is spec-driven: Murilo decides what ships, the AI drafts specs, builds
 
 Skills in `.claude/skills/` are plain markdown any agent can follow (index: `docs/skills.md`): `spec` (PRD, mock, acceptance criteria, tasks, test strategy; the owner approves), `deliver` (small releases, isolated, production only when approved), `mock`, `decide`, `hooks`, `visual-docs`. Steps in short:
 
-0. **Backlog first.** GitHub issues are the backlog. Every new request from the owner first becomes an issue labelled `proposed` (template `backlog-request`). The owner moves it to `ready`. Only `ready` issues are specified and built. States: proposed, ready, doing, done.
+0. **Backlog first.** GitHub issues are the backlog and the project board "On-call agent: work board" is the source of truth for priority. Every new request first becomes an issue on the board (Backlog). Only cards in the Go column are specified and built, in `Order`. Put a card in Review when its PR (`Closes #n`) is open; the owner moves it to Done. Blocked means it waits on something, see `Waiting on`.
 1. Read `CONSTITUTION.md` and the part of `specs/SPEC.md` that your task touches.
 2. No PRD for the change? Draft `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md` with its tasks, add the acceptance criteria to `specs/SPEC.md`, ask for approval, then build.
 3. Write or update the test that proves each acceptance criterion, then the code, ticking the tasks.
