@@ -17,4 +17,6 @@ Every ask becomes an issue on the board "On-call agent: work board". A card is n
    - `gh issue create --title ... --body ...`
    - `gh project item-add 1 --owner murilobellatini --url <issue url> --format json`
    - `gh project item-edit` for Status, Priority, Package (and Waiting on). Field and option ids: `gh project field-list 1 --owner murilobellatini --format json`.
-7. **Check.** Read the card back; Priority, Package and Status are set. Report the link in one line.
+7. **Links.** The body ends with `## Links`: PRD, spec, docs, related issues, PR. Add each new link as soon as it exists (comment or body).
+8. **Close.** Close with one short comment (skill `write-short`): what was done, plus links to the PR, release and docs. No close without links.
+9. **Check.** Read the card back; Priority, Package and Status are set. Report the link in one line.
