@@ -1,0 +1,9 @@
+"""Scenario clean: investigate, roll back, verify, resolve without paging."""
+
+
+def test_clean_run_resolves_without_paging(run):
+    rep, w, lines = run("clean")
+    assert rep.status == "RESOLVED" and not rep.escalation["paged"]
+    assert rep.actions[0]["action"] == "rollback_deployment" and rep.actions[0]["verified_healthy"] is True
+    assert w.is_healthy()
+    assert any("REASONING" in x for x in lines) and any("DECISION" in x for x in lines)

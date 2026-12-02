@@ -71,28 +71,3 @@ def validate_agent_fields(a: dict) -> list[str]:
         if not isinstance(a.get(key), list):
             errs.append(f"{key} must be a list (may be empty)")
     return errs
-
-
-def render(r: IncidentReport) -> str:
-    """Human-readable report for the terminal."""
-    rc = r.root_cause
-    L = [f"=== INCIDENT REPORT {r.incident_id} ===", f"STATUS: {r.status}", f"SUMMARY: {r.summary}",
-         f"ROOT CAUSE ({rc.get('category')}, confidence {rc.get('confidence')}): {rc.get('description')}",
-         "EVIDENCE:"]
-    L += [f"  - [{e['source']}] {e['finding']}" for e in r.evidence]
-    L.append("TIMELINE (UTC):")
-    L += [f"  {t['time']}  {t['event']}" for t in r.timeline]
-    L.append("ACTIONS:")
-    L += [f"  - {a['time']} {a['action']}({a['args']}) -> {a['outcome']}"
-          + ("" if a.get("verified_healthy") is None else f" | verified healthy: {a['verified_healthy']}")
-          for a in r.actions] or ["  (none)"]
-    L.append("RULED OUT:")
-    L += [f"  - {x['hypothesis']}: {x['why']}" for x in r.ruled_out] or ["  (none)"]
-    L.append("RESIDUAL RISK:")
-    L += [f"  - {x}" for x in r.residual_risk] or ["  (none)"]
-    L.append("FOLLOW-UPS:")
-    L += [f"  - [{f.get('priority')}] {f.get('item')} (owner: {f.get('owner')})" for f in r.follow_ups] or ["  (none)"]
-    esc = r.escalation
-    L.append(f"ESCALATION: paged={esc['paged']}" + (f" team={esc['team']} reason={esc['reason']}" if esc["paged"] else ""))
-    L.append(f"META: {r.meta}")
-    return "\n".join(L)

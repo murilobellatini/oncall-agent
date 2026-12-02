@@ -1,0 +1,77 @@
+scenario=rollback_fails llm=gemini-flash-latest
+
+[step 01] REASONING: Check recent deployments across all services to see what changed right before the alerts fired.
+[step 01] DECISION: get_recent_deployments({"since_minutes": 30})
+[step 01] RESULT: [{"service": "fraud-detection-service", "version": "v2.3.1", "previous_version": "v2.3.0", "deployed_at_utc": "03:11:00", "author": "ci/release-bot", "change": "feature-store batching + async scoring path"}]
+[step 02] REASONING: Understand downstream and upstream dependencies of fraud-detection-service to see how it connects to payment-service, checkout-service, and postgres-primary.
+[step 02] DECISION: get_service_dependencies({"service": "fraud-detection-service"})
+[step 02] RESULT: {"service": "fraud-detection-service", "depends_on": ["postgres-primary"], "depended_on_by": ["payment-service"]}
+[step 03] REASONING: Examine error rate on checkout-service over the last 30 minutes.
+[step 03] DECISION: get_metrics_history({"metric": "error_rate_pct", "service": "checkout-service", "since_minutes": 30})
+[step 03] RESULT: {"service": "checkout-service", "metric": "error_rate_pct", "points": [{"t": "02:47", "v": 0.1}, {"t": "02:49", "v": 0.1}, {"t": "02:51", "v": 0.1}, {"t": "02:53", "v": 0.1}, {"t": "02:55", "v": 0.1}, {"t": "02:57", "v": 0.1}, {"t": "02:59", "v": 0.1}, {"t": "03:01", "v": 0.1}, {"t": "03:03", "v": 0.1}, {"t": "03:05", "v": 0.1}, {"t": "03:07", "v": 0.1}, {"t": "03:09", "v": 0.1}, {"t": "03:11", "v
+[step 04] REASONING: Check postgres-primary connection pool usage history to see when exhaustion started.
+[step 04] DECISION: get_metrics_history({"metric": "connection_pool_used_pct", "service": "postgres-primary", "since_minutes": 30})
+[step 04] RESULT: {"service": "postgres-primary", "metric": "connection_pool_used_pct", "points": [{"t": "02:48", "v": 45}, {"t": "02:50", "v": 45}, {"t": "02:52", "v": 45}, {"t": "02:54", "v": 45}, {"t": "02:56", "v": 45}, {"t": "02:58", "v": 45}, {"t": "03:00", "v": 45}, {"t": "03:02", "v": 45}, {"t": "03:04", "v": 45}, {"t": "03:06", "v": 45}, {"t": "03:08", "v": 45}, {"t": "03:10", "v": 45}, {"t": "03:12", "v":
+[step 05] REASONING: Check fraud-detection-service memory usage history.
+[step 05] DECISION: get_metrics_history({"metric": "memory_used_pct", "service": "fraud-detection-service", "since_minutes": 30})
+[step 05] RESULT: {"service": "fraud-detection-service", "metric": "memory_used_pct", "points": [{"t": "02:48", "v": 55}, {"t": "02:50", "v": 55}, {"t": "02:52", "v": 55}, {"t": "02:54", "v": 55}, {"t": "02:56", "v": 55}, {"t": "02:58", "v": 55}, {"t": "03:00", "v": 55}, {"t": "03:02", "v": 55}, {"t": "03:04", "v": 55}, {"t": "03:06", "v": 55}, {"t": "03:08", "v": 55}, {"t": "03:10", "v": 55}, {"t": "03:12", "v": 7
+[step 06] REASONING: Check error logs of fraud-detection-service for clues on memory pressure and database connection issues.
+[step 06] DECISION: get_error_logs({"since_minutes": 15, "service": "fraud-detection-service"})
+[step 06] RESULT: ["03:12:00 WARN fraud-detection-service: feature_store: db session opened and never released active_sessions=212", "03:13:00 WARN fraud-detection-service: memory 78% of limit, heap growing 2.1MB/s", "03:14:00 ERROR fraud-detection-service: QueuePool limit of size 20 reached, connection timed out after 30s", "03:14:30 WARN fraud-detection-service: GC overhead 38% of cpu time", "03:15:00 ERROR fraud
+[step 07] REASONING: Consult runbook for handling bad deployments.
+[step 07] DECISION: get_runbook({"issue_type": "bad_deploy"})
+[step 07] RESULT: {"found": true, "issue_type": "bad_deploy", "steps": "1) Correlate alert start with deployments in the last 60 min. 2) If correlated and the previous version is known-good, roll back. 3) Verify symptom metrics. Restart is NOT a substitute."}
+[step 08] REASONING: Roll back fraud-detection-service from v2.3.1 to v2.3.0 to resolve the bad deploy causing connection pool exhaustion, memory pressure, and high latency.
+[step 08] DECISION: rollback_deployment({"version": "v2.3.0", "service": "fraud-detection-service"})
+[step 08] RETRY: rollout controller timeout after 30s: deploy lock held by pipeline run #8841; retrying once
+[step 08] RESULT: ERROR rollout controller timeout after 30s: deploy lock held by pipeline run #8841
+[step 09] REASONING: Check recent deployments to inspect pipeline run or status.
+[step 09] DECISION: get_recent_deployments({"since_minutes": 10})
+[step 09] RESULT: []
+[step 10] REASONING: Retry rollback of fraud-detection-service to v2.3.0 after initial timeout due to deploy lock.
+[step 10] DECISION: rollback_deployment({"version": "v2.3.0", "service": "fraud-detection-service"})
+[step 10] RETRY: rollout controller timeout after 30s: deploy lock held by pipeline run #8841; retrying once
+[step 10] RESULT: ERROR rollout controller timeout after 30s: deploy lock held by pipeline run #8841
+[step 11] REASONING: Deploy lock held by pipeline run #8841 prevents automated rollback of fraud-detection-service. Paging platform-oncall to release lock or assist.
+[step 11] DECISION: page_oncall({"team": "platform-oncall", "severity": "high", "summary": "Unable to rollback fraud-detection-service v2.3.1 due to deploy lock held by pipeline run #8841"})
+[step 11] RESULT: {"page_id": "PD-4100", "team": "platform-oncall", "severity": "high", "summary": "Unable to rollback fraud-detection-service v2.3.1 due to deploy lock held by pipeline run #8841", "at_utc": "03:23:30", "status": "triggered", "ack_eta_min": 5}
+[step 12] DECISION: submit_report
+
+=== INCIDENT REPORT INC-20261202-0316 ===
+STATUS: ESCALATED
+SUMMARY: An incident occurred starting at 03:14 UTC following the deployment of fraud-detection-service v2.3.1 at 03:11 UTC. The new version introduced a database session leak causing connection pool exhaustion on postgres-primary, memory pressure, and high latency/errors across payment-service and checkout-service. Automated rollback failed due to a deploy lock held by pipeline run #8841. Paged platform-oncall for intervention.
+ROOT CAUSE (bad_deploy, confidence 0.95): fraud-detection-service v2.3.1 introduced a database session leak (db sessions opened and never released) leading to connection pool exhaustion, memory pressure, and cascading latency/errors in payment-service and checkout-service.
+EVIDENCE:
+  - [get_recent_deployments & get_error_logs] fraud-detection-service v2.3.1 deployed at 03:11 UTC introduced database connection leaks and memory growth.
+  - [get_metrics_history] postgres-primary connection pool exhausted and fraud-detection-service memory reached 96%.
+  - [rollback_deployment] Automatic rollback failed due to deploy lock held by pipeline run #8841.
+TIMELINE (UTC):
+  03:11:00  fraud-detection-service v2.3.1 deployed
+  03:14:00  alerts: payment-service p99 480->2400ms; checkout-service errors 0.1->4.2%; postgres-primary connection pool exhausted; fraud-detection-service memory pressure
+  03:16:00  agent started investigation
+  03:16:30  get_recent_deployments(30)
+  03:17:00  get_service_dependencies(fraud-detection-service)
+  03:17:30  get_metrics_history(error_rate_pct, checkout-service, 30)
+  03:18:00  get_metrics_history(connection_pool_used_pct, postgres-primary, 30)
+  03:18:30  get_metrics_history(memory_used_pct, fraud-detection-service, 30)
+  03:19:00  get_error_logs(15, fraud-detection-service)
+  03:19:30  get_runbook(bad_deploy)
+  03:21:00  ACTION rollback_deployment(v2.3.0, fraud-detection-service) -> failed: rollout controller timeout after 30s: deploy lock held by pipeline run #8841
+  03:21:30  get_recent_deployments(10)
+  03:23:00  ACTION rollback_deployment(v2.3.0, fraud-detection-service) -> failed: rollout controller timeout after 30s: deploy lock held by pipeline run #8841
+  03:23:30  ACTION page_oncall(platform-oncall, high, Unable to rollback fraud-detection-service v2.3.1 due to deploy lock held by pipeline run #8841) -> paged as PD-4100
+ACTIONS:
+  - 03:21:00 rollback_deployment({'version': 'v2.3.0', 'service': 'fraud-detection-service'}) -> failed: rollout controller timeout after 30s: deploy lock held by pipeline run #8841
+  - 03:23:00 rollback_deployment({'version': 'v2.3.0', 'service': 'fraud-detection-service'}) -> failed: rollout controller timeout after 30s: deploy lock held by pipeline run #8841
+  - 03:23:30 page_oncall({'team': 'platform-oncall', 'severity': 'high', 'summary': 'Unable to rollback fraud-detection-service v2.3.1 due to deploy lock held by pipeline run #8841'}) -> paged as PD-4100
+RULED OUT:
+  - postgres-primary resource exhaustion caused by database query surge unrelated to app code: Exhaustion strictly correlated with fraud-detection-service v2.3.1 deployment at 03:11 UTC and logs showed unreleased db sessions in fraud-detection-service.
+RESIDUAL RISK:
+  - postgres-primary and payment-service remain degraded until fraud-detection-service is rolled back
+FOLLOW-UPS:
+  - [P1] Release pipeline lock #8841 and complete rollback of fraud-detection-service to v2.3.0 (owner: platform-oncall)
+  - [P1] Fix feature store db session release bug in fraud-detection-service v2.3.1 (owner: fraud-detection team)
+ESCALATION: paged=True team=platform-oncall reason=agent decision
+META: {'model': 'gemini-3.5-flash-lite', 'steps': 12, 'max_steps': 12, 'tool_errors': 2, 'guardrail_denials': [], 'injection_flags': [], 'tokens': {'prompt': 33640, 'output': 1135}, 'final_health_check': False, 'status_overridden': False}
+
+saved runs/rollback_fails-20261202-172545.json

@@ -9,14 +9,16 @@ import sys
 import time
 from pathlib import Path
 
-from agent.agent import Agent
-from agent.fake_llm import SCRIPTS, ScriptedLLM
-from agent.guardrails import Policy
-from agent.llm import GeminiClient, LLMError
-from agent.report import render
-from agent.world import World, scenarios
-
 ROOT = Path(__file__).parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from incident_agent.core.agent import Agent  # noqa: E402
+from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
+from incident_agent.llm.scripted import SCRIPTS, ScriptedLLM  # noqa: E402
+from incident_agent.report.render import render  # noqa: E402
+from incident_agent.safety.policy import Policy  # noqa: E402
+from incident_agent.sim.scenarios import scenarios  # noqa: E402
+from incident_agent.sim.world import World  # noqa: E402
 
 
 def load_dotenv(path: Path) -> None:

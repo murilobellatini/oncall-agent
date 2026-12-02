@@ -1,4 +1,5 @@
-"""Gemini REST client with function calling. Raw HTTP on purpose: no SDK, nothing hidden."""
+"""Gemini REST client with function calling and a model fallback chain.
+Raw HTTP on purpose: no SDK, nothing hidden."""
 from __future__ import annotations
 
 import os
@@ -7,8 +8,9 @@ from dataclasses import dataclass, field
 
 import requests
 
-DEFAULT_MODEL = "gemini-2.5-flash"
+FALLBACK_MODELS = ("gemini-flash-latest", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+RETRY_STATUS = (429, 500, 503)
 
 
 class LLMError(Exception):
@@ -22,12 +24,17 @@ class LLMResponse:
 
 
 class GeminiClient:
-    def __init__(self, model: str | None = None, api_key: str | None = None, timeout: int = 60) -> None:
-        self.model = model or os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+    """`model` is the model that answered last (or the first choice before any call)."""
+
+    def __init__(self, model: str | None = None, api_key: str | None = None, timeout: int = 90,
+                 retries: int = 3) -> None:
+        first = model or os.environ.get("GEMINI_MODEL", "")
+        self.chain = list(dict.fromkeys([m for m in (first, *FALLBACK_MODELS) if m]))
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
         if not self.api_key:
             raise LLMError("GEMINI_API_KEY is not set (env var or .env file)")
-        self.timeout = timeout
+        self.timeout, self.retries = timeout, retries
+        self.model = self.chain[0]
 
     def generate(self, system: str, history: list[dict], decls: list[dict],
                  only: list[str] | None = None) -> LLMResponse:
@@ -36,25 +43,40 @@ class GeminiClient:
         body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": history,
                 "tools": [{"functionDeclarations": decls}], "toolConfig": {"functionCallingConfig": mode},
                 "generationConfig": {"temperature": 0.2}}
-        data = self._post(body)
+        data = self._post_with_fallback(body)
         cand = (data.get("candidates") or [{}])[0]
         usage = data.get("usageMetadata", {})
         return LLMResponse(cand.get("content") or {"role": "model", "parts": []},
                            {"prompt": usage.get("promptTokenCount", 0), "output": usage.get("candidatesTokenCount", 0)})
 
-    def _post(self, body: dict) -> dict:
-        last = ""
-        for attempt in range(3):
+    def _post_with_fallback(self, body: dict) -> dict:
+        """Try the last good model first, then the rest of the chain."""
+        order = [self.model] + [m for m in self.chain if m != self.model]
+        errors = []
+        for model in order:
             try:
-                r = requests.post(URL.format(model=self.model), json=body, timeout=self.timeout,
+                data = self._post(model, body)
+            except LLMError as e:
+                errors.append(f"{model}: {e}")
+                continue
+            self.model = model
+            return data
+        raise LLMError("all models failed: " + " | ".join(errors))
+
+    def _post(self, model: str, body: dict) -> dict:
+        last = ""
+        for attempt in range(self.retries):
+            try:
+                r = requests.post(URL.format(model=model), json=body, timeout=self.timeout,
                                   headers={"x-goog-api-key": self.api_key})
             except requests.RequestException as e:
                 last = type(e).__name__
             else:
                 if r.status_code == 200:
                     return r.json()
-                last = f"HTTP {r.status_code}: {r.text[:200]}"
-                if r.status_code not in (429, 500, 503):
+                last = f"HTTP {r.status_code}: {r.text[:160]}"
+                if r.status_code not in RETRY_STATUS:
                     break
-            time.sleep(2 ** attempt)
-        raise LLMError(f"Gemini call failed: {last}")
+            if attempt < self.retries - 1:
+                time.sleep(2 ** attempt)
+        raise LLMError(last)

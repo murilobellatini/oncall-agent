@@ -1,7 +1,7 @@
 """Scripted stand-in for the LLM: tests and the offline backup demo only (never the default)."""
 from __future__ import annotations
 
-from .llm import LLMResponse
+from incident_agent.llm.gemini import LLMResponse
 
 
 def call(name: str, why: str = "scripted step", **args) -> dict:
@@ -51,8 +51,11 @@ SCRIPTS: dict[str, list[dict]] = {
 
 
 class ScriptedLLM:
+    """Replays a fixed list of function calls, one per turn, ignoring the conversation."""
+
     def __init__(self, script: list[dict]) -> None:
         self.script, self.i = list(script), 0
+        self.model = "offline-script"
 
     def generate(self, system, history, decls, only=None) -> LLMResponse:
         if self.i >= len(self.script):
