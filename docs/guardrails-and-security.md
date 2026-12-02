@@ -26,6 +26,7 @@ The agent is protected at runtime by guardrails in code, and the code itself is 
 | Readable history | commit subjects and PR titles: `type(scope): plain words`, 60 characters | commit-msg hook, CI `commits` |
 | Branching | no direct push to main, branch names `feat/`, `fix/` and so on | pre-push hook |
 | Release workflow | the tag must match VERSION and a PRD must exist; then tests and the GitHub release | CI `release` |
+| Browser end-to-end tests | the slides load, the agent mode changes, the playground resolves and escalates, the guard denies | CI `e2e`, release gate, pre-push |
 | Nightly run | four scenarios against real Gemini, checked against expected outcomes | CI `nightly-run` |
 
 Runtime guardrails (allowlist, rollback first, protected database, paging rule, budgets, harness verification) are described in [architecture.md](architecture.md) and enforced by `src/incident_agent/safety/`.

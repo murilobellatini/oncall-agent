@@ -5,6 +5,19 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.11.0 - 2026-12-03
+
+A short README that routes you to the right place, diagrams that are transparent and animated, a simpler live replay, and browser tests that run before every release.
+
+**What changed**
+
+- README is now a short entry point in the style of well-known open-source projects; the detail moved to `docs/guide.md`.
+- Diagrams are transparent with flowing arrows, adapt to light and dark themes, and have an always-dark variant for the slides.
+- Live replay: a colored state on top, one short action, four simple bars; the hero loop runs faster.
+- Sound is on by default (audio starts at the first tap or key), and the scroll tone is quieter.
+- Browser end-to-end tests (Playwright) run in CI, in the release workflow and in pre-push.
+- Market claim reworded to what the sources support: autonomy is earned in tiers.
+
 ## 0.10.0 - 2026-12-03
 
 A two-step, mobile-first landing page, a script that keeps every slide digestible, trunk-based branching with readable history, and releases built by CI.

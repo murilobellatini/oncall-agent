@@ -8,6 +8,7 @@ This index lists every file in `docs/` and what it holds.
 
 | File | What |
 |---|---|
+| [guide.md](guide.md) | Developer guide: run options, folder map, extend live |
 | [index.html](index.html) | Pitch as slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/publish_pi.sh` |
 | [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
 | [traceability.md](traceability.md) | Each acceptance criterion, its test and pass/fail (generated) |

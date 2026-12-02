@@ -58,6 +58,16 @@ TEXT: dict[str, tuple[str, str, list[str]]] = {
             "If it fails, upgrade the named package.",
         ],
     ),
+    "e2e": (
+        "Browser end-to-end tests",
+        "This job opens the slides in a real browser at phone size and uses them like a visitor, so a broken page is caught before a release. It also runs again as a gate in the release workflow.",
+        [
+            "The page loads with no errors and no sideways scrolling.",
+            "The agent icon changes mode, and sound is on by default but can be muted.",
+            "The playground resolves the clean incident and escalates when the rollback is blocked.",
+            "The guard allows a safe rollback and denies an invented action.",
+        ],
+    ),
     "commits": (
         "Readable history",
         "This job checks the pull request title, because the squash commit on main takes it. A product owner or architect should understand what happened in three seconds.",

@@ -28,7 +28,7 @@ AI incident response is a crowded market of commercial, cloud and open-source to
 Investigation is common and autonomous fixing is rare. Three patterns:
 
 1. **Investigation is well covered.** Almost everyone does "find the likely root cause".
-2. **Autonomous fixing is the open gap.** Most tools stop at "recommend" and ask a human. One guide states no open-source tool is fully closed-loop without approval.
+2. **Autonomy is earned in tiers.** [Google's SRE guidance ↗](https://sre.google/resources/practices-and-processes/ai-engineering-reliable-operations/ "Opens an external site") describes agents that start with human-approved actions and gain autonomy as they prove reliable. Some products already act (Azure SRE Agent), others stay read-only (HolmesGPT) or diagnose-only (Cleric, as reported). Evidence is mostly vendor blogs, so this is a pattern, not a count.
 3. **Platforms bundle it with their data.** Datadog, PagerDuty and incident.io work best on their own telemetry.
 
 ## Build or buy: honest answer
