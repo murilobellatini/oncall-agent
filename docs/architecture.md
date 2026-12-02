@@ -61,6 +61,29 @@ The model proposes a call, the guard checks it, the tool runs, and after any cha
 
 ![loop](diagrams/loop.svg)
 
+The loop calls nine tools. They are grouped by risk, so the Guard treats each group differently.
+
+![tools](diagrams/tools.svg)
+
+<details>
+<summary>Tool table</summary>
+
+| Tool | Group | Changes state | Guardrail | Returns |
+|---|---|---|---|---|
+| `get_service_dependencies` | Investigate | no | service name checked | `list[str]` |
+| `get_recent_deployments` | Investigate | no | none | `list[dict]` |
+| `get_error_logs` | Investigate | no | injection patterns flagged, retried once on timeout | `list[str]` |
+| `get_metrics_history` | Investigate | no | metric name validated | `dict` |
+| `get_runbook` | Investigate | no | none | `str` |
+| `rollback_deployment` | Act | yes | previous version only, deployed in the last 60 min | `{"success": bool}` |
+| `restart_service` | Act | yes | denied until rollback was tried; Postgres protected | `{"success": bool}` |
+| `scale_out` | Act | yes | at most 6 replicas; denied if DB pool is at 90% or more; Postgres protected | `{"success": bool}` |
+| `page_oncall` | Escalate | human | known team and severity; denied before a fix was attempted | `None` |
+| verify metrics | Harness | no | runs after every change, the model cannot skip it | healthy or not |
+| `submit_report` | Harness | no | report validated, status computed by the harness | accepted or errors |
+
+</details>
+
 <details>
 <summary>Mermaid version</summary>
 

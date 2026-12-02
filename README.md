@@ -23,6 +23,7 @@ This table is a map: pick the row that matches what you want and open the file.
 | See the safety rules | [src/incident_agent/safety/guardrails.py](src/incident_agent/safety/guardrails.py) |
 | See the report schema | [src/incident_agent/report/schema.py](src/incident_agent/report/schema.py) |
 | Follow the rules (human or AI) | [CONSTITUTION.md](CONSTITUTION.md), [AGENTS.md](AGENTS.md) |
+| See each criterion pass (traceability) | [docs/traceability.md](docs/traceability.md) |
 | See how I work (spec-driven) | [docs/sdd.md](docs/sdd.md) |
 | Read the numbers (p99, SLO) | [docs/metrics-explained.md](docs/metrics-explained.md) |
 | Run it | below |

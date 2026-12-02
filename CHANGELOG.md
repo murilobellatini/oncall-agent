@@ -1,4 +1,8 @@
 # Changelog
+## 0.4.0 - 2026-12-02
+- EPIC-001: PRD block, tasks, S8 (agentic loop) and S9 (one agent, nine tools) with 5 new tests.
+- scripts/trace_report.py and docs/traceability.md: pass/fail per acceptance criterion.
+- Tools diagram by risk group, hidden tool table, loop diagram says one agent, decision on sub-agents.
 ## 0.3.1 - 2026-12-02
 - docs/sdd.md: visual explanation of the spec-driven workflow (lifecycle, traceability, isolation, evidence), 4 new diagrams, skill visual-docs, slides updated.
 ## 0.3.0 - 2026-12-02

@@ -100,7 +100,7 @@ img.v{width:100%;height:auto;border-radius:14px;margin-top:8px}
 <section id="s4">
   <div class="tag">3 · The loop</div>
   <h2>Model proposes, code disposes</h2>
-  <p class="lead">A plain tool-calling loop. Every call carries a one-sentence rationale, so reasoning is always printed.</p>
+  <p class="lead">A plain tool-calling loop. Every call carries a one-sentence rationale, so reasoning is always printed. One agent, no sub-agents.</p>
   <svg viewBox="0 0 900 330" role="img" aria-label="Agent loop flow">
     <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker></defs>
     <rect class="acc" x="10" y="110" width="140" height="70" rx="12"/><text x="80" y="140" text-anchor="middle" font-weight="700">Gemini</text><text x="80" y="160" text-anchor="middle" class="m">proposes a call</text>
@@ -113,6 +113,12 @@ img.v{width:100%;height:auto;border-radius:14px;margin-top:8px}
     <path class="arrow bad" d="M270 110V50"/><rect class="box" x="190" y="12" width="160" height="38" rx="10" style="stroke:var(--bad)"/><text x="270" y="36" text-anchor="middle">denied: told why</text>
     <text x="450" y="312" text-anchor="middle" class="m">Budget: max 12 steps. The last 2 steps only allow submit_report or page_oncall.</text>
   </svg>
+</section>
+
+<section id="s4b">
+  <div class="tag">3b · Tools</div>
+  <h2>Nine tools, grouped by risk</h2>
+  <img class="v" src="diagrams/tools.svg" alt="Tools grouped by risk">
 </section>
 
 <section id="s5">

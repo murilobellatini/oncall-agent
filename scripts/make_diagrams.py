@@ -88,8 +88,9 @@ def loop() -> str:
     b += box(xs[1] - 15, 20, 220, 56, "Denied: told why", "", BAD) + arrow([(xs[1] + 95, 120), (xs[1] + 95, 76)], BAD)
     b += arrow([(xs[3] + 95, 220), (xs[3] + 95, 270), (xs[0] + 95, 270), (xs[0] + 95, 220)])
     b += txt(640, 262, "result, verification or denial goes back to the model", 15)
-    b += txt(640, 312, "Budget: 12 steps, 3 actions. The last 2 steps only allow submit_report or page_oncall.", 15, MUTE)
-    return svg(340, b, "The agent loop")
+    b += txt(640, 302, "One agent, no sub-agents: reason, call a tool, observe, repeat. Budget: 12 steps, 3 actions.", 15, "#ffffff")
+    b += txt(640, 326, "The last 2 steps only allow submit_report or page_oncall.", 14, MUTE)
+    return svg(350, b, "The agent loop")
 
 
 def decision() -> str:
@@ -227,10 +228,27 @@ def sdd_stats() -> str:
     return svg(170, b, "Evidence in numbers")
 
 
+def group(x: float, y: float, w: float, h: float, title: str, risk: str, items: list[str], c: str) -> str:
+    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="#ffffff" fill-opacity=".07" stroke="{c}" stroke-width="1.6"/>'
+    out += txt(x + 22, y + 40, title, 22, "#ffffff", 700, "start") + txt(x + 22, y + 64, risk, 14, c, 700, "start")
+    for i, item in enumerate(items):
+        out += txt(x + 22, y + 104 + i * 28, item, 17, "#a9c1e0", 400, "start")
+    return out
+
+
+def tools() -> str:
+    b = group(40, 30, 300, 230, "Investigate", "READ ONLY", ["deployments", "dependencies", "error logs", "metrics history", "runbook"], OK)
+    b += group(360, 30, 300, 230, "Act", "REVERSIBLE · GUARDED", ["rollback", "restart", "scale out"], WARN)
+    b += group(680, 30, 280, 230, "Escalate", "HUMAN", ["page on-call"], BAD)
+    b += group(980, 30, 260, 230, "Harness only", "MODEL CANNOT SKIP", ["verify metrics", "final status", "submit report"], ACC)
+    b += txt(640, 296, "9 tools in 3 groups. Every action passes the Guard first; verification and status belong to the harness.", 16, "#ffffff")
+    return svg(330, b, "Tools grouped by risk")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in (("overview", overview), ("layers", layers), ("loop", loop), ("decision", decision),
-                     ("cascade", cascade), ("latency", latency), ("sdd-lifecycle", sdd_lifecycle), ("sdd-trace", sdd_trace), ("sdd-isolation", sdd_isolation), ("sdd-stats", sdd_stats), ("scenarios", scenarios), ("trust", trust)):
+                     ("cascade", cascade), ("latency", latency), ("tools", tools), ("sdd-lifecycle", sdd_lifecycle), ("sdd-trace", sdd_trace), ("sdd-isolation", sdd_isolation), ("sdd-stats", sdd_stats), ("scenarios", scenarios), ("trust", trust)):
         (OUT / f"{name}.svg").write_text(fn())
         print("wrote", f"docs/diagrams/{name}.svg")
 

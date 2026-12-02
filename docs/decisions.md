@@ -54,3 +54,7 @@ Three things are left out, each with a known path.
 - Concurrent incidents: one agent per incident plus a lease on mutating tools per service.
 - Learning from past incidents: retrieval over reports as a read tool.
 - Real approvals: `approver` hook already exists; wire to chat or ticketing.
+
+## Would sub-agents help?
+
+Not at 12 steps. They would help when many services must be investigated in parallel: one read-only investigator per service, all behind the same Guard, merged by the main loop. That is a candidate for a next epic, not a need today.

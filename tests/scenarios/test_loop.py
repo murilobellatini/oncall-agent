@@ -1,0 +1,42 @@
+"""The agentic loop itself: termination, restricted last steps, denials fed back (EPIC-001 S8)."""
+import json
+
+from incident_agent.core.agent import Agent
+from incident_agent.llm.scripted import SCRIPTS, ScriptedLLM, call
+from incident_agent.safety.policy import Policy
+from incident_agent.sim.scenarios import scenarios
+from incident_agent.sim.world import World
+
+
+class RecordingLLM(ScriptedLLM):
+    """Scripted model that records what the loop sends it."""
+
+    def __init__(self, script):
+        super().__init__(script)
+        self.only_seen, self.histories = [], []
+
+    def generate(self, system, history, decls, only=None):
+        self.only_seen.append(only)
+        self.histories.append(json.dumps(history))
+        return super().generate(system, history, decls, only)
+
+
+def run_recorded(name, script, policy=None):
+    llm = RecordingLLM(script)
+    report = Agent(World(scenarios()[name]), llm, policy, out=lambda s: None).run()
+    return report, llm
+
+
+def test_loop_stops_at_max_steps():
+    _, llm = run_recorded("clean", [call("get_runbook", issue_type="bad_deploy")] * 20, Policy(max_steps=5))
+    assert len(llm.only_seen) == 5
+
+
+def test_last_two_steps_only_allow_report_or_page():
+    _, llm = run_recorded("clean", [call("get_runbook", issue_type="bad_deploy")] * 20, Policy(max_steps=4))
+    assert llm.only_seen == [None, None, ["submit_report", "page_oncall"], ["submit_report", "page_oncall"]]
+
+
+def test_denial_is_fed_back_to_the_model():
+    _, llm = run_recorded("injection", SCRIPTS["injection"])
+    assert "GUARDRAIL_DENIED" in llm.histories[-1]

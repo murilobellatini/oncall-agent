@@ -22,3 +22,8 @@ One epic exists so far:
 | Epic | Title | Release |
 |---|---|---|
 | [EPIC-001](EPIC-001-autonomous-incident-response.md) | Autonomous incident response | v0.1.0 core, v0.2.0 contract fixes |
+
+## Backlog
+
+- Parallel investigator sub-agents (read-only, same Guard), only when the scenario spans many services.
+- Smart-meter outage scenario in `sim/` to show the design is domain-neutral.

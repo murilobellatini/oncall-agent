@@ -21,4 +21,4 @@ Ship thin slices of an approved epic, one release at a time. The owner sees prog
 6. If a slice changes a contract, propose it first as a breaking change and wait.
 
 ## Done
-Epic status updated, every AC names a passing test, scope check refreshed, release notes in `CHANGELOG.md`.
+Run `scripts/trace_report.py` to refresh `docs/traceability.md` (pass or fail per criterion). Epic status updated, every AC names a passing test, scope check refreshed, release notes in `CHANGELOG.md`.
