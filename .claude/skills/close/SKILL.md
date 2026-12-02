@@ -17,6 +17,7 @@ Nothing is left half-open. Write every comment with the skill `write-short`.
    - Dropped: comment why, close with `gh issue close --reason "not planned"` (or `duplicate`), move to **Done**. Finished: close as completed.
    - Stuck: **Blocked**, and fill `Waiting on`.
    - Commands: `gh project item-edit` (ids from `gh project field-list 1 --owner murilobellatini --format json`).
-4. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.
-5. **Clean up.** Remove the worktree (`git worktree remove`, then `git worktree prune`). Then `git pull` in main: GitHub already deleted the remote branch and the `post-merge` hook deletes the local one. Check with `scripts/clean_branches.sh --dry-run`.
-6. **Report in one line** with the links.
+4. **Sync.** Run `python scripts/sync_board.py`: it moves the card to Review now, and closes the issue once the owner moves it to Done.
+5. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.
+6. **Clean up.** Remove the worktree (`git worktree remove`, then `git worktree prune`). Then `git pull` in main: GitHub already deleted the remote branch and the `post-merge` hook deletes the local one. Check with `scripts/clean_branches.sh --dry-run`.
+7. **Report in one line** with the links.
