@@ -1,4 +1,8 @@
 # Changelog
+## 0.5.0 - 2026-12-03
+- Repo renamed to oncall-agent; positioned as a 24/7 on-call AI agent with 3 a.m. as case one.
+- specs/PRD.md (problem, users, goals, case roadmap), issue template `new-incident-case`.
+- Slides rebuilt as the entry point: agenda, storyline, one visual per slide, links to code, favicon, SEO and share-card metadata.
 ## 0.4.2 - 2026-12-02
 - Fix: run.py creates the runs/ folder (found by the first CI nightly run on a clean checkout).
 ## 0.4.1 - 2026-12-02

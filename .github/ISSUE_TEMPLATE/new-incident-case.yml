@@ -1,0 +1,28 @@
+name: New incident case
+description: Propose a new incident scenario for the agent (a GitHub coding agent can build it).
+title: "case: "
+labels: [case]
+body:
+  - type: markdown
+    attributes:
+      value: Follow AGENTS.md. The agent drafts an epic with acceptance criteria first; nothing is built before approval.
+  - type: textarea
+    id: story
+    attributes:
+      label: What happens (alerts and cause)
+      description: Example, 03:14 UTC, five failed logins per second from one address on the admin API.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Safe actions and what must never be automatic
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+      description: RESOLVED or ESCALATED, and which numbers prove it.
+    validations:
+      required: true

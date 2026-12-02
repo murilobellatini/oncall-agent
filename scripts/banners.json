@@ -2,8 +2,8 @@
   {
     "id": "hero",
     "icon": "shield",
-    "title": "Autonomous Incident Response Agent",
-    "subtitle": "Investigates. Fixes what is safe. Verifies. Pages a human only when needed.",
+    "title": "24/7 On-Call AI Agent",
+    "subtitle": "Handles incidents so you don't have to. 3 a.m. is only its first case.",
     "size": "large"
   },
   {
@@ -83,5 +83,11 @@
     "icon": "clipboard",
     "title": "Spec-driven development",
     "subtitle": "I decide. The AI drafts, builds and proves it."
+  },
+  {
+    "id": "prd",
+    "icon": "clipboard",
+    "title": "Product requirements",
+    "subtitle": "Why it exists, who it is for, what comes next"
   }
 ]

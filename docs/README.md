@@ -8,7 +8,7 @@ This index lists every file in `docs/` and what it holds.
 
 | File | What |
 |---|---|
-| [index.html](index.html) | Pitch as slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/sap-agent/ "Opens an external site"); refresh with `scripts/publish_pi.sh` |
+| [index.html](index.html) | Pitch as slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/publish_pi.sh` |
 | [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
 | [traceability.md](traceability.md) | Each acceptance criterion, its test and pass/fail (generated) |
 | [sdd.md](sdd.md) | How I work: owner decides, AI drafts and builds; lifecycle, traceability, isolation |

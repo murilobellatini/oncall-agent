@@ -7,7 +7,7 @@ description: Deliver an approved epic in small releases, keeping the owner up to
 Ship thin slices of an approved epic, one release at a time. The owner sees progress after every slice and can stop at any point.
 
 ## Isolation (enforced, not promised)
-- One branch and one worktree per release: `git worktree add ../sap-incident-agent-wt/release-X.Y.Z -b release/X.Y.Z`.
+- One branch and one worktree per release: `git worktree add ../oncall-agent-wt/release-X.Y.Z -b release/X.Y.Z`.
 - Tests cannot reach the network or a real key (`tests/conftest.py`). `.env` never leaves the owner's machine.
 - `scripts/install-hooks.sh` installs a pre-push hook: red tests cannot be pushed.
 - Production is off by default. Deploying needs an explicit "ship to prod" from the owner; without it, stop after the tag.

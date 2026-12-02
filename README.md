@@ -1,10 +1,10 @@
 ![hero](docs/banners/hero.svg)
 
-**What it is:** a Python agent that handles a 3 a.m. production incident on its own. It finds the cause, applies the safest fix, checks that it worked, and wakes a human only if it must.
+**What it is:** a 24/7 on-call AI agent that handles incidents so you don't have to. The 3 a.m. bad deploy is its first case: it finds the cause, applies the safest fix, checks that it worked, and wakes a human only if it must. Product requirements: [specs/PRD.md](specs/PRD.md).
 
 **Try it in one minute:** `./setup.sh` then `.venv/bin/python run.py --offline` (no key needed). With a free Gemini key, drop `--offline` to use the real model.
 
-**Why trust it:** safety rules live in code, not in the prompt; the harness checks the metrics instead of believing the model; every acceptance criterion maps to a passing test; it runs for real every night in CI ([Actions ↗](https://github.com/murilobellatini/sap-incident-agent/actions "Opens an external site")).
+**Why trust it:** safety rules live in code, not in the prompt; the harness checks the metrics instead of believing the model; every acceptance criterion maps to a passing test; it runs for real every night in CI ([Actions ↗](https://github.com/murilobellatini/oncall-agent/actions "Opens an external site")).
 
 **SRE** = Site Reliability Engineering, the practice of keeping production systems reliable. This agent does an SRE's first-responder job at 3 a.m.
 
@@ -16,7 +16,8 @@ This table is a map: pick the row that matches what you want and open the file.
 
 | I want to... | Open |
 |---|---|
-| See the pitch as slides | [Open the rendered slides ↗](https://muriloapps.dpdns.org/downloads/sap-agent/ "Opens an external site") · file: [docs/index.html](docs/index.html) |
+| Know why it exists (PRD) | [specs/PRD.md](specs/PRD.md) |
+| See the pitch as slides | [Open the rendered slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site") · file: [docs/index.html](docs/index.html) |
 | Understand the design | [docs/architecture.md](docs/architecture.md) |
 | See why, and what was rejected | [docs/decisions.md](docs/decisions.md) |
 | See what exists in the market, and why build | [docs/market-benchmark.md](docs/market-benchmark.md) |
@@ -124,7 +125,7 @@ Each likely change request maps to one place in the code:
 
 ## Releases and CI
 
-Each version is tagged and has a [release ↗](https://github.com/murilobellatini/sap-incident-agent/releases "Opens an external site") with its changelog. GitHub Actions runs the tests and the traceability report on every push and pull request, and runs the four scenarios against real Gemini every night at 03:14 UTC, checking each result against its expected outcome. Setup: add the repo secret `GEMINI_API_KEY`.
+Each version is tagged and has a [release ↗](https://github.com/murilobellatini/oncall-agent/releases "Opens an external site") with its changelog. GitHub Actions runs the tests and the traceability report on every push and pull request, and runs the four scenarios against real Gemini every night at 03:14 UTC, checking each result against its expected outcome. Setup: add the repo secret `GEMINI_API_KEY`.
 
 ## Work with AI tools
 
