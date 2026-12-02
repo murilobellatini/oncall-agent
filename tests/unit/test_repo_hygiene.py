@@ -9,6 +9,7 @@ TRACKED_TEXT = [p for d in ("src", "tests", "docs", "specs") for p in (ROOT / d)
 
 
 def test_methods_under_70_lines():
+    """Check that methods under 70 lines."""
     for path in SRC:
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -16,16 +17,19 @@ def test_methods_under_70_lines():
 
 
 def test_files_about_300_lines_or_less():
+    """Check that files about 300 lines or less."""
     for path in SRC:
         assert len(path.read_text().splitlines()) <= 300, f"{path.name} exceeds 300 lines"
 
 
 def test_no_api_keys_committed():
+    """Check that no api keys committed."""
     for path in TRACKED_TEXT:
         assert not re.search(r"AIza[0-9A-Za-z_-]{20,}", path.read_text(errors="ignore")), f"key-like string in {path}"
 
 
 def test_current_version_has_a_prd_and_changelog_entry():
+    """Check that current version has a prd and changelog entry."""
     version = (ROOT / "VERSION").read_text().strip()
     assert (ROOT / "specs" / "releases" / f"PRD-v{version}.md").exists(), f"write specs/releases/PRD-v{version}.md first"
     assert f"## {version} " in (ROOT / "CHANGELOG.md").read_text(), "add a CHANGELOG entry"

@@ -22,6 +22,7 @@ def rollback_deployment(w: World, service: str, version: str) -> dict[str, Any]:
 
 
 def restart_service(w: World, service: str) -> dict[str, Any]:
+    """Restart service."""
     w.check_service(service)
     w.advance(1)
     if service == CULPRIT and w.fixed_at is None:
@@ -30,6 +31,7 @@ def restart_service(w: World, service: str) -> dict[str, Any]:
 
 
 def scale_out(w: World, service: str, replicas: int) -> dict[str, Any]:
+    """Scale out."""
     w.check_service(service)
     w.advance(1)
     return {"success": True}

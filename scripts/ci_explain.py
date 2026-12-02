@@ -111,11 +111,13 @@ TEXT: dict[str, tuple[str, str, list[str]]] = {
 
 
 def render(key: str) -> str:
+    """Render."""
     title, lead, bullets = TEXT[key]
     return f"## {title}\n\n{lead}\n\n" + "\n".join(f"- {b}" for b in bullets) + "\n\n"
 
 
 def main() -> None:
+    """Main."""
     text = render(sys.argv[1])
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     if out:

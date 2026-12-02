@@ -16,11 +16,15 @@ RETRY_STATUS = (429, 500, 503)
 
 
 class LLMError(Exception):
+    """The LLMError helper."""
+
     pass
 
 
 @dataclass
 class LLMResponse:
+    """The LLMResponse helper."""
+
     content: dict[str, Any]  # {"role": "model", "parts": [...]}, appended to history verbatim
     usage: dict[str, Any] = field(default_factory=dict)
 
@@ -31,6 +35,7 @@ class GeminiClient:
     def __init__(
         self, model: str | None = None, api_key: str | None = None, timeout: int = 90, retries: int = 3
     ) -> None:
+        """Set up the instance."""
         first = model or os.environ.get("GEMINI_MODEL", "")
         self.chain = list(dict.fromkeys([m for m in (first, *FALLBACK_MODELS) if m]))
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
@@ -74,6 +79,7 @@ class GeminiClient:
         raise LLMError("all models failed: " + " | ".join(errors))
 
     def _post(self, model: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Post."""
         last = ""
         for attempt in range(self.retries):
             try:

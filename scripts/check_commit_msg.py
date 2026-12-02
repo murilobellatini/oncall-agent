@@ -32,6 +32,7 @@ def problems(subject: str) -> list[str]:
 
 
 def main() -> int:
+    """Main."""
     if sys.argv[1] == "--text":
         subject = sys.argv[2]
     else:

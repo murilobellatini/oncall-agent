@@ -42,11 +42,13 @@ def exists(path: str) -> bool:
 
 
 def _gh(api_path: str) -> bool:
+    """Gh."""
     done = subprocess.run(["gh", "api", api_path], capture_output=True, text=True, check=False)
     return done.returncode == 0
 
 
 def main(argv: list[str]) -> int:
+    """Main."""
     if len(argv) >= 2 and argv[0] == "--text":
         text = argv[1]
     elif argv:

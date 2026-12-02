@@ -54,6 +54,8 @@ jobs:
         run: ruff check .
       - name: "6. Check the code formatting"
         run: ruff format --check .
+      - name: "7. Check every function, method and class has a docstring"
+        run: python scripts/check_docstrings.py
 
   types:
     name: "Types (mypy strict)"
@@ -128,6 +130,26 @@ jobs:
           BODY: ${{ github.event.pull_request.body }}
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/check_links.py --text "$BODY"
+
+  gate:
+    name: "Go gate (card must be in Go)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+    steps:
+      - name: "1. Check out the code"
+        uses: actions/checkout@v4
+      - name: "2. Say when the check is skipped"
+        if: env.PROJECT_TOKEN == ''
+        run: 'echo "::notice::Go gate skipped, add the secret PROJECT_TOKEN (read:project) to enable it."'
+      - name: "3. Check the card of the closed issue is in Go"
+        if: env.PROJECT_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/check_go_gate.py --text "$BODY"
 
   e2e:
     name: "Browser end-to-end tests (Playwright)"

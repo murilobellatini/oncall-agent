@@ -7,6 +7,7 @@ from incident_agent.sim.world import World
 
 
 def test_guardrails():
+    """Check that guardrails."""
     w = World(scenarios()["clean"])
     g = Guard(Policy(), w)
     assert g.check("rollback_deployment", {"service": "fraud-detection-service", "version": "v2.3.0"}) is None

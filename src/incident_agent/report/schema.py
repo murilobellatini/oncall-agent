@@ -11,6 +11,7 @@ _S, _N, _A, _O = "STRING", "NUMBER", "ARRAY", "OBJECT"
 
 
 def _obj(**props: dict[str, Any]) -> dict[str, Any]:
+    """Obj."""
     return {"type": _O, "properties": props, "required": list(props)}
 
 
@@ -39,6 +40,8 @@ SUBMIT_REPORT_SPEC = {
 
 @dataclass
 class IncidentReport:
+    """The IncidentReport helper."""
+
     incident_id: str
     status: str  # RESOLVED | ESCALATED (decided by the harness, never by the model)
     summary: str
@@ -53,6 +56,7 @@ class IncidentReport:
     meta: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        """To dict."""
         return asdict(self)
 
 

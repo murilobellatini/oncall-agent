@@ -21,6 +21,7 @@ class Slides(HTMLParser):
     """Collect the counts of every <section> in a page."""
 
     def __init__(self) -> None:
+        """Set up the instance."""
         super().__init__()
         self.sections: dict[str, dict[str, int]] = {}
         self.current: str | None = None
@@ -28,6 +29,7 @@ class Slides(HTMLParser):
         self.in_h2 = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Handle starttag."""
         a = dict(attrs)
         classes = (a.get("class") or "").split()
         if tag == "section":
@@ -49,6 +51,7 @@ class Slides(HTMLParser):
         self.in_h2 = tag == "h2"
 
     def handle_endtag(self, tag: str) -> None:
+        """Handle endtag."""
         if tag in SKIP and self.depth_skip:
             self.depth_skip -= 1
         if tag == "h2":
@@ -57,6 +60,7 @@ class Slides(HTMLParser):
             self.current = None
 
     def handle_data(self, data: str) -> None:
+        """Handle data."""
         if self.current is None or self.depth_skip:
             return
         n = len(data.split())
@@ -66,6 +70,7 @@ class Slides(HTMLParser):
 
 
 def violations(path: Path) -> list[str]:
+    """Violations."""
     parser = Slides()
     parser.feed(path.read_text())
     out = []
@@ -77,6 +82,7 @@ def violations(path: Path) -> list[str]:
 
 
 def main() -> int:
+    """Main."""
     path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "docs" / "index.html"
     bad = violations(path)
     print("\n".join(bad) if bad else f"all slides inside the budget {BUDGET}")

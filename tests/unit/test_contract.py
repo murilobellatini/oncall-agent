@@ -9,10 +9,12 @@ from incident_agent.tools.read_tools import get_runbook, get_service_dependencie
 
 
 def world() -> World:
+    """World."""
     return World(scenarios()["clean"])
 
 
 def test_read_tool_return_types():
+    """Check that read tool return types."""
     deps = get_service_dependencies(world(), "payment-service")
     assert isinstance(deps, list) and all(isinstance(x, str) for x in deps)
     assert isinstance(get_runbook(world(), "bad_deploy"), str)
@@ -20,6 +22,7 @@ def test_read_tool_return_types():
 
 
 def test_action_tools_return_success_dict_and_page_returns_none():
+    """Check that action tools return success dict and page returns none."""
     w = world()
     assert rollback_deployment(w, "fraud-detection-service", "v2.3.0") == {"success": True}
     assert restart_service(w, "checkout-service") == {"success": True}
@@ -28,6 +31,7 @@ def test_action_tools_return_success_dict_and_page_returns_none():
 
 
 def test_early_page_denied_until_a_fix_was_attempted_or_budget_ends():
+    """Check that early page denied until a fix was attempted or budget ends."""
     g = Guard(Policy(), world())
     args = {"team": "platform-oncall", "severity": "high"}
     g.step = 3

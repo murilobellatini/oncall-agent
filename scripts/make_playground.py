@@ -31,6 +31,7 @@ LINE = re.compile(r"^\[(step (\d+)|final)\] (\w+): (.*)$")
 
 
 def parse(text: str) -> dict:
+    """Parse."""
     steps: dict[int, dict] = {}
     report: dict = {}
     for raw in text.splitlines():
@@ -73,10 +74,12 @@ def parse(text: str) -> dict:
 
 
 def count(pattern: str, glob: str, base: Path) -> int:
+    """Count."""
     return sum(len(re.findall(pattern, f.read_text(errors="ignore"), re.M)) for f in base.rglob(glob))
 
 
 def main() -> None:
+    """Main."""
     data = {}
     for key, (title, tag, blurb) in META.items():
         p = RUNS / f"{key}.txt"

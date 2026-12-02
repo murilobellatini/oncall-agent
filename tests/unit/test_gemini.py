@@ -4,17 +4,23 @@ from incident_agent.llm import gemini
 
 
 class Resp:
+    """The Resp helper."""
+
     def __init__(self, code, body=None):
+        """Set up the instance."""
         self.status_code, self._body, self.text = code, body or {}, str(code)
 
     def json(self):
+        """Json."""
         return self._body
 
 
 def test_fallback_after_503(monkeypatch):
+    """Check that fallback after 503."""
     calls = []
 
     def fake_post(url, **kw):
+        """Fake post."""
         calls.append(url)
         ok = "gemini-3.5-flash" in url
         return (
