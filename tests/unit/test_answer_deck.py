@@ -131,3 +131,13 @@ def test_deck_has_no_personal_data() -> None:
     blob = (DECK.read_text() + (DOCS / "deck-data.js").read_text() + (DOCS / "deck.js").read_text()).lower()
     for name in ("murilo bellatini", "ronald", "gennaro", "@gmail"):
         assert name not in blob
+
+
+def test_deck_has_keyboard_and_tap_navigation() -> None:
+    """AC-D3.5: arrow, number and Escape keys are handled, tap buttons exist, and the page scales to a phone."""
+    js = (DOCS / "deck.js").read_text()
+    for key in ("ArrowDown", "ArrowUp", "Escape", "Home"):
+        assert key in js
+    html = DECK.read_text()
+    assert 'id="up"' in html and 'id="dn"' in html
+    assert 'name="viewport" content="width=device-width' in html
