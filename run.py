@@ -56,6 +56,7 @@ def main() -> int:
         print(f"LLM unavailable: {e}", file=sys.stderr)
         return 3
     print("\n" + render(report))
+    (ROOT / "runs").mkdir(exist_ok=True)
     out = ROOT / "runs" / f"{a.scenario}-{time.strftime('%Y%m%d-%H%M%S')}.json"
     out.write_text(json.dumps(report.to_dict(), indent=2))
     print(f"\nsaved {out.relative_to(ROOT)}")

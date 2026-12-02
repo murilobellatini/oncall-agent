@@ -1,4 +1,6 @@
 # Changelog
+## 0.4.2 - 2026-12-02
+- Fix: run.py creates the runs/ folder (found by the first CI nightly run on a clean checkout).
 ## 0.4.1 - 2026-12-02
 - GitHub Actions: `ci` (tests and traceability on every push and PR) and `nightly-run` (4 scenarios against real Gemini at 03:14 UTC, checked against expected outcomes).
 - scripts/check_run.py, scripts/publish_pi.sh, GitHub releases for every version.
