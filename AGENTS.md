@@ -7,21 +7,16 @@ description: Workflow, map and rules for any AI tool working in this repo.
 
 This repo is spec-driven: Murilo decides what ships, the AI drafts specs, builds and tests. Read this file first, whatever tool you are. Claude Code, Copilot, Codex, Cursor and Gemini all point here.
 
-## Workflow (spec-driven development)
+## Workflow
 
-Skills in `.claude/skills/` are plain markdown any agent can follow (index: `docs/skills.md`): `spec` (PRD, mock, acceptance criteria, tasks, test strategy; the owner approves), `issue` (new ask, complete card), `close` (land a PR, close the issue, move the card), `write-short` (the owner's writing style), `deliver` (small releases, isolated, production only when approved), `mock`, `decide`, `hooks`, `visual-docs`. Steps in short:
+Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `write-short`.
 
-0. **Everything is an issue.** Anything the owner asks becomes an issue with its own PRD first (one issue, one PRD, one release).
-0. **Parallel in isolation.** Build each Go card in its own git worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), usually by a sub-agent.
-0. **Clean up after merge.** Delete the merged branch (remote and local) and remove its worktree.
-0. **Sub-agents by default.** Hand any waiting (CI, merge, release) and any independent task to a background sub-agent with a self-contained brief, and stay available to the owner. A shell `sleep` or `--watch` in the main chat does not count.
-0. **Go is the owner's gate.** Never build before the owner moved the card to Go, and never move a card to Go yourself. You may create issues and write PRDs, specs, mocks and decision notes. Coding waits for Go.
-0. **Backlog first.** GitHub issues are the backlog and the project board "On-call agent: work board" is the source of truth for priority. Every new request first becomes an issue on the board (Backlog). Only cards in the Go column are specified and built, in `Order`. Each PR is small and isolated, one concern only. An issue groups its PRs, ideally exactly one PR per issue; extra PRs come only from owner pushbacks (follow-ups that link the same issue). Merge a green PR of a Go card yourself (squash), never on red. Put a card in Review only when its PR (`Closes #n`) is merged; the owner moves it to Done, or back to Go with remarks, and then you open a follow-up PR on the same issue. Blocked means it waits on something, see `Waiting on`.
-1. Read `CONSTITUTION.md` and the part of `specs/SPEC.md` that your task touches.
-2. No PRD for the change? Draft `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md` with its tasks, add the acceptance criteria to `specs/SPEC.md`, ask for approval, then build.
-3. Write or update the test that proves each acceptance criterion, then the code, ticking the tasks.
-4. Run `.venv/bin/python -m pytest -q` (no network, no cost). All green before you stop.
-5. Bump `VERSION`, add a `CHANGELOG.md` entry, update the AC to name its test. The pull request says `Closes #<issue>`.
+1. New ask: skill `issue`. Build only cards the owner moved to Go: skill `board`.
+2. Read `CONSTITUTION.md` and the part of `specs/SPEC.md` your task touches.
+3. No PRD? Draft `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md`, add the acceptance criteria to `specs/SPEC.md`, ask for approval.
+4. Write the test that proves each criterion, then the code, ticking the tasks.
+5. Run `.venv/bin/python -m pytest -q` (no network, no cost). All green before you stop.
+6. Bump `VERSION`, add a `CHANGELOG.md` entry, update the AC to name its test. The PR says `Closes #<issue>`. Land it with skill `close`.
 
 ## Map
 
@@ -30,11 +25,7 @@ Skills in `.claude/skills/` are plain markdown any agent can follow (index: `doc
 
 ## Rules
 
-- Every function, method and class has a docstring that says in plain words what it does.
-- Trunk-based: work on `feat/<topic>` or `fix/<topic>`, open a pull request, squash into `main`, tag `vX.Y.Z` (see CONSTITUTION.md). Never push to main directly.
-- Commit subjects and PR titles: `type(scope): plain words`, at most 60 characters.
+- Never push to main directly; work on a branch and open a PR.
 - Keep each slide inside the budget: `python scripts/check_slides.py`.
-- Safety lives in code (`safety/`), never only in a prompt. The harness verifies outcomes; the model never grades itself.
-- Never call the real LLM in tests. Never print or commit keys (`.env` is git-ignored).
-- Docs are sparse: one leading paragraph per section, bullets only when needed. Regenerate banners and diagrams with `scripts/make_banners.py` and `scripts/make_diagrams.py`.
-- Conventional Commits. Propose a breaking change to a contract before making it.
+- Regenerate banners and diagrams with `scripts/make_banners.py` and `scripts/make_diagrams.py`.
+- Propose a breaking change to a contract before making it.

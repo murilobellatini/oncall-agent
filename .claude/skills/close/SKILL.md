@@ -5,21 +5,19 @@ description: Land a pull request and close its issue: merge on green, tick the c
 ---
 # close: land the PR, close the issue, move the card
 
-Nothing is left half-open. Write every comment with the skill `write-short`.
+Nothing is left half-open. Rules: `CONSTITUTION.md` (Work flow). Write every comment with `write-short`.
 
 ## Steps
-1. **Merge automatically when green.** A card in Go with a green PR is merged without asking: `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`. Never merge on red, never merge a PR whose card is not in Go. Never wait in the main chat: hand the skill to a background sub-agent with a self-contained brief (PR, issue, card, what to report).
-2. **Merge before Review.** A card reaches Review only after the merge, never before. Done means checklist ticked, PR merged, PR linked in the issue.
-3. **Auto-check and tick.** Run every item in `Check before closing` that a command can verify (branches, files, CI, settings). Tick it `[x]` in the issue body with the evidence in a few words, e.g. `(Checked: 4 branches deleted)`. Link the merged PR inside the issue text. Leave only what needs the owner's eyes unticked.
-4. **Comment and move.** The PR says `Closes #n`, so the merge closes the issue; if not, close it by hand. Add one short comment: what was done, with the PR, PRD, release and docs linked inside the text (run `scripts/check_links.py` first). Copy the `Check before closing` list into it and end with two lines: `To move to Done:` the exact thing the owner checks or does, and `To push back:` move the card to Go and comment a few remarks. Then move the card:
-   - Merged: **Review**. The owner moves it to Done.
-   - Dropped: comment why, close with `gh issue close --reason "not planned"` (or `duplicate`), move to **Done**.
-   - Stuck: **Blocked**, and fill `Waiting on`.
-   - Commands: `gh project item-edit` (ids from `gh project field-list 1 --owner murilobellatini --format json`). Agents never move a card to Go or Done.
-5. **Sync.** Run `python scripts/sync_board.py`: it moves a card to Review once its PR is merged, and closes the issue once the owner moves it to Done.
-6. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.
-7. **Clean up.** Remove the worktree (`git worktree remove`, then `git worktree prune`). Then `git pull` in main: GitHub already deleted the remote branch and the `post-merge` hook deletes the local one. Check with `scripts/clean_branches.sh --dry-run`.
-8. **Report in one line** with the links.
+1. **Merge.** Run `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`, from a background sub-agent with a self-contained brief (PR, issue, card, what to report).
+2. **Tick.** Run every item in `Check before closing` that a command can verify. Tick it `[x]` in the issue body with evidence in a few words, e.g. `(Checked: 4 branches deleted)`. Link the merged PR inside the issue text. Leave only what needs the owner's eyes unticked.
+3. **Comment.** The PR says `Closes #n`; if the issue is still open, close it. Add one short comment: what was done, with PR, PRD, release and docs linked inside the text (run `scripts/check_links.py` first). Copy the checks list and end with two lines: `To move to Done:` what the owner checks, and `To push back:` move the card to Go and comment a few remarks.
+4. **Move.** Commands: `gh project item-edit` (ids from `gh project field-list 1 --owner murilobellatini --format json`).
+   - Merged: **Review**, via `python scripts/sync_board.py`.
+   - Dropped: comment why, `gh issue close --reason "not planned"` (or `duplicate`), move to **Done**.
+   - Stuck: **Blocked**, fill `Waiting on`.
+5. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.
+6. **Clean up.** `git worktree remove`, then `git worktree prune`. Then `git pull` in main: GitHub deleted the remote branch and `post-merge` deletes the local one. Check with `scripts/clean_branches.sh --dry-run`.
+7. **Report** in one line with the links.
 
 ## Pushback
-The owner moves the card back to Go with a few remarks in a comment. The agent opens a new follow-up PR (`Closes #n` or `Refs #n`, as many as needed) in a new worktree, never reopens the merged one, and merges it when green like any other.
+Open a follow-up PR (`Closes #n` or `Refs #n`) in a new worktree. Never reopen the merged PR.
