@@ -4,47 +4,142 @@ title: Changelog
 description: Every release with its changes.
 ---
 # Changelog
+
+## 0.9.0 - 2026-12-03
+
+A calmer pitch that a stranger follows in two minutes, plus release notes and CI runs that explain themselves first.
+
+**What changed**
+
+- Slides: fewer and lighter, one visual each, SVG icons instead of emojis, optional synthesized sound (off by default), tagline removed.
+- Release notes and this changelog open with a leading paragraph, then a separate list under "What changed".
+- CI and nightly workflows: descriptive names and a run summary that starts with a leading paragraph and bullets.
+- OKF check and GitHub issue tracking from v0.8.0 stay in place.
+
 ## 0.8.0 - 2026-12-03
+
+Every release has a PRD; lint, type, secret and dependency scans run before push and in CI; every markdown file passes an OKF check; open decisions live as GitHub issues with a milestone.
+
+**What changed**
+
 - One PRD per release (specs/releases), backfilled for v0.1.0 to v0.7.0; release notes link to it; a test requires a PRD for the current version.
 - Quality and security gates: ruff with security rules, mypy strict, gitleaks, pip-audit, Dependabot, pre-commit and pre-push hooks, SECURITY.md, CODEOWNERS, PR template; docs/guardrails-and-security.md.
 - OKF: front matter on all markdown files and a test that enforces it.
 - Open decisions tracked as GitHub issues with labels and milestones.
 - Slides: the hero and playground narrate one step at a time in plain words, with a phase tracker and an optional raw log.
+
 ## 0.7.0 - 2026-12-03
+
+Replay real recorded runs in the browser, and make the agenda easy to scan.
+
+**What changed**
+
 - Slides: playground (replay four real recorded runs, live metric gauges, step and speed controls), try-the-guard widget, animated hero replay, trust counters, agenda in four colour-coded chapters.
 - scripts/make_playground.py builds docs/playground-data.js from docs/sample-runs; sample runs refreshed with the current code.
+
 ## 0.6.0 - 2026-12-03
+
+Ship the skills in the repo for any AI tool and specify the always-on intake.
+
+**What changed**
+
 - Self-contained for any AI tool: six sanitized work-process skills (spec, deliver, mock, decide, hooks, visual-docs), docs/skills.md, AI-tools diagram.
 - Always-on story: PRD section, EPIC-002 draft (alert intake), diagram; trace report supports planned criteria.
+
 ## 0.5.1 - 2026-12-03
+
+Every release links PRD, epic, mocks and traceability; document what the repo stands on.
+
+**What changed**
+
 - Release notes now link PRD, epics, mocks and traceability report at each tag (scripts/release_notes.py); all releases updated.
 - Open source: CONTRIBUTING.md, docs/open-source.md (what it is built on, credits), slide and README section.
+
 ## 0.5.0 - 2026-12-03
+
+Position it as a 24/7 on-call AI agent, with a PRD and slides that tell the story.
+
+**What changed**
+
 - Repo renamed to oncall-agent; positioned as a 24/7 on-call AI agent with 3 a.m. as case one.
 - specs/PRD.md (problem, users, goals, case roadmap), issue template `new-incident-case`.
 - Slides rebuilt as the entry point: agenda, storyline, one visual per slide, links to code, favicon, SEO and share-card metadata.
+
 ## 0.4.2 - 2026-12-02
+
+Make a fresh clone run.
+
+**What changed**
+
 - Fix: run.py creates the runs/ folder (found by the first CI nightly run on a clean checkout).
+
 ## 0.4.1 - 2026-12-02
+
+Run tests on every push and the four scenarios against real Gemini every night.
+
+**What changed**
+
 - GitHub Actions: `ci` (tests and traceability on every push and PR) and `nightly-run` (4 scenarios against real Gemini at 03:14 UTC, checked against expected outcomes).
 - scripts/check_run.py, scripts/publish_pi.sh, GitHub releases for every version.
+
 ## 0.4.0 - 2026-12-02
+
+Define the loop and one-agent design as testable stories and report pass or fail per criterion.
+
+**What changed**
+
 - EPIC-001: PRD block, tasks, S8 (agentic loop) and S9 (one agent, nine tools) with 5 new tests.
 - scripts/trace_report.py and docs/traceability.md: pass/fail per acceptance criterion.
 - Tools diagram by risk group, hidden tool table, loop diagram says one agent, decision on sub-agents.
+
 ## 0.3.1 - 2026-12-02
+
+Explain who decides and who builds, with traceability and evidence, visually.
+
+**What changed**
+
 - docs/sdd.md: visual explanation of the spec-driven workflow (lifecycle, traceability, isolation, evidence), 4 new diagrams, skill visual-docs, slides updated.
+
 ## 0.3.0 - 2026-12-02
+
+Spec-first and small releases as skills, with tests that cannot reach the network or a real key.
+
+**What changed**
+
 - Skills `spec` (PRD, mock, ACs, test strategy) and `deliver` (small isolated releases, prod only when approved).
 - Isolation: tests block network and real key; pre-push hook.
 - docs/metrics-explained.md with p99 diagram: what each alert means and what healthy is.
+
 ## 0.2.2 - 2026-12-02
+
+Write the principles down, enforce them with tests, and let any AI tool follow the workflow.
+
+**What changed**
+
 - CONSTITUTION.md with enforcement tests, AGENTS.md and pointers for Claude Code, Copilot, Cursor, Gemini, epic template and /epic command.
+
 ## 0.2.1 - 2026-12-02
+
+Make the repo open-source ready and explain why to build it.
+
+**What changed**
+
 - Apache-2.0 license, market benchmark, role-fit doc, SRE glossary, banner set extended.
+
 ## 0.2.0 - 2026-12-02
+
+Match the PDF tool signatures and page only after a safe fix was tried.
+
+**What changed**
+
 - Tool return types match the assignment PDF (S6).
 - Paging denied before a safe fix is attempted (AC4.1).
 - Specs: EPIC-001 with acceptance criteria.
+
 ## 0.1.0 - 2026-12-02
+
+A real Gemini agent that investigates the 03:14 incident, acts safely, verifies and reports.
+
+**What changed**
+
 - First working agent: loop, guardrails, verification, report, 4 scenarios, docs.

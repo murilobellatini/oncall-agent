@@ -6,6 +6,6 @@
 <g transform="translate(54 90.0) scale(5.0)" fill="none" stroke="#5ab0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></g>
 <g font-family="'Segoe UI',Helvetica,Arial,sans-serif">
 <text x="220" y="144.0" font-size="54" font-weight="700" fill="#ffffff">24/7 On-Call AI Agent</text>
-<text x="220" y="192.6" font-size="24" fill="#a9c1e0">Handles incidents so you don&#x27;t have to. 3 a.m. is only its first case.</text>
-<text x="1232" y="270" text-anchor="end" font-size="16" fill="#7f9bbf" letter-spacing="2">AI-NATIVE · SPEC-DRIVEN · v0.8.0</text></g>
+<text x="220" y="192.6" font-size="24" fill="#a9c1e0">Handles incidents so you don&#x27;t have to.</text>
+<text x="1232" y="270" text-anchor="end" font-size="16" fill="#7f9bbf" letter-spacing="2">AI-NATIVE · SPEC-DRIVEN · v0.9.0</text></g>
 </svg>

@@ -33,7 +33,8 @@ def main(scenario: str) -> int:
     text = f"{head}{line}\n"
     print(text)
     if out:
-        Path(out).write_text(text)
+        with Path(out).open("a") as fh:
+            fh.write("### Result\n\n" + text)
     return 0 if ok else 1
 
 

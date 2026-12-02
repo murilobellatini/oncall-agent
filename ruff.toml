@@ -12,6 +12,7 @@ select = ["E", "F", "I", "B", "S", "UP", "SIM", "C4"]
 "src/incident_agent/core/prompts.py" = ["E501"]
 "scripts/make_*.py" = ["E501"]
 "scripts/trace_report.py" = ["E501"]
+"scripts/ci_explain.py" = ["E501"]
 "scripts/release_notes.py" = ["E501"]
 # Dev tooling and tests run git/gh/pytest with fixed argument lists, no user input.
 "scripts/**" = ["S603", "S607"]

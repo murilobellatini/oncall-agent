@@ -1,6 +1,6 @@
-name: nightly-run
-# Every night at 03:14 UTC (the incident time): the agent runs for real against Gemini, one job per scenario.
-# Each run is checked against the expected outcome, so this is a small nightly eval.
+name: "Nightly: the agent handles four incidents for real"
+# Every night at 03:14 UTC (the time of the original incident), and on demand from the Actions tab.
+# One job per scenario; each result is compared with the outcome we expect, so this is a small nightly evaluation.
 on:
   schedule:
     - cron: "14 3 * * *"
@@ -8,6 +8,7 @@ on:
 
 jobs:
   run:
+    name: "Scenario: ${{ matrix.scenario }}"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -15,20 +16,28 @@ jobs:
       matrix:
         scenario: [clean, rollback_fails, injection, flaky_tools]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: "1. Check out the code"
+        uses: actions/checkout@v4
+      - name: "2. Install Python 3.12 and cache packages"
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
-      - name: Run the agent (real Gemini)
+      - name: "3. Install the runtime package (requests)"
+        run: pip install -r requirements.txt
+      - name: "4. Explain this run in the summary"
+        run: |
+          python scripts/ci_explain.py nightly
+          python scripts/ci_explain.py scenario:${{ matrix.scenario }}
+      - name: "5. Let the agent handle the incident (real Gemini)"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python run.py --scenario ${{ matrix.scenario }} | tee run-output.txt
-      - name: Check outcome and summarise
+      - name: "6. Compare the result with the expected outcome"
         if: always()
         run: python scripts/check_run.py ${{ matrix.scenario }}
-      - uses: actions/upload-artifact@v4
+      - name: "7. Keep the console output and the JSON report"
+        uses: actions/upload-artifact@v4
         if: always()
         with:
           name: run-${{ matrix.scenario }}

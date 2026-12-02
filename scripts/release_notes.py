@@ -28,6 +28,16 @@ def tags() -> list[str]:
     return sorted(git("tag").split(), key=lambda t: [int(x) for x in t.lstrip("v").split(".")])
 
 
+def changelog_parts(version: str) -> tuple[str, str]:
+    """(leading paragraph, bullet list) of a version in CHANGELOG.md."""
+    text = (ROOT / "CHANGELOG.md").read_text()
+    m = re.search(rf"## {re.escape(version)} - [\d-]+\n(.*?)(?=\n## |\Z)", text, re.S)
+    lines = m.group(1).strip().splitlines() if m else []
+    lead = " ".join(x.strip() for x in lines if x.strip() and not x.startswith(("- ", "**")))
+    bullets = "\n".join(x for x in lines if x.startswith("- "))
+    return lead, bullets
+
+
 def changelog_body(version: str) -> str:
     text = (ROOT / "CHANGELOG.md").read_text()
     m = re.search(rf"## {re.escape(version)} - [\d-]+\n(.*?)(?=\n## |\Z)", text, re.S)
@@ -35,7 +45,8 @@ def changelog_body(version: str) -> str:
 
 
 def notes(tag: str) -> str:
-    body = changelog_body(tag.lstrip("v")) or "See CHANGELOG.md."
+    lead, bullets = changelog_parts(tag.lstrip("v"))
+    body = f"{lead}\n\n### What changed\n\n{bullets}" if bullets else "See CHANGELOG.md."
     link = lambda label, path: f"- [{label}]({REPO}/blob/{tag}/{path})" if exists(tag, path) else ""  # noqa: E731
     epics = [
         p for p in git("ls-tree", "-r", "--name-only", tag, "specs").splitlines() if re.search(r"specs/EPIC-.*\.md$", p)
