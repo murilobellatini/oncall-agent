@@ -18,11 +18,23 @@ ACC, OK, BAD, WARN, MUTE = "#5ab0ff", "#4cd08a", "#ff7b72", "#e3b341", "#7f9bbf"
 FONT = "'Segoe UI',Helvetica,Arial,sans-serif"
 
 
+DARK = False  # True writes the always-dark variant used on the dark slides
+
+
 def svg(h: int, body: str, label: str) -> str:
+    """Transparent, animated SVG. Light and dark GitHub themes are handled by a media query."""
+    dark = "--t:#f2f6fc;--m:#9db5d4;--f:#ffffff14"
+    light = "--t:#0b1f3a;--m:#4a6585;--f:#0b1f3a10"
+    theme = f":root{{{dark}}}" if DARK else f":root{{{light}}}@media (prefers-color-scheme:dark){{:root{{{dark}}}}}"
+    style = (
+        f"{theme}.t{{fill:var(--t)}}.m{{fill:var(--m)}}.bx{{fill:var(--f)}}"
+        ".flow{stroke-dasharray:7 6;animation:dash 1.1s linear infinite}@keyframes dash{to{stroke-dashoffset:-26}}"
+        ".pulse{animation:pulse 3s ease-in-out infinite}@keyframes pulse{50%{opacity:.5}}"
+        "@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}"
+    )
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" role="img" aria-label="{escape(label)}">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1c36"/><stop offset="1" stop-color="#12315c"/></linearGradient>
-<marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="{MUTE}"/></marker></defs>
-<rect width="{W}" height="{h}" rx="18" fill="url(#g)"/>
+<style>{style}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="{MUTE}"/></marker></defs>
 <g font-family="{FONT}">{body}</g>
 </svg>
 '''
@@ -31,19 +43,20 @@ def svg(h: int, body: str, label: str) -> str:
 def txt(
     x: float, y: float, s: str, size: int = 16, fill: str = "#a9c1e0", weight: int = 400, anchor: str = "middle"
 ) -> str:
-    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{escape(s)}</text>'
+    look = 'class="t"' if fill == "#ffffff" else 'class="m"' if fill in ("#a9c1e0", MUTE) else f'fill="{fill}"'
+    return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" {look} text-anchor="{anchor}">{escape(s)}</text>'
 
 
 def box(x: float, y: float, w: float, h: float, title: str, sub: str = "", c: str = ACC) -> str:
     cx = x + w / 2
-    r = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="#ffffff" fill-opacity=".07" stroke="{c}" stroke-width="1.6"/>'
+    r = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="bx" stroke="{c}" stroke-width="1.6"/>'
     if not sub:
         return r + txt(cx, y + h / 2 + 7, title, 21, "#ffffff", 700)
     return r + txt(cx, y + h / 2 - 3, title, 21, "#ffffff", 700) + txt(cx, y + h / 2 + 22, sub, 15)
 
 
 def panel(x: float, y: float, w: float, h: float, title: str, lines: list[str], c: str) -> str:
-    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="#ffffff" fill-opacity=".06" stroke="{c}" stroke-width="1.6"/>'
+    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" class="bx" stroke="{c}" stroke-width="1.6"/>'
     out += txt(x + 28, y + 44, title, 24, "#ffffff", 700, "start")
     for i, line in enumerate(lines):
         out += txt(x + 28, y + 86 + i * 32, "• " + line, 18, "#a9c1e0", 400, "start")
@@ -52,7 +65,7 @@ def panel(x: float, y: float, w: float, h: float, title: str, lines: list[str], 
 
 def arrow(pts: list[tuple[float, float]], c: str = MUTE, label: str = "") -> str:
     d = "M" + " L".join(f"{x} {y}" for x, y in pts)
-    out = f'<path d="{d}" fill="none" stroke="{c}" stroke-width="2" marker-end="url(#a)"/>'
+    out = f'<path d="{d}" fill="none" stroke="{c}" stroke-width="2" marker-end="url(#a)" class="flow"/>'
     if label:
         (x1, y1), (x2, y2) = pts[0], pts[1]
         out += txt((x1 + x2) / 2, (y1 + y2) / 2 - 8, label, 14, c)
@@ -267,7 +280,7 @@ def card(
 ) -> str:
     """Small label on top, one to three bold lines below."""
     dash = ' stroke-dasharray="6 5"' if dashed else ""
-    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="#ffffff" fill-opacity=".07" stroke="{c}" stroke-width="1.6"{dash}/>'
+    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="bx" stroke="{c}" stroke-width="1.6"{dash}/>'
     out += txt(x + w / 2, y + 28, kicker, 12, c, 700)
     for i, line in enumerate(lines):
         out += txt(
@@ -283,7 +296,7 @@ def card(
 
 def sdd_lifecycle() -> str:
     """Swimlane: what the owner decides vs what the AI drafts and builds."""
-    b = '<rect x="20" y="30" width="1240" height="140" rx="14" fill="#ffffff" fill-opacity=".04"/><rect x="20" y="210" width="1240" height="140" rx="14" fill="#ffffff" fill-opacity=".04"/>'
+    b = '<rect x="20" y="30" width="1240" height="140" rx="14" class="bx"/><rect x="20" y="210" width="1240" height="140" rx="14" class="bx"/>'
     b += txt(40, 56, "OWNER DECIDES", 13, WARN, 700, "start") + txt(
         40, 236, "AI DRAFTS AND BUILDS", 13, ACC, 700, "start"
     )
@@ -373,13 +386,13 @@ def sdd_stats() -> str:
     b = ""
     for i, (n, label) in enumerate(tiles):
         x = 40 + i * 305
-        b += f'<rect x="{x}" y="30" width="285" height="110" rx="14" fill="#ffffff" fill-opacity=".07" stroke="{OK}" stroke-width="1.6"/>'
+        b += f'<rect x="{x}" y="30" width="285" height="110" rx="14" class="bx" stroke="{OK}" stroke-width="1.6"/>'
         b += txt(x + 142, 88, str(n), 44, "#ffffff", 700) + txt(x + 142, 120, label, 16)
     return svg(170, b, "Evidence in numbers")
 
 
 def group(x: float, y: float, w: float, h: float, title: str, risk: str, items: list[str], c: str) -> str:
-    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="#ffffff" fill-opacity=".07" stroke="{c}" stroke-width="1.6"/>'
+    out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="bx" stroke="{c}" stroke-width="1.6"/>'
     out += txt(x + 22, y + 40, title, 22, "#ffffff", 700, "start") + txt(x + 22, y + 64, risk, 14, c, 700, "start")
     for i, item in enumerate(items):
         out += txt(x + 22, y + 104 + i * 28, item, 17, "#a9c1e0", 400, "start")
@@ -500,29 +513,36 @@ def skills_flow() -> str:
     return svg(240, b, "Skills in the order they are used")
 
 
+DIAGRAMS = (
+    ("overview", overview),
+    ("layers", layers),
+    ("loop", loop),
+    ("decision", decision),
+    ("cascade", cascade),
+    ("latency", latency),
+    ("defence", defence),
+    ("skills-flow", skills_flow),
+    ("always-on", always_on),
+    ("ai-tools", ai_tools),
+    ("tools", tools),
+    ("sdd-lifecycle", sdd_lifecycle),
+    ("sdd-trace", sdd_trace),
+    ("sdd-isolation", sdd_isolation),
+    ("sdd-stats", sdd_stats),
+    ("scenarios", scenarios),
+    ("trust", trust),
+)
+
+
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn in (
-        ("overview", overview),
-        ("layers", layers),
-        ("loop", loop),
-        ("decision", decision),
-        ("cascade", cascade),
-        ("latency", latency),
-        ("defence", defence),
-        ("skills-flow", skills_flow),
-        ("always-on", always_on),
-        ("ai-tools", ai_tools),
-        ("tools", tools),
-        ("sdd-lifecycle", sdd_lifecycle),
-        ("sdd-trace", sdd_trace),
-        ("sdd-isolation", sdd_isolation),
-        ("sdd-stats", sdd_stats),
-        ("scenarios", scenarios),
-        ("trust", trust),
-    ):
-        (OUT / f"{name}.svg").write_text(fn())
-        print("wrote", f"docs/diagrams/{name}.svg")
+    global DARK
+    for dark in (False, True):
+        DARK = dark
+        out = OUT / "dark" if dark else OUT
+        out.mkdir(parents=True, exist_ok=True)
+        for name, fn in DIAGRAMS:
+            (out / f"{name}.svg").write_text(fn())
+    print(f"wrote {len(DIAGRAMS)} diagrams, adaptive and dark")
 
 
 if __name__ == "__main__":

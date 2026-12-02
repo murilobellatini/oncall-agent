@@ -107,5 +107,11 @@
     "icon": "clipboard",
     "title": "Skills any AI can follow",
     "subtitle": "Spec, mock, decide, deliver, hooks"
+  },
+  {
+    "id": "guide",
+    "icon": "file",
+    "title": "Developer guide",
+    "subtitle": "Run it, read it, extend it"
   }
 ]

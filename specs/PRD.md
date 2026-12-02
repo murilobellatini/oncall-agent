@@ -20,7 +20,7 @@ The agent is built to run all the time: every alert starts an investigation, and
 
 - Night pages break sleep and attention, and most are routine.
 - The first minutes of an incident are mostly the same: find what changed, read logs and metrics, pick the safest fix.
-- Most AI tools in the market investigate and recommend, but stop before acting; autonomous fixing with proof it worked is the open gap (see `docs/market-benchmark.md`).
+- Autonomy is earned in tiers: sources describe agents that start recommend-only and gain scoped, reversible actions as they prove reliable. Fixing on its own, with proof that it worked, is the hard part (see `docs/market-benchmark.md`).
 
 ## Users
 

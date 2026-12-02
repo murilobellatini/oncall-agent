@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="170" viewBox="0 0 1280 170" role="img" aria-label="Developer guide">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1c36"/><stop offset="1" stop-color="#14396b"/></linearGradient></defs>
+<rect width="1280" height="170" rx="18" fill="url(#g)"/>
+<g stroke="#ffffff" stroke-opacity=".05" stroke-width="1"><path d="M640 0V170" /><path d="M704 0V170" /><path d="M768 0V170" /><path d="M832 0V170" /><path d="M896 0V170" /><path d="M960 0V170" /><path d="M1024 0V170" /><path d="M1088 0V170" /><path d="M1152 0V170" /><path d="M1216 0V170" /></g>
+<rect x="40" y="32.0" width="106" height="106" rx="22" fill="#ffffff" fill-opacity=".07" stroke="#5ab0ff" stroke-opacity=".6"/>
+<g transform="translate(54 46.0) scale(3.25)" fill="none" stroke="#5ab0ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/></g>
+<g font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+<text x="178" y="83.0" font-size="38" font-weight="700" fill="#ffffff">Developer guide</text>
+<text x="178" y="117.2" font-size="20" fill="#a9c1e0">Run it, read it, extend it</text>
+</g>
+</svg>

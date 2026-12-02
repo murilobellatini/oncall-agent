@@ -13,4 +13,4 @@ while read -r _ _ remote_ref _; do
 done
 .venv/bin/ruff check -q . && .venv/bin/ruff format --check -q . || { echo "pre-push: ruff failed, push blocked"; exit 1; }
 .venv/bin/mypy >/dev/null || { echo "pre-push: mypy failed, push blocked"; exit 1; }
-PWQ_OFF=1 .venv/bin/python -m pytest -q || { echo "pre-push: tests failed, push blocked"; exit 1; }
+CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 .venv/bin/python -m pytest -q || { echo "pre-push: tests failed, push blocked"; exit 1; }

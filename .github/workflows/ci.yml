@@ -122,3 +122,24 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: python3 scripts/check_commit_msg.py --text "$TITLE"
+
+  e2e:
+    name: "Browser end-to-end tests (Playwright)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: "1. Check out the code"
+        uses: actions/checkout@v4
+      - name: "2. Install Python 3.12 and cache packages"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: "3. Install the test tools and a Chromium browser"
+        run: |
+          pip install -r requirements-dev.txt
+          playwright install --with-deps chromium
+      - name: "4. Explain this job in the run summary"
+        run: python scripts/ci_explain.py e2e
+      - name: "5. Drive the slides like a visitor (phone size)"
+        run: python -m pytest tests/e2e -q

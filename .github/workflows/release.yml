@@ -30,7 +30,12 @@ jobs:
           test "v$(cat VERSION)" = "${{ github.ref_name }}" || { echo "tag ${{ github.ref_name }} does not match VERSION $(cat VERSION)"; exit 1; }
           test -f "specs/releases/PRD-${{ github.ref_name }}.md" || { echo "missing specs/releases/PRD-${{ github.ref_name }}.md"; exit 1; }
       - name: "5. Run all tests"
-        run: python -m pytest -q
+        run: python -m pytest -q --ignore=tests/e2e
+      - name: "5b. Install a browser and run the end-to-end tests"
+        run: |
+          pip install -r requirements-dev.txt
+          playwright install --with-deps chromium
+          python -m pytest tests/e2e -q
       - name: "6. Write the release notes"
         run: python scripts/release_notes.py "${{ github.ref_name }}" > notes.md
       - name: "7. Publish the GitHub release"
