@@ -22,7 +22,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **Parallel in isolation:** each card in Go is built in its own git worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`), usually by its own sub-agent, so work never mixes and the main checkout stays clean.
 - **Everything is an issue:** anything the owner asks becomes an issue with its own PRD (one issue, one PRD, one release) before any work starts.
 - **Clean up after merge:** once a pull request is merged, delete its branch (remote and local) and remove its worktree (`git worktree remove`, then `git worktree prune`). Nothing obsolete stays behind.
-- **Short issues and PRs:** every issue and pull request opens with one short paragraph, then bullets only when needed, as short as possible so anyone understands it.
+- **Short issues and PRs:** every issue, pull request and doc follows the skill `write-short`: one short paragraph, then bullets only if needed, as short as possible so anyone understands it.
 - **Never wait:** the main agent stays free for the owner. Waiting on CI, merges, releases or any slow process is done by a background sub-agent with a self-contained brief (what to watch, what to do on green, what to report). The main agent reports in one line and moves on.
 
 ## Enforcement map

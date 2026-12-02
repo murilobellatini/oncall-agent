@@ -8,7 +8,7 @@ description: Create a backlog issue the right way: short title, template body, o
 Every ask becomes an issue on the board "On-call agent: work board". A card is never left without a Priority and a Package.
 
 ## Steps
-1. **Title.** Under 6 words, plain. Body follows the `backlog-request` template: a short paragraph, then bullets only if needed (what, why, done when).
+1. **Title and body.** Write them with the skill `write-short`: title under 6 words, a short lead paragraph (what and why), then bullets only if needed (done when). Use the `backlog-request` template.
 2. **Priority** (required): 1 Critical, 2 High, 3 Medium, 4 Low. Infer it from the ask, the deadline (Interview Dec 7) and the other cards. Unsure? Ask the owner in one line.
 3. **Package** (required): Interview Dec 7, Delivery, Open source or Future ideas. Same rule: infer, else ask.
 4. **Status.** Backlog by default. Go only if the owner said to build it now. Blocked if it waits on something.

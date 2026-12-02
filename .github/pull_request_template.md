@@ -6,7 +6,7 @@ description: Checklist every pull request completes before review.
 
 ## Checklist
 
-One short paragraph: what changed and why. Then bullets only if needed.
+One short paragraph: what changed and why. Then bullets only if needed (skill `write-short`).
 
 Closes #<issue>
 
