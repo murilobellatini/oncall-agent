@@ -34,6 +34,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
 | Spec first | every AC in `specs/SPEC.md` names a test; `AGENTS.md` makes agents follow it |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
+| Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` runs `scripts/clean_branches.sh` on `git pull` in main |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |
