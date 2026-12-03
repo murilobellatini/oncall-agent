@@ -2,10 +2,10 @@
 """Keep the board in step with GitHub, in a few simple moves.
 
 Usage: python scripts/sync_board.py [--dry-run]
-Rules (agents never move a card to Go or to Done, only the owner does):
-- Go + a pull request is merged          ->  move the card to Review.
-- Go + only open pull requests          ->  stays in Go (Review means merged).
-- Done + the issue is still open         ->  close the issue as completed.
+Rules (the owner moves cards into Specification, In Development and Done; see the constitution):
+- In Development + a pull request is merged  ->  move the card to Acceptance.
+- In Development + only open pull requests   ->  stays (Acceptance means merged).
+- Done + the issue is still open             ->  close the issue as completed.
 Anything else is left alone. Needs gh with the project scope.
 """
 
@@ -15,20 +15,23 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from board_names import ACCEPTANCE, DONE, IN_DEVELOPMENT  # noqa: E402
 
 OWNER = "murilobellatini"
 PROJECT = 1
-GO, REVIEW, DONE = "Go (Claude works)", "Review (you check)", "Done"
 
 
 def next_move(status: str, issue_open: bool, pr_states: list[str]) -> tuple[str | None, bool]:
     """Return (new status or None, close the issue?) for one card.
 
     pr_states holds the state of every pull request that closes the issue (OPEN, MERGED, CLOSED).
-    A card reaches Review only once a pull request is merged; open ones keep it in Go.
+    A card reaches Acceptance only once a pull request is merged; open ones keep it in In Development.
     """
-    if status == GO and "MERGED" in pr_states:
-        return REVIEW, False
+    if status == IN_DEVELOPMENT and "MERGED" in pr_states:
+        return ACCEPTANCE, False
     if status == DONE and issue_open:
         return None, True
     return None, False

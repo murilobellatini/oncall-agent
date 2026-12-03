@@ -15,8 +15,8 @@ Plain-markdown work-process skills any AI coding tool can follow. Each is one fo
 | spec | Before building: PRD, mock, acceptance criteria, test strategy | [.claude/skills/spec](../.claude/skills/spec/SKILL.md) |
 | mock | Show the result (output, screenshots, clickable HTML) before any code | [.claude/skills/mock](../.claude/skills/mock/SKILL.md) |
 | decide | The owner faces a choice: options, recommendation, trade-offs | [.claude/skills/decide](../.claude/skills/decide/SKILL.md) |
-| deliver | After a go: small releases, tests, tags, status updates | [.claude/skills/deliver](../.claude/skills/deliver/SKILL.md) |
-| issue | Every new ask: issue on the board with Priority, Package, Waiting on if Blocked | [.claude/skills/issue](../.claude/skills/issue/SKILL.md) |
+| deliver | After approval: small releases, tests, tags, status updates | [.claude/skills/deliver](../.claude/skills/deliver/SKILL.md) |
+| issue | Every new ask: issue on the board with Priority, Package, Waiting on if stuck | [.claude/skills/issue](../.claude/skills/issue/SKILL.md) |
 | write-short | Any issue, PR, doc or reply: lead paragraph, bullets only if needed, as short as possible | [.claude/skills/write-short](../.claude/skills/write-short/SKILL.md) |
 | close | Land a PR: merge on green, close the issue with links, move the card, clean up | [.claude/skills/close](../.claude/skills/close/SKILL.md) |
 | hooks | Install or debug the pre-push test gate | [.claude/skills/hooks](../.claude/skills/hooks/SKILL.md) |
