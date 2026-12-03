@@ -23,3 +23,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.6.0](PRD-v0.6.0.md) | Self-contained for any AI, always-on story | [SPEC (planned)](../planned/SPEC-always-on-intake.md) | 23 |
 | [v0.7.0](PRD-v0.7.0.md) | Playground and a clearer agenda | none (docs) | 23 |
 | [v0.23.0](PRD-v0.23.0.md) | Merge queue for pull requests | [SPEC](SPEC-v0.23.0.md) | planned |
+| [v0.27.0](PRD-v0.27.0.md) | Close only via Acceptance | [SPEC](SPEC-v0.27.0.md) | planned |

@@ -5,15 +5,15 @@ description: Land a pull request and close its issue: merge on green, tick the c
 ---
 # close: land the PR, close the issue, move the card
 
-Nothing is left half-open. Rules: `CONSTITUTION.md` (Work flow). Write every comment with `write-short`.
+Nothing is left half-open. Rules: `CONSTITUTION.md` (Work flow, Close only via Acceptance). Write every comment with `write-short`.
 
 ## Steps
 1. **Queue.** Run `gh pr checks <n> --watch` until green, then `python scripts/merge_queue.py --enqueue <n>` and stop: the merge queue squash-merges in order (you may wait, you need not). Never run `gh pr merge` yourself.
-2. **Tick.** Run every item in `Check before closing` that a command can verify. Tick it `[x]` in the issue body with evidence in a few words, e.g. `(Checked: 4 branches deleted)`. Link the merged PR inside the issue text. Leave only what needs the owner's eyes unticked.
+2. **Tick.** Before Acceptance, run every item in `Check before closing` that a command can verify. Tick it `[x]` in the issue body with evidence in a few words, e.g. `(Checked: 4 branches deleted)`. Link the merged PR inside the issue text. Leave only what needs the owner's eyes unticked and end those with `(owner)`; `scripts/check_close_gate.py` lists what is left.
 3. **Comment.** The PR says `Closes #n`; if the issue is still open, close it. Add one short comment: what was done, with PR, PRD, release and docs linked inside the text (run `scripts/check_links.py` first). Copy the checks list and end with two lines: `To move to Done:` what the owner checks, and `To push back:` move the card to In Development and comment a few remarks.
 4. **Move.** Commands: `gh project item-edit` (ids from `gh project field-list 1 --owner murilobellatini --format json`).
    - Merged: **Acceptance**, via `python scripts/sync_board.py`.
-   - Dropped: comment why, `gh issue close --reason "not planned"` (or `duplicate`), the owner moves it to **Done**.
+   - Dropped or merged into another issue: comment the reason first (never close without one), `gh issue close --reason "not planned"` (or `duplicate`), then move the card to **Acceptance**; the owner moves it to **Done**.
    - Stuck: keep the column, fill `Waiting on`.
 5. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.
 6. **Clean up.** `git worktree remove`, then `git worktree prune`. Then `git pull` in main: GitHub deleted the remote branch and `post-merge` deletes the local one. Check with `scripts/clean_branches.sh --dry-run`.

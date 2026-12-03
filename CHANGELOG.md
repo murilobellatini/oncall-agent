@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.27.0 - 2026-12-03
+
+An issue closes only via Acceptance: a closed issue outside Acceptance or Done is caught and its card moved, every close needs a reason comment, and unticked checks are listed.
+
+**What changed**
+
+- `scripts/close_gate.py` and `scripts/check_close_gate.py`; `sync_board.py` moves such cards and holds back cards with unticked agent items.
+- The rule in the constitution once; skills `close` and `board` point to it.
+
 ## 0.24.0 - 2026-12-03
 
 A rule that no function nests deeper than 2 levels, checked in CI and before every push, and the offenders flattened.
