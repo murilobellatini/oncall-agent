@@ -12,7 +12,7 @@ import re
 import subprocess
 import sys
 
-OWNER = "murilobellatini"
+OWNER = "@me"
 PROJECT = 1
 GO = "Go (Claude works)"
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)")
