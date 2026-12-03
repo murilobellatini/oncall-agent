@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.14.1 - 2026-12-03
+
+The deck after the owner's first read: a recap slide first, plain words where it was unclear, a C4 view of what starts a run, tooltips for technical terms and a clearer run view.
+
+**What changed**
+
+- New first slide (recap); the five asks moved into it, so the deck keeps six slides.
+- `c4-containers` diagram: entry point `run.py`, nightly GitHub Actions run, CLI, playground, hosting; tool stubs linked.
+- One glossary in `scripts/make_deck.py` drives the tooltips; plain wording for the page decision, the no-page-before-a-fix rule, rules in code and who writes what in the report.
+- Scenario labels (from the brief or ours); run view with previous, next, overview, a data-driven step colour legend and full text.
+- Landing page button to the reports and logs.
+
 ## 0.14.0 - 2026-12-03
 
 A six-slide deck that answers the assignment: five deliverables, architecture, assumptions, tradeoffs and the IncidentReport, each led by a diagram and linked to the code.

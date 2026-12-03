@@ -74,3 +74,35 @@ def test_drill_down_opens_with_log_and_report(page) -> None:
     page.keyboard.press("Escape")
     page.wait_for_function("location.hash === '#proof'")
     assert page.locator("#proof").is_visible()
+
+
+def test_glossary_terms_get_tooltips(page) -> None:
+    """AC-D4.1: terms on the slides are focusable, and focus shows the plain-words meaning from the one glossary."""
+    page.wait_for_timeout(300)
+    assert page.locator("#main abbr.g-t").count() >= 6
+    term = page.locator("#safety abbr.g-t").first
+    term.focus()
+    tip = page.locator("#tip")
+    assert tip.is_visible()
+    glossary = page.evaluate("window.DECK.glossary.map(g => g.term)")
+    assert tip.locator("b").inner_text() in glossary
+    page.keyboard.press("Escape")
+    assert not tip.is_visible()
+
+
+def test_run_view_has_nav_legend_and_full_text(page) -> None:
+    """AC-D4.3, AC-D4.4: the run view has previous, next and overview buttons, a legend, and no clipped log."""
+    page.goto(PAGE + "#run-clean")
+    page.wait_for_timeout(300)
+    nav = page.locator("#run-clean .dnav").inner_text()
+    assert "Overview" in nav and "Previous run" in nav and "Next run" in nav
+    page.locator("#run-clean .dnav a", has_text="Next run").click()
+    page.wait_for_function("location.hash === '#run-rollback_fails'")
+    assert page.locator("#run-rollback_fails .lg").count() == 6
+    assert "issue #55" in page.locator("#run-rollback_fails .legend").inner_text()
+    assert page.evaluate(
+        "(() => { const l = document.querySelector('#run-rollback_fails .log');"
+        " return l.scrollHeight <= l.clientHeight + 1 })()"
+    )
+    page.locator("#run-rollback_fails .dnav a", has_text="Overview").click()
+    page.wait_for_function("location.hash === '#proof'")
