@@ -5,7 +5,7 @@ release: v0.36.0
 version: 0.36.0
 issue: 2
 prd: PRD-v0.36.0.md
-status: draft
+status: done
 ---
 # SPEC v0.36.0: Tidy repo structure
 
@@ -107,8 +107,8 @@ Hooks, CI workflows, `release.yml` and the board scripts read paths too: each on
 
 ## Tasks
 
-- [ ] Tests first: `tests/unit/test_repo_layout.py` (allowed list, indexes, paths exist, links)
-- [ ] Step 1: README as single entry by audience, with the map and architecture picture
-- [ ] Step 2: move site files to `docs/site/` and images to `docs/assets/`, fix every path
-- [ ] Step 3: folder README indexes, names by one job
-- [ ] Bump `VERSION` to 0.36.0, `CHANGELOG.md`
+- [x] Tests first: `tests/unit/test_repo_layout.py` (allowed list, indexes, paths exist, links)
+- [x] Step 1: README as single entry by audience, with the map and architecture picture
+- [x] Step 2: move site files to `docs/site/` and images to `docs/assets/`, fix every path
+- [x] Step 3: folder README indexes, names by one job
+- [x] Bump `VERSION` to 0.36.0, `CHANGELOG.md`

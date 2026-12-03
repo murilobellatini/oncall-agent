@@ -31,7 +31,7 @@ backfilled: false
 
 - [x] Tests first: `tests/unit/test_ways_diagram.py` (names, enforcements, links, banner)
 - [x] The enforcement list in `scripts/make_diagrams.py` (step, label, reference, real or planned)
-- [x] `ways_of_working()` diagram, light and dark variants, written to `docs/diagrams/`
+- [x] `ways_of_working()` diagram, light and dark variants, written to `docs/assets/diagrams/`
 - [x] Banner entry in `scripts/banners.json`, regenerate with `scripts/make_banners.py`
 - [x] Link from `README.md`, `docs/sdd.md` and the deck, one short paragraph each
 - [x] Bump `VERSION` to 0.33.0, `CHANGELOG.md`, ACs name their tests

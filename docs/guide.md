@@ -3,7 +3,7 @@ type: Guide
 title: Developer guide
 description: Run the agent, read the folder map, extend it live, and see the guardrails and the report.
 ---
-![developer guide](banners/guide.svg)
+![developer guide](assets/banners/guide.svg)
 
 Everything a developer needs after the quick start: how to run each scenario, where things live, what the guardrails are, what the report holds, and where to change what when extending the agent.
 
@@ -15,11 +15,11 @@ The real-model runs also take `--require-approval rollback_deployment` (a human 
 
 Key: `GEMINI_API_KEY` in env or a git-ignored `.env` (free AI Studio key works). Model: `GEMINI_MODEL`, default `gemini-flash-latest`, with fallback when Google returns 503.
 
-![incident](banners/incident.svg)
+![incident](assets/banners/incident.svg)
 
 The test incident: `fraud-detection-service v2.3.1` deploys at 03:11 UTC and leaks DB sessions. By 03:14 the Postgres pool is full, `payment-service` p99 goes 480 to 2400 ms, `checkout-service` errors go 0.1 to 4.2%. Correct fix: roll back.
 
-![loop](banners/loop.svg)
+![loop](assets/banners/loop.svg)
 
 Three rules shape the loop:
 
@@ -27,11 +27,11 @@ Three rules shape the loop:
 2. **The harness verifies.** After any change it reads the alert metrics. The model never grades itself.
 3. **Split of trust.** The model writes judgment. The harness writes facts: timeline, actions, status, escalation.
 
-![overview](diagrams/overview.svg)
+![overview](assets/diagrams/overview.svg)
 
 More diagrams are in [docs/architecture.md](architecture.md).
 
-![architecture](banners/architecture.svg)
+![architecture](assets/banners/architecture.svg)
 
 The code is split in layers, one job each:
 
@@ -52,7 +52,7 @@ run.py      CLI        setup.sh  one-command setup        VERSION · CHANGELOG.m
 
 Dependencies point down only: `core` uses everything, `sim` uses nothing. Replace `sim/` with real APIs and nothing else changes.
 
-![guardrails](banners/guardrails.svg)
+![guardrails](assets/banners/guardrails.svg)
 
 Nine rules in code limit what the model can do. Each rule and its reason:
 
@@ -68,7 +68,7 @@ Nine rules in code limit what the model can do. Each rule and its reason:
 | Confidence < 0.7, unhealthy, or no report forces a page | Escalation is a floor |
 | Injection patterns in logs flagged | Defence in depth |
 
-![report](banners/report.svg)
+![report](assets/banners/report.svg)
 
 The report has these fields:
 
@@ -96,7 +96,7 @@ Each version is tagged and has a [release ↗](https://github.com/murilobellatin
 
 ## Ready for any AI
 
-![ai tools](diagrams/ai-tools.svg)
+![ai tools](assets/diagrams/ai-tools.svg)
 
 The repo carries its own process, so any AI coding tool can pick it up: `AGENTS.md` is the single source (Codex reads it directly), and Claude Code, GitHub Copilot, Cursor and Gemini CLI each point to it. Six skills hold the work process: `spec`, `deliver`, `mock`, `decide`, `hooks`, `visual-docs` (index in [docs/skills.md](skills.md)). In Claude Code, `/spec <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/install-hooks.sh` once to block pushes with failing tests.
 

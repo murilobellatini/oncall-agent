@@ -135,7 +135,7 @@ def test_readmes_link_index():
 
 def test_deck_chips_link_adrs():
     """Check that the deck decision chips link docs/adr (AC-A3.2)."""
-    deck = (ROOT / "docs" / "deck.html").read_text()
+    deck = (ROOT / "docs" / "site" / "deck.html").read_text()
     assert "docs/adr/" in deck and "decisions.md" not in deck
 
 

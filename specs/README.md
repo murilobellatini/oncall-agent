@@ -3,9 +3,9 @@ type: Process
 title: Spec-driven development
 description: How features enter this repo - PRD, spec, tasks, tests, release.
 ---
-![specs](../docs/banners/specs.svg)
+![specs](../docs/assets/banners/specs.svg)
 
-# Spec-driven development (SDD)
+# Specs: what and why, as spec-driven development (SDD)
 
 No feature enters without a PRD, a spec with acceptance criteria, tasks and a test that proves each criterion. The flow is PRD, then SPEC, then TASKS, then tests, then release. Every request, however small, becomes a GitHub issue on the [OnCall Agent Delivery Tracker](https://github.com/users/murilobellatini/projects/1) and gets its own PRD (one issue, one PRD, one release). Only cards in Specification or In Development are specified and built; the PR says `Closes #n`.
 

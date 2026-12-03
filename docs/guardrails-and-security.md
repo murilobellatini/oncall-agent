@@ -3,11 +3,11 @@ type: Documentation
 title: Guardrails and security
 description: The quality and security gates around the code, from commit to runtime, and what still needs a paid GitHub plan.
 ---
-![security](banners/security.svg)
+![security](assets/banners/security.svg)
 
 The agent is protected at runtime by guardrails in code, and the code itself is protected by layered gates: a check when you commit, more when you push, the same in CI on every push, and a real run every night. Each layer catches what the one before it missed.
 
-![defence](diagrams/defence.svg)
+![defence](assets/diagrams/defence.svg)
 
 ## Gates
 

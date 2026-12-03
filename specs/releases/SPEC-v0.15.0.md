@@ -94,7 +94,7 @@ specs/releases/SPEC-v0.15.0.md     acceptance criteria and test strategy
   - `scripts/make_playground.py` and `scripts/make_diagrams.py` (count ACs with `rglob("SPEC*.md")`)
   - `scripts/release_notes.py` (links `SPEC-<tag>.md` first, the index as fallback)
   - docstrings in `tests/scenarios/test_loop.py`, `tests/unit/test_tool_allowlist.py`, `tests/unit/test_contract.py`
-  - text in `CONSTITUTION.md`, `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `docs/sdd.md`, `docs/guide.md`, `docs/traceability.md`, `docs/README.md`, `docs/industry-ai-fit.md`, `specs/README.md`, `specs/releases/README.md`, skills `spec`, `deliver`, `issue`, `board`
+  - text in `CONSTITUTION.md`, `AGENTS.md`, `README.md`, `CONTRIBUTING.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `docs/sdd.md`, `docs/guide.md`, `docs/traceability.md`, `docs/README.md`, `docs/interview/industry-ai-fit.md`, `specs/README.md`, `specs/releases/README.md`, skills `spec`, `deliver`, `issue`, `board`
 - The release workflow only reads the PRD, so it stays as is.
 
 ### (c) The CI check

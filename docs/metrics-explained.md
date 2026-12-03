@@ -3,13 +3,13 @@ type: Explainer
 title: Reading the numbers
 description: What each alert metric means, how this agent interprets it, and what counts as healthy.
 ---
-![metrics](banners/metrics.svg)
+![metrics](assets/banners/metrics.svg)
 
 Four alerts fire at 03:14. Each one measures a different layer, and together they tell one story: a leak in one service slows everything that depends on it. This page explains each number in plain words and how the agent uses it.
 
 ## p99 latency: 480 ms to 2400 ms
 
-![latency](diagrams/latency.svg)
+![latency](assets/diagrams/latency.svg)
 
 p99 is the time that 99 out of 100 requests beat. Put every payment in order from fastest to slowest; p99 is the time of the one at 99%. The slowest 1% take longer.
 

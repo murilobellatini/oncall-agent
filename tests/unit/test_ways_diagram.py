@@ -118,10 +118,10 @@ def test_check_list_covers_the_named_checks() -> None:
 
 def test_linked_from_docs() -> None:
     """AC-W4.1: README, sdd.md and the deck show the diagram, and the file exists."""
-    for doc in ("README.md", "docs/sdd.md", "docs/deck.html"):
+    for doc in ("README.md", "docs/sdd.md", "docs/site/deck.html"):
         assert "ways-of-working.svg" in (ROOT / doc).read_text(), doc
-    assert (ROOT / "docs" / "diagrams" / "ways-of-working.svg").exists()
-    assert (ROOT / "docs" / "diagrams" / "dark" / "ways-of-working.svg").exists()
+    assert (ROOT / "docs" / "assets" / "diagrams" / "ways-of-working.svg").exists()
+    assert (ROOT / "docs" / "assets" / "diagrams" / "dark" / "ways-of-working.svg").exists()
 
 
 def test_banner_exists() -> None:
@@ -130,7 +130,7 @@ def test_banner_exists() -> None:
 
     banner = next(b for b in json.loads((ROOT / "scripts" / "banners.json").read_text()) if b["id"] == "ways")
     assert banner["icon"] and banner["title"] and banner["subtitle"]
-    assert (ROOT / "docs" / "banners" / "ways.svg").exists()
+    assert (ROOT / "docs" / "assets" / "banners" / "ways.svg").exists()
 
 
 def test_look_matches_the_other_diagrams() -> None:
@@ -145,7 +145,7 @@ def test_look_matches_the_other_diagrams() -> None:
 def test_committed_svg_is_current() -> None:
     """The committed SVG equals what the generator writes."""
     md.DARK = False
-    assert (ROOT / "docs" / "diagrams" / "ways-of-working.svg").read_text() == md.ways_of_working()
+    assert (ROOT / "docs" / "assets" / "diagrams" / "ways-of-working.svg").read_text() == md.ways_of_working()
 
 
 def test_board_enforcements_run_in_a_workflow() -> None:

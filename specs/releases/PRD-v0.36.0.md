@@ -5,7 +5,7 @@ release: v0.36.0
 version: 0.36.0
 issue: 2
 spec: SPEC-v0.36.0.md
-status: draft
+status: done
 backfilled: false
 ---
 # PRD v0.36.0: Tidy repo structure
@@ -27,11 +27,11 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Tests first: `tests/unit/test_repo_layout.py`
-- [ ] Move files with `git mv`, fix every path in scripts, CI, hooks, tests and links
-- [ ] README map and folder indexes
-- [ ] Architecture picture from `scripts/make_diagrams.py`
-- [ ] Bump `VERSION` to 0.36.0, `CHANGELOG.md`
+- [x] Tests first: `tests/unit/test_repo_layout.py`
+- [x] Move files with `git mv`, fix every path in scripts, CI, hooks, tests and links
+- [x] README map and folder indexes
+- [x] Architecture picture from `scripts/make_diagrams.py`
+- [x] Bump `VERSION` to 0.36.0, `CHANGELOG.md`
 
 ## Spec
 

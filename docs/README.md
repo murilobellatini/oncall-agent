@@ -2,14 +2,14 @@
 type: Index
 title: Docs index
 ---
-# Docs
+# Docs: explain the repo in pages, site and images
 
-This index lists every file in `docs/` and what it holds.
+This index lists every file in `docs/` and what it holds. Pages sit here, the published site in `site/`, generated images in `assets/`.
 
 | File | What |
 |---|---|
 | [guide.md](guide.md) | Developer guide: run options, folder map, extend live |
-| [index.html](index.html) | Pitch as slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/publish_pi.sh` |
+| [site/index.html](site/index.html) | Pitch as slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/publish_pi.sh` (`--dry-run` to check) |
 | [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
 | [tools.md](tools.md) | The nine tools: what each does, returns, assumes and is guarded by |
 | [traceability.md](traceability.md) | Each acceptance criterion, its test and pass/fail (generated) |
@@ -19,9 +19,10 @@ This index lists every file in `docs/` and what it holds.
 | [sdd.md](sdd.md) | How I work: owner decides, AI drafts and builds; lifecycle, traceability, isolation |
 | [metrics-explained.md](metrics-explained.md) | What p99, error rate, pool and memory mean; what healthy means |
 | [adr/](adr/README.md) | One short record per decision: what was rejected and why |
-| [market-benchmark.md](market-benchmark.md) | What exists (AI SRE tools), build or buy, where this repo focuses |
-| [industry-ai-fit.md](industry-ai-fit.md) | Posting requirements mapped to this repo |
-| [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md) | Walkthrough script, curveballs, questions to ask |
+| [interview/market-benchmark.md](interview/market-benchmark.md) | What exists (AI SRE tools), build or buy, where this repo focuses |
+| [interview/industry-ai-fit.md](interview/industry-ai-fit.md) | Posting requirements mapped to this repo |
+| [interview/INTERVIEW_PLAYBOOK.md](interview/INTERVIEW_PLAYBOOK.md) | Walkthrough script, curveballs, questions to ask |
 | [sample-runs/](sample-runs/) | Real Gemini outputs per scenario |
 | [reference/](reference/) | Source documents: assignment PDF, job posting, scope check |
-| [banners/](banners/) | Generated SVG banners (`scripts/make_banners.py`) |
+| [assets/](assets/) | Generated images: `banners/` and `diagrams/` (`scripts/make_banners.py`, `scripts/make_diagrams.py`) |
+| [site/](site/) | What the Pi serves: slides, answer deck, playground (`scripts/publish_pi.sh`) |

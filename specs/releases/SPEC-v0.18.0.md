@@ -39,7 +39,7 @@ status: built
 
 ### T4 Deck
 - **AC-TS4.1** Given the data file, when `make_deck.py` builds it, then each log step carries `type` and `category` copied from the report, none inferred. *Test: `unit/test_answer_deck`*
-- **AC-TS4.2** Given `docs/deck.js`, when read, then `kind()` has no tool-name list and colours come only from `type` and `category`. *Test: `unit/test_answer_deck`*
+- **AC-TS4.2** Given `docs/site/deck.js`, when read, then `kind()` has no tool-name list and colours come only from `type` and `category`. *Test: `unit/test_answer_deck`*
 - **AC-TS4.3** Given the run view, when opened, then a legend names the 4 types and 3 categories with the colour each uses. *Test: `unit/test_answer_deck`*
 
 ### T5 Sample runs
@@ -52,7 +52,7 @@ status: built
 - [x] `report/steps.py`: the step record, the type and category names, one place
 - [x] `core/agent.py`: emit each step once, to the log and to the list
 - [x] `report/schema.py`: `steps` field and `meta.schema_version` (render text unchanged)
-- [x] `scripts/make_deck.py`, `docs/deck.js`, `docs/deck.css`: read the fields, add the legend
+- [x] `scripts/make_deck.py`, `docs/site/deck.js`, `docs/site/deck.css`: read the fields, add the legend
 - [x] Sample runs: free backfill with `scripts/backfill_steps.py`, marked derived (open question 1, option B)
 - [x] Bump `VERSION` to 0.18.0, `CHANGELOG.md`, ACs name their tests
 
@@ -149,9 +149,9 @@ After (mock, same run):
 ### (d) The deck reads, not infers
 
 - `scripts/make_deck.py`: `parse_log()` and its regexes go. `load_run()` takes `rep["steps"]` and keeps `n`, `type`, `category`, `tool`, `text`. The numbers (`tools_called`, `retries`, denials) are counted from `steps`, not from text.
-- `docs/deck.js`: `kind()` and the `ACTIONS` list go. The class of a step is `type` plus `category`, for example `act-guarded`, `obs-read`. Failure stays shown as the text "failed", not by a guessed colour.
+- `docs/site/deck.js`: `kind()` and the `ACTIONS` list go. The class of a step is `type` plus `category`, for example `act-guarded`, `obs-read`. Failure stays shown as the text "failed", not by a guessed colour.
 - Colours: one CSS variable per type, and the category as a left border (read thin grey, guarded action solid, failsafe dashed red). The legend lists the 4 types and 3 categories once, above the log, built from the same names file as the data.
-- `docs/deck-data.js` is regenerated; `test_answer_deck` already checks it is fresh.
+- `docs/site/deck-data.js` is regenerated; `test_answer_deck` already checks it is fresh.
 
 ### (e) Sample runs: cost and approval
 

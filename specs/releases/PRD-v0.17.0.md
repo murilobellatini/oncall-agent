@@ -20,7 +20,7 @@ backfilled: false
 - Folder `docs/adr/`, files `NNNN-title.md`, each with status, context, decision, consequences (about 15 lines)
 - Migrate the 12 decisions in the inventory below; `docs/adr/README.md` is the index
 - `docs/decisions.md` is removed; its assumptions and out-of-scope notes move to the index
-- Links from `README.md`, `docs/README.md` and the deck (two chips, `docs/deck.html`)
+- Links from `README.md`, `docs/README.md` and the deck (two chips, `docs/site/deck.html`)
 - Skill `decide` writes an ADR instead of a line in `decisions.md`
 - One constitution sentence: every decision is an ADR
 - A light check in `tests/unit/test_adr.py`: required sections, unique numbers
@@ -31,7 +31,7 @@ backfilled: false
 
 | # | ADR title | Source |
 |---|---|---|
-| 0001 | Raw tool-calling loop, no framework | `docs/decisions.md` 1 (also `docs/INTERVIEW_PLAYBOOK.md`) |
+| 0001 | Raw tool-calling loop, no framework | `docs/decisions.md` 1 (also `docs/interview/INTERVIEW_PLAYBOOK.md`) |
 | 0002 | One agent, no sub-agents | `docs/decisions.md` 2 and "Would sub-agents help?" |
 | 0003 | Guardrails in code | `docs/decisions.md` 3 |
 | 0004 | Harness verifies the outcome | `docs/decisions.md` 4 |
@@ -41,8 +41,8 @@ backfilled: false
 | 0008 | Rationale on every tool call | `docs/decisions.md` 8 |
 | 0009 | Model fallback chain | `docs/decisions.md` 9 |
 | 0010 | Deterministic sim with scenarios | `docs/decisions.md` 10 |
-| 0011 | Gemini Flash behind one `generate()` | `docs/INTERVIEW_PLAYBOOK.md` "Why Gemini Flash?" |
-| 0012 | Build a small loop, do not adopt a product | `docs/market-benchmark.md` "Build or buy" |
+| 0011 | Gemini Flash behind one `generate()` | `docs/interview/INTERVIEW_PLAYBOOK.md` "Why Gemini Flash?" |
+| 0012 | Build a small loop, do not adopt a product | `docs/interview/market-benchmark.md` "Build or buy" |
 
 Not ADRs: the assumptions and out-of-scope lists (they go to the index), and process rules (constitution).
 
@@ -58,7 +58,7 @@ Room is made by condensing, no rule is dropped: the "Sub-agents by default" bull
 
 - [x] Tests first: `tests/unit/test_adr.py` (see SPEC)
 - [x] Write the 12 ADRs and `docs/adr/README.md` (index, assumptions, out of scope)
-- [x] Remove `docs/decisions.md`; fix every link to it (`docs/README.md`, `docs/architecture.md`, `docs/guide.md`, `docs/industry-ai-fit.md`, deck chips, `docs/deck.html`)
+- [x] Remove `docs/decisions.md`; fix every link to it (`docs/README.md`, `docs/architecture.md`, `docs/guide.md`, `docs/interview/industry-ai-fit.md`, deck chips, `docs/site/deck.html`)
 - [x] Add the ADR link to `README.md` and `docs/README.md`
 - [x] Change skill `decide` (steps 6 and Output) and `docs/skills.md`
 - [x] Condense `CONSTITUTION.md` and add the rule and its map row

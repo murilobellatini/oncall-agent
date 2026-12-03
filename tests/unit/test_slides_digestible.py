@@ -12,7 +12,7 @@ spec.loader.exec_module(cs)
 
 def test_slides_are_digestible() -> None:
     """Check that slides are digestible."""
-    assert cs.violations(ROOT / "docs" / "index.html") == []
+    assert cs.violations(ROOT / "docs" / "site" / "index.html") == []
 
 
 def test_checker_catches_an_overloaded_slide(tmp_path: Path) -> None:
@@ -25,7 +25,7 @@ def test_checker_catches_an_overloaded_slide(tmp_path: Path) -> None:
 
 def test_deck_slide_one_links_the_guide_inside_the_budget() -> None:
     """AC-DR7.2: slide 1 links the run-it-yourself guide and the deck stays inside the budget (AC-DR2.4)."""
-    deck = ROOT / "docs" / "deck.html"
+    deck = ROOT / "docs" / "site" / "deck.html"
     page = deck.read_text()
     recap = page.split('<section id="recap"')[1].split("</section>")[0]
     assert "docs/run-it-yourself.md" in recap

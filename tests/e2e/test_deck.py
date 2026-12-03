@@ -1,4 +1,4 @@
-"""Browser tests of the answer deck (docs/deck.html). Skipped when no Chromium is available (set CHROMIUM_PATH)."""
+"""Browser tests of the answer deck (docs/site/deck.html). Skipped when no Chromium is available (set CHROMIUM_PATH)."""
 
 import os
 from collections.abc import Iterator
@@ -8,7 +8,7 @@ import pytest
 
 pw = pytest.importorskip("playwright.sync_api")
 
-PAGE = (Path(__file__).resolve().parents[2] / "docs" / "deck.html").as_uri()
+PAGE = (Path(__file__).resolve().parents[2] / "docs" / "site" / "deck.html").as_uri()
 
 
 @pytest.fixture(scope="module")

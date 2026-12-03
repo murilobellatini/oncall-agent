@@ -3,7 +3,7 @@ type: Documentation
 title: Open source
 description: Licence, the open-source projects this repo stands on, credits, and how to contribute.
 ---
-![open source](banners/opensource.svg)
+![open source](assets/banners/opensource.svg)
 
 This agent is licensed Apache-2.0, stands on open-source building blocks, and is designed to be opened to the community. Anyone can use it, change it and contribute through the spec-driven path in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -24,7 +24,7 @@ Not open source, and replaceable: the Gemini API (the model sits behind one `gen
 
 ## Credits
 
-The market study in [market-benchmark.md](market-benchmark.md) credits the open-source projects that shaped the thinking: HolmesGPT (CNCF Sandbox, Apache-2.0), K8sGPT and Aurora. No code was copied from them.
+The market study in [market-benchmark.md](interview/market-benchmark.md) credits the open-source projects that shaped the thinking: HolmesGPT (CNCF Sandbox, Apache-2.0), K8sGPT and Aurora. No code was copied from them.
 
 ## Giving back
 

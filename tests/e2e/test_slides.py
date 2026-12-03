@@ -1,4 +1,4 @@
-"""Browser end-to-end tests of the slides (docs/index.html): they run before every release.
+"""Browser end-to-end tests of the slides (docs/site/index.html): they run before every release.
 
 Needs Playwright and a Chromium: in CI `playwright install chromium`; locally set CHROMIUM_PATH
 (for example /usr/bin/chromium). The tests skip when no browser is available.
@@ -12,7 +12,7 @@ import pytest
 
 pw = pytest.importorskip("playwright.sync_api")
 
-PAGE = (Path(__file__).resolve().parents[2] / "docs" / "index.html").as_uri()
+PAGE = (Path(__file__).resolve().parents[2] / "docs" / "site" / "index.html").as_uri()
 
 
 @pytest.fixture(scope="module")

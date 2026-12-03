@@ -67,7 +67,7 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 - **AC-Y5.5** Given `dev.sh bundle`, when run, then it calls `bundle_docs.py` and prints the file path. *Test: `unit/test_dev_script`*
 
 ### Y4 The deck
-- **AC-Y4.1** Given `docs/deck.html`, when read, then slide 2 (Architecture) has a link to the guide and stays inside the slide budget. *Test: `unit/test_slides_digestible`*
+- **AC-Y4.1** Given `docs/site/deck.html`, when read, then slide 2 (Architecture) has a link to the guide and stays inside the slide budget. *Test: `unit/test_slides_digestible`*
 
 ## Tasks
 
@@ -84,7 +84,7 @@ Same list as the [PRD](PRD-v0.32.0.md), done in this order.
 
 ### The deck link
 
-Slide 2 already holds 4 chips, the budget limit. The chip for `world.py` (smallest value; the same file is one click from `registry.py`) is replaced by a chip "Run it yourself" to `docs/run-it-yourself.md` on GitHub. No new words on the slide, so the word budget is unchanged. The change is in `scripts/make_deck.py`; `docs/deck.html` is regenerated, not edited.
+Slide 2 already holds 4 chips, the budget limit. The chip for `world.py` (smallest value; the same file is one click from `registry.py`) is replaced by a chip "Run it yourself" to `docs/run-it-yourself.md` on GitHub. No new words on the slide, so the word budget is unchanged. The change is in `scripts/make_deck.py`; `docs/site/deck.html` is regenerated, not edited.
 
 ### Reuse in CI
 

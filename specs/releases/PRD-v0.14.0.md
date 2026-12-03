@@ -16,8 +16,8 @@ backfilled: false
 
 ## Scope
 
-- `docs/deck.html` with `deck.css` and `deck.js`, in the look of the landing page (same tokens, icons, diagrams)
-- `scripts/make_deck.py` writes `docs/deck-data.js` from `docs/sample-runs/*.json` and the logs next to them
+- `docs/site/deck.html` with `deck.css` and `deck.js`, in the look of the landing page (same tokens, icons, diagrams)
+- `scripts/make_deck.py` writes `docs/site/deck-data.js` from `docs/sample-runs/*.json` and the logs next to them
 - A `tradeoffs` diagram in `scripts/make_diagrams.py`
 - The four report JSONs committed next to their logs, checked against the logs
 - A link to the deck from the landing page header
@@ -27,7 +27,7 @@ backfilled: false
 ## Tasks
 
 - [x] Commit each scenario's report JSON next to its log and check log against report
-- [x] `scripts/make_deck.py` and `docs/deck-data.js`
+- [x] `scripts/make_deck.py` and `docs/site/deck-data.js`
 - [x] Tradeoffs diagram
 - [x] Deck page: six slides, four drill-downs, keyboard and tap navigation
 - [x] Tests AC-D1.1 to AC-D3.5

@@ -9,7 +9,7 @@ The owner decides, the AI drafts. Nothing is built until the owner approves the 
 
 ## Steps
 0. **Backlog first.** The request must be a GitHub issue labelled `ready` (new requests start as `proposed`; the owner promotes them). If there is none, open one with `gh issue create --label proposed` and stop. Move it to `doing` when you start.
-1. **Check what exists.** Search the repo and the market first (`docs/market-benchmark.md`). Say what you will reuse.
+1. **Check what exists.** Search the repo and the market first (`docs/interview/market-benchmark.md`). Say what you will reuse.
 2. **PRD (half a page).** Who benefits, the problem, the goal as a number, non-goals. Save as `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md`.
 3. **Mock before code.** Use the `mock` skill: sample output or report for a CLI/agent change, screenshots or one clickable HTML file for a complex flow. Put it in the SPEC, section Mock. Look at it yourself before sending (no overlap, no cut-off). Hard choices go through the `decide` skill.
 4. **Acceptance criteria.** Given/When/Then, each naming the test that proves it. Write one `specs/releases/SPEC-vX.Y.Z.md` (template `TEMPLATE-SPEC.md`) with the same issue and version as the PRD, and list the tasks in both. Keep the pair in a draft PR; the check `scripts/check_spec_pair.py` must pass.
