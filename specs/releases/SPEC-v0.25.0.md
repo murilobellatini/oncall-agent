@@ -32,7 +32,7 @@ One script, one guide. The guide shows what to type; the script is the only plac
 | `run <scenario> [--offline]` | one scenario, prints reasoning, decision and report; saves JSON to `runs/` | `run.py` |
 | `test` | all tests, no network | `python -m pytest -q` |
 | `check` | ruff, format, docstrings, old names, mypy, criterion-to-test traceability | `ruff`, `scripts/check_docstrings.py`, `scripts/check_legacy_names.py`, `mypy`, `scripts/trace_report.py` |
-| `bundle [outdir]` | all docs plus source in one markdown file `oncall-agent-solution-v<VERSION>.md`, outside the repo (default a temp folder), for NotebookLM | new: `scripts/bundle_docs.py` |
+| `bundle [outdir]` | all docs plus source in one text file (markdown content) `oncall-agent-solution-v<VERSION>.txt`, outside the repo (default a temp folder), for NotebookLM | new: `scripts/bundle_docs.py` |
 | `report [scenario]` | print the incident report of the last saved run | new: reads the latest `runs/*.json` (the renderer in `report/`) |
 
 Six commands in the script. Four more must-know commands already exist and are only listed in the guide, not wrapped: `scripts/sync_board.py`, `scripts/clean_branches.sh`, `scripts/merge_queue.py`, `scripts/publish_pi.sh`. The nightly comparison keeps calling `scripts/check_run.py` directly (a CI step, not a person's command).
@@ -62,7 +62,7 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 ### G5 All must-know commands in one place
 - **AC-G5.1** Given the guide, when read, then it lists setup, run, test, check, report, bundle, sync the board, clean branches, run the merge queue and publish the deck, one fenced block and one plain line each, and every script it names exists. *Test: `unit/test_dev_guide`*
 - **AC-G5.2** Given `README.md`, when read, then it links to `docs/run-it-yourself.md`. *Test: `unit/test_dev_guide`*
-- **AC-G5.3** Given the repo, when `bundle_docs.py` runs, then it writes one file `oncall-agent-solution-v<VERSION>.md` whose title carries the version and which holds every doc, spec, skill, source file and workflow. *Test: `unit/test_bundle_docs`*
+- **AC-G5.3** Given the repo, when `bundle_docs.py` runs, then it writes one file `oncall-agent-solution-v<VERSION>.txt` whose title carries the version and which holds every doc, spec, skill, source file and workflow. *Test: `unit/test_bundle_docs`*
 - **AC-G5.4** Given no output folder, when it runs, then it writes to a temp folder outside the repo, adds nothing to the repo, and leaves out `.venv`, `.git`, `.env` and caches. *Test: `unit/test_bundle_docs`*
 - **AC-G5.5** Given `dev.sh bundle`, when run, then it calls `bundle_docs.py` and prints the file path. *Test: `unit/test_dev_script`*
 

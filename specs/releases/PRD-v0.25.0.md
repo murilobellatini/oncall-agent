@@ -18,7 +18,7 @@ backfilled: false
 ## Scope
 
 - `scripts/dev.sh` with five commands: `setup`, `run <scenario>`, `test`, `check`, `report` (the incident report of the last run) and `bundle`
-- `scripts/bundle_docs.py`: all docs plus source in one markdown file `oncall-agent-solution-v<VERSION>.md`, outside the repo, for NotebookLM
+- `scripts/bundle_docs.py`: all docs plus source in one text file (markdown content) `oncall-agent-solution-v<VERSION>.txt`, outside the repo, for NotebookLM
 - A short copy-and-paste guide, `docs/run-it-yourself.md`, linked from `README.md`: all must-know commands in one place (the six above plus sync the board, clean branches, merge queue, publish the deck), one fenced block and one plain line each
 - The workflows (`ci.yml`, `nightly-run.yml`), the pre-push hook, `setup.sh` and the skills call `dev.sh` instead of their own copy
 - The deck's second slide (Architecture) links to the guide
