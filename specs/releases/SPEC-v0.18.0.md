@@ -5,7 +5,7 @@ release: v0.18.0
 version: 0.18.0
 issue: 55
 prd: PRD-v0.18.0.md
-status: in review
+status: built
 ---
 # SPEC v0.18.0: Typed steps in logs and reports
 
@@ -17,34 +17,44 @@ status: in review
 - New `tests/unit/test_steps.py` for the model and the log line. New cases in `tests/unit/test_report.py`, `tests/unit/test_answer_deck.py`, `tests/scenarios/test_loop.py`.
 - Failure paths first: a step without a type fails the check on purpose.
 - What the offline run proves: every step has a valid type and category, the order, the guard and failsafe steps, the log format, the JSON, the deck data and the legend. What it cannot prove: how a real model words its reasoning, or how many steps it takes. Only a real run shows that.
-- A real Gemini run is never part of the tests. Regenerating the samples is manual and needs approval (AC-T5.1).
+- A real Gemini run is never part of the tests. Regenerating the samples is manual and needs approval (AC-TS5.1).
 
 ## Acceptance criteria
 
 ### T1 Step model
-- **AC-T1.1** Given any run, when it ends, then every step has a `type` in reasoning, action, observation, guard_decision and a `category` in read, guarded_action, failsafe. *Test: `unit/test_steps`*
-- **AC-T1.2** Given a call to a read tool, when the loop runs it, then its steps are category read; given a mutating tool or `page_oncall` by the model, then guarded_action. *Test: `unit/test_steps`*
-- **AC-T1.3** Given the harness pages on its own (forced page), then the step is an action of category failsafe. *Test: `scenarios/test_rollback_fails`*
-- **AC-T1.4** Given a denied call, when the guard refuses, then a guard_decision step holds the reason and no action or observation follows for that call. *Test: `scenarios/test_injection`*
-- **AC-T1.5** Given the model sets a type or category in its reply, when the loop runs, then it is ignored: only the harness sets them. *Test: `unit/test_steps`*
+- **AC-TS1.1** Given any run, when it ends, then every step has a `type` in reasoning, action, observation, guard_decision and a `category` in read, guarded_action, failsafe. *Test: `unit/test_steps`*
+- **AC-TS1.2** Given a call to a read tool, when the loop runs it, then its steps are category read; given a mutating tool or `page_oncall` by the model, then guarded_action. *Test: `unit/test_steps`*
+- **AC-TS1.3** Given the harness pages on its own (forced page), then the step is an action of category failsafe. *Test: `scenarios/test_rollback_fails`*
+- **AC-TS1.4** Given a denied call, when the guard refuses, then a guard_decision step holds the reason and no action or observation follows for that call. *Test: `scenarios/test_injection`*
+- **AC-TS1.5** Given the model sets a type or category in its reply, when the loop runs, then it is ignored: only the harness sets them. *Test: `unit/test_steps`*
 
 ### T2 Report JSON
-- **AC-T2.1** Given a run, when the report is built, then `steps` lists every step in order with `n`, `type`, `category`, `text`, `tool` (or null). *Test: `unit/test_report`*
-- **AC-T2.2** Given an old sample report with no `steps`, when loaded, then it still loads and every old field is unchanged. *Test: `unit/test_report`*
-- **AC-T2.3** Given the new report, when compared with the old schema, then no old field is removed or renamed. *Test: `unit/test_report`*
+- **AC-TS2.1** Given a run, when the report is built, then `steps` lists every step in order with `n`, `type`, `category`, `text`, `tool` (or null). *Test: `unit/test_report`*
+- **AC-TS2.2** Given an old sample report with no `steps`, when loaded, then it still loads and every old field is unchanged. *Test: `unit/test_report`*
+- **AC-TS2.3** Given the new report, when compared with the old schema, then no old field is removed or renamed. *Test: `unit/test_report`*
 
 ### T3 Run log
-- **AC-T3.1** Given a run, when the log prints, then each line starts with `[step NN]`, the type in plain words and the category, then the text. *Test: `unit/test_steps`*
-- **AC-T3.2** Given the same run, when the log and the report are compared, then they list the same steps in the same order. *Test: `scenarios/test_loop`*
+- **AC-TS3.1** Given a run, when the log prints, then each line starts with `[step NN]`, the type in plain words and the category, then the text. *Test: `unit/test_steps`*
+- **AC-TS3.2** Given the same run, when the log and the report are compared, then they list the same steps in the same order. *Test: `scenarios/test_loop`*
 
 ### T4 Deck
-- **AC-T4.1** Given the data file, when `make_deck.py` builds it, then each log step carries `type` and `category` copied from the report, none inferred. *Test: `unit/test_answer_deck`*
-- **AC-T4.2** Given `docs/deck.js`, when read, then `kind()` has no tool-name list and colours come only from `type` and `category`. *Test: `unit/test_answer_deck`*
-- **AC-T4.3** Given the run view, when opened, then a legend names the 4 types and 3 categories with the colour each uses. *Test: `unit/test_answer_deck`*
+- **AC-TS4.1** Given the data file, when `make_deck.py` builds it, then each log step carries `type` and `category` copied from the report, none inferred. *Test: `unit/test_answer_deck`*
+- **AC-TS4.2** Given `docs/deck.js`, when read, then `kind()` has no tool-name list and colours come only from `type` and `category`. *Test: `unit/test_answer_deck`*
+- **AC-TS4.3** Given the run view, when opened, then a legend names the 4 types and 3 categories with the colour each uses. *Test: `unit/test_answer_deck`*
 
 ### T5 Sample runs
-- **AC-T5.1** Given the 4 files in `docs/sample-runs/`, when the release ships, then each report has `steps` and each log has the new format. *Test: `unit/test_answer_deck`*
-- **AC-T5.2** Given the owner has not approved a real run, when samples are updated, then they are marked derived, not recorded. *Test: manual (checked at close)*
+- **AC-TS5.1** Given the 4 files in `docs/sample-runs/`, when the release ships, then each report has `steps` and each log has the new format. *Test: `unit/test_answer_deck`*
+- **AC-TS5.2** Given the owner has not approved a real run, when samples are updated, then they are marked derived, not recorded. *Test: manual (checked at close)*
+
+## Tasks
+
+- [x] Tests first: `test_steps`, new cases in `test_report` and `test_answer_deck`, a log-format test in `test_loop`
+- [x] `report/steps.py`: the step record, the type and category names, one place
+- [x] `core/agent.py`: emit each step once, to the log and to the list
+- [x] `report/schema.py`: `steps` field and `meta.schema_version` (render text unchanged)
+- [x] `scripts/make_deck.py`, `docs/deck.js`, `docs/deck.css`: read the fields, add the legend
+- [x] Sample runs: free backfill with `scripts/backfill_steps.py`, marked derived (open question 1, option B)
+- [x] Bump `VERSION` to 0.18.0, `CHANGELOG.md`, ACs name their tests
 
 ## Design
 
@@ -164,7 +174,9 @@ Numbers come from `meta` in `docs/sample-runs/*.json`. The model is `gemini-3.5-
 
 ## Open questions for the owner
 
-1. **How do the sample runs get the fields?** A: one real run of each, 34 calls, about 82k tokens, free tier, wording changes. B: derive the types from the old logs with a one-time script, no cost, marked derived (AC-T5.2). Recommend B now, A before the interview.
+Built with the recommended option for all five (B, A, A, A, A). Say so if you want another.
+
+1. **How do the sample runs get the fields?** A: one real run of each, 34 calls, about 82k tokens, free tier, wording changes. B: derive the types from the old logs with a one-time script, no cost, marked derived (AC-TS5.2). Recommend B now, A before the interview.
 2. **Log the guard decision when the call is allowed?** A: yes, for guarded actions only, with the reason. B: only on denial (log as today). Recommend A, it is the safety story the deck tells.
 3. **Add a `schema_version` to the report?** A: yes, `meta.schema_version: 2`, old reports count as 1. B: no, a missing `steps` is enough. Recommend A, it is one line and makes the next change easy.
 4. **Name of the second category value.** A: `guarded_action` as the issue says. B: `change`. Recommend A, no new words.

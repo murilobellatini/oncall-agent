@@ -10,33 +10,26 @@ document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=show(e.dataset.n
 document.querySelectorAll('[data-gh]').forEach(a=>{a.href=GH+a.dataset.gh;a.target='_blank';a.rel='noopener'});
 document.querySelectorAll('.tile[data-run]').forEach(t=>t.classList.add(D.runs[t.dataset.run].status==='RESOLVED'?'res':'esc'));
 /* drill-down: nav, step strip, colour legend, log and report, all built from the data */
-const metric=m=>m.replace('.',' · ').replace(/_/g,' ');
-const ring=s=>s.failed||s.healthy===false?' ring':'';
-const LG=Object.fromEntries(D.legend.map(l=>[l.cat,l]));
+/* a step's look comes only from its type and category, both copied from the report: colour is the type, border the category */
+const cls=s=>`t-${s.type} c-${s.category}`,TY=D.legend.types,CA=D.legend.categories;
+const marks=r=>r.log.filter(s=>s.type==='action'||(s.type==='guard_decision'&&s.text.startsWith('denied')));
+const failed=(r,s)=>r.log.some(o=>o.n===s.n&&o.type==='observation'&&/^(ERROR|BAD ARGUMENTS|verify healthy=False)/.test(o.text));
+const ring=(r,s)=>failed(r,s)?' ring':'';
 document.querySelectorAll('.tile[data-run]').forEach(t=>{const r=D.runs[t.dataset.run];
-  t.insertAdjacentHTML('beforeend','<div class="mini">'+r.log.filter(s=>s.cat).map(s=>`<s class="${s.cat}"></s>`).join('')+'</div>');
+  t.insertAdjacentHTML('beforeend','<div class="mini">'+marks(r).map(s=>`<s class="${cls(s)}"></s>`).join('')+'</div>');
   t.dataset.tag=r.from_brief?'From the brief':'Our addition'});
 function drill(sec,idx){const id=sec.dataset.run,r=D.runs[id],n=DR.length,pv=DR[(idx+n-1)%n].dataset.run,nx=DR[(idx+1)%n].dataset.run,nm=x=>x.replace(/_/g,' ');
   sec.insertAdjacentHTML('afterbegin',`<nav class="dnav" aria-label="Runs"><a class="chip" href="#proof">${ic('layers')}Overview</a><a class="chip pv" href="#run-${pv}">${ic('arrow')}Previous run: ${nm(pv)}</a><a class="chip" href="#run-${nx}">Next run: ${nm(nx)}${ic('arrow')}</a></nav>`);
   sec.querySelector('.k').insertAdjacentHTML('beforeend',`<span class="origin${r.from_brief?' brief':''}">${r.from_brief?'From the brief':'Our addition'}</span>`);
-  sec.querySelector('.strip').insertAdjacentHTML('beforebegin',`<div class="legend" role="list" aria-label="Step colours"><p class="note lh"><b>Step colours</b> (1 to N, from the tool each step called)</p>${D.legend.map(l=>{
-    const st=r.log.filter(s=>s.cat===l.cat).map(s=>s.n===99?'end':s.n);
-    return`<div class="lg c-${l.cat}${st.length?'':' none'}" role="listitem" title="${esc(l.tools.join(', '))}"><u></u><div class="t"><b>${l.label}</b><span>${l.what}</span><em>${st.length?'steps '+st.join(', '):'none in this run'}</em></div></div>`}).join('')}
-    <p class="note"><i class="rg"></i> Red ring: the call failed or the metrics stayed unhealthy. Finer step types (thought, decision, result) come with <a href="https://github.com/murilobellatini/oncall-agent/issues/55" target="_blank" rel="noopener">issue #55</a>.</p></div>`);
-  sec.querySelector('.strip').innerHTML=r.log.map((s,i)=>{
-    const t=s.tool||(s.guard?'harness page':'');if(!t)return'';
-    return `<div class="st ${s.cat}${ring(s)}" style="--i:${i}"><u>${s.n===99?'!':s.n}</u>${esc(t.replace(/^get_/,'').replace(/_/g,'_​'))}${s.retry?'<em>retry</em>':''}</div>`}).join('');
-  sec.querySelector('.log').innerHTML=r.log.map(s=>{
-    if(s.n===99)return`<div class="s page"><div class="sh"><u>!</u><b>${LG.page.label}</b><span>end of run</span></div><div class="g">${esc(s.guard)}</div></div>`;
-    let h=`<div class="s ${s.cat}${ring(s)}"><div class="sh"><u>${s.n}</u><b>${LG[s.cat].label}</b><code>${esc(s.tool||'')}</code></div>`;
-    if(s.reasoning)h+=`<div class="r"><em>Reasoning</em>${esc(s.reasoning)}</div>`;
-    if(s.tool&&s.tool!=='submit_report')h+=`<div class="c"><em>Action</em>${esc(s.tool)}(${esc(s.args)})</div>`;
-    if(s.retry)h+=`<div class="f"><em>Retry</em>${esc(s.retry)}</div>`;
-    if(s.denied)h+=`<div class="g"><em>Denied</em>${esc(s.denied)}</div>`;
-    if(s.result)h+=`<div class="${s.failed?'g':'o'}"><em>Result</em>${esc(s.result)}</div>`;
-    if(s.verify)h+=`<div class="${s.healthy?'v':'g'}"><em>Verify</em>${s.healthy?'healthy':'not healthy'}: ${s.verify.map(v=>`${esc(metric(v.metric))} ${v.value} (SLO ${v.slo}) ${v.ok?'ok':'over'}`).join('; ')}</div>`;
-    if(s.cat==='override')h+=`<div class="g"><em>Override</em>The model's claim was changed by the harness: status ${r.status}.</div>`;
-    return h+'</div>'}).join('');
+  sec.querySelector('.strip').insertAdjacentHTML('beforebegin',`<div class="legend" role="list" aria-label="Step types and categories"><p class="note lh"><b>Step type</b> (colour) and <b>category</b> (left border), both written by the harness</p>${Object.keys(TY).map(k=>{
+    const st=r.log.filter(s=>s.type===k).length;
+    return`<div class="lg t-${k}${st?'':' none'}" role="listitem"><u></u><div class="t"><b>${esc(TY[k])}</b><em>${st?st+' in this run':'none in this run'}</em></div></div>`}).join('')}${Object.keys(CA).map(k=>`<div class="lg c-${k} cat" role="listitem"><u></u><div class="t"><b>${esc(CA[k])}</b><em>${r.log.filter(s=>s.category===k).length} in this run</em></div></div>`).join('')}
+    <p class="note"><i class="rg"></i> Red ring: the call failed or the metrics stayed unhealthy.</p></div>`);
+  sec.querySelector('.strip').innerHTML=marks(r).map((s,i)=>{
+    const denied=s.type==='guard_decision',retry=r.log.some(o=>o.n===s.n&&o.text.startsWith('retry,'));
+    return `<div class="st ${cls(s)}${ring(r,s)}" style="--i:${i}"><u>${s.category==='failsafe'?'!':s.n}</u>${esc((denied?'denied':s.tool||'').replace(/^get_/,'').replace(/_/g,'_\u200b'))}${retry?'<em>retry</em>':''}</div>`}).join('');
+  sec.querySelector('.log').innerHTML=r.log.map(s=>
+    `<div class="s ${cls(s)}${s.type==='observation'&&failed(r,s)&&!s.text.startsWith('retry')?' ring':''}"><div class="sh"><u>${s.category==='failsafe'&&s.type==='action'?'!':s.n}</u><b>${esc(TY[s.type])}</b><code>${esc(CA[s.category])}</code></div>${esc(s.text)}${s.type==='observation'&&/^(ERROR|BAD ARGUMENTS|verify healthy=False)/.test(s.text)?' <span class="f">failed</span>':''}</div>`).join('');
   const act=r.actions.map(a=>{const k=a.verified===true?['check','']:a.verified===false?['x',' no']:['arrow',' na'];
     return`<div class="act${k[1]}">${ic(k[0])}<span><b>${esc(a.action)}</b> ${esc(a.outcome)}</span></div>`}).join('');
   sec.querySelector('.rep').innerHTML=`<span class="status ${r.status}">${r.status}</span>

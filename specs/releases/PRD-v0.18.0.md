@@ -5,7 +5,7 @@ release: v0.18.0
 version: 0.18.0
 issue: 55
 spec: SPEC-v0.18.0.md
-status: in progress
+status: built
 backfilled: false
 ---
 # PRD v0.18.0: Typed steps in logs and reports
@@ -28,17 +28,17 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Tests first: `test_steps`, new cases in `test_report` and `test_answer_deck`, a log-format test in `test_loop`
-- [ ] `report/steps.py`: the step record, the type and category names, one place
-- [ ] `core/agent.py`: emit each step once, to the log and to the list
-- [ ] `report/schema.py` and `report/render.py`: `steps` field, render
-- [ ] `scripts/make_deck.py`, `docs/deck.js`, `docs/deck.css`: read the fields, add the legend
-- [ ] Sample runs: owner decides between a real run and a free backfill (open question 1)
-- [ ] Bump `VERSION` to 0.18.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first: `test_steps`, new cases in `test_report` and `test_answer_deck`, a log-format test in `test_loop`
+- [x] `report/steps.py`: the step record, the type and category names, one place
+- [x] `core/agent.py`: emit each step once, to the log and to the list
+- [x] `report/schema.py`: `steps` field and `meta.schema_version` (render text unchanged)
+- [x] `scripts/make_deck.py`, `docs/deck.js`, `docs/deck.css`: read the fields, add the legend
+- [x] Sample runs: free backfill with `scripts/backfill_steps.py`, marked derived (open question 1, option B)
+- [x] Bump `VERSION` to 0.18.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-T1.1 to AC-T5.2 in [SPEC-v0.18.0](SPEC-v0.18.0.md): step model, report, log, deck, samples.
+Criteria AC-TS1.1 to AC-TS5.2 in [SPEC-v0.18.0](SPEC-v0.18.0.md): step model, report, log, deck, samples.
 
 ## Risks
 

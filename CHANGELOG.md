@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.18.0 - 2026-12-03
+
+Every step in the log and the report says what it was: a `type` and a `category`, set by the loop, never by the model.
+
+**What changed**
+
+- Types: reasoning, action, observation, guard_decision. Categories: read, guarded_action, failsafe.
+- Report JSON: new `steps` list and `meta.schema_version`; no old field changed. Log lines read `[step NN] type, category: text`.
+- Deck colours and legend read those fields; the four sample runs carry them, marked `derived` (no real model call).
+
 ## 0.17.0 - 2026-12-03
 
 Every decision is now one short ADR in `docs/adr/`, so it can be linked, dated and replaced on its own.

@@ -47,3 +47,18 @@ def test_denial_is_fed_back_to_the_model():
     """Check that denial is fed back to the model."""
     _, llm = run_recorded("injection", SCRIPTS["injection"])
     assert "GUARDRAIL_DENIED" in llm.histories[-1]
+
+
+def test_log_and_report_list_the_same_steps(run):
+    """AC-TS3.2: the log lines and report.steps come from the same objects, same order."""
+    import re
+
+    for name in ("clean", "rollback_fails", "injection", "flaky_tools"):
+        rep, _, lines = run(name)
+        parsed = [re.match(r"\[(?:step \d+|final)\] ([a-z ]+), ([a-z ]+): (.*)$", x, re.S) for x in lines]
+        assert all(parsed), name
+        words = [(m.group(1), m.group(2), m.group(3)) for m in parsed]
+        from incident_agent.report.steps import CATEGORIES, TYPES
+
+        saved = [(TYPES[s["type"]], CATEGORIES[s["category"]], s["text"]) for s in rep.steps]
+        assert words == saved, name

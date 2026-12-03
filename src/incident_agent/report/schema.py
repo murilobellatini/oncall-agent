@@ -54,6 +54,7 @@ class IncidentReport:
     follow_ups: list[dict[str, Any]]
     escalation: dict[str, Any]
     meta: dict[str, Any] = field(default_factory=dict)
+    steps: list[dict[str, Any]] = field(default_factory=list)  # typed steps, set by the harness like timeline
 
     def to_dict(self) -> dict[str, Any]:
         """To dict."""

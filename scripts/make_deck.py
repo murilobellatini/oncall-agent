@@ -2,9 +2,8 @@
 """Turn the committed run files in docs/sample-runs/ into docs/deck-data.js for the answer deck (docs/deck.html).
 
 Every number in the deck comes from here: the report JSON gives status, confidence, steps, tokens and actions;
-the recorded log gives the step by step story. The step colours (read tool, guarded action, failsafe page, guard
-denied, harness override) come from the tool registry and the run, and the glossary for the hover tooltips lives here
-once. Nothing is typed twice.
+the report's typed `steps` give the step by step story: type and category are copied, never inferred. The glossary
+for the hover tooltips lives here once. Nothing is typed twice.
 
 Usage: python scripts/make_deck.py     (re-run after refreshing the sample runs)
 """
@@ -12,18 +11,16 @@ Usage: python scripts/make_deck.py     (re-run after refreshing the sample runs)
 from __future__ import annotations
 
 import json
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+from incident_agent.report.steps import CATEGORIES, TYPES  # noqa: E402
+
 RUNS = ROOT / "docs" / "sample-runs"
 SCENARIOS = ("clean", "rollback_fails", "injection", "flaky_tools")
-STEP = re.compile(r"^\[step (\d+)\] (\w+): (.*)$")
-FINAL = re.compile(r"^\[final\] (\w+): (.*)$")
-CALL = re.compile(r"^(\w+)\((.*)\)$", re.S)
 
 
 # The one glossary of the deck: every technical term gets a plain-words tooltip from this list, nowhere else.
@@ -177,90 +174,24 @@ GLOSSARY: list[dict[str, Any]] = [
 ]
 
 
-def _symptoms(body: str) -> list[dict[str, Any]]:
-    """The alert metrics of a VERIFY line as a list: metric, value, limit (SLO), inside the limit or not."""
-    try:
-        raw = json.loads(body.split(" ", 1)[1])
-    except (IndexError, ValueError):
-        return []
-    return [{"metric": k, "value": v["value"], "slo": v["slo"], "ok": v["ok"]} for k, v in raw.items()]
-
-
-def parse_log(text: str) -> list[dict[str, Any]]:
-    """Read the recorded log into one dict per step: reasoning, call, result, verification, retry, guardrail."""
-    steps: dict[int, dict[str, Any]] = {}
-    for raw in text.splitlines():
-        m = STEP.match(raw)
-        if m:
-            s = steps.setdefault(int(m.group(1)), {"n": int(m.group(1))})
-            label, body = m.group(2), m.group(3)
-            if label == "DECISION":
-                c = CALL.match(body)
-                s["tool"], s["args"] = (c.group(1), c.group(2)) if c else (body, "")
-            elif label == "VERIFY":
-                s["healthy"] = body.startswith("healthy=True")
-                s["verify"] = _symptoms(body)
-            elif label == "RESULT":
-                s["result"] = body
-                s["failed"] = body.startswith("ERROR") or '"success": false' in body
-            elif label == "GUARDRAIL":
-                s["denied"] = body.removeprefix("DENIED - ")
-            else:
-                s[label.lower()] = body
-            continue
-        f = FINAL.match(raw)
-        if f and f.group(1) == "GUARDRAIL":
-            steps.setdefault(99, {"n": 99})["guard"] = f.group(2)
-    return [steps[k] for k in sorted(steps)]
-
-
-def category(step: dict[str, Any], overridden: bool) -> str:
-    """The colour class of a step, from what the step did: tool category, guard denial or harness override."""
-    from incident_agent.tools.registry import MUTATING, TOOLS  # noqa: PLC0415
-
-    tool = step.get("tool", "")
-    if step["n"] == 99 or tool == "page_oncall":
-        return "page"
-    if step.get("denied"):
-        return "denied"
-    if tool == "submit_report":
-        return "override" if overridden else "report"
-    return "action" if tool in MUTATING else "read" if tool in TOOLS else "read"
-
-
-def legend() -> list[dict[str, Any]]:
-    """The colour legend of the steps: the categories and the tools each one holds, read from the tool registry."""
-    from incident_agent.tools.registry import MUTATING, TOOLS  # noqa: PLC0415
-
-    read = [t for t in TOOLS if t not in MUTATING and t != "page_oncall"]
-    return [
-        {"cat": "read", "label": "Read tool", "what": "looks, changes nothing", "tools": read},
-        {
-            "cat": "action",
-            "label": "Guarded action",
-            "what": "changes the system, checked first",
-            "tools": sorted(MUTATING),
-        },
-        {"cat": "page", "label": "Failsafe page", "what": "wakes a human", "tools": ["page_oncall"]},
-        {"cat": "denied", "label": "Guard denied", "what": "a rule in code said no", "tools": []},
-        {"cat": "report", "label": "Report", "what": "the agent files its report", "tools": ["submit_report"]},
-        {
-            "cat": "override",
-            "label": "Harness override",
-            "what": "code changed the agent's status",
-            "tools": ["submit_report"],
-        },
-    ]
+def legend() -> dict[str, Any]:
+    """The type and category names of the step legend, from the one names file (report/steps.py)."""
+    return {"types": TYPES, "categories": CATEGORIES}
 
 
 def load_run(name: str) -> dict[str, Any]:
     """Facts of one scenario from its committed report JSON and its log."""
     rep = json.loads((RUNS / f"{name}.json").read_text())
-    steps = parse_log((RUNS / f"{name}.txt").read_text())
+    steps = [{k: s[k] for k in ("n", "type", "category", "tool", "text")} for s in rep["steps"]]
     meta = rep["meta"]
-    for st in steps:
-        st["cat"] = category(st, meta["status_overridden"])
-    calls = [s for s in steps if s.get("tool") and s["tool"] != "submit_report"]
+    # a proposed call is an action, or a denied guard decision (no action follows a denial)
+    calls = [
+        s
+        for s in steps
+        if s["tool"] not in (None, "submit_report")
+        and s["category"] != "failsafe"
+        and (s["type"] == "action" or (s["type"] == "guard_decision" and s["text"].startswith("denied")))
+    ]
     return {
         "id": rep["incident_id"],
         "from_brief": name == "clean",  # the PDF gives one example scenario, the fraud deploy; the other three are ours
@@ -271,7 +202,7 @@ def load_run(name: str) -> dict[str, Any]:
         "tokens": sum(meta["tokens"].values()),
         "tool_errors": meta["tool_errors"],
         "tools_called": len(calls),
-        "retries": sum(1 for s in steps if s.get("retry")),
+        "retries": sum(1 for s in steps if s["type"] == "observation" and s["text"].startswith("retry,")),
         "guardrail_denials": len(meta["guardrail_denials"]),
         "injection_flags": len(meta["injection_flags"]),
         "status_overridden": meta["status_overridden"],
@@ -312,7 +243,7 @@ def policy() -> dict[str, Any]:
 
 
 def deck_data() -> dict[str, Any]:
-    """Everything the deck page reads: runs, policy limits, the step colour legend and the glossary."""
+    """Everything the deck page reads: runs, policy limits, the step type legend and the glossary."""
     return {"runs": {n: load_run(n) for n in SCENARIOS}, "policy": policy(), "legend": legend(), "glossary": GLOSSARY}
 
 
