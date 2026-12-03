@@ -10,10 +10,14 @@ TRACKED_TEXT = [p for d in ("src", "tests", "docs", "specs") for p in (ROOT / d)
 
 def test_methods_under_70_lines():
     """Check that methods under 70 lines."""
-    for path in SRC:
-        for node in ast.walk(ast.parse(path.read_text())):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                assert node.end_lineno - node.lineno + 1 < 70, f"{path.name}:{node.name} is too long"
+    functions = [
+        (path, node)
+        for path in SRC
+        for node in ast.walk(ast.parse(path.read_text()))
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    for path, node in functions:
+        assert node.end_lineno - node.lineno + 1 < 70, f"{path.name}:{node.name} is too long"
 
 
 def test_files_about_300_lines_or_less():

@@ -24,11 +24,12 @@ from incident_agent.sim.world import World  # noqa: E402
 
 def load_dotenv(path: Path) -> None:
     """Tiny .env reader (KEY=VALUE); never overrides real env vars."""
-    if path.exists():
-        for line in path.read_text().splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                k, v = line.split("=", 1)
-                os.environ.setdefault(k.strip(), v.strip().strip("'\""))
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        if "=" in line and not line.lstrip().startswith("#"):
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip("'\""))
 
 
 def approver(name: str, args: dict) -> bool:

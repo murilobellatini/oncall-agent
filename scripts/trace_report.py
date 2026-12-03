@@ -54,26 +54,21 @@ def task_table(root: Path = ROOT) -> list[str]:
 
 def rows(files: dict[str, bool], root: Path = ROOT) -> list[tuple[str, str, str, str]]:
     """Return (id, text, test, status) for every criterion of every SPEC file."""
-    out = []
-    for spec in spec_files(root):
-        for line in spec.read_text().splitlines():
-            m = AC.search(line)
-            if not m:
-                continue
-            ac, text, test = m.groups()
-            if test.strip().startswith("manual"):
-                status = "manual"
-            elif test.strip().startswith("planned"):
-                status = "planned"
-            else:
-                hits = [
-                    ok
-                    for key, ok in files.items()
-                    if key == test.strip() or key.startswith(test.strip().rstrip("/") + "/")
-                ]
-                status = "pass" if hits and all(hits) else ("FAIL" if hits else "no test found")
-            out.append((ac, text.rstrip(". *"), test.strip(), status))
-    return out
+    lines = [line for spec in spec_files(root) for line in spec.read_text().splitlines()]
+    matches = [m for m in map(AC.search, lines) if m]
+    return [
+        (ac, text.rstrip(". *"), test.strip(), _status(test.strip(), files))
+        for ac, text, test in map(re.Match.groups, matches)
+    ]
+
+
+def _status(test: str, files: dict[str, bool]) -> str:
+    """Status of one criterion: manual, planned, pass, FAIL or no test found."""
+    for kind in ("manual", "planned"):
+        if test.startswith(kind):
+            return kind
+    hits = [ok for key, ok in files.items() if key == test or key.startswith(test.rstrip("/") + "/")]
+    return "pass" if hits and all(hits) else ("FAIL" if hits else "no test found")
 
 
 def main() -> None:

@@ -35,52 +35,55 @@ def derive(lines: list[str], max_steps: int) -> list[Step]:
     items = [OLD.match(x) for x in lines]
     out: list[Step] = []
     guard = Guard.__new__(Guard)
-    budget_done = False
     for i, m in enumerate(items):
         if not m:
             raise ValueError(lines[i])
-        n = int(m.group(2) or 0)
-        label, body = m.group(3), m.group(4)
         if m.group(1) == "final":
-            out.append(Step(out[-1].n, "action", "failsafe", body, "page_oncall", final=True))
+            out.append(Step(out[-1].n, "action", "failsafe", m.group(4), "page_oncall", final=True))
             continue
-        if n == max_steps - 1 and not budget_done:
-            budget_done = True
+        n = int(m.group(2) or 0)
+        if n == max_steps - 1 and not any(s.type == "guard_decision" and s.category == "failsafe" for s in out):
             out.append(Step(n, "guard_decision", "failsafe", "step budget: only submit_report or page_oncall"))
         nxt = [x for x in items[i + 1 :] if x and x.group(2) == str(n)]
+        out += _steps_for(n, m.group(3), m.group(4), nxt, out[-1].tool if out else None, guard)
+    return out
+
+
+def _steps_for(n: int, label: str, body: str, nxt: list[re.Match[str]], tool: str | None, guard: Guard) -> list[Step]:
+    """The typed steps of one old log line; nxt are the later lines of the same step."""
+    if label in ("THOUGHT", "REASONING"):
         call = next((CALL.match(x.group(4)) for x in nxt if x.group(3) == "DECISION"), None)
-        tool = out[-1].tool if out else None
-        if label in ("THOUGHT", "REASONING"):
-            tool = call.group(1) if call else None
-            out.append(Step(n, "reasoning", _cat(tool), body))
-        elif label == "DECISION":
-            c = CALL.match(body)
-            tool = c.group(1) if c else body.split(" ")[0]
-            denied = next((x.group(4) for x in nxt if x.group(3) == "GUARDRAIL"), None)
-            if denied:
-                out.append(
-                    Step(n, "guard_decision", _cat(tool), f"denied {tool}: {denied.removeprefix('DENIED - ')}", tool)
-                )
-                continue
-            if tool in GUARDED:
-                why = guard.allowed_because(tool)
-                out.append(Step(n, "guard_decision", "guarded_action", f"allowed {tool} ({why})", tool))
-            if tool == "submit_report":
-                out.append(Step(n, "action", "read", "submit_report", tool))
-                if "(rejected:" in body:
-                    out.append(Step(n, "observation", "read", body.split(" ", 1)[1].strip("()"), tool))
-            else:
-                out.append(Step(n, "action", _cat(tool), body, tool))
-        elif label == "GUARDRAIL":
-            continue  # folded into the denied guard decision above
-        elif label == "RETRY":
-            out.append(Step(n, "observation", _cat(tool), "retry, " + body.removesuffix("; retrying once"), tool))
-        elif label == "RESULT":
-            out.append(Step(n, "observation", _cat(tool), body, tool))
-        elif label == "VERIFY":
-            out.append(Step(n, "observation", _cat(tool), "verify " + body, tool))
-        else:
-            raise ValueError(f"unknown label {label}")
+        tool = call.group(1) if call else None
+        return [Step(n, "reasoning", _cat(tool), body)]
+    if label == "DECISION":
+        return _decision_steps(n, body, nxt, guard)
+    if label == "GUARDRAIL":
+        return []  # folded into the denied guard decision
+    if label == "RETRY":
+        return [Step(n, "observation", _cat(tool), "retry, " + body.removesuffix("; retrying once"), tool)]
+    if label == "RESULT":
+        return [Step(n, "observation", _cat(tool), body, tool)]
+    if label == "VERIFY":
+        return [Step(n, "observation", _cat(tool), "verify " + body, tool)]
+    raise ValueError(f"unknown label {label}")
+
+
+def _decision_steps(n: int, body: str, nxt: list[re.Match[str]], guard: Guard) -> list[Step]:
+    """The steps of a DECISION line: a guard decision, then the action (or the submit and its rejection)."""
+    c = CALL.match(body)
+    tool = c.group(1) if c else body.split(" ")[0]
+    denied = next((x.group(4) for x in nxt if x.group(3) == "GUARDRAIL"), None)
+    if denied:
+        return [Step(n, "guard_decision", _cat(tool), f"denied {tool}: {denied.removeprefix('DENIED - ')}", tool)]
+    out: list[Step] = []
+    if tool in GUARDED:
+        why = guard.allowed_because(tool)
+        out.append(Step(n, "guard_decision", "guarded_action", f"allowed {tool} ({why})", tool))
+    if tool != "submit_report":
+        return [*out, Step(n, "action", _cat(tool), body, tool)]
+    out.append(Step(n, "action", "read", "submit_report", tool))
+    if "(rejected:" in body:
+        out.append(Step(n, "observation", "read", body.split(" ", 1)[1].strip("()"), tool))
     return out
 
 

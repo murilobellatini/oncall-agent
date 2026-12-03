@@ -67,14 +67,16 @@ def eligible(prs: list[dict], cards: dict) -> list[dict]:
 def number_new(gh: object, prs: list[dict], cards: dict, dry: bool) -> list[str]:
     """Give every eligible PR without a Queue number the next one, in PR order (AC-Q1.2)."""
     lines, top = [], max([c[1] or 0 for c in cards.values()] + [0])
-    for pr in sorted(eligible(prs, cards), key=lambda p: p["number"]):
+    unnumbered = [
+        pr for pr in sorted(eligible(prs, cards), key=lambda p: p["number"]) if cards[issue_of(pr)][1] is None
+    ]
+    for pr in unnumbered:
         issue = issue_of(pr)
-        if cards[issue][1] is None:
-            top += 1
-            lines.append(f"queue: #{pr['number']} gets Queue {top}")
-            cards[issue] = (cards[issue][0], top)
-            if not dry:
-                gh.set_queue(issue, top)  # type: ignore[attr-defined]
+        top += 1
+        lines.append(f"queue: #{pr['number']} gets Queue {top}")
+        cards[issue] = (cards[issue][0], top)
+        if not dry:
+            gh.set_queue(issue, top)  # type: ignore[attr-defined]
     return lines
 
 
