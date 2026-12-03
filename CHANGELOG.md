@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.34.1 - 2026-12-03
+
+The ways-of-working diagram now tells the truth: "Card moves itself" and "Issue closes itself" really run in CI. The merge queue workflow syncs the board on its 15 minute timer and on demand, not after every CI run, to spare the GraphQL limit.
+
+**What changed**
+
+- `.github/workflows/merge-queue.yml`: new step runs `scripts/sync_board.py` (which applies the close gate).
+- `tests/unit/test_ways_diagram.py`: a test fails if a board check shown in the diagram runs in no workflow.
+
 ## 0.34.0 - 2026-12-03
 
 The HTML report is rebuilt visual-first, as in the approved mock: light and professional, SVG icons, almost no text. You see in seconds what broke, what the agent did and what to do next.

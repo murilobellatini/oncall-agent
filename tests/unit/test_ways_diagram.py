@@ -146,3 +146,13 @@ def test_committed_svg_is_current() -> None:
     """The committed SVG equals what the generator writes."""
     md.DARK = False
     assert (ROOT / "docs" / "diagrams" / "ways-of-working.svg").read_text() == md.ways_of_working()
+
+
+def test_board_enforcements_run_in_a_workflow() -> None:
+    """AC-W3.1: the card and issue moves shown run in a GitHub workflow, not only in the local hook."""
+    flows = "".join(p.read_text() for p in (ROOT / ".github" / "workflows").glob("*.yml"))
+    assert "scripts/sync_board.py" in flows
+    assert "from close_gate import" in (ROOT / "scripts" / "sync_board.py").read_text()
+    for _col, label, ref, _status in md.ENFORCEMENTS:
+        if Path(ref).name in ("sync_board.py", "close_gate.py"):
+            assert "sync_board.py" in flows, f"{label}: runs in no workflow"
