@@ -18,7 +18,7 @@ This index lists every file in `docs/` and what it holds.
 | [skills.md](skills.md) | The six work-process skills any AI tool can follow |
 | [sdd.md](sdd.md) | How I work: owner decides, AI drafts and builds; lifecycle, traceability, isolation |
 | [metrics-explained.md](metrics-explained.md) | What p99, error rate, pool and memory mean; what healthy means |
-| [decisions.md](decisions.md) | Choices, what was rejected and why |
+| [adr/](adr/README.md) | One short record per decision: what was rejected and why |
 | [market-benchmark.md](market-benchmark.md) | What exists (AI SRE tools), build or buy, where this repo focuses |
 | [industry-ai-fit.md](industry-ai-fit.md) | Posting requirements mapped to this repo |
 | [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md) | Walkthrough script, curveballs, questions to ask |

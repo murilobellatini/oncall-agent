@@ -20,8 +20,9 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 ## Docs
 
 - **Evidence over claims:** numbers instead of adjectives.
-- **Short writing:** every issue, pull request, doc and reply follows the skill `write-short`: one short paragraph, bullets only if needed. One idea per bullet.
+- **Short writing:** every issue, pull request, doc and reply follows the skill `write-short`: one short paragraph, bullets only if needed.
 - **Digestible slides:** one idea per slide, inside a budget of words, cards, links and images.
+- **Decisions as ADRs:** every decision is an ADR in `docs/adr/`; the skill `decide` writes it.
 - **Links checked:** run `scripts/check_links.py` before posting a link.
 - **Spec first:** one PRD and one SPEC per issue, same issue and version, reviewed in a draft PR before the build. Every criterion names its test.
 
@@ -29,15 +30,15 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 
 - **Backlog first:** every ask becomes an issue on the board "OnCall Agent Delivery Tracker", with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
 - **Columns and gates:** Backlog, Specification, Spec Review, In Development, Acceptance, Done. The owner acts in Backlog, Spec Review, Acceptance; the agent in Specification, In Development.
-- **The owner's gates:** only the owner moves a card into Specification (gate 0: requirements correct, start), In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs and notes, in a draft PR. A ready PR for a card not in In Development is not merged.
+- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs and notes, in a draft PR. A ready PR for a card not in In Development is not merged.
 - **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge.
 - **Board transparency:** the board shows requirements, PRD link, Priority, Package and Waiting on.
 - **Small isolated PRs:** one concern per PR, built in its own worktree. An issue has ideally one PR.
 - **Auto-merge on green:** agents squash-merge a green PR of an In Development card, never on red.
 - **Pushback:** the owner moves the card from Acceptance back to In Development with remarks; the agent opens a follow-up PR.
-- **Statuses in sync:** `scripts/sync_board.py` does the agent moves and closes Done issues, at session start and after merges.
-- **Sub-agents by default:** the main chat talks to the owner and plans. Waiting (CI, merge, release) and independent tasks go to a background sub-agent with a self-contained brief and a one-line report.
-- **Clean up after merge:** delete the branch (remote and local), remove the worktree, run `git worktree prune`.
+- **Statuses in sync:** `scripts/sync_board.py` does the agent moves and closes Done issues after merges.
+- **Sub-agents by default:** the main chat talks to the owner and plans. Waiting (CI, merge, release) and independent tasks go to a background sub-agent with a self-contained brief.
+- **Clean up after merge:** delete the branch and remove the worktree.
 
 ## Enforcement map
 
@@ -52,6 +53,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Gates 0 and 1 | `scripts/check_go_gate.py` (draft PR: Specification, Spec Review or In Development; ready PR: In Development), CI job `gate`, pre-push |
 | Gate 2, who moves cards | Written rule: GitHub cannot tell who moved a card, and a red check blocks no merge while `main` is unprotected (issue #9). `sync_board.py` closes only Done cards |
 | No old board names | `scripts/check_legacy_names.py`, `tests/unit/test_check_legacy_names.py`, CI lint and pre-push |
+| Decisions as ADRs | `tests/unit/test_adr.py` |
 | Docstrings everywhere | `scripts/check_docstrings.py`, `tests/unit/test_check_docstrings.py`, CI and pre-push |
 | Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` runs `scripts/clean_branches.sh` on `git pull` in main |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
