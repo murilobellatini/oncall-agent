@@ -1,0 +1,62 @@
+---
+type: PRD
+title: PRD v0.20.0 Deck round 2
+release: v0.20.0
+version: 0.20.0
+issue: 61
+spec: SPEC-v0.20.0.md
+status: draft
+backfilled: false
+---
+# PRD v0.20.0: Deck round 2
+
+**Issue:** [#61](https://github.com/murilobellatini/oncall-agent/issues/61) | **Version:** 0.20.0 | **SPEC:** [SPEC-v0.20.0](SPEC-v0.20.0.md)
+
+**Problem:** the deck does not answer the brief one question at a time. The reasoning loop has no slide of its own, the tools and the sim are not explained, the C4 arrows have no labels, the person paged is missing, and the run view has too many colours. The interview is Dec 7.
+**Goal:** a newcomer finds each of the 5 brief answers in under 10 seconds, on one slide each, details behind a link. Every slide stays inside the budget of `scripts/check_slides.py`.
+
+## Scope
+
+- Slide one says what was asked and what was built, linking `core/`, `tools/` and `safety/`
+- One short answer per slide: the reasoning loop and why; assumptions on tools, alerts and system; trade-offs and why; what the report holds and why; the safety rules in `policy.py`
+- How the read tools, action tools and sim endpoints interact, in one small diagram
+- C4 with labelled arrows and the resources, plus the person paged: who triggers it, how code checks it, and that the report is not the trigger
+- A line that the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and what 24/7 would need
+- Run view: one simple colour legend, less clutter, all information kept
+
+**Out of scope:** new agent code in `src/`, a real model run, a 24/7 trigger (only explained), new sample runs (that is #55).
+
+## Dependencies
+
+- Legend: [#55](https://github.com/murilobellatini/oncall-agent/issues/55) (typed steps, PR #57) adds `type` and `category` to every step. This release only reads them. It does not add a second way to colour.
+- Trade-offs: [#54](https://github.com/murilobellatini/oncall-agent/issues/54) (ADRs, PR #58) creates `docs/adr/`. This release links the ADRs and does not rewrite them.
+- To avoid double work, build after both merge. If one is late, its tasks below move to a small follow-up and the rest ships.
+
+## Tasks
+
+- [ ] Tests first: new cases in `tests/unit/test_answer_deck.py`
+- [ ] Slide one: asked, built, links to the three code folders
+- [ ] Loop slide, assumptions slide, report slide, safety slide: one answer each, one link each
+- [ ] Tools and sim diagram (`scripts/make_diagrams.py`)
+- [ ] C4 diagram: labelled arrows, resources, person paged, nightly note
+- [ ] Run view: one legend from `type` and `category` (needs #55)
+- [ ] Trade-offs slide links the ADRs (needs #54)
+- [ ] Bump `VERSION` to 0.20.0, `CHANGELOG.md`, ACs name their tests
+
+## Spec
+
+Criteria AC-D1.1 to AC-D6.2 in [SPEC-v0.20.0](SPEC-v0.20.0.md). The mock is in [mock1](../mocks/deck-round2/mock1.html).
+
+## Risks
+
+- More answers can mean more clutter. The budget check and the one-idea-per-slide rule guard it.
+- The legend and trade-offs depend on two open PRs. The dependencies section says what moves if they slip.
+- The Dec 7 date leaves little room for rounds. Reply to the open questions early.
+
+## Acceptance
+
+All AC-D criteria pass in the [traceability report](../../docs/traceability.md); the owner opens the deck and finds each answer.
+
+## Evidence
+
+Filled at release.

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Deck round 2 mock 1</title>
+<style>body{font:15px system-ui;background:#0b1020;color:#e8ecf5;margin:20px}h3{margin:18px 0 6px}
+.f{display:flex;gap:14px;flex-wrap:wrap}.c{background:#141b33;border:1px solid #2a3560;border-radius:10px;padding:14px;width:380px}
+.b{border:1px solid #6aa0ff;border-radius:8px;padding:6px 10px;margin:6px 0}.a{color:#9fb3ff;font-size:13px;margin:2px 0 2px 14px}
+.k{display:inline-block;padding:2px 9px;border-radius:12px;margin:3px;color:#0b1020;font-weight:600}
+small{color:#8b97bd}</style>
+<h2>Deck round 2: sketch for #61</h2>
+<div class="f">
+<div class="c"><h3>1 The work</h3><p>Asked: fix a 03:14 deploy alone, page a human only if needed.<br>Built: Python, Gemini, stub tools, rules in code.</p>
+<p><small>Links: core/ tools/ safety/</small></p></div>
+<div class="c"><h3>3 C4, labelled</h3>
+<div class="b">Nightly job (GitHub Actions)</div><div class="a">starts, 03:14 UTC</div>
+<div class="b">run.py, the agent</div><div class="a">asks and gets tool calls (Gemini API)</div>
+<div class="b">tools and sim world</div><div class="a">each call checked by safety/ (allow or deny)</div>
+<div class="b">safety/ code check</div><div class="a">pages when not healthy, confident and fixed</div>
+<div class="b">On-call engineer (person paged)</div><small>The report is a record, not the trigger.</small></div>
+<div class="c"><h3>7 Run legend</h3><p><small>Type</small><br><span class="k" style="background:#9fb3ff">reasoning</span><span class="k" style="background:#ffd166">action</span><span class="k" style="background:#7bd88f">observation</span><span class="k" style="background:#ff7b7b">guard decision</span></p>
+<p><small>Category (border)</small><br>read, guarded action, failsafe</p></div>
+</div>
