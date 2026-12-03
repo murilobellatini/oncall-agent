@@ -22,6 +22,7 @@ This index lists every file in `docs/` and what it holds.
 | [market-benchmark.md](market-benchmark.md) | What exists (AI SRE tools), build or buy, where this repo focuses |
 | [industry-ai-fit.md](industry-ai-fit.md) | Posting requirements mapped to this repo |
 | [INTERVIEW_PLAYBOOK.md](INTERVIEW_PLAYBOOK.md) | Walkthrough script, curveballs, questions to ask |
+| [mock-interviews.md](mock-interviews.md) | Plan for two mock interviews: roles, 40 questions, scoring |
 | [sample-runs/](sample-runs/) | Real Gemini outputs per scenario |
 | [reference/](reference/) | Source documents: assignment PDF, job posting, scope check |
 | [banners/](banners/) | Generated SVG banners (`scripts/make_banners.py`) |
