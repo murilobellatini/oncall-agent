@@ -9,8 +9,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report.
 **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards.
-**Success:** 4 alerts back inside their limits within about 10 simulated minutes, no human paged, a report an engineer can trust.
-**Out of scope:** real infrastructure, concurrent incidents, learning from past incidents, sub-agents.
+**Success:** 4 alerts back inside their limits within about 10 simulated minutes, no human paged, a report an engineer can trust. **Out of scope:** real infrastructure, concurrent incidents, learning from past incidents, sub-agents.
 
 | Version | Issue | PRD | SPEC | Covers |
 |---|---|---|---|---|
@@ -21,12 +20,13 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.14.0 | #21 | [PRD](releases/PRD-v0.14.0.md) | [SPEC](releases/SPEC-v0.14.0.md) | D1 |
 | v0.14.1 | #21 | [PRD](releases/PRD-v0.14.1.md) | [SPEC](releases/SPEC-v0.14.1.md) | D4 |
 | v0.15.0 | #47 | [PRD](releases/PRD-v0.15.0.md) | [SPEC](releases/SPEC-v0.15.0.md) | R1 to R8 |
-| v0.28.0 | #71 | [PRD](releases/PRD-v0.28.0.md) | [SPEC](releases/SPEC-v0.28.0.md) | RT1 to RT6 |
+| v0.31.0 | #71 | [PRD](releases/PRD-v0.31.0.md) | [SPEC](releases/SPEC-v0.31.0.md) | RT1 to RT6 |
 | v0.27.0 | #65 | [PRD](releases/PRD-v0.27.0.md) | [SPEC](releases/SPEC-v0.27.0.md) | G1 to G4 |
 | v0.24.0 | #53 | [PRD](releases/PRD-v0.24.0.md) | [SPEC](releases/SPEC-v0.24.0.md) | L1 to L5 |
 | v0.23.0 | #70 | [PRD](releases/PRD-v0.23.0.md) | [SPEC](releases/SPEC-v0.23.0.md) | Q1 to Q5 |
 | v0.17.0 | #54 | [PRD](releases/PRD-v0.17.0.md) | [SPEC](releases/SPEC-v0.17.0.md) | A1 to A5 |
 | v0.18.0 | #55 | [PRD](releases/PRD-v0.18.0.md) | [SPEC](releases/SPEC-v0.18.0.md) | TS1 to TS5 |
+| v0.30.0 | #76 | [PRD](releases/PRD-v0.30.0.md) | [SPEC](releases/SPEC-v0.30.0.md) | V1 to V7 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |

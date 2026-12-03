@@ -1,21 +1,21 @@
 ---
 type: Spec
-title: SPEC v0.28.0 Automatic release tags
-release: v0.28.0
-version: 0.28.0
+title: SPEC v0.31.0 Automatic release tags
+release: v0.31.0
+version: 0.31.0
 issue: 71
-prd: PRD-v0.28.0.md
+prd: PRD-v0.31.0.md
 status: in review
 ---
-# SPEC v0.28.0: Automatic release tags
+# SPEC v0.31.0: Automatic release tags
 
-**Issue:** [#71](https://github.com/murilobellatini/oncall-agent/issues/71) | **Version:** 0.28.0 | **PRD:** [PRD-v0.28.0](PRD-v0.28.0.md)
+**Issue:** [#71](https://github.com/murilobellatini/oncall-agent/issues/71) | **Version:** 0.31.0 | **PRD:** [PRD-v0.31.0](PRD-v0.31.0.md)
 
 **Implementation model: Sonnet.** Python scripts with fakes, two workflows and a few doc edits need care but no hard design; Haiku risks mistakes in the workflow permissions, Opus is not needed.
 
 ## Facts checked
 
-- `git tag` and `gh release list` stop at v0.13.0; `VERSION` is 0.15.0 and the `CHANGELOG` had entries for 0.13.1, 0.14.0, 0.14.1 and 0.15.0 (main later added 0.17.0, 0.18.0, 0.23.0, 0.24.0 and 0.27.0, also untagged).
+- `git tag` and `gh release list` stop at v0.13.0; `VERSION` is 0.15.0 and the `CHANGELOG` had entries for 0.13.1, 0.14.0, 0.14.1 and 0.15.0 (main later added 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0 and 0.30.0, also untagged).
 - `release.yml` runs only on a pushed tag; `scripts/hooks/post-merge` only deletes merged branches; the skills `close` and `board` say "tag by hand", which is why it was forgotten.
 - Pushes made with the default `GITHUB_TOKEN` do not start other workflows, so a tag made by a workflow needs an explicit start of `release.yml`.
 - `specs/releases/README.md` has no rows after v0.7.0; PRDs exist for every version; SPEC files exist only from the versions that added criteria.
@@ -90,8 +90,9 @@ The same run does it, so there is one path, no manual tagging. It tags every `CH
 | v0.23.0 | 8ed1675 | #72 |
 | v0.24.0 | 2db7d20 | #59 |
 | v0.27.0 | 54edce8 | #75 |
+| v0.30.0 | cbbcb9e | #77 |
 
-- v0.28.0 itself is tagged by the same run after the merge, so ten tags in all. Versions not yet in the `CHANGELOG` (held by other specs) are not tagged.
+- v0.31.0 itself is tagged by the same run after the merge, so eleven tags in all. Versions not yet in the `CHANGELOG` (held by other specs) are not tagged.
 - Release notes come from `scripts/release_notes.py`. Old versions run `release.yml` with `tests=false`: they passed when merged.
 - The release marked Latest is v0.12.0 today; the run moves it to the highest version.
 
@@ -119,7 +120,7 @@ releases: failed, 3 problems
 
 - Constitution: the line "Tags: after merging, tag `vX.Y.Z` on `main`..." becomes one line saying tags and releases are automatic from `VERSION` and the `CHANGELOG`, and the enforcement row "Versioned releases" names `scripts/check_releases.py` and `tag.yml`. Words are traded, not added: now 899, cap 900.
 - Skill `close` step 5 becomes "Tag: automatic (see constitution); check `gh release list`". Skill `board` line 30 and its description lose "tag releases".
-- `specs/releases/README.md` gets rows for v0.8.0 to v0.15.0 and v0.28.0; `specs/SPEC.md` gets the v0.28.0 row.
+- `specs/releases/README.md` gets rows for v0.8.0 to v0.15.0 and v0.31.0; `specs/SPEC.md` gets the v0.31.0 row.
 
 ## Decisions of the owner
 
@@ -135,4 +136,4 @@ releases: failed, 3 problems
 - [x] `scripts/release_tag.py`, `tag.yml`, `release.yml` dispatch input
 - [x] `scripts/check_releases.py`, CI job `releases`, pre-push step
 - [x] Constitution, skills, index rows; raise the cap in `test_spec_migration` to 60
-- [x] Bump `VERSION` to 0.28.0, `CHANGELOG.md`
+- [x] Bump `VERSION` to 0.31.0, `CHANGELOG.md`

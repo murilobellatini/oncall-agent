@@ -1,4 +1,4 @@
-"""The release consistency check (specs/releases/SPEC-v0.28.0.md RT3, RT4)."""
+"""The release consistency check (specs/releases/SPEC-v0.31.0.md RT3, RT4)."""
 
 import importlib.util
 from pathlib import Path

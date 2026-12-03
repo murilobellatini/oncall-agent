@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to release, such as v0.28.0 (started by tag.yml)"
+        description: "Tag to release, such as v0.31.0 (started by tag.yml)"
         required: true
       latest:
         description: "Mark the release as latest"

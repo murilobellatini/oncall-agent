@@ -3,7 +3,7 @@ the harness writes the facts (timeline, actions, status, escalation, meta)."""
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
 CATEGORIES = ("bad_deploy", "resource_exhaustion", "dependency_failure", "capacity", "config_change", "unknown")
@@ -55,10 +55,17 @@ class IncidentReport:
     escalation: dict[str, Any]
     meta: dict[str, Any] = field(default_factory=dict)
     steps: list[dict[str, Any]] = field(default_factory=list)  # typed steps, set by the harness like timeline
+    metrics: list[dict[str, Any]] = field(default_factory=list)  # alert metrics, set by the harness from the sim
 
     def to_dict(self) -> dict[str, Any]:
         """To dict."""
         return asdict(self)
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> IncidentReport:
+        """Load a saved report; an old one without steps or metrics loads with them empty."""
+        names = {f.name for f in fields(cls)}
+        return cls(**{k: v for k, v in d.items() if k in names})
 
 
 def validate_agent_fields(a: dict[str, Any]) -> list[str]:

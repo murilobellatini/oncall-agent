@@ -1,18 +1,18 @@
 ---
 type: PRD
-title: PRD v0.28.0 Automatic release tags
-release: v0.28.0
-version: 0.28.0
+title: PRD v0.31.0 Automatic release tags
+release: v0.31.0
+version: 0.31.0
 issue: 71
-spec: SPEC-v0.28.0.md
+spec: SPEC-v0.31.0.md
 status: in progress
 backfilled: false
 ---
-# PRD v0.28.0: Automatic release tags
+# PRD v0.31.0: Automatic release tags
 
-**Issue:** [#71](https://github.com/murilobellatini/oncall-agent/issues/71) | **Version:** 0.28.0 | **SPEC:** [SPEC-v0.28.0](SPEC-v0.28.0.md)
+**Issue:** [#71](https://github.com/murilobellatini/oncall-agent/issues/71) | **Version:** 0.31.0 | **SPEC:** [SPEC-v0.31.0](SPEC-v0.31.0.md)
 
-**Problem:** tags and releases stopped at v0.13.0 while `VERSION` is 0.15.0. Nine versions had no tag or release by the build (0.13.1 to 0.15.0, 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0), because tagging was a manual step nobody remembered.
+**Problem:** tags and releases stopped at v0.13.0 while `VERSION` is 0.15.0. Ten versions had no tag or release by the build (0.13.1 to 0.15.0, 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0, 0.30.0), because tagging was a manual step nobody remembered.
 **Goal:** every `VERSION` bump merged to main gets its tag and GitHub release with no manual step, the gaps are filled, and one check fails the PR or the build when a version lacks its PRD, SPEC, index row, tag or release.
 
 ## Scope
@@ -32,11 +32,11 @@ backfilled: false
 - [x] `scripts/release_tag.py` and workflow `tag.yml`; `release.yml` takes a tag by hand or from `tag.yml`
 - [x] `scripts/check_releases.py`, CI job `releases`, pre-push step
 - [x] Constitution rule, skills `close` and `board`, rows in `specs/releases/README.md`
-- [x] Bump `VERSION` to 0.28.0, `CHANGELOG.md`, criteria name their tests
+- [x] Bump `VERSION` to 0.31.0, `CHANGELOG.md`, criteria name their tests
 
 ## Spec
 
-Criteria AC-RT1.1 to AC-RT6.1 in [SPEC-v0.28.0](SPEC-v0.28.0.md): tag and release, backfill, PR check, consistency check, the rule, the index cap.
+Criteria AC-RT1.1 to AC-RT6.1 in [SPEC-v0.31.0](SPEC-v0.31.0.md): tag and release, backfill, PR check, consistency check, the rule, the index cap.
 
 ## Risks
 

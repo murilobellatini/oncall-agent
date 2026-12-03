@@ -5,16 +5,25 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.28.0 - 2026-12-03
+## 0.31.0 - 2026-12-03
 
 Every version merged to main gets its git tag and GitHub release on its own, and one check keeps PRD, SPEC, indexes, tags and releases consistent.
 
 **What changed**
 
 - `.github/workflows/tag.yml` and `scripts/release_tag.py` tag and release each `CHANGELOG` version without a tag; `release.yml` also starts by hand with a tag.
-- Backfill from the same run: 0.13.1, 0.14.0, 0.14.1, 0.15.0, 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0.
+- Backfill from the same run: 0.13.1, 0.14.0, 0.14.1, 0.15.0, 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0, 0.30.0.
 - `scripts/check_releases.py` in CI job `releases` and the pre-push hook; the rule in the constitution once, skills `close` and `board` point to it.
 - The index `specs/SPEC.md` may hold 60 lines; missing rows added in `specs/releases/README.md`.
+## 0.30.0 - 2026-12-03
+
+A visual incident report: one standalone HTML page and a Markdown view, built by the harness from the finished report, and a page card for the simulated recipient. The model writes no HTML.
+
+**What changed**
+
+- `report/` gains `palette.py` (one colour source, shared with the deck), `view.py`, `web.py`, `markdown.py`, `page.py` and `export.py`.
+- The report adds `metrics` (baseline, peak, SLO, after action, from the sim); old fields are unchanged and old reports still load.
+- A paged run puts the card on the recipient's page record; `run.py` saves json, html and md in one folder per run.
 
 ## 0.27.0 - 2026-12-03
 

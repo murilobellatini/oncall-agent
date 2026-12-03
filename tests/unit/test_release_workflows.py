@@ -1,4 +1,4 @@
-"""The release workflows and where the check runs (specs/releases/SPEC-v0.28.0.md RT1, RT4, RT6)."""
+"""The release workflows and where the check runs (specs/releases/SPEC-v0.31.0.md RT1, RT4, RT6)."""
 
 from pathlib import Path
 

@@ -1,4 +1,4 @@
-"""Release tags and releases made from VERSION and the CHANGELOG (specs/releases/SPEC-v0.28.0.md RT1, RT2)."""
+"""Release tags and releases made from VERSION and the CHANGELOG (specs/releases/SPEC-v0.31.0.md RT1, RT2)."""
 
 import importlib.util
 from pathlib import Path

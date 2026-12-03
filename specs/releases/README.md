@@ -32,9 +32,10 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.14.0](PRD-v0.14.0.md) | Six-slide answer deck | [SPEC](SPEC-v0.14.0.md) | n/a |
 | [v0.14.1](PRD-v0.14.1.md) | Deck owner feedback, round 1 | [SPEC](SPEC-v0.14.1.md) | n/a |
 | [v0.15.0](PRD-v0.15.0.md) | Spec and PRD review gate | [SPEC](SPEC-v0.15.0.md) | n/a |
-| [v0.28.0](PRD-v0.28.0.md) | Automatic release tags | [SPEC](SPEC-v0.28.0.md) | n/a |
+| [v0.31.0](PRD-v0.31.0.md) | Automatic release tags | [SPEC](SPEC-v0.31.0.md) | n/a |
 | [v0.17.0](PRD-v0.17.0.md) | Decisions as ADRs | [SPEC](SPEC-v0.17.0.md) | planned |
 | [v0.18.0](PRD-v0.18.0.md) | Typed steps in logs and reports | [SPEC](SPEC-v0.18.0.md) | planned |
 | [v0.23.0](PRD-v0.23.0.md) | Merge queue for pull requests | [SPEC](SPEC-v0.23.0.md) | planned |
 | [v0.27.0](PRD-v0.27.0.md) | Close only via Acceptance | [SPEC](SPEC-v0.27.0.md) | planned |
 | [v0.24.0](PRD-v0.24.0.md) | No deep nesting | [SPEC](SPEC-v0.24.0.md) | planned |
+| [v0.30.0](PRD-v0.30.0.md) | Visual incident report | [SPEC](SPEC-v0.30.0.md) | planned |
