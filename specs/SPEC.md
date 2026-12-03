@@ -23,6 +23,7 @@ The acceptance criteria (AC) live in one SPEC file per release in [releases](rel
 | v0.14.0 | #21 | [PRD](releases/PRD-v0.14.0.md) | [SPEC](releases/SPEC-v0.14.0.md) | D1 |
 | v0.14.1 | #21 | [PRD](releases/PRD-v0.14.1.md) | [SPEC](releases/SPEC-v0.14.1.md) | D4 |
 | v0.15.0 | #47 | [PRD](releases/PRD-v0.15.0.md) | [SPEC](releases/SPEC-v0.15.0.md) | R1 to R8 |
+| v0.22.0 | #71 | [PRD](releases/PRD-v0.22.0.md) | [SPEC](releases/SPEC-v0.22.0.md) | RT1 to RT5 |
 | v0.17.0 | #54 | [PRD](releases/PRD-v0.17.0.md) | [SPEC](releases/SPEC-v0.17.0.md) | A1 to A5 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 
@@ -32,8 +33,7 @@ The acceptance criteria (AC) live in one SPEC file per release in [releases](rel
 |---|---|
 | Investigates using the tools | S1 |
 | Identifies most likely root cause | S2 |
-| Takes action where safe | S3 |
-| Escalates only if it cannot resolve | S4 |
+| Takes action where safe, escalates only if it cannot resolve | S3, S4 |
 | Produces IncidentReport (own schema) | S5 |
 | Prints reasoning and decision per step | AC1.2 |
 | LLM calls real; tools as listed | S7, S6 |

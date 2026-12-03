@@ -22,3 +22,14 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.5.1](PRD-v0.5.1.md) | Traceable releases and open-source docs | none (process) | 23 |
 | [v0.6.0](PRD-v0.6.0.md) | Self-contained for any AI, always-on story | [SPEC (planned)](../planned/SPEC-always-on-intake.md) | 23 |
 | [v0.7.0](PRD-v0.7.0.md) | Playground and a clearer agenda | none (docs) | 23 |
+| [v0.8.0](PRD-v0.8.0.md) | PRD per release and security gates | none | n/a |
+| [v0.9.0](PRD-v0.9.0.md) | A calmer pitch and self-explaining runs | none | n/a |
+| [v0.10.0](PRD-v0.10.0.md) | Two-step landing page, digestible slides, trunk branching | none | n/a |
+| [v0.11.0](PRD-v0.11.0.md) | A short README, animated diagrams, simpler live replay | none | n/a |
+| [v0.12.0](PRD-v0.12.0.md) | Leaner slides that sell solution, architecture and delivery | none | n/a |
+| [v0.13.0](PRD-v0.13.0.md) | No epics: PRD, spec and tasks, with issues as the backlog | none | n/a |
+| [v0.13.1](PRD-v0.13.1.md) | A one-page table of the nine tools | [SPEC](SPEC-v0.13.1.md) | n/a |
+| [v0.14.0](PRD-v0.14.0.md) | Six-slide answer deck | [SPEC](SPEC-v0.14.0.md) | n/a |
+| [v0.14.1](PRD-v0.14.1.md) | Deck owner feedback, round 1 | [SPEC](SPEC-v0.14.1.md) | n/a |
+| [v0.15.0](PRD-v0.15.0.md) | Spec and PRD review gate | [SPEC](SPEC-v0.15.0.md) | n/a |
+| [v0.22.0](PRD-v0.22.0.md) | Automatic release tags | [SPEC](SPEC-v0.22.0.md) | n/a |
