@@ -85,6 +85,12 @@
     "subtitle": "I decide. The AI drafts, builds and proves it."
   },
   {
+    "id": "ways",
+    "icon": "loop",
+    "title": "Ways of working",
+    "subtitle": "You decide, the agent delivers"
+  },
+  {
     "id": "prd",
     "icon": "clipboard",
     "title": "Product requirements",

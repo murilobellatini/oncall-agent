@@ -5,6 +5,17 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.33.0 - 2026-12-03
+
+One animated diagram shows how we work: the six board columns, your three gates, the agent's moves and the check behind each step. Names come from `scripts/board_names.py`, so it cannot drift.
+
+**What changed**
+
+- `ways_of_working()` in `scripts/make_diagrams.py`, light and dark, with a `ways` banner.
+- Checks are listed once in `ENFORCEMENTS` as real or planned; a test fails if a real check is missing or a planned one already exists.
+- Linked from `README.md`, `docs/sdd.md` and the answer deck.
+- #47 and #53 shipped first, so every check is real today.
+
 ## 0.32.0 - 2026-12-03
 
 Run it yourself: one script for the commands, one guide with a copy-paste block each.

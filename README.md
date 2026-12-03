@@ -21,6 +21,10 @@ Safety rules live in code, not in the prompt. Every release has a PRD, every cri
 
 <div align="center"><img src="docs/diagrams/overview.svg" alt="Alerts go to the agent, which resolves or escalates" width="900"></div>
 
+You decide at three gates and the agent does the rest. See [how we work](docs/sdd.md).
+
+<div align="center"><img src="docs/diagrams/ways-of-working.svg" alt="Six board columns, your three gates, the agent's steps and the check behind each" width="900"></div>
+
 ## What's new
 
 | Release | In one line |
