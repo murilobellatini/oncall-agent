@@ -43,7 +43,9 @@ The deck answers the brief, one short place per question, details behind a link.
 - **AC-D4.5** Given the deployment diagram, when its text is checked, then the nightly environment shows a GitHub Actions runner (`ubuntu-latest`, Python 3.12) running `run.py`, one instance per scenario, and the manual environment shows the dev machine running `run.py` with its `.env`. *Test: `unit/test_answer_deck`*
 - **AC-D4.6** Given the deployment diagram, when read, then Gemini API is an outside system, the on-call person is outside the nodes, and every arrow is labelled with what flows and over which protocol (HTTPS). *Test: `unit/test_answer_deck`*
 - **AC-D4.7** Given the deployment diagram, when compared with `.github/workflows/nightly-run.yml` and `run.py`, then every runner, secret name (`GEMINI_API_KEY`) and scenario named exists there. A name that is not there fails. *Test: `unit/test_answer_deck`*
-- **AC-D4.8** Given the person paged, when read, then the slide says the page is simulated (`page_oncall` writes a record to the sim world), not a real alert. *Test: `unit/test_answer_deck`*
+- **AC-D4.8** Given the person paged, when read, then the slide says the recipient is simulated (no real on-call person exists; `page_oncall` writes a record to the sim world) and that the page delivers the incident report to them. *Test: `unit/test_answer_deck`*
+- **AC-D4.9** Given the deployment diagram, when read, then its title says "example of today's setup", a note says that in reality the agent would run on a trigger, on events (alerts) or on a recurring scan, and a one-line note says arc42 is a free template for documenting software architecture, with a link to arc42 section 7. *Test: `unit/test_answer_deck`*
+- **AC-D4.10** Given a paged run, when its report is checked, then it holds what the recipient needs to act: `summary`, `status`, `root_cause`, `evidence`, `actions` (what the agent already did), `ruled_out`, `residual_risk`, `follow_ups` and `escalation` (why and to whom), none empty for the escalated scenarios. *Test: `unit/test_answer_deck`*
 
 ### D5 Run view legend
 - **AC-D5.1** Given the run view, when opened, then one legend shows the 4 step types and 3 categories with their colours, and nothing else. *Test: `unit/test_answer_deck`*
@@ -72,7 +74,7 @@ See [mock1](../mocks/deck-round2/mock1.html): slide one, the C4 container sketch
 
 ### (b2) Standard for the resource view
 
-**Recommendation:** C4 container diagram (what the parts are) plus a small C4 deployment diagram (what runs them). One reason: the deck already uses C4, and the C4 [deployment diagram](https://c4model.com/diagrams/deployment) is built on the UML deployment diagram and maps the containers of the [container diagram](https://c4model.com/diagrams/container) to nodes in one environment, so the two views share names. We give up arc42 completeness (no full deployment chapter, no quality or mapping tables) and strict UML notation (no artifacts or `deploy` arrows).
+**Recommendation:** C4 container diagram (what the parts are) plus a small C4 deployment diagram (what runs them), titled as an example of today's setup. One reason: the deck already uses C4, and the C4 [deployment diagram](https://c4model.com/diagrams/deployment) is built on the UML deployment diagram and maps the containers of the [container diagram](https://c4model.com/diagrams/container) to nodes in one environment, so the two views share names. We give up arc42 completeness (no full deployment chapter, no quality or mapping tables) and strict UML notation (no artifacts or `deploy` arrows).
 
 | Option | Fit | Cost |
 |---|---|---|
@@ -96,11 +98,15 @@ See [mock1](../mocks/deck-round2/mock1.html): slide one, the C4 container sketch
 
 ## Open questions for you
 
+Decided by the owner:
+
+1. Deployment view: draw today's setup only (nightly GitHub Actions run and manual run), labelled "example of today's setup", plus a note that in reality the agent would run on a trigger, on events (alerts) or on a recurring scan. No extra sketch.
+2. The person paged is a simulated recipient (no real on-call person exists). The page delivers the incident report to them.
+3. C4 only, with a one-line plain note and an arc42 link (see AC-D4.9).
+
+Still open:
+
 1. Seven slides or fold Proof into slide one to keep six?
 2. Build now, or wait until #54 and #55 merge?
-3. Show the person paged as a role ("on-call engineer") or by name?
-4. Keep the nightly note on the architecture slide, or give it its own line on slide one?
-5. Legend: colour by type, with category as a border, or the other way round?
-6. Deployment view: draw only nightly and manual runs (what exists today), or also a sketch of a 24/7 setup marked "not built"?
-7. Draw the person paged as a simulated recipient (true today) or as a real on-call person with a note?
-8. OK with C4 only, and a link to arc42 section 7 in the notes, not a full arc42 chapter?
+3. Keep the nightly note on the architecture slide, or give it its own line on slide one?
+4. Legend: colour by type, with category as a border, or the other way round?
