@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the recorded real runs in docs/sample-runs/*.txt into docs/playground-data.js for the slides' playground.
+"""Turn the recorded real runs in docs/sample-runs/*.txt into docs/site/playground-data.js for the slides' playground.
 
 Usage: python scripts/make_playground.py     (re-run after refreshing sample runs or releasing)
 """
@@ -97,7 +97,7 @@ def main() -> None:
         "scenarios": len(data),
         "releases": len(tags),
     }
-    (ROOT / "docs" / "playground-data.js").write_text(
+    (ROOT / "docs" / "site" / "playground-data.js").write_text(
         "window.PLAYGROUND=" + json.dumps({"scenarios": data, "stats": stats}, separators=(",", ":")) + ";\n"
     )
     print({k: len(v["steps"]) for k, v in data.items()}, stats)

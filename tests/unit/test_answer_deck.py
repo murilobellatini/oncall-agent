@@ -1,4 +1,4 @@
-"""The answer deck (docs/deck.html): numbers come from the committed runs, links are real, slides fit the budget."""
+"""The answer deck (docs/site/deck.html): numbers come from the committed runs, links are real, budgets hold."""
 
 import colorsys
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-DECK = DOCS / "deck.html"
+DECK = DOCS / "site" / "deck.html"
 RUNS = DOCS / "sample-runs"
 SCENARIOS = ("clean", "rollback_fails", "injection", "flaky_tools")
 
@@ -28,7 +28,7 @@ check_slides = _load("check_slides_deck", "scripts/check_slides.py")
 
 def _data() -> dict:
     """The deck data as the page reads it."""
-    text = (DOCS / "deck-data.js").read_text()
+    text = (DOCS / "site" / "deck-data.js").read_text()
     return json.loads(text.removeprefix("window.DECK=").rstrip().removesuffix(";"))
 
 
@@ -94,7 +94,7 @@ def test_deck_repo_links_point_to_existing_files() -> None:
     for rel in re.findall(r'src="([^"]+\.(?:svg|png|js))"', html) + re.findall(
         r'href="([\w./-]+\.(?:css|svg|png))"', html
     ):
-        assert (DOCS / rel).exists(), rel
+        assert (DOCS / "site" / rel).exists(), rel
 
 
 def test_deck_has_seven_slides_and_four_drilldowns() -> None:
@@ -133,14 +133,16 @@ def test_deck_is_inside_the_slide_budget() -> None:
 
 def test_deck_has_no_personal_data() -> None:
     """AC-D3.4: the deck and its data name roles only, never people."""
-    blob = (DECK.read_text() + (DOCS / "deck-data.js").read_text() + (DOCS / "deck.js").read_text()).lower()
+    blob = (
+        DECK.read_text() + (DOCS / "site" / "deck-data.js").read_text() + (DOCS / "site" / "deck.js").read_text()
+    ).lower()
     for name in ("murilo bellatini", "ronald", "gennaro", "@gmail"):
         assert name not in blob
 
 
 def test_deck_has_keyboard_and_tap_navigation() -> None:
     """AC-D3.5: arrow, number and Escape keys are handled, tap buttons exist, and the page scales to a phone."""
-    js = (DOCS / "deck.js").read_text()
+    js = (DOCS / "site" / "deck.js").read_text()
     for key in ("ArrowDown", "ArrowUp", "Escape", "Home"):
         assert key in js
     html = DECK.read_text()
@@ -158,7 +160,7 @@ def test_glossary_has_one_source_and_the_terms() -> None:
         assert g["match"], g["id"]
     html = DECK.read_text()
     assert "<abbr" not in html and "data-tip" not in html
-    assert "glossary" in (DOCS / "deck.js").read_text()
+    assert "glossary" in (DOCS / "site" / "deck.js").read_text()
 
 
 def test_every_repo_link_in_the_deck_still_exists() -> None:
@@ -189,7 +191,7 @@ def test_scenarios_say_what_the_brief_required() -> None:
 
 def test_architecture_names_entry_point_triggers_and_hosting() -> None:
     """AC-D4.6: the C4 container diagram names the entry point, the triggers and the hosts."""
-    svg = (DOCS / "diagrams" / "dark" / "c4-containers.svg").read_text()
+    svg = (DOCS / "assets" / "diagrams" / "dark" / "c4-containers.svg").read_text()
     for word in ("run.py", "entry point", "GitHub Actions", "CLI", "Playground", "Nightly schedule", "Gemini API"):
         assert word in svg, word
 
@@ -201,7 +203,7 @@ def test_recap_is_first_and_landing_links_the_runs() -> None:
     assert main.lstrip().startswith('<section id="recap"')
     recap = main.split("</section>")[0]
     assert "Interview_Assignment.pdf" in recap and "SPEC.md" in recap
-    index = (DOCS / "index.html").read_text()
+    index = (DOCS / "site" / "index.html").read_text()
     assert 'href="deck.html#proof"' in index and "#i-term" in index.split("deck.html#proof")[1][:200]
 
 
@@ -236,7 +238,7 @@ def test_log_steps_are_copied_from_the_report() -> None:
 
 def test_deck_js_does_not_guess_the_kind_of_a_step() -> None:
     """AC-TS4.2: no tool-name list in deck.js; classes come only from type and category."""
-    js = (DOCS / "deck.js").read_text()
+    js = (DOCS / "site" / "deck.js").read_text()
     for tool in ("rollback_deployment", "restart_service", "scale_out", "page_oncall", "kind("):
         assert tool not in js, tool
     assert "t-${s.type} c-${s.category}" in js
@@ -247,8 +249,8 @@ def test_run_view_has_a_legend_of_four_types_and_three_categories() -> None:
     data = _data()
     assert list(data["legend"]["types"]) == ["reasoning", "action", "observation", "guard_decision"]
     assert list(data["legend"]["categories"]) == ["read", "guarded_action", "failsafe"]
-    assert "legend" in (DOCS / "deck.js").read_text()
-    css = (DOCS / "deck.css").read_text()
+    assert "legend" in (DOCS / "site" / "deck.js").read_text()
+    css = (DOCS / "site" / "deck.css").read_text()
     for k in data["legend"]["types"]:
         assert f".t-{k}{{--c:var(--t-{k})}}" in css, k
     for k in ("guarded_action", "failsafe"):
@@ -273,8 +275,8 @@ if sys_path_src not in __import__("sys").path:
 from incident_agent.report import palette  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
 
-CSS = DOCS / "deck.css"
-JS = DOCS / "deck.js"
+CSS = DOCS / "site" / "deck.css"
+JS = DOCS / "site" / "deck.js"
 
 
 def _slide(slide_id: str) -> str:
@@ -284,7 +286,7 @@ def _slide(slide_id: str) -> str:
 
 def _svg(name: str) -> str:
     """The dark SVG source of a deck diagram."""
-    return (DOCS / "diagrams" / "dark" / f"{name}.svg").read_text()
+    return (DOCS / "assets" / "diagrams" / "dark" / f"{name}.svg").read_text()
 
 
 def _text(svg: str) -> str:
@@ -418,7 +420,9 @@ def test_architecture_slide_notes_nightly_not_24_7() -> None:
         assert word in note, word
     assert arch.index('id="archimg"') < arch.index('class="line note"')
     for src in ("c4-containers.svg", "tools-sim.svg", "c4-deployment.svg"):
-        assert f'data-src="diagrams/dark/{src}"' in arch  # the slide also shows the deployment diagram (AC-DR4.4)
+        assert (
+            f'data-src="../assets/diagrams/dark/{src}"' in arch
+        )  # the slide also shows the deployment diagram (AC-DR4.4)
 
 
 def test_deployment_diagram_has_title_nested_nodes_instances_and_legend() -> None:
@@ -633,7 +637,7 @@ def test_tradeoffs_name_each_choice_with_its_cost_and_link_its_adr() -> None:
 def test_deck_links_ways_diagram_run_guide_and_releases_and_shows_the_version() -> None:
     """AC-DR7.1, AC-DR7.2, AC-DR7.3: one line links the ways diagram, slide one links the run guide, the."""
     html = DECK.read_text()
-    assert 'data-gh="blob/main/docs/diagrams/ways-of-working.svg"' in _slide("recap")
+    assert 'data-gh="blob/main/docs/assets/diagrams/ways-of-working.svg"' in _slide("recap")
     assert 'data-gh="blob/main/docs/run-it-yourself.md"' in _slide("recap")
     foot = html.split('<footer class="foot">')[1].split("</footer>")[0]
     assert 'data-n="version"' in foot and 'data-gh="releases"' in foot

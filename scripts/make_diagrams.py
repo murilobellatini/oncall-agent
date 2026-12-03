@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate high-level SVG diagrams (no dependencies) into docs/diagrams/. Same visual language as the banners.
+"""Generate high-level SVG diagrams (no dependencies) into docs/assets/diagrams/. Same visual language as the banners.
 
 Usage: python scripts/make_diagrams.py
 """
@@ -27,7 +27,7 @@ from board_names import (  # noqa: E402
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "diagrams"
+OUT = ROOT / "docs" / "assets" / "diagrams"
 W = 1280
 ACC, OK, BAD, WARN, MUTE = "#5ab0ff", "#4cd08a", "#ff7b72", "#e3b341", "#7f9bbf"
 FONT = "'Segoe UI',Helvetica,Arial,sans-serif"
@@ -409,6 +409,37 @@ def c4_deployment() -> str:
         660,
         b,
         "C4 deployment view, example of today's setup: the nightly GitHub Actions runner and the dev machine run run.py, which calls the Gemini API",
+    )
+
+
+def architecture() -> str:
+    """The repo in one picture: decide (specs), build (src), prove (tests, scripts, .github), explain (docs)."""
+    band = '<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" fill="none" stroke="{c}" stroke-dasharray="6 6" stroke-opacity=".6"/>'
+    b = band.format(x=30, y=20, w=900, h=120, c=WARN) + txt(52, 48, "DECIDE", 14, WARN, 700, "start")
+    b += box(60, 62, 400, 64, "specs/", "PRD, SPEC, acceptance criteria", WARN)
+    b += box(490, 62, 410, 64, "owner gates", "In Development, Done", WARN)
+    b += band.format(x=30, y=190, w=900, h=270, c=ACC) + txt(
+        52, 218, "BUILD   src/incident_agent/   (arrows point down only)", 14, ACC, 700, "start"
+    )
+    b += box(60, 236, 840, 56, "core", "the loop: model proposes, guard decides, tool runs, harness verifies")
+    row = [("llm", "Gemini, scripted"), ("tools", "read, action"), ("safety", "policy, guards")]
+    for i, (n, sub) in enumerate(row):
+        b += box(60 + i * 285, 318, 270, 56, n, sub, OK if n == "safety" else ACC)
+    b += box(60, 390, 415, 56, "report", "schema, renderer") + box(
+        485, 390, 415, 56, "sim", "fake world, 4 scenarios", MUTE
+    )
+    b += band.format(x=30, y=510, w=900, h=130, c=OK) + txt(52, 538, "PROVE", 14, OK, 700, "start")
+    b += box(60, 552, 270, 64, "tests/", "unit, scenarios, e2e", OK)
+    b += box(345, 552, 270, 64, "scripts/", "checks, generators, hooks", OK)
+    b += box(630, 552, 270, 64, ".github/", "CI, release, merge queue", OK)
+    b += f'<rect x="980" y="190" width="260" height="270" rx="14" class="bx" stroke="{MUTE}" stroke-width="1.6"/>'
+    b += txt(1110, 232, "docs/", 21, "#ffffff", 700) + txt(1110, 258, "EXPLAIN", 14, MUTE, 700)
+    for i, line in enumerate(("pages", "site (slides, deck)", "assets (images)", "adr, reference")):
+        b += txt(1110, 300 + i * 30, line, 17, "#a9c1e0")
+    b += arrow([(480, 140), (480, 190)], WARN) + arrow([(480, 460), (480, 510)], OK)
+    b += arrow([(930, 325), (980, 325)], MUTE)
+    return svg(
+        670, b, "Architecture: specs decide, src builds in six layers, tests, scripts and CI prove, docs explain"
     )
 
 
@@ -943,6 +974,7 @@ DIAGRAMS = (
     ("c4-deployment", c4_deployment),
     ("tradeoffs", tradeoffs),
     ("ways-of-working", ways_of_working),
+    ("architecture", architecture),
 )
 
 

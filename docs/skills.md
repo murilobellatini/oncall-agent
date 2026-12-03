@@ -2,9 +2,9 @@
 type: Index
 title: Skills
 ---
-![skills](banners/skills.svg)
+![skills](assets/banners/skills.svg)
 
-![flow](diagrams/skills-flow.svg)
+![flow](assets/diagrams/skills-flow.svg)
 
 # Skills
 

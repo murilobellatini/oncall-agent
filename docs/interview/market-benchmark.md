@@ -4,7 +4,7 @@ title: Market benchmark - build or buy
 description: What exists for AI incident response (SRE agents), and where this repo chooses to focus.
 updated: 2026-12-02
 ---
-![benchmark](banners/benchmark.svg)
+![benchmark](../assets/banners/benchmark.svg)
 
 **SRE** = Site Reliability Engineering: the practice of keeping production systems reliable. This agent does the first-responder job of an SRE on call.
 ↗ marks a link that leaves this repo. Sources are mostly vendor blogs: treat claims as unverified.

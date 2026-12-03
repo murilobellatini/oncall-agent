@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the committed run files in docs/sample-runs/ into docs/deck-data.js for the answer deck (docs/deck.html).
+"""Turn the committed run files in docs/sample-runs/ into docs/site/deck-data.js for the answer deck (docs/site/deck.html).
 
 Every number in the deck comes from here: the report JSON gives status, confidence, steps, tokens and actions;
 the report's typed `steps` give the step by step story: type and category are copied, never inferred. The glossary
@@ -265,9 +265,11 @@ def deck_data() -> dict[str, Any]:
 
 
 def main() -> None:
-    """Write docs/deck-data.js."""
+    """Write docs/site/deck-data.js."""
     data = deck_data()
-    (ROOT / "docs" / "deck-data.js").write_text("window.DECK=" + json.dumps(data, separators=(",", ":")) + ";\n")
+    (ROOT / "docs" / "site" / "deck-data.js").write_text(
+        "window.DECK=" + json.dumps(data, separators=(",", ":")) + ";\n"
+    )
     print({n: (r["status"], r["steps"], r["tokens"]) for n, r in data["runs"].items()})
 
 

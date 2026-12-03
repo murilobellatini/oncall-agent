@@ -6,7 +6,7 @@ status: v0.4.2 case 1 shipped
 ---
 # PRD: 24/7 on-call AI agent
 
-![prd](../docs/banners/prd.svg)
+![prd](../docs/assets/banners/prd.svg)
 
 An AI agent that takes the first shift of every incident, around the clock, so people are woken up only when a human decision is really needed. The 3 a.m. bad deploy is its first case, not its limit: the same loop, tools and guardrails serve any incident that can be investigated with data and fixed with a few safe actions.
 
@@ -14,13 +14,13 @@ An AI agent that takes the first shift of every incident, around the clock, so p
 
 The agent is built to run all the time: every alert starts an investigation, and the 3 a.m. alert burst is simply its first trigger. Today a run is started by a command, or by the nightly CI job that replays the 03:14 incident. The always-on intake is planned in [SPEC](SPEC.md) (section Next).
 
-![always on](../docs/diagrams/always-on.svg)
+![always on](../docs/assets/diagrams/always-on.svg)
 
 ## Problem
 
 - Night pages break sleep and attention, and most are routine.
 - The first minutes of an incident are mostly the same: find what changed, read logs and metrics, pick the safest fix.
-- Autonomy is earned in tiers: sources describe agents that start recommend-only and gain scoped, reversible actions as they prove reliable. Fixing on its own, with proof that it worked, is the hard part (see `docs/market-benchmark.md`).
+- Autonomy is earned in tiers: sources describe agents that start recommend-only and gain scoped, reversible actions as they prove reliable. Fixing on its own, with proof that it worked, is the hard part (see `docs/interview/market-benchmark.md`).
 
 ## Users
 

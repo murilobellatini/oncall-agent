@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.36.0 - 2026-12-03
+
+The repo explains itself from the README: six top-level folders with one job each, a folder map and one architecture picture. No behaviour change.
+
+**What changed**
+
+- `docs/` split into pages, `site/` (slides, deck, playground) and `assets/` (generated banners and diagrams). Interview and market pages moved to `docs/interview/`.
+- Every top-level folder has a README that names its one job. New generated diagram `architecture.svg`.
+- Every path in scripts, CI, hooks, tests, skills and links follows the move. `publish_pi.sh` keeps the published Pi URL and gets `--dry-run`.
+- `tests/unit/test_repo_layout.py` keeps it tidy: allowed top-level list, no broken links, generated images match.
+- Breaking, pre-1.0: file paths under `docs/` changed. `src/incident_agent/` and all imports stay.
+
 ## 0.35.0 - 2026-12-03
 
 The deck answers the brief in seven slides, one short place per question, details behind a link. Run views share one colour source with the report.

@@ -4,11 +4,11 @@ title: Architecture
 ---
 # Architecture
 
-The agent is one loop with a guard in front of every tool and a harness that checks the result. Diagrams render on GitHub; the slides version is [index.html](index.html).
+The agent is one loop with a guard in front of every tool and a harness that checks the result. Diagrams render on GitHub; the slides version is [index.html](site/index.html).
 
-![architecture](banners/architecture.svg)
+![architecture](assets/banners/architecture.svg)
 
-![overview](diagrams/overview.svg)
+![overview](assets/diagrams/overview.svg)
 
 <details>
 <summary>Mermaid version</summary>
@@ -22,13 +22,13 @@ flowchart LR
 
 </details>
 
-![cascade](diagrams/cascade.svg)
+![cascade](assets/diagrams/cascade.svg)
 
 ## 1. Layers (who depends on whom)
 
 Arrows point down only, so `sim/` can be replaced by real APIs.
 
-![layers](diagrams/layers.svg)
+![layers](assets/diagrams/layers.svg)
 
 <details>
 <summary>Mermaid version</summary>
@@ -53,17 +53,17 @@ flowchart TB
 
 `sim/` knows nothing about the agent.
 
-![loop](banners/loop.svg)
+![loop](assets/banners/loop.svg)
 
 ## 2. One step of the loop
 
 The model proposes a call, the guard checks it, the tool runs, and after any change the harness re-reads the 4 alert metrics.
 
-![loop](diagrams/loop.svg)
+![loop](assets/diagrams/loop.svg)
 
 The loop calls nine tools. They are grouped by risk, so the Guard treats each group differently.
 
-![tools](diagrams/tools.svg)
+![tools](assets/diagrams/tools.svg)
 
 <details>
 <summary>Tool table</summary>
@@ -115,13 +115,13 @@ sequenceDiagram
 
 </details>
 
-![escalation](banners/escalation.svg)
+![escalation](assets/banners/escalation.svg)
 
 ## 3. Who decides the final status
 
 The harness decides, never the model: unhealthy metrics or confidence below 0.7 force a page.
 
-![decision](diagrams/decision.svg)
+![decision](assets/diagrams/decision.svg)
 
 <details>
 <summary>Mermaid version</summary>
@@ -143,13 +143,13 @@ flowchart TD
 
 </details>
 
-![scenarios](banners/scenarios.svg)
+![scenarios](assets/banners/scenarios.svg)
 
 ## 4. Scenario outcomes
 
 Four scenarios start from the same v2.3.1 leak and end in RESOLVED or ESCALATED.
 
-![scenarios](diagrams/scenarios.svg)
+![scenarios](assets/diagrams/scenarios.svg)
 
 <details>
 <summary>Mermaid version</summary>
@@ -164,13 +164,13 @@ flowchart LR
 
 </details>
 
-![report](banners/report.svg)
+![report](assets/banners/report.svg)
 
 ## 5. Trust split in the IncidentReport
 
 The model writes judgment and the harness writes facts, so the audit trail cannot be forged.
 
-![trust](diagrams/trust.svg)
+![trust](assets/diagrams/trust.svg)
 
 | Written by the model (judgment) | Written by the harness (facts) |
 |---|---|
@@ -191,5 +191,5 @@ src/incident_agent/
   report/   schema.py render.py
   sim/      data.py world.py scenarios.py errors.py
 tests/      unit/  scenarios/
-docs/       index.html (slides)  architecture.md adr/  INTERVIEW_PLAYBOOK.md  sample-runs/
+docs/       architecture.md adr/  sample-runs/  site/ (slides, deck)  assets/ (images)  interview/
 ```

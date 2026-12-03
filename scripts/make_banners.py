@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate section banners (SVG, no dependencies) from scripts/banners.json into docs/banners/.
+"""Generate section banners (SVG, no dependencies) from scripts/banners.json into docs/assets/banners/.
 
 Usage: python scripts/make_banners.py        (re-run after editing banners.json or VERSION)
 """
@@ -11,7 +11,7 @@ from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "docs" / "banners"
+OUT = ROOT / "docs" / "assets" / "banners"
 ACCENT = "#5ab0ff"
 
 # 24x24 stroke icons (Lucide-style paths)
@@ -71,7 +71,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for b in json.loads((ROOT / "scripts" / "banners.json").read_text()):
         (OUT / f"{b['id']}.svg").write_text(banner_svg(b, version))
-        print("wrote", f"docs/banners/{b['id']}.svg")
+        print("wrote", f"docs/assets/banners/{b['id']}.svg")
 
 
 if __name__ == "__main__":
