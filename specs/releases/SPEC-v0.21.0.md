@@ -60,6 +60,16 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 ### G4 The deck
 - **AC-G4.1** Given `docs/deck.html`, when read, then slide 2 (Architecture) has a link to the guide and stays inside the slide budget. *Test: `unit/test_slides_digestible`*
 
+## Tasks
+
+Same list as the [PRD](PRD-v0.21.0.md), done in this order.
+
+- [ ] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, slide case
+- [ ] `scripts/dev.sh` with setup, run, test, check, report
+- [ ] CI, nightly, pre-push and `setup.sh` call it
+- [ ] `docs/run-it-yourself.md` and the slide 2 chip
+- [ ] Skills, `AGENTS.md`, `VERSION` 0.21.0, `CHANGELOG.md`
+
 ## Design
 
 ### The deck link
