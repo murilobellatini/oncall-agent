@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock: report INC-20261202-0316</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#07142a;--card:#0f2547;--line:#24406b;--ink:#f2f6fc;--mute:#9db5d4;--ok:#4cd08a;--warn:#e3b341;--bad:#ff7b72;--reasoning:#5ab0ff;--action:#b392f0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px}
+.badge{display:inline-block;padding:4px 14px;border-radius:99px;font-weight:700;letter-spacing:.08em;background:var(--bad);color:#07142a}
+h1{margin:10px 0 2px;font-size:26px}.sub{color:var(--mute)}.sub b{color:var(--ink)}
+.lead{font-size:18px;margin:14px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0}th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:400;font-size:13px}.bad{color:var(--bad);font-weight:700}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 18px;margin:14px 0}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+li{margin:3px 0}.s{margin:6px 0;padding:6px 10px;border-left:3px solid var(--c);background:#ffffff06}
+.s b{color:var(--c);font-size:12px;text-transform:uppercase}.t-reasoning{--c:var(--reasoning)}.t-action{--c:var(--action)}.t-observation{--c:var(--mute)}.t-guard_decision{--c:var(--warn)}.fail{--c:var(--bad)}
+summary{cursor:pointer;font-weight:700;padding:8px 0}
+</style></head><body><main>
+<span class="badge">ESCALATED</span>
+<h1>fraud-detection-service</h1>
+<div class="sub">INC-20261202-0316 &middot; root cause <b>bad_deploy</b> &middot; confidence <b>0.90</b> &middot; paged <b>platform-oncall</b> (PD-4100)</div>
+<p class="lead">fraud-detection-service v2.3.1 leaks database sessions and exhausted the postgres pool. The rollback failed twice (deploy lock held by pipeline run #8841), a restart only bought time, so the harness paged platform-oncall.</p>
+<table><tr><th>Metric</th><th>Baseline</th><th>Peak</th><th>SLO</th><th>After action</th></tr>
+<tr><td>payment-service p99 latency ms</td><td>480</td><td>2400</td><td>600</td><td class="bad">1632.0</td></tr>
+<tr><td>checkout-service error rate %</td><td>0.1</td><td>4.2</td><td>0.5</td><td class="bad">2.56</td></tr>
+<tr><td>postgres-primary pool used %</td><td>45</td><td>100</td><td>70</td><td class="bad">78.0</td></tr>
+<tr><td>fraud-detection-service memory %</td><td>55</td><td>96</td><td>70</td><td class="bad">79.6</td></tr></table>
+<section><h2>What happened</h2><ul>
+<li><b>Action taken:</b> rollback to v2.3.0 failed twice; restart_service succeeded but metrics stayed over the SLO.</li>
+<li><b>Verification:</b> healthy = no (4 of 4 alert metrics over the SLO).</li>
+<li><b>Ruled out:</b> capacity exhaustion; database failure.</li>
+<li><b>Residual risk:</b> v2.3.1 still carries the leak.</li>
+<li><b>Follow-ups:</b> P1 investigate the session leak (platform-team); P2 fix deploy lock contention (devops-team).</li></ul></section>
+<section><details><summary>Step audit (11 steps, 2 tool errors)</summary>
+<div class="s t-reasoning"><b>1 reasoning, read</b> Check recent deployments to verify what was deployed around 03:11 UTC.</div>
+<div class="s t-action"><b>1 action, read</b> get_recent_deployments({"since_minutes": 30})</div>
+<div class="s t-guard_decision"><b>5 guard decision, guarded action</b> allowed rollback_deployment (inside the rollback window)</div>
+<div class="s t-action"><b>5 action, guarded action</b> rollback_deployment(v2.3.0)</div>
+<div class="s t-observation fail"><b>5 observation, guarded action</b> ERROR rollout controller timeout after 30s: deploy lock held by pipeline run #8841</div>
+<div class="s t-observation fail"><b>8 observation, guarded action</b> verify healthy=False</div>
+<div class="s t-action fail"><b>final action, failsafe</b> harness-forced: alert metrics not verifiably back within SLO -> paged platform-oncall</div>
+<div class="s">... the other steps, all 11 listed in the real report</div></details></section>
+<p class="sub">Colours: red failure and ESCALATED, amber guard decision, green RESOLVED, blue reasoning, violet action, grey observation.</p>
+</main></body></html>
