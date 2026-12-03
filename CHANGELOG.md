@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.24.0 - 2026-12-03
+
+A rule that no function nests deeper than 2 levels, checked in CI and before every push, and the offenders flattened.
+
+**What changed**
+
+- `scripts/check_nesting.py` and its tests; the rule in the constitution with its map row.
+- Functions flattened with helpers, behaviour unchanged, in `src`, `scripts`, `run.py` and two tests.
+
 ## 0.23.0 - 2026-12-03
 
 Agents push a green PR and stop; a queue merges ready PRs one at a time, first in first out. GitHub's own queue needs an organization, so the queue is ours.

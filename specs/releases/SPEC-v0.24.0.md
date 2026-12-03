@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.19.0 No deep nesting in code
-release: v0.19.0
-version: 0.19.0
+title: SPEC v0.24.0 No deep nesting in code
+release: v0.24.0
+version: 0.24.0
 issue: 53
-prd: PRD-v0.19.0.md
+prd: PRD-v0.24.0.md
 status: in review
 ---
-# SPEC v0.19.0: No deep nesting in code
+# SPEC v0.24.0: No deep nesting in code
 
-**Issue:** [#53](https://github.com/murilobellatini/oncall-agent/issues/53) | **Version:** 0.19.0 | **PRD:** [PRD-v0.19.0](PRD-v0.19.0.md)
+**Issue:** [#53](https://github.com/murilobellatini/oncall-agent/issues/53) | **Version:** 0.24.0 | **PRD:** [PRD-v0.24.0](PRD-v0.24.0.md)
 
 ## Definition
 
@@ -62,7 +62,7 @@ Run with the chosen definition on 229 functions (a scratch script, no repo chang
 7. `refactor(scripts): flatten make_deck parse_log`
 8. `refactor(scripts): flatten check_slides violations`
 9. `refactor(run): flatten load_dotenv`
-10. Last: empty baseline, remove the baseline code path, bump `VERSION` to 0.19.0, `CHANGELOG.md`, the test file (question 3) if the owner agrees.
+10. Last: empty baseline, remove the baseline code path, bump `VERSION` to 0.24.0, `CHANGELOG.md`, the test file (question 3) if the owner agrees.
 
 Each refactor PR removes its own baseline entry, so CI proves the function is fixed. All PRs say `Closes #53` only in the last one; the others say `Part of #53`. Every PR is for a card in In Development.
 
@@ -88,7 +88,7 @@ Total freed about 30, so the new total is about 900. The PR counts the words wit
 - [x] `scripts/check_nesting.py`, CI step and pre-push line
 - [x] Constitution rule, map row and the words freed to stay at 900 or less
 - [x] Refactor of the offenders in one PR, so no baseline list is needed
-- [x] Bump `VERSION` to 0.19.0, `CHANGELOG.md`, ACs name their tests
+- [x] Bump `VERSION` to 0.24.0, `CHANGELOG.md`, ACs name their tests
 
 ## Test strategy
 
@@ -121,7 +121,7 @@ Total freed about 30, so the new total is about 900. The PR counts the words wit
 
 ### L5 Docs
 - **AC-L5.1** Given `AGENTS.md` and the skills, when read, then the rule is not repeated; they point to the constitution. *Test: manual (checked in the PR)*
-- **AC-L5.2** Given the release, when closed, then `VERSION` is 0.19.0 and the changelog lists the check and the refactors. *Test: `unit/test_repo_hygiene`*
+- **AC-L5.2** Given the release, when closed, then `VERSION` is 0.24.0 and the changelog lists the check and the refactors. *Test: `unit/test_repo_hygiene`*
 
 ## Mock
 

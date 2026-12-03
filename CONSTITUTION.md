@@ -10,6 +10,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 ## Code
 
 - **Quality:** independently testable features, explicit and tested business logic, simple over abstract, strict types, methods under 70 lines.
+- **Readable code:** at most 2 levels of nesting, early returns, one job per function, no repeated logic; extract a named method.
 - **Docstrings everywhere:** every function, method and class says in plain words what it does.
 - **Zero-cost tests:** everything runs locally with fakes, never the real LLM or a paid API.
 - **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risky actions.
@@ -19,8 +20,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 
 ## Docs
 
-- **Evidence over claims:** numbers instead of adjectives.
-- **Short writing:** every issue, pull request, doc and reply follows the skill `write-short`: one short paragraph, bullets only if needed.
+- **Evidence:** numbers, not adjectives.
+- **Short writing:** everything written follows the skill `write-short`.
 - **Digestible slides:** one idea per slide, inside a budget of words, cards, links and images.
 - **Decisions as ADRs:** every decision is an ADR in `docs/adr/`; the skill `decide` writes it.
 - **Links checked:** run `scripts/check_links.py` before posting a link.
@@ -33,10 +34,10 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR. A ready PR for a card not in In Development is not merged.
 - **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge.
 - **Small isolated PRs:** one concern per PR, built in its own worktree.
-- **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, in order, never on red; a conflict is labelled `needs-fix` for an agent.
-- **Pushback:** the owner moves the card from Acceptance back to In Development with remarks; a follow-up PR follows.
+- **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, in order, never on red; a conflict is labelled `needs-fix`.
+- **Pushback:** the owner moves the card from Acceptance back to In Development with remarks.
 - **Statuses in sync:** `scripts/sync_board.py` does the agent moves after merges.
-- **Sub-agents by default:** the main chat talks to the owner and plans. Waiting and independent tasks go to a background sub-agent.
+- **Sub-agents by default:** the main chat plans; waiting and independent tasks go to a background sub-agent.
 - **Clean up after merge:** delete the branch and remove the worktree.
 
 ## Enforcement map
@@ -54,6 +55,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Gate 2, who moves cards | Written rule: GitHub cannot tell who moved a card, and a red check blocks no merge while `main` is unprotected (issue #9). `sync_board.py` closes only Done cards |
 | No old board names | `scripts/check_legacy_names.py`, `tests/unit/test_check_legacy_names.py`, CI lint and pre-push |
 | Decisions as ADRs | `tests/unit/test_adr.py` |
+| Readable code | `scripts/check_nesting.py`, `tests/unit/test_check_nesting.py`, CI and pre-push |
 | Docstrings everywhere | `scripts/check_docstrings.py`, `tests/unit/test_check_docstrings.py`, CI and pre-push |
 | Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` cleans local branches |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
