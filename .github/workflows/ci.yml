@@ -169,8 +169,8 @@ jobs:
         env:
           BODY: ${{ github.event.pull_request.body }}
           READY: ${{ github.event.pull_request.draft && '' || '--ready' }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: python3 scripts/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "$BASE" HEAD | tr '\n' ' ')"
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: python3 scripts/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
 
   e2e:
     name: "Browser end-to-end tests (Playwright)"
