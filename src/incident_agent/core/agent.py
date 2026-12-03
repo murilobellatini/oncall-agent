@@ -12,11 +12,12 @@ from collections.abc import Callable
 from typing import Any
 
 from incident_agent.core.prompts import ALERTS, BRIEF, SYSTEM
+from incident_agent.report.page import build_page
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC, IncidentReport, validate_agent_fields
 from incident_agent.report.steps import Step
 from incident_agent.safety.guardrails import Guard
 from incident_agent.safety.policy import Policy
-from incident_agent.sim.data import CULPRIT
+from incident_agent.sim.data import CULPRIT, SERIES, SLO
 from incident_agent.sim.errors import ToolError, ToolTimeout
 from incident_agent.sim.world import World
 from incident_agent.tools.registry import MUTATING, TOOLS, declarations
@@ -226,7 +227,7 @@ class Agent:
                     "priority": "P2",
                 }
             )
-        return IncidentReport(
+        report = IncidentReport(
             incident_id="INC-20261202-0316",
             status=status,
             summary=a.get("summary", "Agent did not produce a report; escalated."),
@@ -248,7 +249,25 @@ class Agent:
             },
             meta=meta,
             steps=[s.to_dict() for s in self.step_log],
+            metrics=self._metrics(),
         )
+        if paged:
+            self.world.pages[0]["card"] = build_page(report)
+        return report
+
+    def _metrics(self) -> list[dict[str, Any]]:
+        """The alert metrics from the sim: baseline, peak, SLO and the value now (after the last action)."""
+        return [
+            {
+                "service": svc,
+                "metric": metric,
+                "baseline": SERIES[(svc, metric)][0],
+                "peak": SERIES[(svc, metric)][1],
+                "slo": limit,
+                "after": self.world.value(svc, metric),
+            }
+            for (svc, metric), limit in SLO.items()
+        ]
 
     def _force_page(self, healthy: bool, conf: float, has_report: bool) -> None:
         """Force page."""

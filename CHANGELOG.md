@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.30.0 - 2026-12-03
+
+A visual incident report: one standalone HTML page and a Markdown view, built by the harness from the finished report, and a page card for the simulated recipient. The model writes no HTML.
+
+**What changed**
+
+- `report/` gains `palette.py` (one colour source, shared with the deck), `view.py`, `web.py`, `markdown.py`, `page.py` and `export.py`.
+- The report adds `metrics` (baseline, peak, SLO, after action, from the sim); old fields are unchanged and old reports still load.
+- A paged run puts the card on the recipient's page record; `run.py` saves json, html and md in one folder per run.
+
 ## 0.27.0 - 2026-12-03
 
 An issue closes only via Acceptance: a closed issue outside Acceptance or Done is caught and its card moved, every close needs a reason comment, and unticked checks are listed.

@@ -47,7 +47,7 @@ def test_old_report_without_steps_still_loads():
 def test_no_old_field_removed_or_renamed():
     """AC-TS2.3: the new report keeps every old field."""
     rep = Agent(World(scenarios()["clean"]), ScriptedLLM(SCRIPTS["clean"]), out=lambda s: None).run().to_dict()
-    assert set(OLD_FIELDS) <= set(rep) and set(rep) - set(OLD_FIELDS) == {"steps"}
+    assert set(OLD_FIELDS) <= set(rep) and set(rep) - set(OLD_FIELDS) == {"steps", "metrics"}
     for k in [
         "model",
         "steps",
