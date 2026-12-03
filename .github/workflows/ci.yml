@@ -29,10 +29,10 @@ jobs:
       - name: "4. Explain this job in the run summary"
         run: python scripts/ci_explain.py tests
       - name: "5. Run all tests"
-        run: python -m pytest -q
+        run: scripts/dev.sh test
       - name: "6. Check each acceptance criterion against its test"
         run: |
-          python scripts/trace_report.py
+          scripts/dev.sh check trace
           cat docs/traceability.md >> "$GITHUB_STEP_SUMMARY"
 
   lint:
@@ -51,16 +51,8 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: "4. Explain this job in the run summary"
         run: python scripts/ci_explain.py lint
-      - name: "5. Look for bugs, style and security issues"
-        run: ruff check .
-      - name: "6. Check the code formatting"
-        run: ruff format --check .
-      - name: "7. Check every function, method and class has a docstring"
-        run: python scripts/check_docstrings.py
-      - name: "7b. Check no function is nested deeper than 2 levels"
-        run: python scripts/check_nesting.py
-      - name: "8. Check no old board or column name is left"
-        run: python scripts/check_legacy_names.py
+      - name: "5. Look for bugs, style, missing docstrings, deep nesting and old names"
+        run: scripts/dev.sh check lint
 
   types:
     name: "Types (mypy strict)"
@@ -79,7 +71,7 @@ jobs:
       - name: "4. Explain this job in the run summary"
         run: python scripts/ci_explain.py types
       - name: "5. Check every function for correct types"
-        run: mypy
+        run: scripts/dev.sh check types
 
   secrets:
     name: "Secret scan (gitleaks)"

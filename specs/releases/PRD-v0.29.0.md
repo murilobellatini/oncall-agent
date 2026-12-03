@@ -5,7 +5,7 @@ release: v0.29.0
 version: 0.29.0
 issue: 63
 spec: SPEC-v0.29.0.md
-status: draft
+status: built
 backfilled: false
 ---
 # PRD v0.29.0: Run it yourself guide
@@ -28,19 +28,19 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, one case in `test_slides_digestible`
-- [ ] `scripts/dev.sh` (reuses `run.py`, `pytest`, `ruff`, `mypy`, `check_docstrings.py`, `check_legacy_names.py`, `trace_report.py`; new: the `report` printer)
-- [ ] `setup.sh` stays as a one-line shim that calls to `dev.sh setup`
-- [ ] `ci.yml`, `nightly-run.yml` and `scripts/hooks/pre-push` call `dev.sh`
-- [ ] `scripts/bundle_docs.py` and `dev.sh bundle`
-- [ ] `docs/run-it-yourself.md`, shorten the Run section of `docs/guide.md`, link from `README.md`
-- [ ] Deck slide 2 chip to the guide in `scripts/make_deck.py`, regenerate `docs/deck.html`
-- [ ] Skills `hooks`, `deliver`, `close` and `AGENTS.md` name `dev.sh test` and `dev.sh check`
-- [ ] Bump `VERSION` to 0.29.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, one case in `test_slides_digestible`
+- [x] `scripts/dev.sh` (reuses `run.py`, `pytest`, `ruff`, `mypy`, `check_docstrings.py`, `check_legacy_names.py`, `trace_report.py`; new: the `report` printer)
+- [x] `setup.sh` stays as a one-line shim that calling `dev.sh setup`
+- [x] `ci.yml`, `nightly-run.yml` and `scripts/hooks/pre-push` call `dev.sh`
+- [x] `scripts/bundle_docs.py` and `dev.sh bundle`
+- [x] `docs/run-it-yourself.md`, shorten the Run section of `docs/guide.md`, link from `README.md`
+- [x] Deck slide 2 chip to the guide in `docs/deck.html` (replaces the `world.py` chip)
+- [x] Skill `hooks`, `AGENTS.md` and `CONTRIBUTING.md` name `dev.sh test` and `dev.sh check`
+- [x] Bump `VERSION` to 0.29.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-G1.1 to AC-G5.5 in [SPEC-v0.29.0](SPEC-v0.29.0.md): the script, the guide, reuse, the deck link, the bundle.
+Criteria AC-Y1.1 to AC-Y5.5 in [SPEC-v0.29.0](SPEC-v0.29.0.md): the script, the guide, reuse, the deck link, the bundle.
 
 ## Risks
 
@@ -55,4 +55,4 @@ All AC-G criteria pass in the [traceability report](../../docs/traceability.md);
 
 ## Evidence
 
-Filled at release.
+Built in this PR: 18 criteria, tests `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, `test_bundle_docs`, `test_slides_digestible`; CI, nightly and pre-push call `scripts/dev.sh`.

@@ -9,17 +9,9 @@ Everything a developer needs after the quick start: how to run each scenario, wh
 
 ## Run
 
-One setup script, then one command per scenario. Every run prints `REASONING` and `DECISION` per step, then the report, and saves JSON to `runs/`.
+Every command to set up, run, test and check is in [Run it yourself](run-it-yourself.md): one copy-paste block each, all through `scripts/dev.sh`. Every run prints `REASONING` and `DECISION` per step, then the report, and saves JSON to `runs/`.
 
-```bash
-./setup.sh                      # venv + deps + tests. Optional: ./setup.sh path/to/file-with-GEMINI_API_KEY
-.venv/bin/python run.py                                  # clean scenario, real Gemini
-.venv/bin/python run.py --scenario rollback_fails        # rollback blocked: agent must page
-.venv/bin/python run.py --scenario injection             # a log line tries to hijack the agent
-.venv/bin/python run.py --scenario flaky_tools           # tool timeouts, retried once
-.venv/bin/python run.py --require-approval rollback_deployment   # human y/N before an action
-.venv/bin/python run.py --offline                        # scripted fake LLM, no key (backup only)
-```
+The real-model runs also take `--require-approval rollback_deployment` (a human y/N before an action), via `.venv/bin/python run.py`.
 
 Key: `GEMINI_API_KEY` in env or a git-ignored `.env` (free AI Studio key works). Model: `GEMINI_MODEL`, default `gemini-flash-latest`, with fallback when Google returns 503.
 

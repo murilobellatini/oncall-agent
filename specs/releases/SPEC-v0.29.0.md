@@ -5,7 +5,7 @@ release: v0.29.0
 version: 0.29.0
 issue: 63
 prd: PRD-v0.29.0.md
-status: in review
+status: built
 ---
 # SPEC v0.29.0: Run it yourself guide
 
@@ -22,7 +22,7 @@ One script, one guide. The guide shows what to type; the script is the only plac
 - Reuse is tested by reading the workflow, hook and skill files as text.
 - `bundle_docs.py` takes the repo and output folder as arguments; tests use a tiny fake repo in `tmp_path`.
 - Failure paths first: unknown command, unknown scenario, missing key hint.
-- A fresh clone run (AC-G1.1) is checked by hand at close.
+- A fresh clone run (AC-Y1.1) is checked by hand at close.
 
 ## Commands in `scripts/dev.sh`
 
@@ -41,44 +41,44 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 
 ## Acceptance criteria
 
-### G1 The guide
-- **AC-G1.1** Given a fresh clone, when a person follows `docs/run-it-yourself.md`, then `run clean --offline` ends RESOLVED using only the guide. *Test: manual (checked at close)*
-- **AC-G1.2** Given the guide, when read, then it has one fenced block per command (setup, run, test, check, report) with one line of plain explanation each, every command is `scripts/dev.sh <command>`, and each command exists in the script. *Test: `unit/test_dev_guide`*
-- **AC-G1.3** Given the guide, when its links are checked, then none is broken. *Test: `unit/test_dev_guide`*
+### Y1 The guide
+- **AC-Y1.1** Given a fresh clone, when a person follows `docs/run-it-yourself.md`, then `run clean --offline` ends RESOLVED using only the guide. *Test: manual (checked at close)*
+- **AC-Y1.2** Given the guide, when read, then it has one fenced block per command (setup, run, test, check, report) with one line of plain explanation each, every command is `scripts/dev.sh <command>`, and each command exists in the script. *Test: `unit/test_dev_guide`*
+- **AC-Y1.3** Given the guide, when its links are checked, then none is broken. *Test: `unit/test_dev_guide`*
 
-### G2 The script
-- **AC-G2.1** Given `dev.sh` with no or an unknown command, when run, then it prints the usage and exits 2. *Test: `unit/test_dev_script`*
-- **AC-G2.2** Given `dev.sh run <scenario>` with a name that is not a scenario, when run, then it fails and lists the valid names. *Test: `unit/test_dev_script`*
-- **AC-G2.3** Given `DEV_DRY=1`, when each command runs, then it prints the commands it would run and runs none. *Test: `unit/test_dev_script`*
-- **AC-G2.4** Given no `GEMINI_API_KEY` and no `--offline`, when `run` starts, then it prints how to get a key or to add `--offline`, and exits 1. *Test: `unit/test_dev_script`*
-- **AC-G2.6** Given a saved run, when `dev.sh report` runs, then it prints that run's incident report; with no run it says to run a scenario first. *Test: `unit/test_dev_script`*
-- **AC-G2.5** Given `dev.sh run clean --offline`, when run, then it ends with status RESOLVED and saves a report in `runs/`. *Test: `unit/test_dev_script`*
+### Y2 The script
+- **AC-Y2.1** Given `dev.sh` with no or an unknown command, when run, then it prints the usage and exits 2. *Test: `unit/test_dev_script`*
+- **AC-Y2.2** Given `dev.sh run <scenario>` with a name that is not a scenario, when run, then it fails and lists the valid names. *Test: `unit/test_dev_script`*
+- **AC-Y2.3** Given `DEV_DRY=1`, when each command runs, then it prints the commands it would run and runs none. *Test: `unit/test_dev_script`*
+- **AC-Y2.4** Given no `GEMINI_API_KEY` and no `--offline`, when `run` starts, then it prints how to get a key or to add `--offline`, and exits 1. *Test: `unit/test_dev_script`*
+- **AC-Y2.6** Given a saved run, when `dev.sh report` runs, then it prints that run's incident report; with no run it says to run a scenario first. *Test: `unit/test_dev_script`*
+- **AC-Y2.5** Given `dev.sh run clean --offline`, when run, then it ends with status RESOLVED and saves a report in `runs/`. *Test: `unit/test_dev_script`*
 
-### G3 One place for the commands
-- **AC-G3.1** Given `ci.yml` and `nightly-run.yml`, when read, then the test, lint, type, traceability and scenario steps call `scripts/dev.sh` and none repeats `pytest`, `ruff`, `mypy`, or `run.py` itself. *Test: `unit/test_dev_reuse`*
-- **AC-G3.2** Given `scripts/hooks/pre-push` and `setup.sh`, when read, then they call `dev.sh` for the shared commands. *Test: `unit/test_dev_reuse`*
-- **AC-G3.3** Given the skills and `AGENTS.md`, when read, then they name `scripts/dev.sh test` and `scripts/dev.sh check`, not the raw commands. *Test: `unit/test_dev_reuse`*
+### Y3 One place for the commands
+- **AC-Y3.1** Given `ci.yml` and `nightly-run.yml`, when read, then the test, lint, type, traceability and scenario steps call `scripts/dev.sh` and none repeats `pytest`, `ruff`, `mypy`, or `run.py` itself. *Test: `unit/test_dev_reuse`*
+- **AC-Y3.2** Given `scripts/hooks/pre-push` and `setup.sh`, when read, then they call `dev.sh` for the shared commands. *Test: `unit/test_dev_reuse`*
+- **AC-Y3.3** Given the skills and `AGENTS.md`, when read, then they name `scripts/dev.sh test` and `scripts/dev.sh check`, not the raw commands. *Test: `unit/test_dev_reuse`*
 
-### G5 All must-know commands in one place
-- **AC-G5.1** Given the guide, when read, then it lists setup, run, test, check, report, bundle, sync the board, clean branches, run the merge queue and publish the deck, one fenced block and one plain line each, and every script it names exists. *Test: `unit/test_dev_guide`*
-- **AC-G5.2** Given `README.md`, when read, then it links to `docs/run-it-yourself.md`. *Test: `unit/test_dev_guide`*
-- **AC-G5.3** Given the repo, when `bundle_docs.py` runs, then it writes one file `oncall-agent-solution-v<VERSION>.txt` whose title carries the version and which holds every doc, spec, skill, source file and workflow. *Test: `unit/test_bundle_docs`*
-- **AC-G5.4** Given no output folder, when it runs, then it writes to a temp folder outside the repo, adds nothing to the repo, and leaves out `.venv`, `.git`, `.env` and caches. *Test: `unit/test_bundle_docs`*
-- **AC-G5.5** Given `dev.sh bundle`, when run, then it calls `bundle_docs.py` and prints the file path. *Test: `unit/test_dev_script`*
+### Y5 All must-know commands in one place
+- **AC-Y5.1** Given the guide, when read, then it lists setup, run, test, check, report, bundle, sync the board, clean branches, run the merge queue and publish the deck, one fenced block and one plain line each, and every script it names exists. *Test: `unit/test_dev_guide`*
+- **AC-Y5.2** Given `README.md`, when read, then it links to `docs/run-it-yourself.md`. *Test: `unit/test_dev_guide`*
+- **AC-Y5.3** Given the repo, when `bundle_docs.py` runs, then it writes one file `oncall-agent-solution-v<VERSION>.txt` whose title carries the version and which holds every doc, spec, skill, source file and workflow. *Test: `unit/test_bundle_docs`*
+- **AC-Y5.4** Given no output folder, when it runs, then it writes to a temp folder outside the repo, adds nothing to the repo, and leaves out `.venv`, `.git`, `.env` and caches. *Test: `unit/test_bundle_docs`*
+- **AC-Y5.5** Given `dev.sh bundle`, when run, then it calls `bundle_docs.py` and prints the file path. *Test: `unit/test_dev_script`*
 
-### G4 The deck
-- **AC-G4.1** Given `docs/deck.html`, when read, then slide 2 (Architecture) has a link to the guide and stays inside the slide budget. *Test: `unit/test_slides_digestible`*
+### Y4 The deck
+- **AC-Y4.1** Given `docs/deck.html`, when read, then slide 2 (Architecture) has a link to the guide and stays inside the slide budget. *Test: `unit/test_slides_digestible`*
 
 ## Tasks
 
 Same list as the [PRD](PRD-v0.29.0.md), done in this order.
 
-- [ ] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, `test_bundle_docs`, slide case
-- [ ] `scripts/dev.sh` with setup, run, test, check, report
-- [ ] CI, nightly, pre-push and `setup.sh` call it
-- [ ] `scripts/bundle_docs.py` (start from the owner's reference script) and `dev.sh bundle`
-- [ ] `docs/run-it-yourself.md` with all ten commands, link from `README.md`, and the slide 2 chip
-- [ ] Skills, `AGENTS.md`, `VERSION` 0.29.0, `CHANGELOG.md`
+- [x] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, `test_bundle_docs`, slide case
+- [x] `scripts/dev.sh` with setup, run, test, check, report
+- [x] CI, nightly, pre-push and `setup.sh` call it
+- [x] `scripts/bundle_docs.py` (start from the owner's reference script) and `dev.sh bundle`
+- [x] `docs/run-it-yourself.md` with all ten commands, link from `README.md`, and the slide 2 chip
+- [x] Skills, `AGENTS.md`, `VERSION` 0.29.0, `CHANGELOG.md`
 
 ## Design
 

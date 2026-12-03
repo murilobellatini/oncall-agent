@@ -5,6 +5,17 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.29.0 - 2026-12-03
+
+Run it yourself: one script for the commands, one guide with a copy-paste block each.
+
+**What changed**
+
+- `scripts/dev.sh` with setup, run, test, check, report and bundle; CI, the nightly run, the pre-push hook and `setup.sh` call it.
+- `docs/run-it-yourself.md` lists all ten must-know commands, linked from the README and from slide 2 of the deck.
+- `scripts/bundle_docs.py` writes all docs and source into one `oncall-agent-solution-v<VERSION>.txt` outside the repo, for NotebookLM.
+- `scripts/show_report.py` prints the incident report of the last saved run.
+
 ## 0.27.0 - 2026-12-03
 
 An issue closes only via Acceptance: a closed issue outside Acceptance or Done is caught and its card moved, every close needs a reason comment, and unticked checks are listed.

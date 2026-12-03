@@ -15,7 +15,7 @@ Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skil
 2. Read `CONSTITUTION.md` and the SPEC of your issue (`specs/releases/`; `specs/SPEC.md` is the index).
 3. No PRD? In a draft PR, write `specs/releases/PRD-vX.Y.Z.md` and `SPEC-vX.Y.Z.md` from the templates (same issue and version), ask for review.
 4. Write the test that proves each criterion, then the code, ticking the tasks.
-5. Run `.venv/bin/python -m pytest -q` (no network, no cost). All green before you stop.
+5. Run `scripts/dev.sh test` (no network, no cost) and `scripts/dev.sh check`. All green before you stop. All commands: `docs/run-it-yourself.md`.
 6. Bump `VERSION`, add a `CHANGELOG.md` entry, update the AC to name its test. The PR says `Closes #<issue>`. Land it with skill `close`.
 
 ## Map
