@@ -1,116 +1,116 @@
 ---
 type: Spec
-title: SPEC v0.32.0 Diagram of the ways of working
+title: SPEC v0.32.0 Run it yourself guide
 release: v0.32.0
 version: 0.32.0
-issue: 48
+issue: 63
 prd: PRD-v0.32.0.md
-status: done
+status: built
 ---
-# SPEC v0.32.0: Diagram of the ways of working
+# SPEC v0.32.0: Run it yourself guide
 
-**Issue:** [#48](https://github.com/murilobellatini/oncall-agent/issues/48) | **Version:** 0.32.0 | **PRD:** [PRD-v0.32.0](PRD-v0.32.0.md)
+**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.32.0 | **PRD:** [PRD-v0.32.0](PRD-v0.32.0.md)
 
-The criteria use the line format `trace_report.py` reads: `**AC-id** text. *Test: `file`*`.
+One script, one guide. The guide shows what to type; the script is the only place the commands live. The acceptance criteria use the line format `trace_report.py` reads.
 
-## What the diagram shows
-
-Six columns left to right, coloured from `board_names.py` (blue for your turn, orange for the agent's). Under each column, who acts and the checks that guard it.
-
-| Column | Who acts | Moved in by | Checks shown |
-|---|---|---|---|
-| Backlog | You | You drop an idea | Issue template, board fields (real: skill `issue`) |
-| Specification | Agent | You, gate 0: requirements correct | Link check, spec and PRD pair (both real since #47) |
-| Spec Review | You | Agent, draft ready | Draft PR gate, no deep nesting (real since #53) |
-| In Development | Agent | You, gate 1: spec approved | Build gate, tests, docstrings, legacy names, ruff, mypy, secret scan, dependency audit, PR title (all real, CI and pre-push) |
-| Acceptance | You | Agent, after the merge | `sync_board.py` moves the card (real) |
-| Done | none | You, gate 2: accepted | `sync_board.py` closes the issue (real) |
-
-Also drawn: the send-back arrow Acceptance to In Development, and your three views (Backlog list, Board, Your turn = Spec Review and Acceptance). Real checks have a solid border, planned ones a dashed border and the word `planned`. #47 and #53 shipped before this build, so every check is real today; the planned style stays for the next one, and is tested with a made-up entry.
-
-## Mock
-
-Look to approve before it is built (the real one is an animated SVG in the shared style).
-
-```
-  WAYS OF WORKING   you decide at three gates, the agent does the rest
-  ------------------------------------------------------------------------------------
-  BLUE = your turn        ORANGE = agent's turn        [ ] = check      [..] = planned
-
-  Backlog      Specification     Spec Review    In Development     Acceptance     Done
-  [YOU]   -->  [AGENT]      -->  [YOU]     -->  [AGENT]        --> [YOU]     --> [ - ]
-    ^  gate 0 -+                   ^ agent        ^ gate 1 ---+      ^ agent       ^ gate 2
-    | you drop an idea               moves it       you approve        moves it      you accept
-    |                                                                  |
-    |                                            <-- send back --------+
-
-  Checks      issue            link check        draft PR          Build gate      sync_board     sync_board
-  per step    template         spec+PRD pair     [no deep          tests           moves card     closes issue
-              board fields                        nesting]         docstrings
-                                                                  legacy names
-                                                                   ruff, mypy
-                                                                   secrets, audit
-                                                                   PR title
-
-  Your views:  Backlog (list)   Board (columns)   Your turn (Spec Review, Acceptance)
-```
-
-## Generator design
-
-- **One generator:** a function `ways_of_working()` in `scripts/make_diagrams.py`, next to the others; `main` writes `docs/diagrams/ways-of-working.svg` and the dark copy in `docs/diagrams/dark/`.
-- **Names, DRY:** it imports `COLUMNS`, `OWNER_TURN`, `AGENT_TURN` and `COLUMN_STYLE` from `scripts/board_names.py`. Column titles, the turn colour and the gate wording come from there; no column name is typed in the diagram code.
-- **Enforcements:** one list `ENFORCEMENTS` of `(column, label, ref, status)`; `ref` is the file, job or hook that proves it (for example `scripts/check_go_gate.py`, CI job `gate`), status is `real` or `planned`.
-- **Style:** the helpers `svg`, `box`, `card`, `arrow`, `txt` and the palette (ACC, OK, WARN, MUTE) already used; the flow arrows use the `flow` dashed animation, the planned boxes use the `pulse` animation, both stop under `prefers-reduced-motion`. Width 1280, light and dark through the same media query.
-- **Banner:** a `ways` entry in `scripts/banners.json` (title "Ways of working", subtitle "You decide, the agent delivers"), made by `scripts/make_banners.py`.
-- **Budget:** at most 6 columns, 4 words per check label, 3 lines per column of checks; the In Development checks fold into 4 lines.
-
-## Where it is linked
-
-- `README.md`: the diagram under one short paragraph, link to `docs/sdd.md`.
-- `docs/sdd.md`: banner and diagram after the lifecycle diagram, one short paragraph.
-- The answer deck (`docs/deck.html`): the diagram on the slide that explains how the work is done, with the paragraph from the README.
+**Implementation model: Sonnet.** Shell, workflow YAML, a small Python script and one deck chip across several files need care and judgement, but no hard design; Haiku risks missing a duplicate, Opus is not needed.
 
 ## Test strategy
 
-- Unit tests with fakes only, no network, no cost: `tests/unit/test_ways_diagram.py` runs the generator and reads the SVG, the names file, `.github/workflows/ci.yml` and `scripts/hooks/pre-push`.
-- Failure paths first: a column name changed in the SVG, a real check whose file is missing, a planned check that already exists, a planned check whose script is missing.
-- The look is checked by hand against the mock at close (screenshot at desktop and phone width).
+- Unit tests with fakes. The script takes `DEV_DRY=1`, which prints each command instead of running it, so tests need no network, no venv and no cost.
+- `run clean --offline` is the only real run: it uses the scripted fake LLM, so no key.
+- Reuse is tested by reading the workflow, hook and skill files as text.
+- `bundle_docs.py` takes the repo and output folder as arguments; tests use a tiny fake repo in `tmp_path`.
+- Failure paths first: unknown command, unknown scenario, missing key hint.
+- A fresh clone run (AC-Y1.1) is checked by hand at close.
+
+## Commands in `scripts/dev.sh`
+
+| Command | Does | Reuses |
+|---|---|---|
+| `setup [envfile]` | venv, `pip install -r requirements.txt` (dev tools with `--dev`), key into `.env` | body of today's `setup.sh` |
+| `run <scenario> [--offline]` | one scenario, prints reasoning, decision and report; saves JSON to `runs/` | `run.py` |
+| `test` | all tests, no network | `python -m pytest -q` |
+| `check` | ruff, format, docstrings, old names, mypy, criterion-to-test traceability | `ruff`, `scripts/check_docstrings.py`, `scripts/check_legacy_names.py`, `mypy`, `scripts/trace_report.py` |
+| `bundle [outdir]` | all docs plus source in one text file (markdown content) `oncall-agent-solution-v<VERSION>.txt`, outside the repo (default a temp folder), for NotebookLM | new: `scripts/bundle_docs.py` |
+| `report [scenario]` | print the incident report of the last saved run | new: reads the latest `runs/*.json` (the renderer in `report/`) |
+
+Six commands in the script. Four more must-know commands already exist and are only listed in the guide, not wrapped: `scripts/sync_board.py`, `scripts/clean_branches.sh`, `scripts/merge_queue.py`, `scripts/publish_pi.sh`. The nightly comparison keeps calling `scripts/check_run.py` directly (a CI step, not a person's command).
+
+Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. Those need tools or PR context CI installs itself.
 
 ## Acceptance criteria
 
-### W1 Content and flow
-- **AC-W1.1** Given the generator, when it runs, then the SVG holds the six columns in the order of `COLUMNS`, each with the turn colour from `OWNER_TURN` or `AGENT_TURN`. *Test: `unit/test_ways_diagram`*
-- **AC-W1.2** Given the SVG, when read, then it shows gates 0, 1 and 2 on the arrows into Specification, In Development and Done, the agent's two moves, and the send-back arrow. *Test: `unit/test_ways_diagram`*
-- **AC-W1.3** Given the SVG, when read, then it shows the three views Backlog, Board and Your turn. *Test: `unit/test_ways_diagram`*
+### Y1 The guide
+- **AC-Y1.1** Given a fresh clone, when a person follows `docs/run-it-yourself.md`, then `run clean --offline` ends RESOLVED using only the guide. *Test: manual (checked at close)*
+- **AC-Y1.2** Given the guide, when read, then it has one fenced block per command (setup, run, test, check, report) with one line of plain explanation each, every command is `scripts/dev.sh <command>`, and each command exists in the script. *Test: `unit/test_dev_guide`*
+- **AC-Y1.3** Given the guide, when its links are checked, then none is broken. *Test: `unit/test_dev_guide`*
 
-### W2 Names, DRY
-- **AC-W2.1** Given the SVG, when every column-like title is extracted, then each is in `COLUMNS` and none is an old name (legacy check passes on the SVG and the generator). *Test: `unit/test_ways_diagram`*
-- **AC-W2.2** Given a changed name in `board_names.py`, when the generator runs, then the SVG shows the new name with no other edit. *Test: `unit/test_ways_diagram`*
+### Y2 The script
+- **AC-Y2.1** Given `dev.sh` with no or an unknown command, when run, then it prints the usage and exits 2. *Test: `unit/test_dev_script`*
+- **AC-Y2.2** Given `dev.sh run <scenario>` with a name that is not a scenario, when run, then it fails and lists the valid names. *Test: `unit/test_dev_script`*
+- **AC-Y2.3** Given `DEV_DRY=1`, when each command runs, then it prints the commands it would run and runs none. *Test: `unit/test_dev_script`*
+- **AC-Y2.4** Given no `GEMINI_API_KEY` and no `--offline`, when `run` starts, then it prints how to get a key or to add `--offline`, and exits 1. *Test: `unit/test_dev_script`*
+- **AC-Y2.6** Given a saved run, when `dev.sh report` runs, then it prints that run's incident report; with no run it says to run a scenario first. *Test: `unit/test_dev_script`*
+- **AC-Y2.5** Given `dev.sh run clean --offline`, when run, then it ends with status RESOLVED and saves a report in `runs/`. *Test: `unit/test_dev_script`*
 
-### W3 Enforcements
-- **AC-W3.1** Given an enforcement marked real, when checked, then its file exists and its job or hook name appears in `ci.yml` or `scripts/hooks/pre-push` (CI and hook checks only). *Test: `unit/test_ways_diagram`*
-- **AC-W3.2** Given an enforcement marked planned (a made-up entry), when drawn, then the SVG shows it dashed with the word `planned`, and the check fails if its script already exists. *Test: `unit/test_ways_diagram`*
-- **AC-W3.3** Given the check list, when read, then it covers the build gate, docstrings, link check, legacy names, the spec and PRD pair and no deep nesting. *Test: `unit/test_ways_diagram`*
+### Y3 One place for the commands
+- **AC-Y3.1** Given `ci.yml` and `nightly-run.yml`, when read, then the test, lint, type, traceability and scenario steps call `scripts/dev.sh` and none repeats `pytest`, `ruff`, `mypy`, or `run.py` itself. *Test: `unit/test_dev_reuse`*
+- **AC-Y3.2** Given `scripts/hooks/pre-push` and `setup.sh`, when read, then they call `dev.sh` for the shared commands. *Test: `unit/test_dev_reuse`*
+- **AC-Y3.3** Given the skills and `AGENTS.md`, when read, then they name `scripts/dev.sh test` and `scripts/dev.sh check`, not the raw commands. *Test: `unit/test_dev_reuse`*
 
-### W4 Links and banner
-- **AC-W4.1** Given the repo, when read, then `README.md`, `docs/sdd.md` and `docs/deck.html` reference `ways-of-working.svg`, and the file exists. *Test: `unit/test_ways_diagram`*
-- **AC-W4.2** Given `scripts/banners.json`, when banners are made, then the `ways` banner exists in `docs/banners/` with an icon, title and subtitle. *Test: `unit/test_ways_diagram`*
+### Y5 All must-know commands in one place
+- **AC-Y5.1** Given the guide, when read, then it lists setup, run, test, check, report, bundle, sync the board, clean branches, run the merge queue and publish the deck, one fenced block and one plain line each, and every script it names exists. *Test: `unit/test_dev_guide`*
+- **AC-Y5.2** Given `README.md`, when read, then it links to `docs/run-it-yourself.md`. *Test: `unit/test_dev_guide`*
+- **AC-Y5.3** Given the repo, when `bundle_docs.py` runs, then it writes one file `oncall-agent-solution-v<VERSION>.txt` whose title carries the version and which holds every doc, spec, skill, source file and workflow. *Test: `unit/test_bundle_docs`*
+- **AC-Y5.4** Given no output folder, when it runs, then it writes to a temp folder outside the repo, adds nothing to the repo, and leaves out `.venv`, `.git`, `.env` and caches. *Test: `unit/test_bundle_docs`*
+- **AC-Y5.5** Given `dev.sh bundle`, when run, then it calls `bundle_docs.py` and prints the file path. *Test: `unit/test_dev_script`*
 
-### W5 Look
-- **AC-W5.1** Given the SVG, when read, then it is 1280 wide, has light and dark colours, animates the arrows and planned boxes, and stops the animation under reduced motion, like the other diagrams. *Test: `unit/test_ways_diagram`*
-- **AC-W5.2** Given the finished diagram, when the owner looks at it next to the mock, then it matches and reads at a glance on desktop and phone. *Test: manual (checked at close)*
+### Y4 The deck
+- **AC-Y4.1** Given `docs/deck.html`, when read, then slide 2 (Architecture) has a link to the guide and stays inside the slide budget. *Test: `unit/test_slides_digestible`*
 
 ## Tasks
 
-- [x] Tests first: `tests/unit/test_ways_diagram.py`
-- [x] `ENFORCEMENTS` and `ways_of_working()` in `scripts/make_diagrams.py`, light and dark
-- [x] `ways` banner, links from `README.md`, `docs/sdd.md` and the deck
-- [x] Bump `VERSION`, `CHANGELOG.md`
+Same list as the [PRD](PRD-v0.32.0.md), done in this order.
 
-## Open questions for the owner
+- [x] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, `test_bundle_docs`, slide case
+- [x] `scripts/dev.sh` with setup, run, test, check, report
+- [x] CI, nightly, pre-push and `setup.sh` call it
+- [x] `scripts/bundle_docs.py` (start from the owner's reference script) and `dev.sh bundle`
+- [x] `docs/run-it-yourself.md` with all ten commands, link from `README.md`, and the slide 2 chip
+- [x] Skills, `AGENTS.md`, `VERSION` 0.32.0, `CHANGELOG.md`
 
-1. **Where does the enforcement list live?** A: in `make_diagrams.py` (one place, small). B: in its own file `scripts/enforcements.py` that the constitution map can also read (more DRY, one more file). Recommend A now, B if #47 or #53 need it.
-2. **How many checks per column?** A: all of them, folded to 4 lines in In Development. B: only the five named in the issue, the rest in docs. Recommend A: you see the whole safety net.
-3. **Where in the deck?** A: on the existing "how it is built" slide. B: a seventh slide (breaks the six-slide budget). Recommend A.
-4. **Planned checks style?** A: dashed border plus the word `planned`. B: grey fill only. Recommend A, it also works without colour.
-5. **Show the agent's tools (gh, hooks) too?** A: no, only columns, gates and checks. B: add a small legend of scripts. Recommend A, one idea per picture.
+## Design
+
+### The deck link
+
+Slide 2 already holds 4 chips, the budget limit. The chip for `world.py` (smallest value; the same file is one click from `registry.py`) is replaced by a chip "Run it yourself" to `docs/run-it-yourself.md` on GitHub. No new words on the slide, so the word budget is unchanged. The change is in `scripts/make_deck.py`; `docs/deck.html` is regenerated, not edited.
+
+### Reuse in CI
+
+- `ci.yml` `test` job: step 5 `scripts/dev.sh test`, step 6 `scripts/dev.sh check trace` (writes `docs/traceability.md`). `lint` and `types` jobs keep one step each, but call `dev.sh check` pieces (`dev.sh check lint`, `dev.sh check types`) so each job still shows its own result.
+- `nightly-run.yml`: step 5 `scripts/dev.sh run ${{ matrix.scenario }}`, step 6 stays `scripts/check_run.py`.
+- `pre-push`: `dev.sh check` and `dev.sh test`; the branch rules, Chromium path and board gate stay in the hook.
+- Python and `pip` setup stay in the workflow (`actions/setup-python`); `dev.sh` finds `PYTHON`, then `.venv/bin/python`, then `python3`.
+
+### Mock
+
+Terminal sample, what the guide shows for the first scenario:
+
+```
+$ ./scripts/dev.sh setup
+venv ready, 12 packages, key found in .env
+$ ./scripts/dev.sh run clean --offline
+STEP 1  REASONING ... DECISION rollback_deployment
+...
+STATUS RESOLVED  (6 steps)  report saved: runs/clean-20261203-0314.json
+$ ./scripts/dev.sh test
+312 passed
+```
+
+## Decided (owner asked for the simplest option)
+
+1. `report` is the incident report of the last run; the criterion-to-test check moves into `check`.
+2. `setup.sh` stays as a one-line shim: the README, the guide and old links still name it.
+3. The guide is a new file, `docs/run-it-yourself.md`: copy and paste, one fenced block per command, one plain line each.
+4. Slide 2 swaps the `world.py` chip for the guide; the link budget stays 4.

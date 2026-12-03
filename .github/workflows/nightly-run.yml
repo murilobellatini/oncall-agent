@@ -32,7 +32,7 @@ jobs:
       - name: "5. Let the agent handle the incident (real Gemini)"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python run.py --scenario ${{ matrix.scenario }} | tee run-output.txt
+        run: scripts/dev.sh run ${{ matrix.scenario }} | tee run-output.txt
       - name: "6. Compare the result with the expected outcome"
         if: always()
         run: python scripts/check_run.py ${{ matrix.scenario }}

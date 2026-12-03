@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.32.0 - 2026-12-03
+## 0.33.0 - 2026-12-03
 
 One animated diagram shows how we work: the six board columns, your three gates, the agent's moves and the check behind each step. Names come from `scripts/board_names.py`, so it cannot drift.
 
@@ -15,6 +15,17 @@ One animated diagram shows how we work: the six board columns, your three gates,
 - Checks are listed once in `ENFORCEMENTS` as real or planned; a test fails if a real check is missing or a planned one already exists.
 - Linked from `README.md`, `docs/sdd.md` and the answer deck.
 - #47 and #53 shipped first, so every check is real today.
+
+## 0.32.0 - 2026-12-03
+
+Run it yourself: one script for the commands, one guide with a copy-paste block each.
+
+**What changed**
+
+- `scripts/dev.sh` with setup, run, test, check, report and bundle; CI, the nightly run, the pre-push hook and `setup.sh` call it.
+- `docs/run-it-yourself.md` lists all ten must-know commands, linked from the README and from slide 2 of the deck.
+- `scripts/bundle_docs.py` writes all docs and source into one `oncall-agent-solution-v<VERSION>.txt` outside the repo, for NotebookLM.
+- `scripts/show_report.py` prints the incident report of the last saved run.
 
 ## 0.31.0 - 2026-12-03
 
@@ -26,6 +37,7 @@ Every version merged to main gets its git tag and GitHub release on its own, and
 - Backfill from the same run: 0.13.1, 0.14.0, 0.14.1, 0.15.0, 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0, 0.30.0.
 - `scripts/check_releases.py` in CI job `releases` and the pre-push hook; the rule in the constitution once, skills `close` and `board` point to it.
 - The index `specs/SPEC.md` may hold 60 lines; missing rows added in `specs/releases/README.md`.
+
 ## 0.30.0 - 2026-12-03
 
 A visual incident report: one standalone HTML page and a Markdown view, built by the harness from the finished report, and a page card for the simulated recipient. The model writes no HTML.

@@ -1,55 +1,58 @@
 ---
 type: PRD
-title: PRD v0.32.0 Diagram of the ways of working
+title: PRD v0.32.0 Run it yourself guide
 release: v0.32.0
 version: 0.32.0
-issue: 48
+issue: 63
 spec: SPEC-v0.32.0.md
-status: done
+status: built
 backfilled: false
 ---
-# PRD v0.32.0: Diagram of the ways of working
+# PRD v0.32.0: Run it yourself guide
 
-**Issue:** [#48](https://github.com/murilobellatini/oncall-agent/issues/48) | **Version:** 0.32.0 | **SPEC:** [SPEC-v0.32.0](SPEC-v0.32.0.md)
+**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.32.0 | **SPEC:** [SPEC-v0.32.0](SPEC-v0.32.0.md)
 
-**Problem:** the flow is written in the constitution, the skills and the board, but nowhere can you see it at a glance: who moves a card, where you decide, which check guards which step.
-**Goal:** one animated diagram of the six columns, built from `scripts/board_names.py`, showing your gates, the agent's steps and each enforcement as real or planned. A test fails if a column name is old or a shown check does not exist. The 12 criteria in the SPEC are all tested.
+**Problem:** the commands to run the agent are spread over `setup.sh`, `docs/guide.md`, the CI workflows, the pre-push hook and the skills. A newcomer or a showcase viewer cannot run a scenario from one place, and each command is written more than once.
+**Goal:** a fresh clone runs a scenario with the guide alone, in 3 commands. One script, `scripts/dev.sh`, holds every command; CI, hooks and skills call it, so each command is written once. The 18 criteria in the SPEC are all tested.
 
 ## Scope
 
-- One diagram `ways-of-working` and one banner, made by `scripts/make_diagrams.py` and `scripts/make_banners.py`, same style as the other animated diagrams
-- Column names, who acts and colours read from `scripts/board_names.py`; nothing typed twice
-- Your gates 0, 1, 2 and the agent's two moves (Specification to Spec Review, In Development to Acceptance)
-- Your three views: Backlog list, Board, Your turn
-- Enforcements per step, each `real` (exists in CI, a hook or a script) or `planned`; #47 and #53 have shipped, so all are real today
-- Linked from the README, `docs/sdd.md` and the answer deck, one short paragraph each
-- `tests/unit/test_ways_diagram.py`
+- `scripts/dev.sh` with five commands: `setup`, `run <scenario>`, `test`, `check`, `report` (the incident report of the last run) and `bundle`
+- `scripts/bundle_docs.py`: all docs plus source in one text file (markdown content) `oncall-agent-solution-v<VERSION>.txt`, outside the repo, for NotebookLM
+- A short copy-and-paste guide, `docs/run-it-yourself.md`, linked from `README.md`: all must-know commands in one place (the six above plus sync the board, clean branches, merge queue, publish the deck), one fenced block and one plain line each
+- The workflows (`ci.yml`, `nightly-run.yml`), the pre-push hook, `setup.sh` and the skills call `dev.sh` instead of their own copy
+- The deck's second slide (Architecture) links to the guide
+- The old "Run" section of `docs/guide.md` points to the new guide
 
-**Out of scope:** changing the flow, the columns or any check; building #47 or #53; a new page.
+**Out of scope:** changing `run.py` or anything in `src/`, a Makefile, Windows support, new checks.
 
 ## Tasks
 
-- [x] Tests first: `tests/unit/test_ways_diagram.py` (names, enforcements, links, banner)
-- [x] The enforcement list in `scripts/make_diagrams.py` (step, label, reference, real or planned)
-- [x] `ways_of_working()` diagram, light and dark variants, written to `docs/diagrams/`
-- [x] Banner entry in `scripts/banners.json`, regenerate with `scripts/make_banners.py`
-- [x] Link from `README.md`, `docs/sdd.md` and the deck, one short paragraph each
+- [x] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, one case in `test_slides_digestible`
+- [x] `scripts/dev.sh` (reuses `run.py`, `pytest`, `ruff`, `mypy`, `check_docstrings.py`, `check_legacy_names.py`, `trace_report.py`; new: the `report` printer)
+- [x] `setup.sh` stays as a one-line shim that calling `dev.sh setup`
+- [x] `ci.yml`, `nightly-run.yml` and `scripts/hooks/pre-push` call `dev.sh`
+- [x] `scripts/bundle_docs.py` and `dev.sh bundle`
+- [x] `docs/run-it-yourself.md`, shorten the Run section of `docs/guide.md`, link from `README.md`
+- [x] Deck slide 2 chip to the guide in `docs/deck.html` (replaces the `world.py` chip)
+- [x] Skill `hooks`, `AGENTS.md` and `CONTRIBUTING.md` name `dev.sh test` and `dev.sh check`
 - [x] Bump `VERSION` to 0.32.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-W1.1 to AC-W5.2 in [SPEC-v0.32.0](SPEC-v0.32.0.md): content, names, enforcements, links, look.
+Criteria AC-Y1.1 to AC-Y5.5 in [SPEC-v0.32.0](SPEC-v0.32.0.md): the script, the guide, reuse, the deck link, the bundle.
 
 ## Risks
 
-- The diagram drifts from the flow. The test reads the same names file as the board scripts and the CI file, so a rename or a removed check fails it.
-- A planned check ships and the label stays `planned`. The test fails when a planned check already exists, so the label must change.
-- Too much text on one picture. One line per check, the budget is in the SPEC.
+- CI has no `.venv`; the script uses `PYTHON` if set, else `.venv/bin/python`, else `python3`.
+- The pre-push hook has local extras (Chromium, branch rules, board gate); those stay in the hook and only the shared commands move.
+- A job that installs tools itself (Playwright, gitleaks, pip-audit) keeps its own steps; only duplicated commands move.
+- The second slide is at its link budget (4); one chip is swapped for the guide.
 
 ## Acceptance
 
-All AC-W criteria pass in the [traceability report](../../docs/traceability.md); you read the diagram once and it matches how you work.
+All AC-G criteria pass in the [traceability report](../../docs/traceability.md); one person ran a scenario on a fresh clone with the guide alone.
 
 ## Evidence
 
-Filled at release.
+Built in this PR: 18 criteria, tests `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, `test_bundle_docs`, `test_slides_digestible`; CI, nightly and pre-push call `scripts/dev.sh`.

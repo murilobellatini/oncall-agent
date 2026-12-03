@@ -9,7 +9,7 @@ Hooks live in the repo (`scripts/hooks/`), so every clone and every AI tool gets
 
 ## Steps
 1. **Install once per clone:** `scripts/install-hooks.sh`. It makes the hooks executable and sets `core.hooksPath` to `scripts/hooks`.
-2. **What runs:** `scripts/hooks/pre-push` runs the full test suite (`.venv/bin/python -m pytest -q`). Any failure blocks the push.
+2. **What runs:** `scripts/hooks/pre-push` runs `scripts/dev.sh check` and `scripts/dev.sh test` (the same commands CI runs). Any failure blocks the push.
 3. **Rhythm:** while building, run only the tests the change touches, once per batch. Commit often, push once per slice. The pre-push hook is the single full gate.
 4. **Hook fails:** read the failing test, fix the cause, push again. Never edit the hook to make it pass.
 5. **Hook too slow:** profile the suite first, then speed up or split slow tests. Keep the gate complete.

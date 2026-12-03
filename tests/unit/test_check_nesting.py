@@ -66,9 +66,10 @@ def test_main_exit_codes(tmp_path: Path, capsys) -> None:  # type: ignore[no-unt
 
 
 def test_wired_in_ci_and_pre_push() -> None:
-    """CI and the pre-push hook both run the script."""
-    assert "scripts/check_nesting.py" in (ROOT / ".github/workflows/ci.yml").read_text()
-    assert "scripts/check_nesting.py" in (ROOT / "scripts/hooks/pre-push").read_text()
+    """dev.sh runs the script; CI and the pre-push hook call dev.sh check lint."""
+    assert "scripts/check_nesting.py" in (ROOT / "scripts/dev.sh").read_text()
+    assert "dev.sh check lint" in (ROOT / ".github/workflows/ci.yml").read_text()
+    assert "dev.sh check lint" in (ROOT / "scripts/hooks/pre-push").read_text()
 
 
 def test_repo_has_no_offender(monkeypatch) -> None:  # type: ignore[no-untyped-def]

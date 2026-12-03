@@ -11,11 +11,9 @@ while read -r _ _ remote_ref _; do
       echo "$b" | grep -qE '^(feat|fix|docs|ci|chore|refactor|test)/[a-z0-9][a-z0-9._-]*$' || { echo "pre-push: branch '$b' must look like feat/<topic> or fix/<topic>"; exit 1; } ;;
   esac
 done
-.venv/bin/ruff check -q . && .venv/bin/ruff format --check -q . || { echo "pre-push: ruff failed, push blocked"; exit 1; }
-.venv/bin/mypy >/dev/null || { echo "pre-push: mypy failed, push blocked"; exit 1; }
-CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 .venv/bin/python -m pytest -q || { echo "pre-push: tests failed, push blocked"; exit 1; }
-.venv/bin/python scripts/check_docstrings.py >/dev/null || { .venv/bin/python scripts/check_docstrings.py; echo "pre-push: missing docstrings, push blocked"; exit 1; }
-.venv/bin/python scripts/check_nesting.py >/dev/null || { .venv/bin/python scripts/check_nesting.py; echo "pre-push: nesting too deep, push blocked"; exit 1; }
+scripts/dev.sh check lint >/dev/null || { scripts/dev.sh check lint; echo "pre-push: lint, docstrings, nesting or old names failed, push blocked"; exit 1; }
+scripts/dev.sh check types >/dev/null || { echo "pre-push: mypy failed, push blocked"; exit 1; }
+CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 scripts/dev.sh test || { echo "pre-push: tests failed, push blocked"; exit 1; }
 .venv/bin/python scripts/check_releases.py || { echo "pre-push: releases not consistent, push blocked"; exit 1; }
 # Build gate and spec pair: only when gh is signed in and the branch already has a PR; skipped quietly otherwise.
 body="$(gh pr view --json body -q .body 2>/dev/null)" && [ -n "$body" ] && {
@@ -24,5 +22,4 @@ body="$(gh pr view --json body -q .body 2>/dev/null)" && [ -n "$body" ] && {
   ready="--ready"; [ -n "$draft" ] && ready=""
   .venv/bin/python scripts/check_spec_pair.py $ready --text "$body" || { echo "pre-push: PRD and SPEC pair is not fine, push blocked"; exit 1; }
 }
-.venv/bin/python scripts/check_legacy_names.py >/dev/null || { .venv/bin/python scripts/check_legacy_names.py; echo "pre-push: old board names, push blocked"; exit 1; }
 exit 0

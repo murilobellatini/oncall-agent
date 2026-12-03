@@ -15,7 +15,11 @@ assert spec and spec.loader
 md = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(md)
 
-CI = (ROOT / ".github" / "workflows" / "ci.yml").read_text() + (ROOT / "scripts" / "hooks" / "pre-push").read_text()
+CI = (
+    (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    + (ROOT / "scripts" / "dev.sh").read_text()
+    + (ROOT / "scripts" / "hooks" / "pre-push").read_text()
+)
 
 
 def columns(svg: str) -> list[tuple[str, str, str]]:
