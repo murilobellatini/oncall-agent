@@ -22,50 +22,50 @@ The deck answers the brief, one short place per question, details behind a link.
 ## Acceptance criteria
 
 ### DR1 Slide one
-- **AC-DR1.1** *Test: `unit/test_answer_deck::test_slide_one_says_what_was_asked_and_built_and_links_the_code`*
-- **AC-DR1.2** *Test: `unit/test_answer_deck::test_every_repo_link_in_the_deck_still_exists`*
+- **AC-DR1.1** Given the first slide, when read, then it says what was asked and what was built, and links `src/incident_agent/core`, `tools` and `safety`. *Test: `unit/test_answer_deck`*
+- **AC-DR1.2** Given every repo link in the deck, when checked, then each target exists. *Test: `unit/test_answer_deck`*
 
 ### DR2 One answer per question
-- **AC-DR2.1** *Test: `unit/test_answer_deck::test_each_question_has_exactly_one_slide_with_a_link`*
-- **AC-DR2.2** *Test: `unit/test_answer_deck::test_safety_slide_names_the_rules_policy_enforces`*
-- **AC-DR2.3** *Test: `unit/test_answer_deck::test_assumptions_name_tools_alerts_and_the_system`*
-- **AC-DR2.4** *Test: `unit/test_slides_digestible::test_deck_slide_one_links_the_guide_inside_the_budget`*
+- **AC-DR2.1** Given the deck, when read, then each of 5 questions (reasoning loop and why, assumptions, trade-offs and why, report and why, safety rules) has exactly one slide with a short answer and a link. *Test: `unit/test_answer_deck`*
+- **AC-DR2.2** Given the safety slide, when read, then it names the rules `policy.py` enforces and links the file. *Test: `unit/test_answer_deck`*
+- **AC-DR2.3** Given the assumptions slide, when read, then it names the assumptions on tools, alerts and the system. *Test: `unit/test_answer_deck`*
+- **AC-DR2.4** Given every slide, when checked, then it is inside the budget. *Test: `unit/test_slides_digestible`*
 
 ### DR3 Tools and sim
-- **AC-DR3.1** *Test: `unit/test_answer_deck::test_tools_diagram_shows_read_action_and_sim_with_labelled_arrows`*
-- **AC-DR3.2** *Test: `unit/test_answer_deck::test_every_repo_link_in_the_deck_still_exists`*
+- **AC-DR3.1** Given the tools diagram, when read, then it shows read tools, action tools and the sim endpoints, and which call which, each arrow labelled. *Test: `unit/test_answer_deck`*
+- **AC-DR3.2** Given the diagram, when its links are checked, then `read_tools.py`, `action_tools.py` and `sim/world.py` are linked. *Test: `unit/test_answer_deck`*
 
 ### DR4 C4 and the person paged
-- **AC-DR4.1** *Test: `unit/test_answer_deck::test_c4_has_labelled_arrows_and_names_every_resource`*
-- **AC-DR4.2** *Test: `unit/test_answer_deck::test_c4_shows_the_person_paged_and_who_triggers_the_page`*
-- **AC-DR4.3** *Test: `unit/test_answer_deck::test_architecture_slide_notes_nightly_not_24_7`*
-- **AC-DR4.4** *Test: `unit/test_answer_deck::test_deployment_diagram_has_title_nested_nodes_instances_and_legend`*
-- **AC-DR4.5** *Test: `unit/test_answer_deck::test_deployment_shows_the_runner_and_the_dev_machine`*
-- **AC-DR4.6** *Test: `unit/test_answer_deck::test_deployment_puts_gemini_and_the_person_outside_and_labels_https`*
-- **AC-DR4.7** *Test: `unit/test_answer_deck::test_deployment_names_exist_in_the_workflow_and_a_wrong_name_fails`*
-- **AC-DR4.8** *Test: `unit/test_answer_deck::test_the_person_paged_is_simulated_and_gets_the_report`*
-- **AC-DR4.9** *Test: `unit/test_answer_deck::test_deployment_says_example_trigger_and_arc42`*
-- **AC-DR4.10** *Test: `unit/test_answer_deck::test_a_paged_run_report_holds_what_the_recipient_needs`*
+- **AC-DR4.1** Given the C4 diagram, when read, then every arrow has a label and every box names its resource. *Test: `unit/test_answer_deck`*
+- **AC-DR4.2** Given the C4 diagram, when read, then it shows the person paged, who triggers the page (the code, not the report), and how the code checks it. *Test: `unit/test_answer_deck`*
+- **AC-DR4.3** Given the architecture slide, when read, then, in a note right next to the diagram, it says the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and that 24/7 needs an alert trigger or a 30 minute scan. *Test: `unit/test_answer_deck`*
+- **AC-DR4.4** Given the architecture slide, when read, then it also shows a C4 deployment diagram with a title that names the environment, nested deployment nodes, each container instance inside its node, and a legend for the shapes. *Test: `unit/test_answer_deck`*
+- **AC-DR4.5** Given the deployment diagram, when its text is checked, then the nightly environment shows a GitHub Actions runner (`ubuntu-latest`, Python 3.12) running `run.py`, one instance per scenario, and the manual environment shows the dev machine running `run.py` with its `.env`. *Test: `unit/test_answer_deck`*
+- **AC-DR4.6** Given the deployment diagram, when read, then Gemini API is an outside system, the on-call person is outside the nodes, and every arrow is labelled with what flows and over which protocol (HTTPS). *Test: `unit/test_answer_deck`*
+- **AC-DR4.7** Given the deployment diagram, when compared with `.github/workflows/nightly-run.yml` and `run.py`, then every runner, secret name (`GEMINI_API_KEY`) and scenario named exists there. A name that is not there fails. *Test: `unit/test_answer_deck`*
+- **AC-DR4.8** Given the person paged, when read, then the slide says the recipient is simulated (no real on-call person exists; `page_oncall` writes a record to the sim world) and that the page delivers the incident report to them. *Test: `unit/test_answer_deck`*
+- **AC-DR4.9** Given the deployment diagram, when read, then its title says "example of today's setup", a note says that in reality the agent would run on a trigger, on events (alerts) or on a recurring scan, and a one-line note says arc42 is a free template for documenting software architecture, with a link to arc42 section 7. *Test: `unit/test_answer_deck`*
+- **AC-DR4.10** Given a paged run, when its report is checked, then it holds what the recipient needs to act: `summary`, `status`, `root_cause`, `evidence`, `actions` (what the agent already did), `ruled_out`, `residual_risk`, `follow_ups` and `escalation` (why and to whom), none empty for the escalated scenarios. *Test: `unit/test_answer_deck`*
 
 ### DR5 Run view legend
-- **AC-DR5.1** *Test: `unit/test_answer_deck::test_run_legend_is_one_compact_strip_of_types_and_categories`*
-- **AC-DR5.4** *Test: `unit/test_answer_deck::test_run_legend_is_one_compact_strip_of_types_and_categories`*
-- **AC-DR5.5** *Test: `unit/test_answer_deck::test_colours_have_one_meaning_and_one_source`*
-- **AC-DR5.6** *Test: `unit/test_answer_deck::test_colours_have_one_meaning_and_one_source`*
-- **AC-DR5.7** *Test: `unit/test_answer_deck::test_legend_ring_is_the_real_ring_on_the_purple_action_circle`*
-- **AC-DR5.8** *Test: `unit/test_answer_deck::test_failures_stand_out_against_the_background_and_the_neighbours`*
-- **AC-DR5.2** *Test: `unit/test_answer_deck::test_run_legend_is_one_compact_strip_of_types_and_categories`*
-- **AC-DR5.3** *Test: `unit/test_answer_deck::test_old_run_view_information_is_still_reachable`*
+- **AC-DR5.1** Given the run view, when opened, then one legend shows the 4 step types and 3 categories with their colours, and nothing else. *Test: `unit/test_answer_deck`*
+- **AC-DR5.4** Given the run view, when opened, then the legend is one single-line compact strip (a few coloured dots, one or two words each), placed inline and not as a block above the log, readable at normal size. *Test: `unit/test_answer_deck`*
+- **AC-DR5.5** Given the colour rule, when the report, the step strip and the legend are read, then each uses the same meaning: red for failures and denied actions, amber for guard decisions, green for success and resolved, blue for reasoning, grey for plain observations. *Test: `unit/test_answer_deck`*
+- **AC-DR5.6** Given the strip, report and legend, when their colour values are compared, then each meaning maps to one colour value shared by all three (one source, no copy). *Test: `unit/test_answer_deck`*
+- **AC-DR5.7** Given the legend, when its red-ring sample is compared with the real rings, then it is the same red ring on the same purple action circle (today it is drawn on blue). *Test: `unit/test_answer_deck`*
+- **AC-DR5.8** Given failures and denied actions in a run, when the strip and report are read, then they stand out against the other colours (a visible contrast check of red against the dark background and the neighbouring colours). *Test: `unit/test_answer_deck`*
+- **AC-DR5.2** Given the legend, when its colours are compared with the data, then each comes from `type` or `category`, none from a tool name. *Test: `unit/test_answer_deck`*
+- **AC-DR5.3** Given the old run view, when compared with the new one, then every piece of information is still reachable. *Test: `unit/test_answer_deck`*
 
 ### DR6 Trade-offs
-- **AC-DR6.1** *Test: `unit/test_answer_deck::test_tradeoffs_name_each_choice_with_its_cost_and_link_its_adr`*
-- **AC-DR6.2** *Test: `unit/test_answer_deck::test_tradeoffs_name_each_choice_with_its_cost_and_link_its_adr`*
+- **AC-DR6.1** Given the trade-offs slide, when read, then it names each choice with its cost and links its ADR. *Test: `unit/test_answer_deck`*
+- **AC-DR6.2** Given the ADR links, when checked, then each file exists in `docs/adr/`. *Test: `unit/test_answer_deck`*
 
 ### DR7 Shipped since
-- **AC-DR7.1** *Test: `unit/test_answer_deck::test_deck_links_ways_diagram_run_guide_and_releases_and_shows_the_version`*
-- **AC-DR7.2** *Test: `unit/test_answer_deck::test_deck_links_ways_diagram_run_guide_and_releases_and_shows_the_version`*
-- **AC-DR7.3** *Test: `unit/test_answer_deck::test_deck_links_ways_diagram_run_guide_and_releases_and_shows_the_version`*
-- **AC-DR7.4** *Test: `unit/test_answer_deck::test_colours_have_one_meaning_and_one_source`*
+- **AC-DR7.1** Given the deck, when read, then one slide links the ways of working diagram (`docs/diagrams/ways-of-working.svg`) in one line. *Test: `unit/test_answer_deck`*
+- **AC-DR7.2** Given the first slide or the proof slide, when read, then it links `docs/run-it-yourself.md` for running the agent. *Test: `unit/test_answer_deck`*
+- **AC-DR7.3** Given the deck footer, when read, then it shows the current `VERSION` and links the GitHub releases page, where the tags now exist. *Test: `unit/test_answer_deck`*
+- **AC-DR7.4** Given the run view colours, when compared with the v0.34.0 report, then they are the same colour values (see AC-DR5.6). *Test: `unit/test_answer_deck`*
 
 ## Tasks
 

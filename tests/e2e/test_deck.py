@@ -114,6 +114,6 @@ def test_architecture_tabs_switch_the_diagram(page) -> None:
     assert "c4-containers" in page.locator("#archimg").get_attribute("src")
     page.locator("#arch .tab", has_text="Deployment").click()
     assert "c4-deployment" in page.locator("#archimg").get_attribute("src")
-    assert page.evaluate(
+    page.wait_for_function(
         "document.querySelector('#archimg').complete && document.querySelector('#archimg').naturalWidth > 0"
     )
