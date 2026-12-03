@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.20.0 Deck round 2
-release: v0.20.0
-version: 0.20.0
+title: SPEC v0.26.0 Deck round 2
+release: v0.26.0
+version: 0.26.0
 issue: 61
-prd: PRD-v0.20.0.md
+prd: PRD-v0.26.0.md
 status: draft
 ---
-# SPEC v0.20.0: Deck round 2
+# SPEC v0.26.0: Deck round 2
 
-**Issue:** [#61](https://github.com/murilobellatini/oncall-agent/issues/61) | **Version:** 0.20.0 | **PRD:** [PRD-v0.20.0](PRD-v0.20.0.md)
+**Issue:** [#61](https://github.com/murilobellatini/oncall-agent/issues/61) | **Version:** 0.26.0 | **PRD:** [PRD-v0.26.0](PRD-v0.26.0.md)
 
 The deck answers the brief, one short place per question, details behind a link. Format: `**AC-id** text. *Test: `file`*`.
 
@@ -50,6 +50,10 @@ The deck answers the brief, one short place per question, details behind a link.
 ### DR5 Run view legend
 - **AC-DR5.1** Given the run view, when opened, then one legend shows the 4 step types and 3 categories with their colours, and nothing else. *Test: `unit/test_answer_deck`*
 - **AC-DR5.4** Given the run view, when opened, then the legend is one single-line compact strip (a few coloured dots, one or two words each), placed inline and not as a block above the log, readable at normal size. *Test: `unit/test_answer_deck`*
+- **AC-DR5.5** Given the colour rule, when the report, the step strip and the legend are read, then each uses the same meaning: red for failures and denied actions, amber for guard decisions, green for success and resolved, blue for reasoning, grey for plain observations. *Test: `unit/test_answer_deck`*
+- **AC-DR5.6** Given the strip, report and legend, when their colour values are compared, then each meaning maps to one colour value shared by all three (one source, no copy). *Test: `unit/test_answer_deck`*
+- **AC-DR5.7** Given the legend, when its red-ring sample is compared with the real rings, then it is the same red ring on the same purple action circle (today it is drawn on blue). *Test: `unit/test_answer_deck`*
+- **AC-DR5.8** Given failures and denied actions in a run, when the strip and report are read, then they stand out against the other colours (a visible contrast check of red against the dark background and the neighbouring colours). *Test: `unit/test_answer_deck`*
 - **AC-DR5.2** Given the legend, when its colours are compared with the data, then each comes from `type` or `category`, none from a tool name. Needs #55. *Test: `unit/test_answer_deck`*
 - **AC-DR5.3** Given the old run view, when compared with the new one, then every piece of information is still reachable. *Test: `unit/test_answer_deck`*
 
@@ -63,7 +67,7 @@ The deck answers the brief, one short place per question, details behind a link.
 - [ ] Slide one, loop, assumptions, report and safety slides
 - [ ] Tools and sim diagram, C4 container diagram, C4 deployment diagram (`scripts/make_diagrams.py`)
 - [ ] Run view compact legend strip (needs #55), trade-offs ADR links (needs #54)
-- [ ] Bump `VERSION` to 0.20.0, `CHANGELOG.md`, ACs name their tests
+- [ ] Bump `VERSION` to 0.26.0, `CHANGELOG.md`, ACs name their tests
 
 ## Design
 
