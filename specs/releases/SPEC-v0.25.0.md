@@ -1,25 +1,26 @@
 ---
 type: Spec
-title: SPEC v0.21.0 Run it yourself guide
-release: v0.21.0
-version: 0.21.0
+title: SPEC v0.25.0 Run it yourself guide
+release: v0.25.0
+version: 0.25.0
 issue: 63
-prd: PRD-v0.21.0.md
+prd: PRD-v0.25.0.md
 status: in review
 ---
-# SPEC v0.21.0: Run it yourself guide
+# SPEC v0.25.0: Run it yourself guide
 
-**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.21.0 | **PRD:** [PRD-v0.21.0](PRD-v0.21.0.md)
+**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.25.0 | **PRD:** [PRD-v0.25.0](PRD-v0.25.0.md)
 
 One script, one guide. The guide shows what to type; the script is the only place the commands live. The acceptance criteria use the line format `trace_report.py` reads.
 
-**Implementation model: Sonnet.** Shell, workflow YAML and one deck chip across five files need care and judgement, but no hard design; Haiku risks missing a duplicate, Opus is not needed.
+**Implementation model: Sonnet.** Shell, workflow YAML, a small Python script and one deck chip across several files need care and judgement, but no hard design; Haiku risks missing a duplicate, Opus is not needed.
 
 ## Test strategy
 
 - Unit tests with fakes. The script takes `DEV_DRY=1`, which prints each command instead of running it, so tests need no network, no venv and no cost.
 - `run clean --offline` is the only real run: it uses the scripted fake LLM, so no key.
 - Reuse is tested by reading the workflow, hook and skill files as text.
+- `bundle_docs.py` takes the repo and output folder as arguments; tests use a tiny fake repo in `tmp_path`.
 - Failure paths first: unknown command, unknown scenario, missing key hint.
 - A fresh clone run (AC-G1.1) is checked by hand at close.
 
@@ -31,9 +32,10 @@ One script, one guide. The guide shows what to type; the script is the only plac
 | `run <scenario> [--offline]` | one scenario, prints reasoning, decision and report; saves JSON to `runs/` | `run.py` |
 | `test` | all tests, no network | `python -m pytest -q` |
 | `check` | ruff, format, docstrings, old names, mypy, criterion-to-test traceability | `ruff`, `scripts/check_docstrings.py`, `scripts/check_legacy_names.py`, `mypy`, `scripts/trace_report.py` |
+| `bundle [outdir]` | all docs plus source in one markdown file `oncall-agent-solution-v<VERSION>.md`, outside the repo (default a temp folder), for NotebookLM | new: `scripts/bundle_docs.py` |
 | `report [scenario]` | print the incident report of the last saved run | new: reads the latest `runs/*.json` (the renderer in `report/`) |
 
-Only these five commands, no more. The nightly comparison keeps calling `scripts/check_run.py` directly (a CI step, not a person's command).
+Six commands in the script. Four more must-know commands already exist and are only listed in the guide, not wrapped: `scripts/sync_board.py`, `scripts/clean_branches.sh`, `scripts/merge_queue.py`, `scripts/publish_pi.sh`. The nightly comparison keeps calling `scripts/check_run.py` directly (a CI step, not a person's command).
 
 Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. Those need tools or PR context CI installs itself.
 
@@ -57,18 +59,26 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 - **AC-G3.2** Given `scripts/hooks/pre-push` and `setup.sh`, when read, then they call `dev.sh` for the shared commands. *Test: `unit/test_dev_reuse`*
 - **AC-G3.3** Given the skills and `AGENTS.md`, when read, then they name `scripts/dev.sh test` and `scripts/dev.sh check`, not the raw commands. *Test: `unit/test_dev_reuse`*
 
+### G5 All must-know commands in one place
+- **AC-G5.1** Given the guide, when read, then it lists setup, run, test, check, report, bundle, sync the board, clean branches, run the merge queue and publish the deck, one fenced block and one plain line each, and every script it names exists. *Test: `unit/test_dev_guide`*
+- **AC-G5.2** Given `README.md`, when read, then it links to `docs/run-it-yourself.md`. *Test: `unit/test_dev_guide`*
+- **AC-G5.3** Given the repo, when `bundle_docs.py` runs, then it writes one file `oncall-agent-solution-v<VERSION>.md` whose title carries the version and which holds every doc, spec, skill, source file and workflow. *Test: `unit/test_bundle_docs`*
+- **AC-G5.4** Given no output folder, when it runs, then it writes to a temp folder outside the repo, adds nothing to the repo, and leaves out `.venv`, `.git`, `.env` and caches. *Test: `unit/test_bundle_docs`*
+- **AC-G5.5** Given `dev.sh bundle`, when run, then it calls `bundle_docs.py` and prints the file path. *Test: `unit/test_dev_script`*
+
 ### G4 The deck
 - **AC-G4.1** Given `docs/deck.html`, when read, then slide 2 (Architecture) has a link to the guide and stays inside the slide budget. *Test: `unit/test_slides_digestible`*
 
 ## Tasks
 
-Same list as the [PRD](PRD-v0.21.0.md), done in this order.
+Same list as the [PRD](PRD-v0.25.0.md), done in this order.
 
-- [ ] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, slide case
+- [ ] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, `test_bundle_docs`, slide case
 - [ ] `scripts/dev.sh` with setup, run, test, check, report
 - [ ] CI, nightly, pre-push and `setup.sh` call it
-- [ ] `docs/run-it-yourself.md` and the slide 2 chip
-- [ ] Skills, `AGENTS.md`, `VERSION` 0.21.0, `CHANGELOG.md`
+- [ ] `scripts/bundle_docs.py` (start from the owner's reference script) and `dev.sh bundle`
+- [ ] `docs/run-it-yourself.md` with all ten commands, link from `README.md`, and the slide 2 chip
+- [ ] Skills, `AGENTS.md`, `VERSION` 0.25.0, `CHANGELOG.md`
 
 ## Design
 

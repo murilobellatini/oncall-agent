@@ -31,8 +31,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|
-| Investigates using the tools | S1 |
-| Identifies most likely root cause | S2 |
+| Investigates with the tools, names the likely root cause | S1, S2 |
 | Takes action where safe | S3 |
 | Escalates only if it cannot resolve | S4 |
 | Produces IncidentReport (own schema) | S5 |

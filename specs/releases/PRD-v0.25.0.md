@@ -1,24 +1,25 @@
 ---
 type: PRD
-title: PRD v0.21.0 Run it yourself guide
-release: v0.21.0
-version: 0.21.0
+title: PRD v0.25.0 Run it yourself guide
+release: v0.25.0
+version: 0.25.0
 issue: 63
-spec: SPEC-v0.21.0.md
+spec: SPEC-v0.25.0.md
 status: draft
 backfilled: false
 ---
-# PRD v0.21.0: Run it yourself guide
+# PRD v0.25.0: Run it yourself guide
 
-**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.21.0 | **SPEC:** [SPEC-v0.21.0](SPEC-v0.21.0.md)
+**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.25.0 | **SPEC:** [SPEC-v0.25.0](SPEC-v0.25.0.md)
 
 **Problem:** the commands to run the agent are spread over `setup.sh`, `docs/guide.md`, the CI workflows, the pre-push hook and the skills. A newcomer or a showcase viewer cannot run a scenario from one place, and each command is written more than once.
-**Goal:** a fresh clone runs a scenario with the guide alone, in 3 commands. One script, `scripts/dev.sh`, holds every command; CI, hooks and skills call it, so each command is written once. The 13 criteria in the SPEC are all tested.
+**Goal:** a fresh clone runs a scenario with the guide alone, in 3 commands. One script, `scripts/dev.sh`, holds every command; CI, hooks and skills call it, so each command is written once. The 18 criteria in the SPEC are all tested.
 
 ## Scope
 
-- `scripts/dev.sh` with five commands: `setup`, `run <scenario>`, `test`, `check`, `report` (the incident report of the last run), and nothing else
-- A short copy-and-paste guide, `docs/run-it-yourself.md`: one fenced block per command, one plain line each
+- `scripts/dev.sh` with five commands: `setup`, `run <scenario>`, `test`, `check`, `report` (the incident report of the last run) and `bundle`
+- `scripts/bundle_docs.py`: all docs plus source in one markdown file `oncall-agent-solution-v<VERSION>.md`, outside the repo, for NotebookLM
+- A short copy-and-paste guide, `docs/run-it-yourself.md`, linked from `README.md`: all must-know commands in one place (the six above plus sync the board, clean branches, merge queue, publish the deck), one fenced block and one plain line each
 - The workflows (`ci.yml`, `nightly-run.yml`), the pre-push hook, `setup.sh` and the skills call `dev.sh` instead of their own copy
 - The deck's second slide (Architecture) links to the guide
 - The old "Run" section of `docs/guide.md` points to the new guide
@@ -31,14 +32,15 @@ backfilled: false
 - [ ] `scripts/dev.sh` (reuses `run.py`, `pytest`, `ruff`, `mypy`, `check_docstrings.py`, `check_legacy_names.py`, `trace_report.py`; new: the `report` printer)
 - [ ] `setup.sh` stays as a one-line shim that calls to `dev.sh setup`
 - [ ] `ci.yml`, `nightly-run.yml` and `scripts/hooks/pre-push` call `dev.sh`
+- [ ] `scripts/bundle_docs.py` and `dev.sh bundle`
 - [ ] `docs/run-it-yourself.md`, shorten the Run section of `docs/guide.md`, link from `README.md`
 - [ ] Deck slide 2 chip to the guide in `scripts/make_deck.py`, regenerate `docs/deck.html`
 - [ ] Skills `hooks`, `deliver`, `close` and `AGENTS.md` name `dev.sh test` and `dev.sh check`
-- [ ] Bump `VERSION` to 0.21.0, `CHANGELOG.md`, ACs name their tests
+- [ ] Bump `VERSION` to 0.25.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-G1.1 to AC-G4.1 in [SPEC-v0.21.0](SPEC-v0.21.0.md): the script, the guide, reuse, the deck link.
+Criteria AC-G1.1 to AC-G5.5 in [SPEC-v0.25.0](SPEC-v0.25.0.md): the script, the guide, reuse, the deck link, the bundle.
 
 ## Risks
 
