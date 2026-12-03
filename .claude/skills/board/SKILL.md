@@ -23,7 +23,7 @@ Names, owners and gates: `CONSTITUTION.md` (Work flow). Yours to act on:
 
 ## Routine
 
-1. **Sync.** At session start, after every merge and every ~30 minutes in a long session (`/loop 30m`), run `python scripts/sync_board.py`.
+1. **Sync.** At session start, after every merge and every ~30 minutes in a long session (`/loop 30m`), run `python scripts/sync_board.py`. Then run `python scripts/check_close_gate.py`: it lists closed issues outside Acceptance, closes without a reason and unticked checks.
 2. **List.** `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Specification or In Development, by `Priority`.
 3. **Build.** One sub-agent and one worktree per card. Write the PRD and SPEC items (skill `spec`), build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field.
 4. **Queue.** A green PR is queued (`merge_queue.py --enqueue <n>`, skill `close`) and the agent stops; the merge queue (workflow `merge-queue.yml`, or run `python scripts/merge_queue.py`) merges one at a time. Never force push. At the end of a batch run `python scripts/merge_queue.py --needs-fix`: start one background sub-agent per PR labelled `needs-fix`, in its own worktree, to merge `main`, fix, run the tests, push and `--enqueue` again; the queue retries it.

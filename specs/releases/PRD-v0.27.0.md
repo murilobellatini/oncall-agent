@@ -27,10 +27,10 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Tests first: `tests/unit/test_close_gate.py`
-- [ ] `scripts/close_gate.py`, `scripts/check_close_gate.py`, `sync_board.py` moves
-- [ ] Constitution rule and map row within 900 words; skills `close` and `board`
-- [ ] Bump `VERSION` to 0.27.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first: `tests/unit/test_close_gate.py`
+- [x] `scripts/close_gate.py`, `scripts/check_close_gate.py`, `sync_board.py` moves
+- [x] Constitution rule and map row within 900 words; skills `close` and `board`
+- [x] Bump `VERSION` to 0.27.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
