@@ -19,7 +19,8 @@ from incident_agent.report.schema import IncidentReport  # noqa: E402
 
 def latest(runs: Path, scenario: str) -> Path | None:
     """Return the newest saved run of the scenario (any scenario when empty), or None."""
-    found = sorted(runs.glob(f"{scenario or '*'}-*.json"), key=lambda p: p.stat().st_mtime)
+    name = scenario or "*"
+    found = sorted([*runs.glob(f"{name}-*.json"), *runs.glob(f"{name}-*/*.json")], key=lambda p: p.stat().st_mtime)
     return found[-1] if found else None
 
 
