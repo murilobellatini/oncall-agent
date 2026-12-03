@@ -8,8 +8,23 @@ from __future__ import annotations
 
 import re
 import subprocess
+import sys
 from html import escape
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from board_names import (  # noqa: E402
+    ACCEPTANCE,
+    AGENT_TURN,
+    BACKLOG,
+    COLUMN_STYLE,
+    COLUMNS,
+    DONE,
+    IN_DEVELOPMENT,
+    OWNER_TURN,
+    SPEC_REVIEW,
+    SPECIFICATION,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "diagrams"
@@ -650,6 +665,139 @@ def tradeoffs() -> str:
     return svg(510, b, "Design choices, what was rejected, and what it costs")
 
 
+ORANGE = "#f0883e"
+# (column, short label of at most 4 words, file that proves it, real or planned)
+ENFORCEMENTS: list[tuple[str, str, str, str]] = [
+    (BACKLOG, "Issue template", ".claude/skills/issue/SKILL.md", "real"),
+    (BACKLOG, "Board fields", "scripts/sync_board.py", "real"),
+    (SPECIFICATION, "Link check", "scripts/check_links.py", "real"),
+    (SPECIFICATION, "Spec and PRD pair", "scripts/check_spec_pair.py", "real"),
+    (SPEC_REVIEW, "Draft PR gate", "scripts/check_go_gate.py", "real"),
+    (SPEC_REVIEW, "No deep nesting", "scripts/check_nesting.py", "real"),
+    (IN_DEVELOPMENT, "Build gate", "scripts/check_go_gate.py", "real"),
+    (IN_DEVELOPMENT, "Tests", "tests/unit", "real"),
+    (IN_DEVELOPMENT, "Docstrings", "scripts/check_docstrings.py", "real"),
+    (IN_DEVELOPMENT, "Legacy names", "scripts/check_legacy_names.py", "real"),
+    (IN_DEVELOPMENT, "Ruff", "scripts/hooks/pre-push", "real"),
+    (IN_DEVELOPMENT, "Mypy", "scripts/hooks/pre-push", "real"),
+    (IN_DEVELOPMENT, "Secrets", "scripts/ci_explain.py", "real"),
+    (IN_DEVELOPMENT, "Audit", "scripts/ci_explain.py", "real"),
+    (IN_DEVELOPMENT, "PR title", "scripts/check_commit_msg.py", "real"),
+    (ACCEPTANCE, "Card moves itself", "scripts/sync_board.py", "real"),
+    (DONE, "Issue closes itself", "scripts/close_gate.py", "real"),
+]
+CHECK_LINE_CHARS = 26
+
+
+def _check_lines(items: list[tuple[str, str, str, str]]) -> list[tuple[str, bool]]:
+    """Fold one column's checks into short lines; a planned check keeps its own line."""
+    lines: list[tuple[str, bool]] = []
+    current = ""
+    for _col, label, _ref, status in items:
+        if status == "planned":
+            lines.append((f"{label} (planned)", True))
+            continue
+        if current and len(current) + 3 + len(label) > CHECK_LINE_CHARS:
+            lines.append((current, False))
+            current = ""
+        current = f"{current} · {label}" if current else label
+    return lines + [(current, False)] if current else lines
+
+
+def _validate(enforcements: list[tuple[str, str, str, str]]) -> None:
+    """A planned check whose file already exists must change to real."""
+    for _col, label, ref, status in enforcements:
+        if status == "planned" and (ROOT / ref).exists():
+            raise ValueError(f"{label}: {ref} already exists, mark it real")
+
+
+def _gate_of(col: str) -> str:
+    """The gate number in the column description, or an empty string."""
+    found = re.search(r"Gate (\d)", COLUMN_STYLE.get(col, ("", ""))[1])
+    return found.group(1) if found else ""
+
+
+def _col_header(i: int, col: str, x: float) -> str:
+    """One column box coloured by whose turn it is, with its gate or move marker."""
+    turn = "owner" if col in OWNER_TURN else "agent" if col in AGENT_TURN else "none"
+    stroke = {"owner": ACC, "agent": ORANGE, "none": MUTE}[turn]
+    who = {"owner": "YOU", "agent": "AGENT", "none": "DONE"}[turn]
+    cw, y = 186, 80
+    out = f'<g class="col" data-turn="{turn}" data-stroke="{stroke}"><rect x="{x}" y="{y}" width="{cw}" height="74" rx="14" class="bx" stroke="{stroke}" stroke-width="1.8"/>'
+    out += txt(x + cw / 2, y + 26, who, 12, stroke, 700) + txt(x + cw / 2, y + 54, col, 21, "#ffffff", 700) + "</g>"
+    if i == 0:
+        return out + txt(x + cw / 2, y + 96, "you drop an idea", 14, MUTE)
+    gate, mid = _gate_of(col), x - 12
+    if gate:
+        out += f'<g data-gate="{gate}"><circle cx="{mid}" cy="{y - 14}" r="11" fill="{WARN}"/>'
+        out += txt(mid, y - 9, gate, 14, "#0b1f3a", 700) + "</g>"
+        return out + txt(
+            x + cw / 2,
+            y + 96,
+            f"gate {gate} · you {'accept' if col not in AGENT_TURN | OWNER_TURN else 'decide'}",
+            14,
+            WARN,
+        )
+    if COLUMNS[i - 1] in AGENT_TURN and col in OWNER_TURN:
+        return out + f'<g data-move="agent">{txt(x + cw / 2, y + 96, "agent moves it here", 14, ORANGE)}</g>'
+    return out
+
+
+def _check_column(col: str, x: float, enforcements: list[tuple[str, str, str, str]]) -> str:
+    """The stacked check cards under one column; planned ones are dashed and pulse."""
+    out = ""
+    mine = [e for e in enforcements if e[0] == col]
+    for j, (line, planned) in enumerate(_check_lines(mine)):
+        attr = ' stroke-dasharray="6 5"' if planned else ""
+        out += f'<g{" class=pulse" if planned else ""}><rect x="{x}" y="{262 + j * 36}" width="186" height="30" rx="8" class="bx" stroke="{WARN if planned else OK}" stroke-width="1.4"{attr}/>'
+        out += txt(x + 93, 282 + j * 36, line, 12, "#ffffff") + "</g>"
+    return out
+
+
+def _views(y: int) -> str:
+    """Your three views: the Backlog list, the Board and Your turn."""
+    views = [
+        (f"{BACKLOG} list", "every idea, ranked"),
+        ("Board", "the columns above"),
+        ("Your turn", f"{SPEC_REVIEW} and {ACCEPTANCE}"),
+    ]
+    out = txt(22, y - 14, "YOUR VIEWS", 12, MUTE, 700, "start")
+    for i, (title, sub) in enumerate(views):
+        x = 22 + i * 421
+        out += f'<g class="view"><rect x="{x}" y="{y}" width="396" height="54" rx="12" class="bx" stroke="{ACC}" stroke-width="1.4"/>'
+        out += txt(x + 198, y + 24, title, 18, "#ffffff", 700) + txt(x + 198, y + 44, sub, 13, MUTE) + "</g>"
+    return out
+
+
+def ways_of_working(enforcements: list[tuple[str, str, str, str]] | None = None) -> str:
+    """Six columns, your three gates, the agent's moves, and the check that guards each step."""
+    items = ENFORCEMENTS if enforcements is None else enforcements
+    _validate(items)
+    xs = [22 + i * 210 for i in range(len(COLUMNS))]
+    b = txt(22, 30, "WAYS OF WORKING", 13, ACC, 700, "start") + txt(
+        22, 52, "You decide at three gates, the agent does the rest.", 16, "#ffffff", 400, "start"
+    )
+    b += txt(
+        1258,
+        30,
+        "blue: your turn  ·  orange: agent's turn  ·  solid: real check  ·  dashed: planned",
+        12,
+        MUTE,
+        400,
+        "end",
+    )
+    for i, (col, x) in enumerate(zip(COLUMNS, xs, strict=True)):
+        b += _col_header(i, col, x)
+        if i:
+            b += arrow([(xs[i - 1] + 186, 117), (x, 117)])
+        b += _check_column(col, x, items)
+    i_acc, i_dev = COLUMNS.index(ACCEPTANCE), COLUMNS.index(IN_DEVELOPMENT)
+    ax, dx = xs[i_acc] + 93, xs[i_dev] + 93
+    b += f'<g data-send-back="1">{arrow([(ax, 202), (ax, 222), (dx, 222), (dx, 204)], ORANGE)}{txt((ax + dx) / 2, 240, "owner sends it back", 13, ORANGE)}</g>'
+    b += txt(22, 254, "CHECKS", 12, MUTE, 700, "start")
+    return svg(520, b + _views(448), "Ways of working: six board columns, your gates, the checks")
+
+
 DIAGRAMS = (
     ("overview", overview),
     ("layers", layers),
@@ -671,6 +819,7 @@ DIAGRAMS = (
     ("trust", trust),
     ("c4-containers", c4),
     ("tradeoffs", tradeoffs),
+    ("ways-of-working", ways_of_working),
 )
 
 

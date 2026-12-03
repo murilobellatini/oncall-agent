@@ -33,6 +33,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.14.1](PRD-v0.14.1.md) | Deck owner feedback, round 1 | [SPEC](SPEC-v0.14.1.md) | n/a |
 | [v0.15.0](PRD-v0.15.0.md) | Spec and PRD review gate | [SPEC](SPEC-v0.15.0.md) | n/a |
 | [v0.31.0](PRD-v0.31.0.md) | Automatic release tags | [SPEC](SPEC-v0.31.0.md) | n/a |
+| [v0.32.0](PRD-v0.32.0.md) | Diagram of the ways of working | [SPEC](SPEC-v0.32.0.md) | n/a |
 | [v0.17.0](PRD-v0.17.0.md) | Decisions as ADRs | [SPEC](SPEC-v0.17.0.md) | planned |
 | [v0.18.0](PRD-v0.18.0.md) | Typed steps in logs and reports | [SPEC](SPEC-v0.18.0.md) | planned |
 | [v0.23.0](PRD-v0.23.0.md) | Merge queue for pull requests | [SPEC](SPEC-v0.23.0.md) | planned |

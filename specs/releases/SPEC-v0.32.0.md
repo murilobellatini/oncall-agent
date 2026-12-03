@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.19.0 Diagram of the ways of working
-release: v0.19.0
-version: 0.19.0
+title: SPEC v0.32.0 Diagram of the ways of working
+release: v0.32.0
+version: 0.32.0
 issue: 48
-prd: PRD-v0.19.0.md
-status: in review
+prd: PRD-v0.32.0.md
+status: done
 ---
-# SPEC v0.19.0: Diagram of the ways of working
+# SPEC v0.32.0: Diagram of the ways of working
 
-**Issue:** [#48](https://github.com/murilobellatini/oncall-agent/issues/48) | **Version:** 0.19.0 | **PRD:** [PRD-v0.19.0](PRD-v0.19.0.md)
+**Issue:** [#48](https://github.com/murilobellatini/oncall-agent/issues/48) | **Version:** 0.32.0 | **PRD:** [PRD-v0.32.0](PRD-v0.32.0.md)
 
 The criteria use the line format `trace_report.py` reads: `**AC-id** text. *Test: `file`*`.
 
@@ -20,13 +20,13 @@ Six columns left to right, coloured from `board_names.py` (blue for your turn, o
 | Column | Who acts | Moved in by | Checks shown |
 |---|---|---|---|
 | Backlog | You | You drop an idea | Issue template, board fields (real: skill `issue`) |
-| Specification | Agent | You, gate 0: requirements correct | Link check (real); spec and PRD pair (planned, #47) |
-| Spec Review | You | Agent, draft ready | Draft PR; no deep nesting (planned, #53) |
-| In Development | Agent | You, gate 1: spec approved | Go gate, tests, docstrings, legacy names, ruff, mypy, secret scan, dependency audit, PR title (all real, CI and pre-push) |
+| Specification | Agent | You, gate 0: requirements correct | Link check, spec and PRD pair (both real since #47) |
+| Spec Review | You | Agent, draft ready | Draft PR gate, no deep nesting (real since #53) |
+| In Development | Agent | You, gate 1: spec approved | Build gate, tests, docstrings, legacy names, ruff, mypy, secret scan, dependency audit, PR title (all real, CI and pre-push) |
 | Acceptance | You | Agent, after the merge | `sync_board.py` moves the card (real) |
 | Done | none | You, gate 2: accepted | `sync_board.py` closes the issue (real) |
 
-Also drawn: the send-back arrow Acceptance to In Development, and your three views (Backlog list, Board, Your turn = Spec Review and Acceptance). Real checks have a solid border, planned ones a dashed border and the word `planned`.
+Also drawn: the send-back arrow Acceptance to In Development, and your three views (Backlog list, Board, Your turn = Spec Review and Acceptance). Real checks have a solid border, planned ones a dashed border and the word `planned`. #47 and #53 shipped before this build, so every check is real today; the planned style stays for the next one, and is tested with a made-up entry.
 
 ## Mock
 
@@ -44,10 +44,10 @@ Look to approve before it is built (the real one is an animated SVG in the share
     |                                                                  |
     |                                            <-- send back --------+
 
-  Checks      issue            link check        draft PR          Go gate         sync_board     sync_board
-  per step    template         [spec+PRD pair]   [no deep          tests           moves card     closes issue
-              board fields      planned #47       nesting]         docstrings
-                                                   planned #53     legacy names
+  Checks      issue            link check        draft PR          Build gate      sync_board     sync_board
+  per step    template         spec+PRD pair     [no deep          tests           moves card     closes issue
+              board fields                        nesting]         docstrings
+                                                                  legacy names
                                                                    ruff, mypy
                                                                    secrets, audit
                                                                    PR title
@@ -73,7 +73,7 @@ Look to approve before it is built (the real one is an animated SVG in the share
 ## Test strategy
 
 - Unit tests with fakes only, no network, no cost: `tests/unit/test_ways_diagram.py` runs the generator and reads the SVG, the names file, `.github/workflows/ci.yml` and `scripts/hooks/pre-push`.
-- Failure paths first: a column name changed in the SVG, a real check whose file is missing, a planned check that already exists.
+- Failure paths first: a column name changed in the SVG, a real check whose file is missing, a planned check that already exists, a planned check whose script is missing.
 - The look is checked by hand against the mock at close (screenshot at desktop and phone width).
 
 ## Acceptance criteria
@@ -88,9 +88,9 @@ Look to approve before it is built (the real one is an animated SVG in the share
 - **AC-W2.2** Given a changed name in `board_names.py`, when the generator runs, then the SVG shows the new name with no other edit. *Test: `unit/test_ways_diagram`*
 
 ### W3 Enforcements
-- **AC-W3.1** Given an enforcement marked real, when checked, then its file exists and its job or hook name appears in `ci.yml` or `scripts/hooks/pre-push`. *Test: `unit/test_ways_diagram`*
-- **AC-W3.2** Given an enforcement marked planned, when checked, then its script does not exist yet, and the SVG shows it dashed with the word `planned`. *Test: `unit/test_ways_diagram`*
-- **AC-W3.3** Given the check list, when read, then it covers the Go gate, docstrings, link check, legacy names and the spec and PRD pair (planned) and no deep nesting (planned). *Test: `unit/test_ways_diagram`*
+- **AC-W3.1** Given an enforcement marked real, when checked, then its file exists and its job or hook name appears in `ci.yml` or `scripts/hooks/pre-push` (CI and hook checks only). *Test: `unit/test_ways_diagram`*
+- **AC-W3.2** Given an enforcement marked planned (a made-up entry), when drawn, then the SVG shows it dashed with the word `planned`, and the check fails if its script already exists. *Test: `unit/test_ways_diagram`*
+- **AC-W3.3** Given the check list, when read, then it covers the build gate, docstrings, link check, legacy names, the spec and PRD pair and no deep nesting. *Test: `unit/test_ways_diagram`*
 
 ### W4 Links and banner
 - **AC-W4.1** Given the repo, when read, then `README.md`, `docs/sdd.md` and `docs/deck.html` reference `ways-of-working.svg`, and the file exists. *Test: `unit/test_ways_diagram`*
@@ -99,6 +99,13 @@ Look to approve before it is built (the real one is an animated SVG in the share
 ### W5 Look
 - **AC-W5.1** Given the SVG, when read, then it is 1280 wide, has light and dark colours, animates the arrows and planned boxes, and stops the animation under reduced motion, like the other diagrams. *Test: `unit/test_ways_diagram`*
 - **AC-W5.2** Given the finished diagram, when the owner looks at it next to the mock, then it matches and reads at a glance on desktop and phone. *Test: manual (checked at close)*
+
+## Tasks
+
+- [x] Tests first: `tests/unit/test_ways_diagram.py`
+- [x] `ENFORCEMENTS` and `ways_of_working()` in `scripts/make_diagrams.py`, light and dark
+- [x] `ways` banner, links from `README.md`, `docs/sdd.md` and the deck
+- [x] Bump `VERSION`, `CHANGELOG.md`
 
 ## Open questions for the owner
 
