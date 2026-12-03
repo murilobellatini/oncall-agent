@@ -98,8 +98,8 @@ def test_run_view_has_nav_legend_and_full_text(page) -> None:
     assert "Overview" in nav and "Previous run" in nav and "Next run" in nav
     page.locator("#run-clean .dnav a", has_text="Next run").click()
     page.wait_for_function("location.hash === '#run-rollback_fails'")
-    assert page.locator("#run-rollback_fails .lg").count() == 6
-    assert "issue #55" in page.locator("#run-rollback_fails .legend").inner_text()
+    assert page.locator("#run-rollback_fails .lg").count() == 7
+    assert "Red ring" in page.locator("#run-rollback_fails .legend").inner_text()
     assert page.evaluate(
         "(() => { const l = document.querySelector('#run-rollback_fails .log');"
         " return l.scrollHeight <= l.clientHeight + 1 })()"
