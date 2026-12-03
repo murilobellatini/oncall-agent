@@ -22,7 +22,7 @@ backfilled: false
 - How the read tools, action tools and sim endpoints interact, in one small diagram
 - Architecture as two standard views: a C4 container diagram (labelled arrows, the person paged: who triggers it, how code checks it, the report is not the trigger) and a small C4 deployment diagram that names the resource that runs the agent in each environment (titled "example of today's setup"; GitHub Actions runner for the nightly run, the dev machine for manual runs, Gemini API and the simulated on-call recipient as outside, who gets the incident report with enough to act). A note says a real setup would run on a trigger, on alerts or on a recurring scan. A one-line note and link explain arc42
 - A line that the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and what 24/7 would need
-- Run view: one simple colour legend, less clutter, all information kept
+- Run view: one small compact legend strip (a few dots, one or two words), less clutter, all information kept
 
 **Out of scope:** a diagram for production (none exists; only the nightly and dev environments are drawn), new agent code in `src/`, a real model run, a 24/7 trigger (only explained), new sample runs (that is #55).
 
@@ -30,7 +30,7 @@ backfilled: false
 
 - Legend: [#55](https://github.com/murilobellatini/oncall-agent/issues/55) (typed steps, PR #57) adds `type` and `category` to every step. This release only reads them. It does not add a second way to colour.
 - Trade-offs: [#54](https://github.com/murilobellatini/oncall-agent/issues/54) (ADRs, PR #58) creates `docs/adr/`. This release links the ADRs and does not rewrite them.
-- To avoid double work, build after both merge. If one is late, its tasks below move to a small follow-up and the rest ships.
+- Decided: build only after both merge.
 
 ## Tasks
 
@@ -41,7 +41,7 @@ backfilled: false
 - [ ] C4 container diagram: labelled arrows, person paged, nightly note
 - [ ] C4 deployment diagram (`scripts/make_diagrams.py`): nodes, container instances, legend, true to `nightly-run.yml` and `run.py`
 - [ ] Architecture slide shows both views, the deployment one small, with a note that the person paged is simulated; test that the report holds what the recipient needs (AC-D4.10)
-- [ ] Run view: one legend from `type` and `category` (needs #55)
+- [ ] Run view: one compact legend strip from `type` and `category` (needs #55)
 - [ ] Trade-offs slide links the ADRs (needs #54)
 - [ ] Bump `VERSION` to 0.20.0, `CHANGELOG.md`, ACs name their tests
 

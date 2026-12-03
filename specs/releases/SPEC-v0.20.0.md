@@ -38,7 +38,7 @@ The deck answers the brief, one short place per question, details behind a link.
 ### D4 C4 and the person paged
 - **AC-D4.1** Given the C4 diagram, when read, then every arrow has a label and every box names its resource. *Test: `unit/test_answer_deck`*
 - **AC-D4.2** Given the C4 diagram, when read, then it shows the person paged, who triggers the page (the code, not the report), and how the code checks it. *Test: `unit/test_answer_deck`*
-- **AC-D4.3** Given the architecture slide, when read, then it says the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and that 24/7 needs an alert trigger or a 30 minute scan. *Test: `unit/test_answer_deck`*
+- **AC-D4.3** Given the architecture slide, when read, then, in a note right next to the diagram, it says the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and that 24/7 needs an alert trigger or a 30 minute scan. *Test: `unit/test_answer_deck`*
 - **AC-D4.4** Given the architecture slide, when read, then it also shows a C4 deployment diagram with a title that names the environment, nested deployment nodes, each container instance inside its node, and a legend for the shapes. *Test: `unit/test_answer_deck`*
 - **AC-D4.5** Given the deployment diagram, when its text is checked, then the nightly environment shows a GitHub Actions runner (`ubuntu-latest`, Python 3.12) running `run.py`, one instance per scenario, and the manual environment shows the dev machine running `run.py` with its `.env`. *Test: `unit/test_answer_deck`*
 - **AC-D4.6** Given the deployment diagram, when read, then Gemini API is an outside system, the on-call person is outside the nodes, and every arrow is labelled with what flows and over which protocol (HTTPS). *Test: `unit/test_answer_deck`*
@@ -49,6 +49,7 @@ The deck answers the brief, one short place per question, details behind a link.
 
 ### D5 Run view legend
 - **AC-D5.1** Given the run view, when opened, then one legend shows the 4 step types and 3 categories with their colours, and nothing else. *Test: `unit/test_answer_deck`*
+- **AC-D5.4** Given the run view, when opened, then the legend is one single-line compact strip (a few coloured dots, one or two words each), placed inline and not as a block above the log, readable at normal size. *Test: `unit/test_answer_deck`*
 - **AC-D5.2** Given the legend, when its colours are compared with the data, then each comes from `type` or `category`, none from a tool name. Needs #55. *Test: `unit/test_answer_deck`*
 - **AC-D5.3** Given the old run view, when compared with the new one, then every piece of information is still reachable. *Test: `unit/test_answer_deck`*
 
@@ -104,9 +105,7 @@ Decided by the owner:
 2. The person paged is a simulated recipient (no real on-call person exists). The page delivers the incident report to them.
 3. C4 only, with a one-line plain note and an arc42 link (see AC-D4.9).
 
-Still open:
-
-1. Seven slides or fold Proof into slide one to keep six?
-2. Build now, or wait until #54 and #55 merge?
-3. Keep the nightly note on the architecture slide, or give it its own line on slide one?
-4. Legend: colour by type, with category as a border, or the other way round?
+4. Seven slides, Proof stays its own slide.
+5. Build only after #54 and #55 are merged.
+6. The nightly note sits right next to the architecture diagram (AC-D4.3).
+7. The run legend is one small compact strip (AC-D5.4).
