@@ -106,7 +106,7 @@ See [mock1](../mocks/deck-round2/mock1.html): slide one, the C4 container sketch
 ### (c) Overlap, one owner per file
 
 - `deck.js` `kind()` and the legend: this release reads the fields #55 adds. It never infers from tool names.
-- `docs/adr/`: this release only links. If #54 is not merged, the slide links `decisions.md` and AC-DR6 moves to a follow-up.
+- `docs/adr/`: this release only links the ADRs (#54 is merged), it never rewrites them.
 - `make_diagrams.py`: only this release changes the C4 and adds the tools diagram.
 
 ## Open questions for you

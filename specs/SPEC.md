@@ -9,8 +9,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report.
 **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards.
-**Success:** 4 alerts back inside their limits within about 10 simulated minutes, no human paged, a report an engineer can trust.
-**Out of scope:** real infrastructure, concurrent incidents, learning from past incidents, sub-agents.
+**Success:** 4 alerts back inside their limits within about 10 simulated minutes, no human paged, a report an engineer can trust. **Out of scope:** real infrastructure, concurrent incidents, learning from past incidents, sub-agents.
 
 | Version | Issue | PRD | SPEC | Covers |
 |---|---|---|---|---|
