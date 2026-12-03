@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.25.0 Run it yourself guide
-release: v0.25.0
-version: 0.25.0
+title: SPEC v0.29.0 Run it yourself guide
+release: v0.29.0
+version: 0.29.0
 issue: 63
-prd: PRD-v0.25.0.md
+prd: PRD-v0.29.0.md
 status: in review
 ---
-# SPEC v0.25.0: Run it yourself guide
+# SPEC v0.29.0: Run it yourself guide
 
-**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.25.0 | **PRD:** [PRD-v0.25.0](PRD-v0.25.0.md)
+**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.29.0 | **PRD:** [PRD-v0.29.0](PRD-v0.29.0.md)
 
 One script, one guide. The guide shows what to type; the script is the only place the commands live. The acceptance criteria use the line format `trace_report.py` reads.
 
@@ -71,14 +71,14 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 
 ## Tasks
 
-Same list as the [PRD](PRD-v0.25.0.md), done in this order.
+Same list as the [PRD](PRD-v0.29.0.md), done in this order.
 
 - [ ] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, `test_bundle_docs`, slide case
 - [ ] `scripts/dev.sh` with setup, run, test, check, report
 - [ ] CI, nightly, pre-push and `setup.sh` call it
 - [ ] `scripts/bundle_docs.py` (start from the owner's reference script) and `dev.sh bundle`
 - [ ] `docs/run-it-yourself.md` with all ten commands, link from `README.md`, and the slide 2 chip
-- [ ] Skills, `AGENTS.md`, `VERSION` 0.25.0, `CHANGELOG.md`
+- [ ] Skills, `AGENTS.md`, `VERSION` 0.29.0, `CHANGELOG.md`
 
 ## Design
 

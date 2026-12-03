@@ -1,16 +1,16 @@
 ---
 type: PRD
-title: PRD v0.25.0 Run it yourself guide
-release: v0.25.0
-version: 0.25.0
+title: PRD v0.29.0 Run it yourself guide
+release: v0.29.0
+version: 0.29.0
 issue: 63
-spec: SPEC-v0.25.0.md
+spec: SPEC-v0.29.0.md
 status: draft
 backfilled: false
 ---
-# PRD v0.25.0: Run it yourself guide
+# PRD v0.29.0: Run it yourself guide
 
-**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.25.0 | **SPEC:** [SPEC-v0.25.0](SPEC-v0.25.0.md)
+**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.29.0 | **SPEC:** [SPEC-v0.29.0](SPEC-v0.29.0.md)
 
 **Problem:** the commands to run the agent are spread over `setup.sh`, `docs/guide.md`, the CI workflows, the pre-push hook and the skills. A newcomer or a showcase viewer cannot run a scenario from one place, and each command is written more than once.
 **Goal:** a fresh clone runs a scenario with the guide alone, in 3 commands. One script, `scripts/dev.sh`, holds every command; CI, hooks and skills call it, so each command is written once. The 18 criteria in the SPEC are all tested.
@@ -36,11 +36,11 @@ backfilled: false
 - [ ] `docs/run-it-yourself.md`, shorten the Run section of `docs/guide.md`, link from `README.md`
 - [ ] Deck slide 2 chip to the guide in `scripts/make_deck.py`, regenerate `docs/deck.html`
 - [ ] Skills `hooks`, `deliver`, `close` and `AGENTS.md` name `dev.sh test` and `dev.sh check`
-- [ ] Bump `VERSION` to 0.25.0, `CHANGELOG.md`, ACs name their tests
+- [ ] Bump `VERSION` to 0.29.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-G1.1 to AC-G5.5 in [SPEC-v0.25.0](SPEC-v0.25.0.md): the script, the guide, reuse, the deck link, the bundle.
+Criteria AC-G1.1 to AC-G5.5 in [SPEC-v0.29.0](SPEC-v0.29.0.md): the script, the guide, reuse, the deck link, the bundle.
 
 ## Risks
 
