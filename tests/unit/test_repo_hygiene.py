@@ -33,3 +33,10 @@ def test_current_version_has_a_prd_and_changelog_entry():
     version = (ROOT / "VERSION").read_text().strip()
     assert (ROOT / "specs" / "releases" / f"PRD-v{version}.md").exists(), f"write specs/releases/PRD-v{version}.md first"
     assert f"## {version} " in (ROOT / "CHANGELOG.md").read_text(), "add a CHANGELOG entry"
+
+
+def test_constitution_says_what_ci_enforces_and_stays_written() -> None:
+    """The constitution is within 900 words and splits gates into enforced and written (AC-R4.3)."""
+    text = (ROOT / "CONSTITUTION.md").read_text()
+    assert len(text.split()) <= 900
+    assert "check_spec_pair" in text and "Written rule" in text

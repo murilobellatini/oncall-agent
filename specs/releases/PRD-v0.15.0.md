@@ -23,7 +23,7 @@ backfilled: false
 - A note in `specs/README.md`: this repo uses a custom light spec-driven method, with the trade-offs against spec kits
 - Remove the empty `specs/mocks` folder
 - CI check `scripts/check_spec_pair.py`: the PR needs the pair, both files agree, they link each other
-- Draft PRs hold the specs; the Go gate skips drafts; a spec PR needs a card in Specification, Spec Review or In Development (gate 0)
+- Draft PRs hold the specs; the build gate skips drafts; a spec PR needs a card in Specification, Spec Review or In Development (gate 0)
 - The constitution, skills `spec`, `board`, `issue` and `close` say it once
 - The issue links both files and fills the `PRD` field
 

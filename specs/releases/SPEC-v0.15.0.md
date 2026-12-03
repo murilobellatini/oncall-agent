@@ -40,7 +40,7 @@ This pair is the example of the new format: one PRD and one SPEC per issue and v
 - **AC-R3.5** Given a complete pair for #n, when checked, then it passes; on a ready PR the version also equals `VERSION`. *Test: `unit/test_check_spec_pair`*
 
 ### R4 Gates
-- **AC-R4.1** Given a draft PR, when the Go gate runs, then it is skipped; given a ready PR, the card must be in In Development. *Test: `unit/test_check_go_gate`*
+- **AC-R4.1** Given a draft PR, when the build gate runs, then it is skipped; given a ready PR, the card must be in In Development. *Test: `unit/test_check_go_gate`*
 - **AC-R4.2** Given a draft PR, when the gate 0 rule runs, then the card must be in Specification, Spec Review or In Development, else it fails. *Test: `unit/test_check_go_gate`*
 - **AC-R4.3** Given the constitution, when read, then it says which gates CI enforces and which stay a written rule. *Test: `unit/test_repo_hygiene`*
 
@@ -101,7 +101,7 @@ specs/releases/SPEC-v0.15.0.md     acceptance criteria and test strategy
 
 `python scripts/check_spec_pair.py --text "<PR body>" --files "<changed files>" [--ready]`
 
-- **Inputs:** the issue number from `Closes #n` (same regex as the Go gate), the PR's changed files (`gh pr diff --name-only`), the `VERSION` file, and whether the PR is a draft.
+- **Inputs:** the issue number from `Closes #n` (same regex as the build gate), the PR's changed files (`gh pr diff --name-only`), the `VERSION` file, and whether the PR is a draft.
 - **Rules:**
   1. The PR closes exactly one issue.
   2. The diff adds or changes one `PRD-v*.md` and one `SPEC-v*.md` with the same version (an old pair cannot pass).
@@ -116,14 +116,14 @@ specs/releases/SPEC-v0.15.0.md     acceptance criteria and test strategy
   - `specs: SPEC-v0.15.0.md does not link PRD-v0.15.0.md`
   - `specs: AC-R3.4 names no test`
 - **CI:** a new job `specs` in `ci.yml`, same shape as `gate`. The workflow also runs on `ready_for_review` and `converted_to_draft` (not in the default types), and a pre-push step runs the same script.
-- **Draft PRs:** the Go gate skips them (`if: github.event.pull_request.draft == false`). The pair check runs on them (rules 1 to 5), so the owner reviews a consistent pair. Gate 0 runs on drafts: the card must be in Specification, Spec Review or In Development.
+- **Draft PRs:** the build gate skips them (`if: github.event.pull_request.draft == false`). The pair check runs on them (rules 1 to 5), so the owner reviews a consistent pair. Gate 0 runs on drafts: the card must be in Specification, Spec Review or In Development.
 
 ### (d) What GitHub enforces and what it does not
 
 | Gate | Can CI enforce it? | Minimum we build | Stays a written rule |
 |---|---|---|---|
 | 0: only the owner moves a card into Specification | No. Project field changes carry no reliable actor in the API, and a user-owned project sends no workflow event for them (to verify). | A spec PR fails unless its card is in Specification, Spec Review or In Development | The agent never moves a card into Specification |
-| 1: spec approved, then build | Partly | The Go gate on ready PRs; the pair check | The agent never moves a card to In Development |
+| 1: spec approved, then build | Partly | The build gate on ready PRs; the pair check | The agent never moves a card to In Development |
 | 2: only the owner accepts | No. Closing an issue and moving a card are open to the agent's token. | `sync_board.py` closes only cards the owner put in Done | The agent never moves a card to Done and never closes an accepted issue |
 
 - Red checks do not block a merge while `main` is unprotected (branch protection needs a paid plan or a public repo, issue [#9](https://github.com/murilobellatini/oncall-agent/issues/9)). Until then the rule is: the agent merges only green PRs of cards in In Development, and the owner merges the rest.
@@ -195,3 +195,11 @@ specs/
 3. **Where do the planned intake criteria go?** A: `specs/planned/` with `Test: planned`. B: stay in the index file (index grows). Recommend A.
 4. **Gate 2: how far do we go?** A: written rule plus `sync_board.py` closes only Done cards. B: give the agent a token without permission to close or move to Done (not possible on a user-owned project, to verify). Recommend A.
 5. **Old links to `specs/SPEC.md` in release notes and docs.** A: keep the index file as the stable link target. B: remove it and link per release. Recommend A.
+
+## Tasks
+
+- [ ] Tests first: `test_check_spec_pair`, `test_spec_migration`, `test_trace_report`, draft cases in `test_check_go_gate`
+- [ ] `scripts/check_spec_pair.py` and its CI job `specs`
+- [ ] Draft rule in `scripts/check_go_gate.py` and the `gate` job
+- [ ] Split `specs/SPEC.md` into `SPEC-v*.md` files, per-release tasks, an index
+- [ ] Method note, remove `specs/mocks`, update constitution, skills, docs

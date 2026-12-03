@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited]
 
 permissions:
   contents: read
@@ -134,7 +135,7 @@ jobs:
         run: python3 scripts/check_links.py --text "$BODY"
 
   gate:
-    name: "Build gate (card must be in In Development)"
+    name: "Build gate (card must be in In Development; a draft PR may be in Specification or Spec Review)"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -146,12 +147,30 @@ jobs:
       - name: "2. Say when the check is skipped"
         if: env.BOARD_TOKEN == ''
         run: 'echo "::notice::Build gate skipped, add the secret BOARD_TOKEN (repo and project scopes) to enable it."'
-      - name: "3. Check the card of the closed issue is in In Development"
+      - name: "3. Check the card of the closed issue is in the right column"
         if: env.BOARD_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
           BODY: ${{ github.event.pull_request.body }}
-        run: python3 scripts/check_go_gate.py --text "$BODY"
+          DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}
+        run: python3 scripts/check_go_gate.py $DRAFT --text "$BODY"
+
+  specs:
+    name: "Spec pair (one PRD and one SPEC for the closed issue)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: "1. Check out the code"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: "2. Check the PRD and SPEC agree on issue and version"
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          READY: ${{ github.event.pull_request.draft && '' || '--ready' }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 scripts/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "$BASE" HEAD | tr '\n' ' ')"
 
   e2e:
     name: "Browser end-to-end tests (Playwright)"

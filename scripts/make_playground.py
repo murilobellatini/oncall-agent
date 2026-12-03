@@ -88,7 +88,7 @@ def main() -> None:
     tags = subprocess.run(["git", "tag"], cwd=ROOT, capture_output=True, text=True).stdout.split()
     stats = {
         "tests": count(r"^def test_", "test_*.py", ROOT / "tests"),
-        "criteria": count(r"\*\*AC[A-Z-]*\d", "SPEC.md", ROOT / "specs"),
+        "criteria": count(r"^- \*\*AC[A-Z-]*\d", "SPEC*.md", ROOT / "specs"),
         "scenarios": len(data),
         "releases": len(tags),
     }

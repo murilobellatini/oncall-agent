@@ -445,7 +445,7 @@ def sdd_stats() -> str:
         tags = 0
     tiles = [
         (_count(r"^def test_", "test_*.py", ROOT / "tests"), "tests, zero network"),
-        (_count(r"\*\*AC[A-Z-]*\d", "SPEC.md", ROOT / "specs"), "acceptance criteria"),
+        (_count(r"^- \*\*AC[A-Z-]*\d", "SPEC*.md", ROOT / "specs"), "acceptance criteria"),
         (tags, "tagged releases"),
         (_count(r'Scenario\("', "scenarios.py", ROOT / "src"), "replayable scenarios"),
     ]

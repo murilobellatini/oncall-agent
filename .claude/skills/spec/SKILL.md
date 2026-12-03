@@ -11,14 +11,13 @@ The owner decides, the AI drafts. Nothing is built until the owner approves the 
 0. **Backlog first.** The request must be a GitHub issue labelled `ready` (new requests start as `proposed`; the owner promotes them). If there is none, open one with `gh issue create --label proposed` and stop. Move it to `doing` when you start.
 1. **Check what exists.** Search the repo and the market first (`docs/market-benchmark.md`). Say what you will reuse.
 2. **PRD (half a page).** Who benefits, the problem, the goal as a number, non-goals. Save as `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md`.
-3. **Mock before code.** Use the `mock` skill: sample output or report for a CLI/agent change, screenshots or one clickable HTML file for a complex flow. Save in `specs/mocks/<topic>/`. Look at it yourself before sending (no overlap, no cut-off). Hard choices go through the `decide` skill.
-4. **Acceptance criteria.** Given/When/Then, each naming the test that proves it. Add them to `specs/SPEC.md` and list the tasks in the PRD.
+3. **Mock before code.** Use the `mock` skill: sample output or report for a CLI/agent change, screenshots or one clickable HTML file for a complex flow. Put it in the SPEC, section Mock. Look at it yourself before sending (no overlap, no cut-off). Hard choices go through the `decide` skill.
+4. **Acceptance criteria.** Given/When/Then, each naming the test that proves it. Write one `specs/releases/SPEC-vX.Y.Z.md` (template `TEMPLATE-SPEC.md`) with the same issue and version as the PRD, and list the tasks in both. Keep the pair in a draft PR; the check `scripts/check_spec_pair.py` must pass.
 5. **Test strategy.** Per story: unit, scenario (scripted LLM) or real-model smoke. Never spend money in tests. Name edge cases and failure paths.
 6. **Self-check.** Does every source requirement map to a story? Does any story break the `CONSTITUTION.md`? Is anything out of scope hiding in a story?
 7. **Ask once.** Send the mock plus the AC list and ask "go, change, or drop?". Each reply is one new round (`mock2`, `mock3`) with three bullets on what changed; keep what the owner liked. Plan small releases, each testable on its own. On "go", hand over to the `deliver` skill. Never write code before the go.
 
 ## Output
 - `specs/releases/PRD-vX.Y.Z.md` (PRD and tasks)
-- `specs/SPEC.md` (stories and ACs, traceability)
-- `specs/mocks/<topic>/` (mock files)
+- `specs/releases/SPEC-vX.Y.Z.md` (ACs and tasks; `specs/SPEC.md` is only the index)
 - an updated `docs/reference/scope-check.md` when a source document exists

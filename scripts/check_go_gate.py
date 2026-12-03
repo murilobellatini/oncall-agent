@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Fail unless the card of the issue a pull request closes is in In Development.
 
-Usage: python scripts/check_go_gate.py --text "<PR body>"     or     python scripts/check_go_gate.py --issue 40
+Usage: python scripts/check_go_gate.py [--draft] --text "<PR body>"   or   ... --issue 40
+With --draft (a draft PR holds specs, no build) the card may also be in Specification or Spec Review.
 Reads `Closes #n` / `Fixes #n`, looks the card up on the project board through gh (needs the read:project scope).
 """
 
@@ -14,7 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from board_names import IN_DEVELOPMENT  # noqa: E402
+from board_names import IN_DEVELOPMENT, SPEC_REVIEW, SPECIFICATION  # noqa: E402
 
 OWNER = "murilobellatini"
 PROJECT = 1
@@ -30,14 +31,14 @@ def closed_issues(body: str) -> list[int]:
     return list(dict.fromkeys(int(n) for n in CLOSING.findall(body or "")))
 
 
-def violations(issues: list[int], statuses: dict[int, str]) -> list[str]:
-    """Return one message per closed issue whose card is missing or not in In Development."""
+def violations(issues: list[int], statuses: dict[int, str], draft: bool = False) -> list[str]:
+    """Return one message per closed issue whose card is not allowed (drafts: also Specification, Spec Review)."""
     if not issues:
         return ["the PR closes no issue: add `Closes #<n>` for a card in In Development"]
+    allowed = {SPECIFICATION, SPEC_REVIEW, IN_DEVELOPMENT} if draft else {IN_DEVELOPMENT}
+    want = f"one of {', '.join(sorted(allowed))}" if draft else f"'{IN_DEVELOPMENT}'"
     return [
-        f"#{n} is '{statuses.get(n, 'not on the board')}', not '{IN_DEVELOPMENT}'"
-        for n in issues
-        if statuses.get(n) != IN_DEVELOPMENT
+        f"#{n} is '{statuses.get(n, 'not on the board')}', not {want}" for n in issues if statuses.get(n) not in allowed
     ]
 
 
@@ -68,7 +69,7 @@ def main(argv: list[str]) -> int:
     except GhError as error:
         print(f"gate: {error}")
         return 1
-    bad = violations(issues, statuses)
+    bad = violations(issues, statuses, draft="--draft" in argv)
     for message in bad:
         print(f"gate: {message}")
     if not bad:
