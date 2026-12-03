@@ -65,3 +65,20 @@ def test_first_commit_finds_the_commit_that_set_a_version() -> None:
     assert rt.first_commit("0.2.0", log) == "b2"
     with pytest.raises(ValueError):
         rt.first_commit("9.9.9", log)
+
+
+def test_apply_creates_the_tag_through_the_rest_api_not_git_push(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The tag is made with `gh api git/refs`, not `git push`, then release.yml starts (AC-RT7.1)."""
+    calls: list[tuple[str, ...]] = []
+    monkeypatch.setattr(rt, "sh", lambda *a: calls.append(a) or "")
+    rt.apply(rt.Step("tag", "v0.13.1", "065cfd0", False, False))
+    assert calls[0][:3] == ("gh", "api", "repos/{owner}/{repo}/git/refs")
+    assert "ref=refs/tags/v0.13.1" in calls[0] and "sha=065cfd0" in calls[0]
+    assert calls[1][:4] == ("gh", "workflow", "run", "release.yml")
+    assert not any(c[:2] == ("git", "push") for c in calls)
+
+
+def test_sh_error_shows_the_command_output() -> None:
+    """A failing command raises with its stderr, so the log says why (AC-RT7.2)."""
+    with pytest.raises(RuntimeError, match="nope"):
+        rt.sh("sh", "-c", "echo nope >&2; exit 3")
