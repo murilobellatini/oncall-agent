@@ -13,12 +13,12 @@ backfilled: false
 **Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.21.0 | **SPEC:** [SPEC-v0.21.0](SPEC-v0.21.0.md)
 
 **Problem:** the commands to run the agent are spread over `setup.sh`, `docs/guide.md`, the CI workflows, the pre-push hook and the skills. A newcomer or a showcase viewer cannot run a scenario from one place, and each command is written more than once.
-**Goal:** a fresh clone runs a scenario with the guide alone, in 3 commands. One script, `scripts/dev.sh`, holds every command; CI, hooks and skills call it, so each command is written once. The 12 criteria in the SPEC are all tested.
+**Goal:** a fresh clone runs a scenario with the guide alone, in 3 commands. One script, `scripts/dev.sh`, holds every command; CI, hooks and skills call it, so each command is written once. The 13 criteria in the SPEC are all tested.
 
 ## Scope
 
-- `scripts/dev.sh` with five commands: `setup`, `run <scenario>`, `test`, `check`, `report`
-- A short guide, `docs/run-it-yourself.md`, one block per command, with what you should see
+- `scripts/dev.sh` with five commands: `setup`, `run <scenario>`, `test`, `check`, `report` (the incident report of the last run), and nothing else
+- A short copy-and-paste guide, `docs/run-it-yourself.md`: one fenced block per command, one plain line each
 - The workflows (`ci.yml`, `nightly-run.yml`), the pre-push hook, `setup.sh` and the skills call `dev.sh` instead of their own copy
 - The deck's second slide (Architecture) links to the guide
 - The old "Run" section of `docs/guide.md` points to the new guide
@@ -28,8 +28,8 @@ backfilled: false
 ## Tasks
 
 - [ ] Tests first: `test_dev_script`, `test_dev_reuse`, `test_dev_guide`, one case in `test_slides_digestible`
-- [ ] `scripts/dev.sh` (reuses `run.py`, `pytest`, `ruff`, `mypy`, `check_docstrings.py`, `check_legacy_names.py`, `trace_report.py`)
-- [ ] `setup.sh` becomes a one-line call to `dev.sh setup`
+- [ ] `scripts/dev.sh` (reuses `run.py`, `pytest`, `ruff`, `mypy`, `check_docstrings.py`, `check_legacy_names.py`, `trace_report.py`; new: the `report` printer)
+- [ ] `setup.sh` stays as a one-line shim that calls to `dev.sh setup`
 - [ ] `ci.yml`, `nightly-run.yml` and `scripts/hooks/pre-push` call `dev.sh`
 - [ ] `docs/run-it-yourself.md`, shorten the Run section of `docs/guide.md`, link from `README.md`
 - [ ] Deck slide 2 chip to the guide in `scripts/make_deck.py`, regenerate `docs/deck.html`

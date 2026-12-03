@@ -30,9 +30,10 @@ One script, one guide. The guide shows what to type; the script is the only plac
 | `setup [envfile]` | venv, `pip install -r requirements.txt` (dev tools with `--dev`), key into `.env` | body of today's `setup.sh` |
 | `run <scenario> [--offline]` | one scenario, prints reasoning, decision and report; saves JSON to `runs/` | `run.py` |
 | `test` | all tests, no network | `python -m pytest -q` |
-| `check` | ruff, format, docstrings, old names, mypy | `ruff`, `scripts/check_docstrings.py`, `scripts/check_legacy_names.py`, `mypy` |
-| `report` | each acceptance criterion against its test, written to `docs/traceability.md` | `scripts/trace_report.py` |
-| `nightly-check <scenario>` | compare the last run with its expected outcome | `scripts/check_run.py` |
+| `check` | ruff, format, docstrings, old names, mypy, criterion-to-test traceability | `ruff`, `scripts/check_docstrings.py`, `scripts/check_legacy_names.py`, `mypy`, `scripts/trace_report.py` |
+| `report [scenario]` | print the incident report of the last saved run | new: reads the latest `runs/*.json` (the renderer in `report/`) |
+
+Only these five commands, no more. The nightly comparison keeps calling `scripts/check_run.py` directly (a CI step, not a person's command).
 
 Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. Those need tools or PR context CI installs itself.
 
@@ -40,7 +41,7 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 
 ### G1 The guide
 - **AC-G1.1** Given a fresh clone, when a person follows `docs/run-it-yourself.md`, then `run clean --offline` ends RESOLVED using only the guide. *Test: manual (checked at close)*
-- **AC-G1.2** Given the guide, when read, then it has one block each for setup, run, test, check and report, every command is `scripts/dev.sh <command>`, and each command exists in the script. *Test: `unit/test_dev_guide`*
+- **AC-G1.2** Given the guide, when read, then it has one fenced block per command (setup, run, test, check, report) with one line of plain explanation each, every command is `scripts/dev.sh <command>`, and each command exists in the script. *Test: `unit/test_dev_guide`*
 - **AC-G1.3** Given the guide, when its links are checked, then none is broken. *Test: `unit/test_dev_guide`*
 
 ### G2 The script
@@ -48,10 +49,11 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 - **AC-G2.2** Given `dev.sh run <scenario>` with a name that is not a scenario, when run, then it fails and lists the valid names. *Test: `unit/test_dev_script`*
 - **AC-G2.3** Given `DEV_DRY=1`, when each command runs, then it prints the commands it would run and runs none. *Test: `unit/test_dev_script`*
 - **AC-G2.4** Given no `GEMINI_API_KEY` and no `--offline`, when `run` starts, then it prints how to get a key or to add `--offline`, and exits 1. *Test: `unit/test_dev_script`*
+- **AC-G2.6** Given a saved run, when `dev.sh report` runs, then it prints that run's incident report; with no run it says to run a scenario first. *Test: `unit/test_dev_script`*
 - **AC-G2.5** Given `dev.sh run clean --offline`, when run, then it ends with status RESOLVED and saves a report in `runs/`. *Test: `unit/test_dev_script`*
 
 ### G3 One place for the commands
-- **AC-G3.1** Given `ci.yml` and `nightly-run.yml`, when read, then the test, lint, type, traceability and scenario steps call `scripts/dev.sh` and none repeats `pytest`, `ruff`, `mypy`, `trace_report.py` or `run.py` itself. *Test: `unit/test_dev_reuse`*
+- **AC-G3.1** Given `ci.yml` and `nightly-run.yml`, when read, then the test, lint, type, traceability and scenario steps call `scripts/dev.sh` and none repeats `pytest`, `ruff`, `mypy`, or `run.py` itself. *Test: `unit/test_dev_reuse`*
 - **AC-G3.2** Given `scripts/hooks/pre-push` and `setup.sh`, when read, then they call `dev.sh` for the shared commands. *Test: `unit/test_dev_reuse`*
 - **AC-G3.3** Given the skills and `AGENTS.md`, when read, then they name `scripts/dev.sh test` and `scripts/dev.sh check`, not the raw commands. *Test: `unit/test_dev_reuse`*
 
@@ -66,8 +68,8 @@ Slide 2 already holds 4 chips, the budget limit. The chip for `world.py` (smalle
 
 ### Reuse in CI
 
-- `ci.yml` `test` job: step 5 `scripts/dev.sh test`, step 6 `scripts/dev.sh report`. `lint` and `types` jobs keep one step each, but call `dev.sh check` pieces (`dev.sh check lint`, `dev.sh check types`) so each job still shows its own result.
-- `nightly-run.yml`: step 5 `scripts/dev.sh run ${{ matrix.scenario }}`, step 6 `scripts/dev.sh nightly-check ${{ matrix.scenario }}`.
+- `ci.yml` `test` job: step 5 `scripts/dev.sh test`, step 6 `scripts/dev.sh check trace` (writes `docs/traceability.md`). `lint` and `types` jobs keep one step each, but call `dev.sh check` pieces (`dev.sh check lint`, `dev.sh check types`) so each job still shows its own result.
+- `nightly-run.yml`: step 5 `scripts/dev.sh run ${{ matrix.scenario }}`, step 6 stays `scripts/check_run.py`.
 - `pre-push`: `dev.sh check` and `dev.sh test`; the branch rules, Chromium path and board gate stay in the hook.
 - Python and `pip` setup stay in the workflow (`actions/setup-python`); `dev.sh` finds `PYTHON`, then `.venv/bin/python`, then `python3`.
 
@@ -86,9 +88,9 @@ $ ./scripts/dev.sh test
 312 passed
 ```
 
-## Open questions
+## Decided (owner asked for the simplest option)
 
-1. `report` is the traceability report (criterion to test). Do you want it to mean the incident report of the last run instead, or both (`report` and `report --run`)?
-2. Keep `setup.sh` as a one-line shim for old links, or delete it?
-3. The guide is a new file `docs/run-it-yourself.md`; or fold it into `docs/guide.md` and link that? New file is easier to link from the deck.
-4. Swap out the `world.py` chip on slide 2, or raise the link budget from 4 to 5?
+1. `report` is the incident report of the last run; the criterion-to-test check moves into `check`.
+2. `setup.sh` stays as a one-line shim: the README, the guide and old links still name it.
+3. The guide is a new file, `docs/run-it-yourself.md`: copy and paste, one fenced block per command, one plain line each.
+4. Slide 2 swaps the `world.py` chip for the guide; the link budget stays 4.
