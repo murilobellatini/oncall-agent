@@ -1,7 +1,7 @@
 ---
 name: board
 type: Skill
-description: Run the work board: build what the owner moved to In Development, open the PR, merge green PRs, tag releases and keep every card, link and field up to date. Use at session start, after merging, or when the owner says board, backlog or priorities.
+description: Run the work board: build what the owner moved to In Development, open the PR, merge green PRs and keep every card, link and field up to date. Use at session start, after merging, or when the owner says board, backlog or priorities.
 ---
 # Board
 
@@ -27,6 +27,6 @@ Names, owners and gates: `CONSTITUTION.md` (Work flow). Yours to act on:
 2. **List.** `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Specification or In Development, by `Priority`.
 3. **Build.** One sub-agent and one worktree per card. Write the PRD and SPEC items (skill `spec`), build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field.
 4. **Queue.** A green PR is queued (`merge_queue.py --enqueue <n>`, skill `close`) and the agent stops; the merge queue (workflow `merge-queue.yml`, or run `python scripts/merge_queue.py`) merges one at a time. Never force push. At the end of a batch run `python scripts/merge_queue.py --needs-fix`: start one background sub-agent per PR labelled `needs-fix`, in its own worktree, to merge `main`, fix, run the tests, push and `--enqueue` again; the queue retries it.
-5. **Tag.** After a merge that bumps `VERSION`, tag `vX.Y.Z` on the merge commit and push the tag.
+5. **Tag.** Automatic (constitution, Tags). Check `gh release list` shows the new version.
 6. **Move cards** with `gh project item-edit`. Write every issue body and comment with `write-short`, with working links.
 7. **New ask:** skill `issue`. **Pushback:** a follow-up PR on the same issue (see `close`).

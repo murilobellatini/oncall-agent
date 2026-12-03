@@ -20,6 +20,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.14.0 | #21 | [PRD](releases/PRD-v0.14.0.md) | [SPEC](releases/SPEC-v0.14.0.md) | D1 |
 | v0.14.1 | #21 | [PRD](releases/PRD-v0.14.1.md) | [SPEC](releases/SPEC-v0.14.1.md) | D4 |
 | v0.15.0 | #47 | [PRD](releases/PRD-v0.15.0.md) | [SPEC](releases/SPEC-v0.15.0.md) | R1 to R8 |
+| v0.31.0 | #71 | [PRD](releases/PRD-v0.31.0.md) | [SPEC](releases/SPEC-v0.31.0.md) | RT1 to RT6 |
 | v0.27.0 | #65 | [PRD](releases/PRD-v0.27.0.md) | [SPEC](releases/SPEC-v0.27.0.md) | G1 to G4 |
 | v0.24.0 | #53 | [PRD](releases/PRD-v0.24.0.md) | [SPEC](releases/SPEC-v0.24.0.md) | L1 to L5 |
 | v0.23.0 | #70 | [PRD](releases/PRD-v0.23.0.md) | [SPEC](releases/SPEC-v0.23.0.md) | Q1 to Q5 |
@@ -32,8 +33,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 |---|---|
 | Investigates using the tools | S1 |
 | Identifies most likely root cause | S2 |
-| Takes action where safe | S3 |
-| Escalates only if it cannot resolve | S4 |
+| Takes action where safe, escalates only if it cannot resolve | S3, S4 |
 | Produces IncidentReport (own schema) | S5 |
 | Prints reasoning and decision per step | AC1.2 |
 | LLM calls real; tools as listed | S7, S6 |

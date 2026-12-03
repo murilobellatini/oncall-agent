@@ -58,7 +58,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Readable code | `scripts/check_nesting.py`, `tests/unit/test_check_nesting.py`, CI and pre-push |
 | Docstrings everywhere | `scripts/check_docstrings.py`, `tests/unit/test_check_docstrings.py`, CI and pre-push |
 | Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |
-| Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
+| Versioned releases | `VERSION`, `CHANGELOG.md`; `tag.yml` tags and releases, `scripts/check_releases.py` in CI and pre-push |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |
 | Branching | `scripts/hooks/pre-push` (branch names, no direct push to main) |
@@ -70,5 +70,5 @@ Trunk-based: `main` is always releasable. Every change reaches `main` through a 
 - **Branches:** `feat/<topic>`, `fix/<topic>`, and `docs/`, `ci/`, `chore/`, `refactor/`, `test/`. Lowercase words with dashes.
 - **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf. The squash commit takes the PR title.
 - **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. Pre-1.0, breaking bumps the minor.
-- **Tags:** after merging, tag `vX.Y.Z` on `main`. The release workflow checks `VERSION`, runs the tests and publishes the release.
+- **Tags:** automatic. On `main`, `tag.yml` tags and releases every `CHANGELOG` version lacking one. Never tag by hand.
 - **Hotfix:** a `fix/` branch from `main`, a patch tag.

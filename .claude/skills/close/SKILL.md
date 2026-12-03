@@ -15,7 +15,7 @@ Nothing is left half-open. Rules: `CONSTITUTION.md` (Work flow, Close only via A
    - Merged: **Acceptance**, via `python scripts/sync_board.py`.
    - Dropped or merged into another issue: comment the reason first (never close without one), `gh issue close --reason "not planned"` (or `duplicate`), then move the card to **Acceptance**; the owner moves it to **Done**.
    - Stuck: keep the column, fill `Waiting on`.
-5. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.
+5. **Tag.** Automatic (constitution, Tags). If `VERSION` changed, check `gh release list` shows it.
 6. **Clean up.** `git worktree remove`, then `git worktree prune`. Then `git pull` in main: GitHub deleted the remote branch and `post-merge` deletes the local one. Check with `scripts/clean_branches.sh --dry-run`.
 7. **Report** in one line with the links.
 
