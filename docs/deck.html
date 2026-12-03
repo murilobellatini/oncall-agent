@@ -21,36 +21,42 @@
 </header>
 
 <main id="main">
-<section id="brief" class="ch-s" data-title="The brief">
-  <div class="k"><svg class="i"><use href="#i-target"/></svg>1 · The brief</div>
-  <div class="q"><b>Delivery manager</b> Does it do everything the brief asks?</div>
-  <h2>Five asks. One working agent.</h2>
+<section id="recap" class="ch-p" data-title="The work">
+  <div class="k"><svg class="i"><use href="#i-target"/></svg>1 · The work I was presented</div>
+  <h2>What was asked, what we built.</h2>
+  <p class="line">At 03:14 a deploy breaks four services. The brief: fix it alone, page a human only if needed.</p>
   <div class="flow">
-    <a class="nd rv" data-gh="blob/main/src/incident_agent/tools/read_tools.py"><svg class="i"><use href="#i-list"/></svg><b>Investigate</b><span><i data-n="clean.tools_called"></i> read calls</span></a>
+    <a class="nd rv" data-gh="blob/main/src/incident_agent/tools/read_tools.py"><svg class="i"><use href="#i-list"/></svg><b>Investigate</b><span><i data-n="clean.tools_called"></i> reads</span></a>
     <a class="nd rv" data-gh="blob/main/src/incident_agent/core/agent.py"><svg class="i"><use href="#i-target"/></svg><b>Identify</b><span>confidence <i data-n="clean.confidence"></i></span></a>
     <a class="nd rv" data-gh="blob/main/src/incident_agent/safety/guardrails.py"><svg class="i"><use href="#i-undo"/></svg><b>Act</b><span>rollback, <i data-n="clean.actions_verified"></i></span></a>
     <a class="nd rv" data-gh="blob/main/src/incident_agent/safety/policy.py"><svg class="i"><use href="#i-user"/></svg><b>Escalate</b><span>paged: <i data-n="clean.paged"></i></span></a>
     <a class="nd rv" data-gh="blob/main/src/incident_agent/report/schema.py"><svg class="i"><use href="#i-file"/></svg><b>Report</b><span><i data-n="clean.status"></i></span></a>
   </div>
-  <div class="chips"><a class="chip" data-gh="blob/main/docs/sample-runs/clean.txt">Run log</a><a class="chip" data-gh="blob/main/docs/sample-runs/clean.json">Run report</a><a class="chip" data-gh="blob/main/docs/reference/Interview_Assignment.pdf">The brief</a></div>
+  <p class="line"><b>Built:</b> Python, real Gemini, stub tools, rules in code.</p>
+  <div class="chips"><a class="chip" data-gh="blob/main/docs/reference/Interview_Assignment.pdf">Brief PDF</a><a class="chip" data-gh="blob/main/specs/SPEC.md">Spec</a><a class="chip" data-gh="blob/main/docs/README.md">Docs</a><a class="chip" data-gh="blob/main/README.md">README</a></div>
 </section>
 
 <section id="arch" class="ch-e" data-title="Architecture">
   <div class="k"><svg class="i"><use href="#i-layers"/></svg>2 · Architecture</div>
-  <div class="q"><b>Architect</b> How is the reasoning loop built, and why?</div>
+  <div class="q"><b>Architect</b> Who starts a run?</div>
   <h2>One loop. No framework.</h2>
-  <div class="dg rv"><img class="v" src="diagrams/dark/loop.svg" alt="The loop: model proposes, guard checks, tool runs, harness verifies, report"></div>
-  <p class="line">Raw calls to Gemini Flash (free tier, native function calling) with a fallback chain. At most <i data-n="policy.max_steps"></i> steps.</p>
-  <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/core/agent.py">agent.py</a><a class="chip" data-gh="blob/main/src/incident_agent/llm/gemini.py">gemini.py</a><a class="chip" data-gh="blob/main/docs/decisions.md">Decisions</a></div>
+  <div class="dg rv"><img class="v" src="diagrams/dark/c4-containers.svg" alt="C4 container view: the CLI and the nightly GitHub Actions job start run.py, the entry point; the agent calls Gemini; the Pi site hosts the slides"></div>
+  <p class="line"><b>Entry point:</b> run.py, started by the nightly GitHub Actions job or a person on the CLI. The playground replays runs.</p>
+  <p class="line"><b>Why C4:</b> easy for any audience, technical for engineers, simple for management. Tools are stubs over a simulated world.</p>
+  <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/tools/registry.py">registry.py</a><a class="chip" data-gh="blob/main/src/incident_agent/tools/read_tools.py">read_tools.py</a><a class="chip" data-gh="blob/main/src/incident_agent/tools/action_tools.py">action_tools.py</a><a class="chip" data-gh="blob/main/src/incident_agent/sim/world.py">world.py</a></div>
 </section>
 
 <section id="safety" class="ch-s" data-title="Safe operations">
   <div class="k"><svg class="i"><use href="#i-shield"/></svg>3 · Safe operations</div>
-  <div class="q"><b>Delivery manager</b> When does it act, and when does it wake a human?</div>
+  <div class="q"><b>Delivery manager</b> Who decides?</div>
   <h2>Code decides. A prompt only asks.</h2>
-  <div class="dg rv"><img class="v" src="diagrams/dark/decision.svg" alt="Healthy and confident and fixed: resolved. Otherwise the harness pages on-call"></div>
-  <p class="line">Rollback before restart, database never restarted, a page unless metrics are healthy and confidence is at least <i data-n="policy.min_confidence"></i>.</p>
-  <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/safety/guardrails.py">guardrails.py</a><a class="chip" data-gh="blob/main/src/incident_agent/safety/policy.py">policy.py</a><a class="chip" data-gh="blob/main/src/incident_agent/safety/injection.py">injection.py</a><a class="chip" data-gh="blob/main/tests/unit/test_guardrails.py">Test</a></div>
+  <div class="dg rv"><img class="v" src="diagrams/dark/decision.svg" alt="The agent reports, then code checks healthy, confident and fixed. Otherwise code pages on-call"></div>
+  <ul class="why">
+    <li>The report is a claim. Code checks the metrics, then sets status and page.</li>
+    <li>No page before a fix was tried: the guard denies it.</li>
+    <li>Rules live in code. A prompt can be ignored or tricked.</li>
+  </ul>
+  <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/core/agent.py">agent.py</a><a class="chip" data-gh="blob/main/src/incident_agent/safety/guardrails.py">guardrails.py</a><a class="chip" data-gh="blob/main/src/incident_agent/safety/policy.py">policy.py</a><a class="chip" data-gh="blob/main/tests/unit/test_guardrails.py">Test</a></div>
 </section>
 
 <section id="tradeoffs" class="ch-w" data-title="Tradeoffs">
@@ -59,15 +65,15 @@
   <h2>Five choices, each with its cost.</h2>
   <div class="dg rv"><img class="v" src="diagrams/dark/tradeoffs.svg" alt="Chosen, rejected and cost for five design choices, then four assumptions"></div>
   <p class="line">Left out, with a path: concurrent incidents, learning from past reports, real approvals.</p>
-  <div class="chips"><a class="chip" data-gh="blob/main/docs/decisions.md">Decisions</a><a class="chip" data-gh="blob/main/docs/architecture.md">Architecture</a></div>
+  <div class="chips"><a class="chip" data-gh="blob/main/docs/adr/README.md">Decisions</a><a class="chip" data-gh="blob/main/docs/architecture.md">Architecture</a></div>
 </section>
 
 <section id="report" class="ch-e" data-title="IncidentReport">
   <div class="k"><svg class="i"><use href="#i-file"/></svg>5 · IncidentReport</div>
   <div class="q"><b>Architect</b> Why does the report hold what it holds?</div>
-  <h2>The model judges. The harness records.</h2>
-  <div class="dg rv"><img class="v" src="diagrams/dark/trust.svg" alt="The model writes judgment, the harness writes facts"></div>
-  <p class="line">Clean run: <i data-n="clean.evidence"></i> evidence items, <i data-n="clean.ruled_out"></i> ruled out, <i data-n="clean.follow_ups"></i> follow-up, status <i data-n="clean.status"></i>.</p>
+  <h2>The model reasons. Code records.</h2>
+  <div class="dg rv"><img class="v" src="diagrams/dark/trust.svg" alt="The model writes the thinking, the harness writes the record"></div>
+  <p class="line">The model writes cause, evidence and what it ruled out. The harness writes timeline, actions and status, so the record stays true.</p>
   <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/report/schema.py">schema.py</a><a class="chip" data-gh="blob/main/src/incident_agent/report/render.py">render.py</a><a class="chip" data-gh="blob/main/docs/sample-runs/clean.json">Sample report</a></div>
 </section>
 
@@ -81,8 +87,8 @@
     <a class="tile rv" href="#run-injection" data-run="injection"><small>INJECTION</small><b><i data-n="injection.status"></i></b><span><i data-n="injection.steps"></i> steps · <i data-n="injection.tokens"></i> tokens</span></a>
     <a class="tile rv" href="#run-flaky_tools" data-run="flaky_tools"><small>FLAKY TOOLS</small><b><i data-n="flaky_tools.status"></i></b><span><i data-n="flaky_tools.steps"></i> steps · <i data-n="flaky_tools.tokens"></i> tokens</span></a>
   </div>
-  <p class="line"><b>Extend it live:</b> add a tool, a scenario or a guard rule, then rerun.</p>
-  <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/tools/registry.py">Tools</a><a class="chip" data-gh="blob/main/src/incident_agent/sim/scenarios.py">Scenarios</a><a class="chip" data-gh="blob/main/src/incident_agent/safety/policy.py">Policy</a><a class="chip" data-gh="blob/main/docs/INTERVIEW_PLAYBOOK.md">Playbook</a></div>
+  <p class="line">Only clean is from the brief. The other three are ours, for robustness.</p>
+  <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/sim/scenarios.py">Scenarios</a><a class="chip" data-gh="blob/main/src/incident_agent/safety/policy.py">Policy</a><a class="chip" data-gh="blob/main/docs/INTERVIEW_PLAYBOOK.md">Extend it live</a></div>
 </section>
 </main>
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build release notes with full traceability: changelog + permalinks to PRD, spec, mocks and traceability report at that tag.
+"""Build release notes with full traceability: changelog + permalinks to PRD, spec and traceability report at that tag.
 
 Usage: python scripts/release_notes.py vX.Y.Z            print the notes
        python scripts/release_notes.py --publish-all     (re)write notes of every existing release with gh
@@ -58,12 +58,12 @@ def notes(tag: str) -> str:
         link(f"PRD for {tag}", rp) if exists(tag, rp) else f"- [PRD for {tag} (backfilled)]({REPO}/blob/main/{rp})",
         link("Product requirements (product level)", "specs/PRD.md"),
     ]
+    sp = f"specs/releases/SPEC-{tag}.md"
     rows.append(
-        link("Spec (acceptance criteria)", "specs/SPEC.md")
-        or f"- [Spec (acceptance criteria)]({REPO}/blob/main/specs/SPEC.md)"
+        link(f"SPEC for {tag} (acceptance criteria)", sp)
+        or link("Spec index (acceptance criteria)", "specs/SPEC.md")
+        or f"- [Spec index (acceptance criteria)]({REPO}/blob/main/specs/SPEC.md)"
     )
-    if exists(tag, "specs/mocks"):
-        rows.append(f"- [Mocks]({REPO}/tree/{tag}/specs/mocks)")
     rows += [
         link("Traceability report (criterion, test, result)", "docs/traceability.md"),
         link("Constitution", "CONSTITUTION.md"),

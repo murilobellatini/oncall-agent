@@ -5,6 +5,96 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.31.0 - 2026-12-03
+
+Every version merged to main gets its git tag and GitHub release on its own, and one check keeps PRD, SPEC, indexes, tags and releases consistent.
+
+**What changed**
+
+- `.github/workflows/tag.yml` and `scripts/release_tag.py` tag and release each `CHANGELOG` version without a tag; `release.yml` also starts by hand with a tag.
+- Backfill from the same run: 0.13.1, 0.14.0, 0.14.1, 0.15.0, 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0, 0.30.0.
+- `scripts/check_releases.py` in CI job `releases` and the pre-push hook; the rule in the constitution once, skills `close` and `board` point to it.
+- The index `specs/SPEC.md` may hold 60 lines; missing rows added in `specs/releases/README.md`.
+## 0.30.0 - 2026-12-03
+
+A visual incident report: one standalone HTML page and a Markdown view, built by the harness from the finished report, and a page card for the simulated recipient. The model writes no HTML.
+
+**What changed**
+
+- `report/` gains `palette.py` (one colour source, shared with the deck), `view.py`, `web.py`, `markdown.py`, `page.py` and `export.py`.
+- The report adds `metrics` (baseline, peak, SLO, after action, from the sim); old fields are unchanged and old reports still load.
+- A paged run puts the card on the recipient's page record; `run.py` saves json, html and md in one folder per run.
+
+## 0.27.0 - 2026-12-03
+
+An issue closes only via Acceptance: a closed issue outside Acceptance or Done is caught and its card moved, every close needs a reason comment, and unticked checks are listed.
+
+**What changed**
+
+- `scripts/close_gate.py` and `scripts/check_close_gate.py`; `sync_board.py` moves such cards and holds back cards with unticked agent items.
+- The rule in the constitution once; skills `close` and `board` point to it.
+
+## 0.24.0 - 2026-12-03
+
+A rule that no function nests deeper than 2 levels, checked in CI and before every push, and the offenders flattened.
+
+**What changed**
+
+- `scripts/check_nesting.py` and its tests; the rule in the constitution with its map row.
+- Functions flattened with helpers, behaviour unchanged, in `src`, `scripts`, `run.py` and two tests.
+
+## 0.23.0 - 2026-12-03
+
+Agents push a green PR and stop; a queue merges ready PRs one at a time, first in first out. GitHub's own queue needs an organization, so the queue is ours.
+
+**What changed**
+
+- `scripts/merge_queue.py` and workflow `merge-queue.yml`: a `Queue` number on the card, update branch, wait for green, squash-merge, sync the board.
+- A conflict or red PR is labelled `needs-fix` with a comment; the board skill starts a sub-agent to fix and re-queue it.
+- Constitution and skills `board` and `close` say an agent is done at a queued green PR; ADR 0013.
+
+## 0.18.0 - 2026-12-03
+
+Every step in the log and the report says what it was: a `type` and a `category`, set by the loop, never by the model.
+
+**What changed**
+
+- Types: reasoning, action, observation, guard_decision. Categories: read, guarded_action, failsafe.
+- Report JSON: new `steps` list and `meta.schema_version`; no old field changed. Log lines read `[step NN] type, category: text`.
+- Deck colours and legend read those fields; the four sample runs carry them, marked `derived` (no real model call).
+
+## 0.17.0 - 2026-12-03
+
+Every decision is now one short ADR in `docs/adr/`, so it can be linked, dated and replaced on its own.
+
+**What changed**
+
+- 12 ADRs migrated from `docs/decisions.md` (removed), the playbook and the market benchmark; `docs/adr/README.md` is the index with assumptions and out of scope.
+- Skill `decide` writes an ADR; links in the README, docs index and deck point to `docs/adr/`.
+- `tests/unit/test_adr.py` checks format, numbers and links; the constitution holds the rule.
+
+## 0.15.0 - 2026-12-03
+
+Every issue gets one PRD and one SPEC file, reviewed in a draft PR before the build, and CI checks the pair.
+
+**What changed**
+
+- `scripts/check_spec_pair.py` and CI job `specs`; the Go gate takes draft PRs (gate 0).
+- `specs/SPEC.md` split into `specs/releases/SPEC-v*.md` with tasks per release; it is now an index.
+- A method note in `specs/README.md`; the empty `specs/mocks` folder is gone.
+
+## 0.14.1 - 2026-12-03
+
+The deck after the owner's first read: a recap slide first, plain words where it was unclear, a C4 view of what starts a run, tooltips for technical terms and a clearer run view.
+
+**What changed**
+
+- New first slide (recap); the five asks moved into it, so the deck keeps six slides.
+- `c4-containers` diagram: entry point `run.py`, nightly GitHub Actions run, CLI, playground, hosting; tool stubs linked.
+- One glossary in `scripts/make_deck.py` drives the tooltips; plain wording for the page decision, the no-page-before-a-fix rule, rules in code and who writes what in the report.
+- Scenario labels (from the brief or ours); run view with previous, next, overview, a data-driven step colour legend and full text.
+- Landing page button to the reports and logs.
+
 ## 0.14.0 - 2026-12-03
 
 A six-slide deck that answers the assignment: five deliverables, architecture, assumptions, tradeoffs and the IncidentReport, each led by a diagram and linked to the code.

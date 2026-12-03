@@ -5,20 +5,37 @@ description: One PRD per release, so every release can be traced to its problem,
 ---
 # Release PRDs
 
-Every release has one short PRD in this folder, written before the work (from v0.8.0). Releases v0.1.0 to v0.7.0 were backfilled from history and are marked `backfilled: true`. Each PRD links to its spec, its tests and its release notes, and the release notes link back here. Template: [TEMPLATE-PRD.md](../TEMPLATE-PRD.md).
+Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y.Z.md`, same issue and version) in this folder, written before the work (from v0.8.0). Releases v0.1.0 to v0.7.0 were backfilled from history and are marked `backfilled: true`. Each PRD links to its spec, its tests and its release notes, and the release notes link back here. Templates: [PRD](../TEMPLATE-PRD.md), [SPEC](../TEMPLATE-SPEC.md). The index of all specs is [SPEC.md](../SPEC.md).
 
 | Release | Theme | Spec | Tests |
 |---|---|---|---|
-| [v0.1.0](PRD-v0.1.0.md) | First working agent | [SPEC](../SPEC.md) | 10 |
-| [v0.2.0](PRD-v0.2.0.md) | Tool contract and paging rule | [SPEC](../SPEC.md) | 15 |
+| [v0.1.0](PRD-v0.1.0.md) | First working agent | [SPEC](SPEC-v0.1.0.md) | 10 |
+| [v0.2.0](PRD-v0.2.0.md) | Tool contract and paging rule | [SPEC](SPEC-v0.2.0.md) | 15 |
 | [v0.2.1](PRD-v0.2.1.md) | License, benchmark, role fit | none (docs) | 15 |
 | [v0.2.2](PRD-v0.2.2.md) | Constitution and AI-tool pointers | none (process) | 18 |
 | [v0.3.0](PRD-v0.3.0.md) | Spec and deliver skills, isolation | none (process) | 18 |
 | [v0.3.1](PRD-v0.3.1.md) | Spec-driven development explained | none (docs) | 18 |
-| [v0.4.0](PRD-v0.4.0.md) | Agentic loop and traceability | [SPEC](../SPEC.md) | 23 |
+| [v0.4.0](PRD-v0.4.0.md) | Agentic loop and traceability | [SPEC](SPEC-v0.4.0.md) | 23 |
 | [v0.4.1](PRD-v0.4.1.md) | CI and nightly real run | none (infra) | 23 |
 | [v0.4.2](PRD-v0.4.2.md) | Fix found by CI | [SPEC](../SPEC.md) | 23 |
 | [v0.5.0](PRD-v0.5.0.md) | PRD, slides as entry point, rename | product-level PRD | 23 |
 | [v0.5.1](PRD-v0.5.1.md) | Traceable releases and open-source docs | none (process) | 23 |
-| [v0.6.0](PRD-v0.6.0.md) | Self-contained for any AI, always-on story | [SPEC (next)](../SPEC.md) | 23 |
+| [v0.6.0](PRD-v0.6.0.md) | Self-contained for any AI, always-on story | [SPEC (planned)](../planned/SPEC-always-on-intake.md) | 23 |
 | [v0.7.0](PRD-v0.7.0.md) | Playground and a clearer agenda | none (docs) | 23 |
+| [v0.8.0](PRD-v0.8.0.md) | PRD per release and security gates | none | n/a |
+| [v0.9.0](PRD-v0.9.0.md) | A calmer pitch and self-explaining runs | none | n/a |
+| [v0.10.0](PRD-v0.10.0.md) | Two-step landing page, digestible slides, trunk branching | none | n/a |
+| [v0.11.0](PRD-v0.11.0.md) | A short README, animated diagrams, simpler live replay | none | n/a |
+| [v0.12.0](PRD-v0.12.0.md) | Leaner slides that sell solution, architecture and delivery | none | n/a |
+| [v0.13.0](PRD-v0.13.0.md) | No epics: PRD, spec and tasks, with issues as the backlog | none | n/a |
+| [v0.13.1](PRD-v0.13.1.md) | A one-page table of the nine tools | [SPEC](SPEC-v0.13.1.md) | n/a |
+| [v0.14.0](PRD-v0.14.0.md) | Six-slide answer deck | [SPEC](SPEC-v0.14.0.md) | n/a |
+| [v0.14.1](PRD-v0.14.1.md) | Deck owner feedback, round 1 | [SPEC](SPEC-v0.14.1.md) | n/a |
+| [v0.15.0](PRD-v0.15.0.md) | Spec and PRD review gate | [SPEC](SPEC-v0.15.0.md) | n/a |
+| [v0.31.0](PRD-v0.31.0.md) | Automatic release tags | [SPEC](SPEC-v0.31.0.md) | n/a |
+| [v0.17.0](PRD-v0.17.0.md) | Decisions as ADRs | [SPEC](SPEC-v0.17.0.md) | planned |
+| [v0.18.0](PRD-v0.18.0.md) | Typed steps in logs and reports | [SPEC](SPEC-v0.18.0.md) | planned |
+| [v0.23.0](PRD-v0.23.0.md) | Merge queue for pull requests | [SPEC](SPEC-v0.23.0.md) | planned |
+| [v0.27.0](PRD-v0.27.0.md) | Close only via Acceptance | [SPEC](SPEC-v0.27.0.md) | planned |
+| [v0.24.0](PRD-v0.24.0.md) | No deep nesting | [SPEC](SPEC-v0.24.0.md) | planned |
+| [v0.30.0](PRD-v0.30.0.md) | Visual incident report | [SPEC](SPEC-v0.30.0.md) | planned |

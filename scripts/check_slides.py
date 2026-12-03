@@ -73,12 +73,12 @@ def violations(path: Path) -> list[str]:
     """Violations."""
     parser = Slides()
     parser.feed(path.read_text())
-    out = []
-    for name, counts in parser.sections.items():
-        for key, limit in BUDGET.items():
-            if counts[key] > limit:
-                out.append(f"slide '{name}': {key} {counts[key]} is over the budget of {limit}")
-    return out
+    return [
+        f"slide '{name}': {key} {counts[key]} is over the budget of {limit}"
+        for name, counts in parser.sections.items()
+        for key, limit in BUDGET.items()
+        if counts[key] > limit
+    ]
 
 
 def main() -> int:

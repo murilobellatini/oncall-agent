@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
-from board_names import ACCEPTANCE, IN_DEVELOPMENT  # noqa: E402
+from board_names import ACCEPTANCE, BACKLOG, IN_DEVELOPMENT, SPEC_REVIEW, SPECIFICATION  # noqa: E402
 
 spec = importlib.util.spec_from_file_location(
     "check_go_gate", Path(__file__).parents[2] / "scripts" / "check_go_gate.py"
@@ -52,3 +52,24 @@ def test_gh_failure_shows_exit_code_and_stderr(monkeypatch, capsys) -> None:  # 
     monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: failed)
     assert gate.main(["--issue", "21"]) == 1
     assert "gh failed (exit 4): bad credentials" in capsys.readouterr().out
+
+
+def test_draft_needs_specification_stage() -> None:
+    """A draft PR passes for Specification, Spec Review or In Development, else fails (AC-R4.2)."""
+    for ok in (SPECIFICATION, SPEC_REVIEW, IN_DEVELOPMENT):
+        assert gate.violations([47], {47: ok}, draft=True) == []
+    assert gate.violations([47], {47: BACKLOG}, draft=True)
+    assert gate.violations([47], {47: ACCEPTANCE}, draft=True)
+
+
+def test_ready_pr_still_needs_in_development() -> None:
+    """A ready PR for a Spec Review card fails; a draft for it does not (AC-R4.1)."""
+    assert gate.violations([47], {47: SPEC_REVIEW}, draft=False)
+    assert not gate.violations([47], {47: SPEC_REVIEW}, draft=True)
+
+
+def test_draft_flag_is_read_from_the_command_line(monkeypatch, capsys) -> None:  # type: ignore[no-untyped-def]
+    """--draft switches the gate to the specification rule (AC-R4.1)."""
+    monkeypatch.setattr(gate, "board_statuses", lambda: {47: SPEC_REVIEW})
+    assert gate.main(["--issue", "47", "--draft"]) == 0
+    assert gate.main(["--issue", "47"]) == 1

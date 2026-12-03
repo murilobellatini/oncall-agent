@@ -142,10 +142,12 @@ def loop() -> str:
 
 def decision() -> str:
     """Decision."""
-    b = box(40, 120, 170, 80, "Report in", "or budget hit") + box(265, 120, 190, 80, "Healthy?", "metrics vs SLO", OK)
+    b = box(40, 120, 170, 80, "Agent reports", "or steps run out") + box(
+        265, 120, 190, 80, "Healthy?", "metrics vs SLO", OK
+    )
     b += box(510, 120, 190, 80, "Confident?", "≥ 0.7", OK) + box(755, 120, 190, 80, "Fixed it?", "acted, no page", OK)
     b += box(1000, 120, 240, 80, "RESOLVED", "", OK) + box(1000, 250, 240, 80, "ESCALATED", "", WARN)
-    b += box(380, 270, 260, 70, "Harness pages on-call", "", WARN)
+    b += box(380, 270, 260, 70, "Code pages on-call", "", WARN)
     for x1, x2 in ((210, 265), (455, 510), (700, 755), (945, 1000)):
         b += arrow([(x1, 160), (x2, 160)], OK, "yes" if x1 > 210 else "")
     b += arrow([(360, 200), (470, 270)], WARN, "") + arrow([(605, 200), (550, 270)], WARN)
@@ -197,14 +199,14 @@ def scenarios() -> str:
 
 
 def trust() -> str:
-    """Trust."""
+    """Trust: what the model writes (its thinking) and what the harness writes (the record)."""
     b = panel(
         40,
         30,
         580,
         220,
-        "Model writes judgment",
-        ["summary", "root cause + confidence", "evidence and what was ruled out", "residual risk, follow-ups"],
+        "The model writes the thinking",
+        ["root cause + confidence", "evidence for it", "what it ruled out", "summary and follow-ups"],
         ACC,
     )
     b += panel(
@@ -212,17 +214,66 @@ def trust() -> str:
         30,
         580,
         220,
-        "Harness writes facts",
+        "The harness writes the record",
         [
             "timeline of every call",
-            "actions with real outcomes",
+            "actions with their real result",
             "status, from verified metrics",
-            "escalation, tokens, denials",
+            "page, tokens, denials",
         ],
         OK,
     )
-    b += box(40, 275, 1200, 55, "The model cannot forge its own audit trail", "", MUTE)
-    return svg(360, b, "Split of trust in the IncidentReport")
+    b += box(40, 275, 1200, 55, "The model cannot rewrite the record, so the audit trail stays honest", "", MUTE)
+    return svg(360, b, "Split between what the model writes and what the harness writes in the IncidentReport")
+
+
+def c4() -> str:
+    """C4 container view: who starts a run, the containers of the agent, the outside systems, where each is hosted."""
+
+    def ext(x: float, y: float, w: float, h: float, title: str, sub: str, sub2: str = "") -> str:
+        """An outside system in C4: dashed, grey."""
+        r = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="bx" stroke="{MUTE}" stroke-width="1.6" stroke-dasharray="6 5"/>'
+        r += txt(x + w / 2, y + 36, title, 22, "#ffffff", 700) + txt(x + w / 2, y + 62, sub, 16)
+        return r + (txt(x + w / 2, y + 84, sub2, 16) if sub2 else "")
+
+    def tag(x: float, y: float, s: str, c: str) -> str:
+        """A small caps label above a box."""
+        return txt(x, y, s, 12, c, 700, "start")
+
+    b = (
+        tag(30, 40, "TRIGGERS", WARN)
+        + tag(320, 40, "THE AGENT (ONE PYTHON PACKAGE)", ACC)
+        + tag(1040, 40, "OUTSIDE: THE MODEL AND THE HOSTS", MUTE)
+    )
+    b += ext(30, 60, 240, 100, "You, on the CLI", "python run.py --scenario ...", "starts one run")
+    b += ext(30, 200, 240, 110, "Nightly schedule", "GitHub Actions, 03:14 UTC", "one job per scenario")
+    b += ext(30, 380, 240, 110, "Playground", "replays recorded runs", "no live model")
+    b += f'<rect x="300" y="52" width="700" height="448" rx="18" fill="none" stroke="{ACC}" stroke-opacity=".5" stroke-width="1.4"/>'
+    b += box(320, 90, 300, 86, "run.py", "ENTRY POINT: every run starts here", WARN)
+    b += box(690, 90, 290, 86, "report/", "IncidentReport: schema + text", ACC)
+    b += box(320, 235, 300, 86, "safety/", "guard: allow or deny each call", OK)
+    b += box(690, 235, 290, 86, "core/agent.py", "the loop: ask, check, run, verify", ACC)
+    b += box(320, 380, 300, 86, "tools/ (stubs)", "nine tools, the allowlist", ACC)
+    b += box(690, 380, 290, 86, "sim/ world", "fake fintech, 4 scenarios", MUTE)
+    b += arrow([(270, 110), (320, 130)], WARN) + arrow([(270, 255), (288, 255), (288, 150), (320, 150)], WARN)
+    b += arrow([(620, 150), (690, 245)]) + arrow([(835, 235), (835, 176)], ACC, "report")
+    b += arrow([(690, 278), (620, 278)], OK, "each call") + arrow([(470, 321), (470, 380)], OK)
+    b += arrow([(700, 321), (620, 395)]) + arrow([(620, 423), (690, 423)])
+    b += ext(1040, 235, 210, 100, "Gemini API", "real model calls", "function calling")
+    b += arrow([(980, 278), (1040, 278)], ACC, "") + arrow([(1045, 435), (1000, 435)], MUTE)
+    b += ext(1040, 380, 210, 110, "GitHub Actions", "hosts the nightly run", "keeps log + JSON report")
+    b += ext(1040, 90, 210, 110, "Pi site", "hosts playground,", "slides and this deck")
+    b += txt(
+        640,
+        532,
+        "C4 container view: solid = ours, dashed = outside. Entry point run.py; three ways to start; two places that host it.",
+        15,
+    )
+    return svg(
+        560,
+        b,
+        "C4 container view: what starts a run, the agent containers, the outside systems and where each is hosted",
+    )
 
 
 def latency() -> str:
@@ -394,7 +445,7 @@ def sdd_stats() -> str:
         tags = 0
     tiles = [
         (_count(r"^def test_", "test_*.py", ROOT / "tests"), "tests, zero network"),
-        (_count(r"\*\*AC[A-Z-]*\d", "SPEC.md", ROOT / "specs"), "acceptance criteria"),
+        (_count(r"^- \*\*AC[A-Z-]*\d", "SPEC*.md", ROOT / "specs"), "acceptance criteria"),
         (tags, "tagged releases"),
         (_count(r'Scenario\("', "scenarios.py", ROOT / "src"), "replayable scenarios"),
     ]
@@ -486,7 +537,7 @@ def defence() -> str:
         ("2 · PUSH", ["Pre-push", "tests, types, OKF, PRD"], ACC),
         ("3 · CI", ["Every push and PR", "lint, types, secrets, audit"], OK),
         ("4 · NIGHT", ["03:14 UTC", "4 scenarios, real model"], OK),
-        ("5 · RUNTIME", ["Guardrails in code", "verify, page floor"], WARN),
+        ("5 · RUNTIME", ["Guardrails in code", "verify, code decides the page"], WARN),
     ]
     b = ""
     for i, (k, lines, c) in enumerate(cols):
@@ -561,9 +612,9 @@ def tradeoffs() -> str:
     rows = [
         ("Raw tool-calling loop", "LangGraph, SDKs", "retries are ours to write"),
         ("One agent", "planner, multi-agent", "no parallel investigation"),
-        ("Guard in code", "rules only in a prompt", "policy to maintain"),
+        ("Safety rules in code", "rules only in a prompt", "policy to maintain"),
         ("Rollback before restart", "restart first", "slower when restart was enough"),
-        ("Page is a floor", "page when the model asks", "a few extra pages"),
+        ("Code decides the page", "page only if the model asks", "a few extra pages"),
     ]
     b = txt(40, 38, "WE CHOSE", 13, OK, 700, "start") + txt(470, 38, "WE REJECTED", 13, BAD, 700, "start")
     b += txt(860, 38, "IT COSTS", 13, WARN, 700, "start")
@@ -618,6 +669,7 @@ DIAGRAMS = (
     ("sdd-stats", sdd_stats),
     ("scenarios", scenarios),
     ("trust", trust),
+    ("c4-containers", c4),
     ("tradeoffs", tradeoffs),
 )
 
