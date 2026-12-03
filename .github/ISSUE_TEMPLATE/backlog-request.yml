@@ -1,5 +1,5 @@
 name: Backlog request
-description: Ask for something. It lands in Backlog on the board; the owner moves it to Go before anything is built.
+description: Ask for something. It lands in Backlog on the board; the owner moves it to In Development before anything is built.
 title: "ask: "
 body:
   - type: textarea

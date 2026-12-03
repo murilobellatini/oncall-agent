@@ -11,7 +11,7 @@ This repo is spec-driven: Murilo decides what ships, the AI drafts specs, builds
 
 Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `write-short`.
 
-1. New ask: skill `issue`. Build only cards the owner moved to Go: skill `board`.
+1. New ask: skill `issue`. Build only cards the owner moved to In Development: skill `board`.
 2. Read `CONSTITUTION.md` and the part of `specs/SPEC.md` your task touches.
 3. No PRD? Draft `specs/releases/PRD-vX.Y.Z.md` from `specs/TEMPLATE-PRD.md`, add the acceptance criteria to `specs/SPEC.md`, ask for approval.
 4. Write the test that proves each criterion, then the code, ticking the tasks.

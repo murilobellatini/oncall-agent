@@ -7,7 +7,7 @@ description: How features enter this repo - PRD, spec, tasks, tests, release.
 
 # Spec-driven development (SDD)
 
-No feature enters without a PRD, a spec with acceptance criteria, tasks and a test that proves each criterion. The flow is PRD, then SPEC, then TASKS, then tests, then release. Every request, however small, becomes a GitHub issue on the [work board](https://github.com/users/murilobellatini/projects/1) and gets its own PRD (one issue, one PRD, one release). Only cards in Go are specified and built; the PR says `Closes #n`.
+No feature enters without a PRD, a spec with acceptance criteria, tasks and a test that proves each criterion. The flow is PRD, then SPEC, then TASKS, then tests, then release. Every request, however small, becomes a GitHub issue on the [OnCall Agent Delivery Tracker](https://github.com/users/murilobellatini/projects/1) and gets its own PRD (one issue, one PRD, one release). Only cards in Specification or In Development are specified and built; the PR says `Closes #n`.
 
 1. **Source** in `docs/reference/` (assignment PDF, job posting). Never edited.
 2. **PRD** per issue: why and what. It is the release PRD, with `issue: n` in its front matter and a link to the issue. The owner approves it with the mock.

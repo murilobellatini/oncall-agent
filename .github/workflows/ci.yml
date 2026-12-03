@@ -56,6 +56,8 @@ jobs:
         run: ruff format --check .
       - name: "7. Check every function, method and class has a docstring"
         run: python scripts/check_docstrings.py
+      - name: "8. Check no old board or column name is left"
+        run: python scripts/check_legacy_names.py
 
   types:
     name: "Types (mypy strict)"
@@ -132,7 +134,7 @@ jobs:
         run: python3 scripts/check_links.py --text "$BODY"
 
   gate:
-    name: "Go gate (card must be in Go)"
+    name: "Build gate (card must be in In Development)"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 3
@@ -143,8 +145,8 @@ jobs:
         uses: actions/checkout@v4
       - name: "2. Say when the check is skipped"
         if: env.BOARD_TOKEN == ''
-        run: 'echo "::notice::Go gate skipped, add the secret BOARD_TOKEN (repo and project scopes) to enable it."'
-      - name: "3. Check the card of the closed issue is in Go"
+        run: 'echo "::notice::Build gate skipped, add the secret BOARD_TOKEN (repo and project scopes) to enable it."'
+      - name: "3. Check the card of the closed issue is in In Development"
         if: env.BOARD_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}

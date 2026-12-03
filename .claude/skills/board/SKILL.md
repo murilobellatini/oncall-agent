@@ -1,31 +1,30 @@
 ---
 name: board
 type: Skill
-description: Run the work board: read what the owner put in Go, build it, open the PR, merge green PRs, tag releases and keep every card, link and field up to date. Use at session start, after merging, or when the owner says board, backlog or priorities.
+description: Run the work board: build what the owner moved to In Development, open the PR, merge green PRs, tag releases and keep every card, link and field up to date. Use at session start, after merging, or when the owner says board, backlog or priorities.
 ---
 # Board
 
-The project board "On-call agent: work board" (`gh project view 1 --owner murilobellatini`) says what to build and in which order. Rules: `CONSTITUTION.md` (Work flow).
+The project board "OnCall Agent Delivery Tracker" (`gh project view 1 --owner murilobellatini`) says what to build and in which order. Rules: `CONSTITUTION.md` (Work flow).
 
 ## Columns
 
-- **Backlog**: ideas and asks, not started.
-- **Blocked (unblock me)**: waits on something; `Waiting on` says what.
-- **Go (Claude works)**: approved. Build it, highest `Priority` first.
-- **Review (you check)**: its PR is merged; the owner reviews main.
-- **Done**: the owner accepted it.
+Names, owners and gates: `CONSTITUTION.md` (Work flow). Yours to act on:
+
+- **Specification**: draft the PRD and SPEC in a draft PR, then move the card to Spec Review.
+- **In Development**: build it, highest `Priority` first; after the merge it moves to Acceptance.
 
 ## Fields
 
 - `Priority`: 1 Critical, 2 High, 3 Medium, 4 Low.
 - `Package`: Interview Dec 7, Delivery, Open source, Future ideas.
-- `PRD`: link to the PRD in `specs/releases/`, set when the card moves to Go.
-- `Waiting on`: only for Blocked cards.
+- `PRD`: link to the PRD in `specs/releases/`, set when the PRD is written.
+- `Waiting on`: why a stuck card waits, whatever its column.
 
 ## Routine
 
 1. **Sync.** At session start, after every merge and every ~30 minutes in a long session (`/loop 30m`), run `python scripts/sync_board.py`.
-2. **List.** `gh project item-list 1 --owner murilobellatini --format json`. Work only on Go cards, by `Priority`.
+2. **List.** `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Specification or In Development, by `Priority`.
 3. **Build.** One sub-agent and one worktree per card. Write the PRD and SPEC items (skill `spec`), build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field.
 4. **Merge.** A background sub-agent watches CI and merges when green: skill `close`. Never force push; if behind, merge `main` into the branch.
 5. **Tag.** After a merge that bumps `VERSION`, tag `vX.Y.Z` on the merge commit and push the tag.

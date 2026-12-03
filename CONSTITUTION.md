@@ -27,14 +27,15 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 
 ## Work flow
 
-- **Backlog first:** every ask becomes an issue on the board "On-call agent: work board", with its own PRD (one issue, one PRD, one release). The board is the source of truth. Columns: Backlog, Blocked, Go, Review, Done. `Priority` ranks the work and the owner changes it.
-- **Board transparency:** the board shows issue, requirements, PRD link, Priority, Package and Waiting on, so the owner decides what is built next.
-- **Go is the owner's gate:** nothing is coded until the owner moves the card to Go, by hand. Before that, agents may write issues, PRDs, specs, mocks and decision notes. A PR for a card not in Go is not merged.
+- **Backlog first:** every ask becomes an issue on the board "OnCall Agent Delivery Tracker", with its own PRD. `Priority` ranks the work. A stuck card stays in its column; `Waiting on` says why.
+- **Columns and gates:** Backlog, Specification, Spec Review, In Development, Acceptance, Done. The owner acts in Backlog, Spec Review, Acceptance; the agent in Specification, In Development.
+- **The owner's gates:** only the owner moves a card into Specification (gate 0: requirements correct, start), In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, mocks and notes. A PR for a card not in In Development is not merged.
+- **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge.
+- **Board transparency:** the board shows requirements, PRD link, Priority, Package and Waiting on.
 - **Small isolated PRs:** one concern per PR, built in its own worktree (`git worktree add ~/worktrees/<topic> -b feat/<topic>`). An issue has ideally one PR.
-- **Auto-merge on green:** agents squash-merge a green PR of a Go card without asking, never on red.
-- **Review means merged:** a card moves to Review when its PR (`Closes #n`) is merged. The owner moves it to Done.
-- **Pushback:** the owner moves the card back to Go with remarks. The agent opens a follow-up PR on the same issue.
-- **Statuses in sync:** only the owner moves cards to Go and Done. `scripts/sync_board.py` does the other moves and closes done issues. It runs at session start, after merges and on `git pull`.
+- **Auto-merge on green:** agents squash-merge a green PR of an In Development card without asking, never on red.
+- **Pushback:** the owner moves the card from Acceptance back to In Development with remarks. The agent opens a follow-up PR on the same issue.
+- **Statuses in sync:** `scripts/sync_board.py` does the agent moves and closes done issues. It runs at session start and after merges.
 - **Sub-agents by default:** the main chat talks to the owner and plans. Waiting (CI, merge, release) and independent tasks go to a background sub-agent with a self-contained brief: goal, links, what to do on green, one-line report. A shell `sleep` or `--watch` is not a sub-agent.
 - **Clean up after merge:** delete the branch (remote and local), remove the worktree, run `git worktree prune`.
 
@@ -48,7 +49,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
 | Spec first | every AC in `specs/SPEC.md` names a test; `AGENTS.md` makes agents follow it |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
-| Go is the owner's gate | `AGENTS.md`, skills `board`, `issue`, `deliver`, `close`; `scripts/check_go_gate.py`, `tests/unit/test_check_go_gate.py`, CI job `gate` and pre-push |
+| The owner's gates | `AGENTS.md`, skills `board`, `issue`, `deliver`, `close`; `scripts/board_names.py`, `scripts/check_go_gate.py`, `tests/unit/test_check_go_gate.py`, CI job `gate` and pre-push |
+| No old board names | `scripts/check_legacy_names.py`, `tests/unit/test_check_legacy_names.py`, CI lint and pre-push |
 | Docstrings everywhere | `scripts/check_docstrings.py`, `tests/unit/test_check_docstrings.py`, CI and pre-push |
 | Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` runs `scripts/clean_branches.sh` on `git pull` in main |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |

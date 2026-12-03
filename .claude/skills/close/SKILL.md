@@ -1,7 +1,7 @@
 ---
 name: close
 type: Skill
-description: Land a pull request and close its issue: merge on green, tick the checks, link the PR, move the card to Review after the merge, clean up branch and worktree. Use when a PR is ready to merge, after it merged, or when an issue is done or dropped.
+description: Land a pull request and close its issue: merge on green, tick the checks, link the PR, the card moves to Acceptance after the merge, clean up branch and worktree. Use when a PR is ready to merge, after it merged, or when an issue is done or dropped.
 ---
 # close: land the PR, close the issue, move the card
 
@@ -10,11 +10,11 @@ Nothing is left half-open. Rules: `CONSTITUTION.md` (Work flow). Write every com
 ## Steps
 1. **Merge.** Run `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`, from a background sub-agent with a self-contained brief (PR, issue, card, what to report).
 2. **Tick.** Run every item in `Check before closing` that a command can verify. Tick it `[x]` in the issue body with evidence in a few words, e.g. `(Checked: 4 branches deleted)`. Link the merged PR inside the issue text. Leave only what needs the owner's eyes unticked.
-3. **Comment.** The PR says `Closes #n`; if the issue is still open, close it. Add one short comment: what was done, with PR, PRD, release and docs linked inside the text (run `scripts/check_links.py` first). Copy the checks list and end with two lines: `To move to Done:` what the owner checks, and `To push back:` move the card to Go and comment a few remarks.
+3. **Comment.** The PR says `Closes #n`; if the issue is still open, close it. Add one short comment: what was done, with PR, PRD, release and docs linked inside the text (run `scripts/check_links.py` first). Copy the checks list and end with two lines: `To move to Done:` what the owner checks, and `To push back:` move the card to In Development and comment a few remarks.
 4. **Move.** Commands: `gh project item-edit` (ids from `gh project field-list 1 --owner murilobellatini --format json`).
-   - Merged: **Review**, via `python scripts/sync_board.py`.
-   - Dropped: comment why, `gh issue close --reason "not planned"` (or `duplicate`), move to **Done**.
-   - Stuck: **Blocked**, fill `Waiting on`.
+   - Merged: **Acceptance**, via `python scripts/sync_board.py`.
+   - Dropped: comment why, `gh issue close --reason "not planned"` (or `duplicate`), the owner moves it to **Done**.
+   - Stuck: keep the column, fill `Waiting on`.
 5. **Tag.** If `VERSION` changed, tag `vX.Y.Z` on the merge commit and push the tag.
 6. **Clean up.** `git worktree remove`, then `git worktree prune`. Then `git pull` in main: GitHub deleted the remote branch and `post-merge` deletes the local one. Check with `scripts/clean_branches.sh --dry-run`.
 7. **Report** in one line with the links.
