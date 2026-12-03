@@ -32,7 +32,7 @@ Model recommendation: Sonnet, medium effort. Mechanical moves and path fixes, th
 - **AC-TD2.1** Given the move, when `scripts/check_links.py` runs on all Markdown, then 0 links are broken. *Test: `unit/test_repo_layout`*
 - **AC-TD2.2** Given every path named in `scripts/`, `.github/`, hooks, `pytest.ini`, `mypy.ini` and `ruff.toml`, when checked, then each exists. *Test: `unit/test_repo_layout`*
 - **AC-TD2.3** Given `scripts/publish_pi.sh`, when its source paths are read, then every file exists and no `docs/reference` is copied. *Test: `unit/test_repo_layout`*
-- **AC-TD2.4** Given the move, when the full suite runs, then it is green with no test changed except paths. *Test: `pytest -q`, CI*
+- **AC-TD2.4** Given the move, when the full suite runs, then it is green with no test changed except paths. *Test: `unit/test_repo_layout`, `pytest -q`, CI*
 
 ### TD3 One map
 - **AC-TD3.1** Given the README, when read, then it holds the folder map, one architecture picture and one entry line per audience (reviewer, developer, AI tool). *Test: `unit/test_repo_layout`*
