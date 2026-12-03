@@ -14,6 +14,7 @@ done
 scripts/dev.sh check lint >/dev/null || { scripts/dev.sh check lint; echo "pre-push: lint, docstrings, nesting or old names failed, push blocked"; exit 1; }
 scripts/dev.sh check types >/dev/null || { echo "pre-push: mypy failed, push blocked"; exit 1; }
 CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 scripts/dev.sh test || { echo "pre-push: tests failed, push blocked"; exit 1; }
+.venv/bin/python scripts/check_releases.py || { echo "pre-push: releases not consistent, push blocked"; exit 1; }
 # Build gate and spec pair: only when gh is signed in and the branch already has a PR; skipped quietly otherwise.
 body="$(gh pr view --json body -q .body 2>/dev/null)" && [ -n "$body" ] && {
   draft="$(gh pr view --json isDraft -q 'if .isDraft then "--draft" else "" end' 2>/dev/null)"

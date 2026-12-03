@@ -23,7 +23,7 @@ description: Each acceptance criterion, the test that proves it, and the latest 
 | v0.23.0 | 4 of 4 |
 | v0.24.0 | 5 of 5 |
 | v0.27.0 | 4 of 4 |
-| v0.29.0 | 6 of 6 |
+| v0.32.0 | 6 of 6 |
 
 ## Criteria
 

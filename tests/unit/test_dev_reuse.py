@@ -1,4 +1,4 @@
-"""CI, hooks, setup and skills call scripts/dev.sh instead of repeating commands (SPEC-v0.29.0 Y3)."""
+"""CI, hooks, setup and skills call scripts/dev.sh instead of repeating commands (SPEC-v0.32.0 Y3)."""
 
 import re
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""scripts/dev.sh holds the commands people run (SPEC-v0.29.0 Y2, Y5.5)."""
+"""scripts/dev.sh holds the commands people run (SPEC-v0.32.0 Y2, Y5.5)."""
 
 import os
 import subprocess

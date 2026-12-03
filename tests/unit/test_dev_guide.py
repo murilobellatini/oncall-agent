@@ -1,4 +1,4 @@
-"""docs/run-it-yourself.md lists every must-know command in one easy place (SPEC-v0.29.0 Y1, Y5)."""
+"""docs/run-it-yourself.md lists every must-know command in one easy place (SPEC-v0.32.0 Y1, Y5)."""
 
 import re
 from pathlib import Path

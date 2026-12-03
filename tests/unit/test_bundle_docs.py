@@ -1,4 +1,4 @@
-"""bundle_docs.py writes all docs and source into one .txt file outside the repo (SPEC-v0.29.0 Y5.3, Y5.4)."""
+"""bundle_docs.py writes all docs and source into one .txt file outside the repo (SPEC-v0.32.0 Y5.3, Y5.4)."""
 
 import importlib.util
 from pathlib import Path
