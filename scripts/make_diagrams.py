@@ -556,6 +556,49 @@ def pipeline() -> str:
     return svg(240, b, "Delivery pipeline from branch to nightly run")
 
 
+def tradeoffs() -> str:
+    """Five design choices: what we chose, what we rejected, what it costs, plus the standing assumptions."""
+    rows = [
+        ("Raw tool-calling loop", "LangGraph, SDKs", "retries are ours to write"),
+        ("One agent", "planner, multi-agent", "no parallel investigation"),
+        ("Guard in code", "rules only in a prompt", "policy to maintain"),
+        ("Rollback before restart", "restart first", "slower when restart was enough"),
+        ("Page is a floor", "page when the model asks", "a few extra pages"),
+    ]
+    b = txt(40, 38, "WE CHOSE", 13, OK, 700, "start") + txt(470, 38, "WE REJECTED", 13, BAD, 700, "start")
+    b += txt(860, 38, "IT COSTS", 13, WARN, 700, "start")
+    for i, (a, r, c) in enumerate(rows):
+        y = 56 + i * 66
+        b += f'<rect x="40" y="{y}" width="390" height="54" rx="12" class="bx" stroke="{OK}" stroke-width="1.6"/>'
+        b += txt(60, y + 34, a, 20, "#ffffff", 700, "start")
+        b += arrow([(430, y + 27), (470, y + 27)], MUTE)
+        b += f'<rect x="470" y="{y}" width="360" height="54" rx="12" class="bx" stroke="{BAD}" stroke-width="1.6"/>'
+        b += txt(490, y + 34, r, 19, "#a9c1e0", 400, "start")
+        b += f'<rect x="860" y="{y}" width="380" height="54" rx="12" class="bx" stroke="{WARN}" stroke-width="1.6"/>'
+        b += txt(880, y + 34, c, 19, "#a9c1e0", 400, "start")
+    b += f'<line x1="40" y1="398" x2="1240" y2="398" stroke="{MUTE}" stroke-opacity=".4"/>'
+    b += txt(40, 430, "ASSUMED", 13, ACC, 700, "start")
+    b += txt(
+        40,
+        458,
+        "the previous version is good  ·  healthy means the four alert metrics are inside their limits",
+        17,
+        "#ffffff",
+        400,
+        "start",
+    )
+    b += txt(
+        40,
+        486,
+        "one incident at a time  ·  the service account holds only these nine tools",
+        17,
+        "#ffffff",
+        400,
+        "start",
+    )
+    return svg(510, b, "Design choices, what was rejected, and what it costs")
+
+
 DIAGRAMS = (
     ("overview", overview),
     ("layers", layers),
@@ -575,6 +618,7 @@ DIAGRAMS = (
     ("sdd-stats", sdd_stats),
     ("scenarios", scenarios),
     ("trust", trust),
+    ("tradeoffs", tradeoffs),
 )
 
 
