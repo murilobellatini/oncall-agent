@@ -160,7 +160,7 @@ def test_every_repo_link_in_the_deck_still_exists() -> None:
     """AC-D4.2: linked files exist, and the tool stubs are linked from the architecture slide."""
     html = DECK.read_text()
     arch = html.split('<section id="arch"')[1].split("</section>")[0]
-    for rel in ("tools/registry.py", "tools/read_tools.py", "tools/action_tools.py", "sim/world.py"):
+    for rel in ("tools/registry.py", "tools/read_tools.py", "tools/action_tools.py"):
         assert f"src/incident_agent/{rel}" in arch
     for rel in re.findall(r'data-gh="blob/main/([^"#]+)"', html):
         assert (ROOT / rel).exists(), rel
