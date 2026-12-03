@@ -20,6 +20,7 @@ Each decision is one short file with status, context, decision and consequences.
 | 0010 | [Deterministic sim with scenarios](0010-deterministic-sim-with-scenarios.md) | Accepted |
 | 0011 | [Gemini Flash behind one generate()](0011-gemini-flash-behind-generate.md) | Accepted |
 | 0012 | [Build a small loop, do not adopt a product](0012-build-a-small-loop-do-not-adopt.md) | Accepted |
+| 0013 | [Own merge queue, not GitHub's](0013-own-merge-queue-not-githubs.md) | Accepted |
 
 ## Assumptions
 

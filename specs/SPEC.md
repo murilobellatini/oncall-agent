@@ -7,7 +7,6 @@ status: v0.15.0, one PRD and one SPEC per issue
 ---
 # Spec index
 
-The acceptance criteria (AC) live in one SPEC file per release in [releases](releases/README.md), each with its own tasks. Every criterion names the test that proves it. Pass or fail per criterion: [docs/traceability.md](../docs/traceability.md). The product why is in [PRD](PRD.md). Rules for new specs: `CONSTITUTION.md`, templates `TEMPLATE-PRD.md` and `TEMPLATE-SPEC.md`.
 
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report.
 **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards.
@@ -23,6 +22,7 @@ The acceptance criteria (AC) live in one SPEC file per release in [releases](rel
 | v0.14.0 | #21 | [PRD](releases/PRD-v0.14.0.md) | [SPEC](releases/SPEC-v0.14.0.md) | D1 |
 | v0.14.1 | #21 | [PRD](releases/PRD-v0.14.1.md) | [SPEC](releases/SPEC-v0.14.1.md) | D4 |
 | v0.15.0 | #47 | [PRD](releases/PRD-v0.15.0.md) | [SPEC](releases/SPEC-v0.15.0.md) | R1 to R8 |
+| v0.23.0 | #70 | [PRD](releases/PRD-v0.23.0.md) | [SPEC](releases/SPEC-v0.23.0.md) | Q1 to Q5 |
 | v0.17.0 | #54 | [PRD](releases/PRD-v0.17.0.md) | [SPEC](releases/SPEC-v0.17.0.md) | A1 to A5 |
 | v0.18.0 | #55 | [PRD](releases/PRD-v0.18.0.md) | [SPEC](releases/SPEC-v0.18.0.md) | TS1 to TS5 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |

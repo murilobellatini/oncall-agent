@@ -30,14 +30,13 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 
 - **Backlog first:** every ask becomes an issue on the board "OnCall Agent Delivery Tracker", with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
 - **Columns and gates:** Backlog, Specification, Spec Review, In Development, Acceptance, Done. The owner acts in Backlog, Spec Review, Acceptance; the agent in Specification, In Development.
-- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs and notes, in a draft PR. A ready PR for a card not in In Development is not merged.
+- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR. A ready PR for a card not in In Development is not merged.
 - **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge.
-- **Board transparency:** the board shows requirements, PRD link, Priority, Package and Waiting on.
-- **Small isolated PRs:** one concern per PR, built in its own worktree. An issue has ideally one PR.
-- **Auto-merge on green:** agents squash-merge a green PR of an In Development card, never on red.
-- **Pushback:** the owner moves the card from Acceptance back to In Development with remarks; the agent opens a follow-up PR.
-- **Statuses in sync:** `scripts/sync_board.py` does the agent moves and closes Done issues after merges.
-- **Sub-agents by default:** the main chat talks to the owner and plans. Waiting (CI, merge, release) and independent tasks go to a background sub-agent with a self-contained brief.
+- **Small isolated PRs:** one concern per PR, built in its own worktree.
+- **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, in order, never on red; a conflict is labelled `needs-fix` for an agent.
+- **Pushback:** the owner moves the card from Acceptance back to In Development with remarks; a follow-up PR follows.
+- **Statuses in sync:** `scripts/sync_board.py` does the agent moves after merges.
+- **Sub-agents by default:** the main chat talks to the owner and plans. Waiting and independent tasks go to a background sub-agent.
 - **Clean up after merge:** delete the branch and remove the worktree.
 
 ## Enforcement map
@@ -48,6 +47,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | No secrets in code or git | `tests/unit/test_repo_hygiene.py`, `.gitignore` for `.env` |
 | Zero-cost tests | tests use `ScriptedLLM` and a mocked HTTP client only |
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
+| Merge queue | `tests/unit/test_merge_queue.py` |
 | Spec first | `scripts/check_spec_pair.py`, CI job `specs`, `tests/unit/test_check_spec_pair.py` |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
 | Gates 0 and 1 | `scripts/check_go_gate.py` (draft PR: Specification, Spec Review or In Development; ready PR: In Development), CI job `gate`, pre-push |
@@ -55,7 +55,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | No old board names | `scripts/check_legacy_names.py`, `tests/unit/test_check_legacy_names.py`, CI lint and pre-push |
 | Decisions as ADRs | `tests/unit/test_adr.py` |
 | Docstrings everywhere | `scripts/check_docstrings.py`, `tests/unit/test_check_docstrings.py`, CI and pre-push |
-| Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` runs `scripts/clean_branches.sh` on `git pull` in main |
+| Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` cleans local branches |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |

@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.23.0 - 2026-12-03
+
+Agents push a green PR and stop; a queue merges ready PRs one at a time, first in first out. GitHub's own queue needs an organization, so the queue is ours.
+
+**What changed**
+
+- `scripts/merge_queue.py` and workflow `merge-queue.yml`: a `Queue` number on the card, update branch, wait for green, squash-merge, sync the board.
+- A conflict or red PR is labelled `needs-fix` with a comment; the board skill starts a sub-agent to fix and re-queue it.
+- Constitution and skills `board` and `close` say an agent is done at a queued green PR; ADR 0013.
+
 ## 0.18.0 - 2026-12-03
 
 Every step in the log and the report says what it was: a `type` and a `category`, set by the loop, never by the model.

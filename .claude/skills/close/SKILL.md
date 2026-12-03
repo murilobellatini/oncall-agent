@@ -8,7 +8,7 @@ description: Land a pull request and close its issue: merge on green, tick the c
 Nothing is left half-open. Rules: `CONSTITUTION.md` (Work flow). Write every comment with `write-short`.
 
 ## Steps
-1. **Merge.** Run `gh pr checks <n> --watch`, then `gh pr merge <n> --squash`, from a background sub-agent with a self-contained brief (PR, issue, card, what to report).
+1. **Queue.** Run `gh pr checks <n> --watch` until green, then `python scripts/merge_queue.py --enqueue <n>` and stop: the merge queue squash-merges in order (you may wait, you need not). Never run `gh pr merge` yourself.
 2. **Tick.** Run every item in `Check before closing` that a command can verify. Tick it `[x]` in the issue body with evidence in a few words, e.g. `(Checked: 4 branches deleted)`. Link the merged PR inside the issue text. Leave only what needs the owner's eyes unticked.
 3. **Comment.** The PR says `Closes #n`; if the issue is still open, close it. Add one short comment: what was done, with PR, PRD, release and docs linked inside the text (run `scripts/check_links.py` first). Copy the checks list and end with two lines: `To move to Done:` what the owner checks, and `To push back:` move the card to In Development and comment a few remarks.
 4. **Move.** Commands: `gh project item-edit` (ids from `gh project field-list 1 --owner murilobellatini --format json`).
