@@ -1,0 +1,94 @@
+---
+type: Spec
+title: SPEC v0.21.0 Run it yourself guide
+release: v0.21.0
+version: 0.21.0
+issue: 63
+prd: PRD-v0.21.0.md
+status: in review
+---
+# SPEC v0.21.0: Run it yourself guide
+
+**Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.21.0 | **PRD:** [PRD-v0.21.0](PRD-v0.21.0.md)
+
+One script, one guide. The guide shows what to type; the script is the only place the commands live. The acceptance criteria use the line format `trace_report.py` reads.
+
+**Implementation model: Sonnet.** Shell, workflow YAML and one deck chip across five files need care and judgement, but no hard design; Haiku risks missing a duplicate, Opus is not needed.
+
+## Test strategy
+
+- Unit tests with fakes. The script takes `DEV_DRY=1`, which prints each command instead of running it, so tests need no network, no venv and no cost.
+- `run clean --offline` is the only real run: it uses the scripted fake LLM, so no key.
+- Reuse is tested by reading the workflow, hook and skill files as text.
+- Failure paths first: unknown command, unknown scenario, missing key hint.
+- A fresh clone run (AC-G1.1) is checked by hand at close.
+
+## Commands in `scripts/dev.sh`
+
+| Command | Does | Reuses |
+|---|---|---|
+| `setup [envfile]` | venv, `pip install -r requirements.txt` (dev tools with `--dev`), key into `.env` | body of today's `setup.sh` |
+| `run <scenario> [--offline]` | one scenario, prints reasoning, decision and report; saves JSON to `runs/` | `run.py` |
+| `test` | all tests, no network | `python -m pytest -q` |
+| `check` | ruff, format, docstrings, old names, mypy | `ruff`, `scripts/check_docstrings.py`, `scripts/check_legacy_names.py`, `mypy` |
+| `report` | each acceptance criterion against its test, written to `docs/traceability.md` | `scripts/trace_report.py` |
+| `nightly-check <scenario>` | compare the last run with its expected outcome | `scripts/check_run.py` |
+
+Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. Those need tools or PR context CI installs itself.
+
+## Acceptance criteria
+
+### G1 The guide
+- **AC-G1.1** Given a fresh clone, when a person follows `docs/run-it-yourself.md`, then `run clean --offline` ends RESOLVED using only the guide. *Test: manual (checked at close)*
+- **AC-G1.2** Given the guide, when read, then it has one block each for setup, run, test, check and report, every command is `scripts/dev.sh <command>`, and each command exists in the script. *Test: `unit/test_dev_guide`*
+- **AC-G1.3** Given the guide, when its links are checked, then none is broken. *Test: `unit/test_dev_guide`*
+
+### G2 The script
+- **AC-G2.1** Given `dev.sh` with no or an unknown command, when run, then it prints the usage and exits 2. *Test: `unit/test_dev_script`*
+- **AC-G2.2** Given `dev.sh run <scenario>` with a name that is not a scenario, when run, then it fails and lists the valid names. *Test: `unit/test_dev_script`*
+- **AC-G2.3** Given `DEV_DRY=1`, when each command runs, then it prints the commands it would run and runs none. *Test: `unit/test_dev_script`*
+- **AC-G2.4** Given no `GEMINI_API_KEY` and no `--offline`, when `run` starts, then it prints how to get a key or to add `--offline`, and exits 1. *Test: `unit/test_dev_script`*
+- **AC-G2.5** Given `dev.sh run clean --offline`, when run, then it ends with status RESOLVED and saves a report in `runs/`. *Test: `unit/test_dev_script`*
+
+### G3 One place for the commands
+- **AC-G3.1** Given `ci.yml` and `nightly-run.yml`, when read, then the test, lint, type, traceability and scenario steps call `scripts/dev.sh` and none repeats `pytest`, `ruff`, `mypy`, `trace_report.py` or `run.py` itself. *Test: `unit/test_dev_reuse`*
+- **AC-G3.2** Given `scripts/hooks/pre-push` and `setup.sh`, when read, then they call `dev.sh` for the shared commands. *Test: `unit/test_dev_reuse`*
+- **AC-G3.3** Given the skills and `AGENTS.md`, when read, then they name `scripts/dev.sh test` and `scripts/dev.sh check`, not the raw commands. *Test: `unit/test_dev_reuse`*
+
+### G4 The deck
+- **AC-G4.1** Given `docs/deck.html`, when read, then slide 2 (Architecture) has a link to the guide and stays inside the slide budget. *Test: `unit/test_slides_digestible`*
+
+## Design
+
+### The deck link
+
+Slide 2 already holds 4 chips, the budget limit. The chip for `world.py` (smallest value; the same file is one click from `registry.py`) is replaced by a chip "Run it yourself" to `docs/run-it-yourself.md` on GitHub. No new words on the slide, so the word budget is unchanged. The change is in `scripts/make_deck.py`; `docs/deck.html` is regenerated, not edited.
+
+### Reuse in CI
+
+- `ci.yml` `test` job: step 5 `scripts/dev.sh test`, step 6 `scripts/dev.sh report`. `lint` and `types` jobs keep one step each, but call `dev.sh check` pieces (`dev.sh check lint`, `dev.sh check types`) so each job still shows its own result.
+- `nightly-run.yml`: step 5 `scripts/dev.sh run ${{ matrix.scenario }}`, step 6 `scripts/dev.sh nightly-check ${{ matrix.scenario }}`.
+- `pre-push`: `dev.sh check` and `dev.sh test`; the branch rules, Chromium path and board gate stay in the hook.
+- Python and `pip` setup stay in the workflow (`actions/setup-python`); `dev.sh` finds `PYTHON`, then `.venv/bin/python`, then `python3`.
+
+### Mock
+
+Terminal sample, what the guide shows for the first scenario:
+
+```
+$ ./scripts/dev.sh setup
+venv ready, 12 packages, key found in .env
+$ ./scripts/dev.sh run clean --offline
+STEP 1  REASONING ... DECISION rollback_deployment
+...
+STATUS RESOLVED  (6 steps)  report saved: runs/clean-20261203-0314.json
+$ ./scripts/dev.sh test
+312 passed
+```
+
+## Open questions
+
+1. `report` is the traceability report (criterion to test). Do you want it to mean the incident report of the last run instead, or both (`report` and `report --run`)?
+2. Keep `setup.sh` as a one-line shim for old links, or delete it?
+3. The guide is a new file `docs/run-it-yourself.md`; or fold it into `docs/guide.md` and link that? New file is easier to link from the deck.
+4. Swap out the `world.py` chip on slide 2, or raise the link budget from 4 to 5?
