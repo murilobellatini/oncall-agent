@@ -17,6 +17,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+from incident_agent.report.palette import COLOURS, DECK_VARS, step_meaning  # noqa: E402
 from incident_agent.report.steps import CATEGORIES, TYPES  # noqa: E402
 
 RUNS = ROOT / "docs" / "sample-runs"
@@ -183,6 +184,8 @@ def load_run(name: str) -> dict[str, Any]:
     """Facts of one scenario from its committed report JSON and its log."""
     rep = json.loads((RUNS / f"{name}.json").read_text())
     steps = [{k: s[k] for k in ("n", "type", "category", "tool", "text")} for s in rep["steps"]]
+    for step in steps:
+        step["meaning"] = step_meaning(step)  # the colour name, from the report palette, never guessed in the page
     meta = rep["meta"]
     # a proposed call is an action, or a denied guard decision (no action follows a denial)
     calls = [
@@ -239,12 +242,26 @@ def policy() -> dict[str, Any]:
     from incident_agent.safety.policy import Policy  # noqa: PLC0415
 
     p = Policy()
-    return {"max_steps": p.max_steps, "min_confidence": p.min_confidence, "max_mutations": p.max_mutations}
+    return {
+        "max_steps": p.max_steps,
+        "min_confidence": p.min_confidence,
+        "max_mutations": p.max_mutations,
+        "max_replicas": p.max_replicas,
+        "rollback_window_min": p.rollback_window_min,
+    }
 
 
 def deck_data() -> dict[str, Any]:
-    """Everything the deck page reads: runs, policy limits, the step type legend and the glossary."""
-    return {"runs": {n: load_run(n) for n in SCENARIOS}, "policy": policy(), "legend": legend(), "glossary": GLOSSARY}
+    """Everything the deck page reads: version, colours, runs, policy limits, the step legend and the glossary."""
+    return {
+        "version": (ROOT / "VERSION").read_text().strip(),
+        "colours": COLOURS,
+        "deck_vars": DECK_VARS,
+        "runs": {n: load_run(n) for n in SCENARIOS},
+        "policy": policy(),
+        "legend": legend(),
+        "glossary": GLOSSARY,
+    }
 
 
 def main() -> None:

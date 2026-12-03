@@ -1,5 +1,6 @@
 """The answer deck (docs/deck.html): numbers come from the committed runs, links are real, slides fit the budget."""
 
+import colorsys
 import json
 import re
 from importlib import util
@@ -56,7 +57,11 @@ def test_every_bound_number_resolves() -> None:
     paths = re.findall(r'data-n="([\w.]+)"', DECK.read_text())
     assert len(paths) > 15
     for path in paths:
-        first, key = path.split(".")
+        parts = path.split(".")
+        if len(parts) == 1:
+            assert parts[0] in data, path
+            continue
+        first, key = parts
         src = data["runs"] if first in data["runs"] else data
         assert key in src[first], path
 
@@ -92,11 +97,11 @@ def test_deck_repo_links_point_to_existing_files() -> None:
         assert (DOCS / rel).exists(), rel
 
 
-def test_deck_has_six_slides_and_four_drilldowns() -> None:
-    """AC-D3.1: six main slides, one drill-down per scenario, each reachable from a slide."""
+def test_deck_has_seven_slides_and_four_drilldowns() -> None:
+    """AC-D3.1: seven main slides (round 2), one drill-down per scenario, each reachable from a slide."""
     html = DECK.read_text()
     main = html.split('<main id="main">')[1].split("</main>")[0]
-    assert len(re.findall(r"<section ", main)) == 6
+    assert len(re.findall(r"<section ", main)) == 7
     for name in SCENARIOS:
         assert f'id="run-{name}"' in html
         assert f'href="#run-{name}"' in main
@@ -157,14 +162,13 @@ def test_glossary_has_one_source_and_the_terms() -> None:
 
 
 def test_every_repo_link_in_the_deck_still_exists() -> None:
-    """AC-D4.2: linked files exist, and the tool stubs are linked from the architecture slide."""
+    """AC-D4.2, AC-DR3.2, AC-DR1.2: linked files and folders exist; the tool and sim files are linked from."""
     html = DECK.read_text()
     arch = html.split('<section id="arch"')[1].split("</section>")[0]
-    for rel in ("tools/registry.py", "tools/read_tools.py", "tools/action_tools.py"):
+    for rel in ("tools/read_tools.py", "tools/action_tools.py", "sim/world.py"):
         assert f"src/incident_agent/{rel}" in arch
-    for rel in re.findall(r'data-gh="blob/main/([^"#]+)"', html):
+    for rel in re.findall(r'data-gh="(?:blob|tree)/main/([^"#]+)"', html):
         assert (ROOT / rel).exists(), rel
-    assert "stub" in arch.lower() and "simulated" in arch
 
 
 def test_log_text_is_not_cut() -> None:
@@ -184,14 +188,9 @@ def test_scenarios_say_what_the_brief_required() -> None:
 
 
 def test_architecture_names_entry_point_triggers_and_hosting() -> None:
-    """AC-D4.6: the architecture slide and its C4 diagram name the entry point, the triggers and the hosts."""
-    html = DECK.read_text()
-    arch = html.split('<section id="arch"')[1].split("</section>")[0]
-    assert "c4-containers.svg" in arch and "C4" in arch
-    for word in ("Entry point", "run.py", "GitHub Actions", "CLI", "playground", "management", "engineers"):
-        assert word in arch, word
+    """AC-D4.6: the C4 container diagram names the entry point, the triggers and the hosts."""
     svg = (DOCS / "diagrams" / "dark" / "c4-containers.svg").read_text()
-    for word in ("ENTRY POINT", "GitHub Actions", "Pi site", "Nightly schedule", "run.py --scenario", "Playground"):
+    for word in ("run.py", "entry point", "GitHub Actions", "CLI", "Playground", "Nightly schedule", "Gemini API"):
         assert word in svg, word
 
 
@@ -207,11 +206,10 @@ def test_recap_is_first_and_landing_links_the_runs() -> None:
 
 
 def test_plain_wording_on_the_safety_slides() -> None:
-    """AC-D4.8: the deck says why code decides after the report, the page rule and who writes what."""
+    """AC-D4.8, AC-DR2.2: the safety slide says no page before a fix and why rules live in code; the."""
     html = DECK.read_text()
     safety = html.split('<section id="safety"')[1].split("</section>")[0]
-    assert "The report is a claim" in safety and "No page before a fix was tried" in safety
-    assert "ignored or tricked" in safety
+    assert "No page before a fix was tried" in safety and "policy.py" in safety
     report = html.split('<section id="report"')[1].split("</section>")[0]
     for word in ("cause", "evidence", "ruled out", "timeline", "actions", "status"):
         assert word in report, word
@@ -265,3 +263,378 @@ def test_sample_runs_carry_typed_steps_and_the_new_log_format() -> None:
         lines = [x for x in (RUNS / f"{name}.txt").read_text().splitlines() if x.startswith(("[step", "[final"))]
         assert len(lines) == len(rep["steps"])
         assert all(re.match(r"\[(step \d\d|final)\] [a-z ]+, [a-z ]+: ", x) for x in lines)
+
+
+# ---- deck round 2 (v0.35.0, DR1 to DR7) ----------------------------------------------------------------------------
+
+sys_path_src = str(ROOT / "src")
+if sys_path_src not in __import__("sys").path:
+    __import__("sys").path.insert(0, sys_path_src)
+from incident_agent.report import palette  # noqa: E402
+from incident_agent.safety.policy import Policy  # noqa: E402
+
+CSS = DOCS / "deck.css"
+JS = DOCS / "deck.js"
+
+
+def _slide(slide_id: str) -> str:
+    """The HTML of one main slide."""
+    return DECK.read_text().split(f'<section id="{slide_id}"')[1].split("</section>")[0]
+
+
+def _svg(name: str) -> str:
+    """The dark SVG source of a deck diagram."""
+    return (DOCS / "diagrams" / "dark" / f"{name}.svg").read_text()
+
+
+def _text(svg: str) -> str:
+    """All text of an SVG joined by spaces."""
+    return " ".join(re.findall(r"<text[^>]*>([^<]*)</text>", svg)).replace("&#x27;", "'").replace("&amp;", "&")
+
+
+def _edges_labelled(svg: str) -> int:
+    """Count the arrows of an SVG; fail when one has no label text."""
+    groups = re.findall(r'<g class="edge">(.*?)</g>', svg, re.S)
+    assert len(groups) == svg.count("marker-end"), "an arrow is drawn outside an edge group"
+    assert groups
+    for g in groups:
+        assert "<text" in g, g[:80]
+    return len(groups)
+
+
+def test_slide_one_says_what_was_asked_and_built_and_links_the_code() -> None:
+    """AC-DR1.1: slide one says what was asked and built, and links core, tools and safety."""
+    recap = _slide("recap")
+    assert "asked" in recap and "Built" in recap and "brief" in recap
+    for part in ("core", "tools", "safety"):
+        assert f'data-gh="tree/main/src/incident_agent/{part}"' in recap, part
+
+
+def test_each_question_has_exactly_one_slide_with_a_link() -> None:
+    """AC-DR2.1: the loop, assumptions, trade-offs, report and safety questions each have one slide, a."""
+    html = DECK.read_text()
+    kickers = re.findall(r'<div class="k">.*?</svg>([^<]*)</div>', html)
+    for slide_id, key in (
+        ("loop", "reasoning loop"),
+        ("tradeoffs", "Assumptions and tradeoffs"),
+        ("report", "IncidentReport"),
+        ("safety", "Safe operations"),
+    ):
+        assert sum(key in k for k in kickers[:7]) == 1, key
+        slide = _slide(slide_id)
+        assert 'data-gh="blob/main/' in slide
+        assert len(re.sub(r"<[^>]+>", " ", slide).split()) <= 55, slide_id
+    assert "why" in _slide("loop").lower() and "write" in _slide("report")
+
+
+def test_safety_slide_names_the_rules_policy_enforces() -> None:
+    """AC-DR2.2: the safety slide names the limits from policy.py, bound to the code, and links the file."""
+    safety = _slide("safety")
+    assert 'data-gh="blob/main/src/incident_agent/safety/policy.py"' in safety
+    paths = set(re.findall(r'data-n="policy\.(\w+)"', safety))
+    assert paths == {"max_steps", "max_mutations", "max_replicas", "min_confidence", "rollback_window_min"}
+    pol, shown = Policy(), _data()["policy"]
+    for key in paths:
+        assert shown[key] == getattr(pol, key), key
+    assert "postgres-primary" in safety and "postgres-primary" in pol.protected
+
+
+def test_assumptions_name_tools_alerts_and_the_system() -> None:
+    """AC-DR2.3: the assumptions on tools, alerts and the system are written in the trade-offs diagram."""
+    text = _text(_svg("tradeoffs"))
+    for word in ("ASSUMED", "tools:", "alerts:", "system:"):
+        assert word in text, word
+
+
+def test_tools_diagram_shows_read_action_and_sim_with_labelled_arrows() -> None:
+    """AC-DR3.1, AC-DR3.2: read tools, action tools, sim endpoints, the guard, each arrow labelled, each."""
+    svg = _svg("tools-sim")
+    text = _text(svg)
+    assert _edges_labelled(svg) >= 5
+    reads = (ROOT / "src/incident_agent/tools/read_tools.py").read_text()
+    acts = (ROOT / "src/incident_agent/tools/action_tools.py").read_text()
+    for name in (
+        "get_recent_deployments",
+        "get_service_dependencies",
+        "get_error_logs",
+        "get_metrics_history",
+        "get_runbook",
+    ):
+        assert name in text and f"def {name}" in reads, name
+    for name in ("rollback_deployment", "restart_service", "scale_out", "page_oncall"):
+        assert name in text and f"def {name}" in acts, name
+    for word in ("Sim endpoints", "sim/world.py", "guardrails.py", "read call", "action call"):
+        assert word in text, word
+
+
+def test_c4_has_labelled_arrows_and_names_every_resource() -> None:
+    """AC-DR4.1: every arrow of the container diagram has a label and every box names its resource."""
+    svg = _svg("c4-containers")
+    assert _edges_labelled(svg) >= 10
+    text = _text(svg)
+    for resource in (
+        "run.py",
+        "core/agent.py",
+        "safety/",
+        "guardrails.py",
+        "tools/",
+        "read_tools",
+        "sim/",
+        "world.py",
+        "report/",
+        "schema.py",
+    ):
+        assert resource in text, resource
+    for rel in (
+        "run.py",
+        "src/incident_agent/safety/guardrails.py",
+        "src/incident_agent/sim/world.py",
+        "src/incident_agent/report/schema.py",
+    ):
+        assert (ROOT / rel).exists(), rel
+
+
+def test_c4_shows_the_person_paged_and_who_triggers_the_page() -> None:
+    """AC-DR4.2: the person paged, the code (not the report) triggers the page, and how the code checks it."""
+    text = _text(_svg("c4-containers"))
+    for word in (
+        "Person paged",
+        "pages with",
+        "The code pages, not the report",
+        "healthy",
+        "confidence at least 0.7",
+        "fix verified",
+        "record",
+    ):
+        assert word in text, word
+    assert Policy().min_confidence == 0.7
+
+
+def test_architecture_slide_notes_nightly_not_24_7() -> None:
+    """AC-DR4.3: right next to the diagram: nightly 03:14 UTC via GitHub Actions, not 24/7, 24/7 needs an."""
+    arch = _slide("arch")
+    note = re.sub(r"<[^>]+>", "", arch.split('class="line note"')[1].split("</p>")[0])
+    for word in ("03:14 UTC", "GitHub Actions", "not 24/7", "alert trigger", "30 minute scan"):
+        assert word in note, word
+    assert arch.index('id="archimg"') < arch.index('class="line note"')
+    for src in ("c4-containers.svg", "tools-sim.svg", "c4-deployment.svg"):
+        assert f'data-src="diagrams/dark/{src}"' in arch  # the slide also shows the deployment diagram (AC-DR4.4)
+
+
+def test_deployment_diagram_has_title_nested_nodes_instances_and_legend() -> None:
+    """AC-DR4.4: a C4 deployment diagram titled with the environment, nested nodes, instances inside."""
+    svg = _svg("c4-deployment")
+    text = _text(svg)
+    assert "C4 deployment" in text and "nightly" in text
+    assert svg.count('class="bx node"') == 3 and svg.count("bx inst") == 5
+    nodes = [
+        tuple(map(float, m))
+        for m in re.findall(
+            r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"[^>]*class="bx node"', svg
+        )
+    ]
+    outer, inner = nodes[0], nodes[1]
+    assert outer[0] < inner[0] and outer[1] < inner[1] and outer[0] + outer[2] > inner[0] + inner[2]  # nested
+    for word in ("LEGEND", "container instance", "outside system or person", "node: runs what sits inside it"):
+        assert word in text, word
+    _edges_labelled(svg)
+
+
+def test_deployment_shows_the_runner_and_the_dev_machine() -> None:
+    """AC-DR4.5: nightly is a runner (ubuntu-latest, Python 3.12) with run.py once per scenario; manual is."""
+    text = _text(_svg("c4-deployment"))
+    for word in (
+        "ubuntu-latest",
+        "Python 3.12",
+        "run.py",
+        "clean",
+        "rollback_fails",
+        "injection",
+        "flaky_tools",
+        "dev machine",
+        ".env",
+    ):
+        assert word in text, word
+    assert text.count("run.py") >= 5
+
+
+def test_deployment_puts_gemini_and_the_person_outside_and_labels_https() -> None:
+    """AC-DR4.6: Gemini API is an outside system, the person is outside the nodes, each arrow says what."""
+    svg = _svg("c4-deployment")
+    text = _text(svg)
+    assert "Gemini API outside system" in text and "outside the nodes" in text
+    labels = [
+        " ".join(re.findall(r"<text[^>]*>([^<]*)</text>", g))
+        for g in re.findall(r'<g class="edge">(.*?)</g>', svg, re.S)
+    ]
+    assert len(labels) == 3 and sum("HTTPS" in x for x in labels) == 2 and any("incident report" in x for x in labels)
+
+
+WORKFLOW = ROOT / ".github" / "workflows" / "nightly-run.yml"
+
+
+def deployment_name_problems(svg_text: str, workflow: str, run_py: str) -> list[str]:
+    """Names in the deployment diagram that the workflow or run.py does not hold."""
+    problems = [k for k in set(re.findall(r"\b[A-Z][A-Z0-9_]*_KEY\b", svg_text)) if k not in workflow]
+    problems += [r for r in ("ubuntu-latest",) if r in svg_text and r not in workflow]
+    problems += [
+        s for s in ("clean", "rollback_fails", "injection", "flaky_tools") if s in svg_text and s not in workflow
+    ]
+    problems += [".env"] if ".env" in svg_text and ".env" not in run_py else []
+    problems += ["python-version"] if "Python 3.12" in svg_text and '"3.12"' not in workflow else []
+    return problems
+
+
+def test_deployment_names_exist_in_the_workflow_and_a_wrong_name_fails() -> None:
+    """AC-DR4.7: every runner, secret and scenario in the deployment diagram exists in nightly-run.yml and run.py."""
+    svg_text = _text(_svg("c4-deployment"))
+    workflow, run_py = WORKFLOW.read_text(), (ROOT / "run.py").read_text()
+    assert deployment_name_problems(svg_text, workflow, run_py) == []
+    assert "GEMINI_API_KEY" in svg_text
+    assert deployment_name_problems(svg_text + " OPENAI_API_KEY", workflow, run_py) == ["OPENAI_API_KEY"]
+    assert deployment_name_problems(svg_text + " ubuntu-latest flaky_tools", "name: x", run_py)
+
+
+def test_the_person_paged_is_simulated_and_gets_the_report() -> None:
+    """AC-DR4.8: the recipient is simulated, page_oncall writes a record to the sim world, the page."""
+    text = _text(_svg("c4-containers"))
+    for word in ("simulated", "page_oncall writes a record to the sim world", "delivers the incident report"):
+        assert word in text, word
+    acts = (ROOT / "src/incident_agent/tools/action_tools.py").read_text()
+    assert "w.pages.append" in acts and "PD-" in acts
+
+
+def test_deployment_says_example_trigger_and_arc42() -> None:
+    """AC-DR4.9: title says example of today's setup, a note names triggers, events and scans, and one."""
+    text = _text(_svg("c4-deployment"))
+    for word in (
+        "example of today's setup",
+        "on a trigger",
+        "events (alerts)",
+        "recurring scan",
+        "arc42 is a free template for documenting software architecture",
+    ):
+        assert word.replace("software architecture", "") in text or word in text.replace("\n", " "), word
+    assert "arc42 is a free template for documenting" in text and "software architecture" in text
+    assert 'href="https://docs.arc42.org/section-7/"' in _slide("arch")
+
+
+def test_a_paged_run_report_holds_what_the_recipient_needs() -> None:
+    """AC-DR4.10: every escalated sample report has summary, status, root cause, evidence, actions, ruled."""
+    paged = 0
+    for name in SCENARIOS:
+        rep = json.loads((RUNS / f"{name}.json").read_text())
+        if not rep["escalation"]["paged"]:
+            continue
+        paged += 1
+        for key in ("summary", "status", "evidence", "actions", "ruled_out", "residual_risk", "follow_ups"):
+            assert rep[key], (name, key)
+        assert rep["root_cause"]["description"] and rep["escalation"]["reason"] and rep["escalation"]["team"]
+    assert paged >= 1
+
+
+def test_run_legend_is_one_compact_strip_of_types_and_categories() -> None:
+    """AC-DR5.1, AC-DR5.2, AC-DR5.4: one inline single-line strip: 4 types, 3 categories and the ring."""
+    js, css = JS.read_text(), CSS.read_text()
+    legend = js.split("insertAdjacentHTML('beforebegin'")[1].split("\n")[0]
+    assert "Object.keys(TY)" in legend and "Object.keys(CA)" in legend and 'class="lg" role="listitem"' in legend
+    assert legend.count('class="legend"') == 1 and "<p" not in legend and "<h" not in legend
+    for tool in ("rollback_deployment", "restart_service", "scale_out", "page_oncall", "get_"):
+        assert tool not in legend, tool
+    rule = re.search(r"\.legend\{([^}]*)\}", css)
+    assert rule and "display:flex" in rule[1] and "flex-wrap:nowrap" in rule[1] and "grid" not in rule[1]
+    assert int(re.search(r"font-size:(\d+)px", rule[1])[1]) in range(12, 16)
+    data = _data()["legend"]
+    assert len(data["types"]) == 4 and len(data["categories"]) == 3
+
+
+def test_colours_have_one_meaning_and_one_source() -> None:
+    """AC-DR5.5, AC-DR5.6, AC-DR7.4: red failures and denied, amber guard, green success, blue reasoning."""
+    data, css, js = _data(), CSS.read_text(), JS.read_text()
+    assert data["colours"] == palette.COLOURS and data["deck_vars"] == palette.DECK_VARS
+    pal = palette.COLOURS
+    assert (pal["failure"], pal["guard"], pal["success"], pal["reasoning"], pal["observation"]) == (
+        "#ff7b72",
+        "#e3b341",
+        "#4cd08a",
+        "#5ab0ff",
+        "#9db5d4",
+    )
+    for meaning in pal:
+        assert f".m-{meaning}{{--c:var(--{meaning})}}" in css, meaning
+    for value in pal.values():
+        assert value not in css and value not in js, value  # no copy of a palette value in the deck's own files
+    assert "D.colours" in js and "D.deck_vars" in js
+    for run in data["runs"].values():
+        for step in run["log"]:
+            assert step["meaning"] == palette.step_meaning(step)
+    assert palette.step_meaning({"type": "guard_decision", "text": "denied: no"}) == "failure"
+    assert palette.step_meaning({"type": "guard_decision", "text": "allowed"}) == "guard"
+    for value in pal.values():
+        assert value in palette.css_vars()  # the report page takes the same values
+
+
+def test_legend_ring_is_the_real_ring_on_the_purple_action_circle() -> None:
+    """AC-DR5.7: the legend sample is the same red ring on the same purple circle as the strip."""
+    css = CSS.read_text()
+    ring = "0 0 0 2px var(--bg),0 0 0 4px var(--failure)"
+    assert f".st.ring u,.s.ring .sh u{{box-shadow:{ring}}}" in css
+    assert f".rg{{box-shadow:{ring};background:var(--t-action)!important" in css
+    assert '<u class="rg">' in JS.read_text() and "--t-action:var(--action)" in css
+
+
+def _lum(hex_colour: str) -> float:
+    """Relative luminance of a #rrggbb colour."""
+    chan = [int(hex_colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in chan]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+def test_failures_stand_out_against_the_background_and_the_neighbours() -> None:
+    """AC-DR5.8: red has a contrast of at least 4.5 on the dark background and is far from the other colours."""
+    bg = "#07142a"
+    red = palette.COLOURS["failure"]
+    assert (_lum(red) + 0.05) / (_lum(bg) + 0.05) >= 4.5
+    h_red, s_red, _ = colorsys.rgb_to_hsv(*(int(red[i : i + 2], 16) / 255 for i in (1, 3, 5)))
+    for name, other in palette.COLOURS.items():
+        if name == "failure":
+            continue
+        h, sat, _ = colorsys.rgb_to_hsv(*(int(other[i : i + 2], 16) / 255 for i in (1, 3, 5)))
+        hue_gap = min(abs(h - h_red), 1 - abs(h - h_red)) * 360
+        assert hue_gap >= 30 or abs(sat - s_red) >= 0.3, name
+
+
+def test_old_run_view_information_is_still_reachable() -> None:
+    """AC-DR5.3: counts per type and category, the strip, log and the four report blocks are still in the run view."""
+    js = JS.read_text()
+    assert "in this run" in js and "title=" in js
+    for part in ("Root cause", "Actions", "Escalation", "Meta", ".strip", ".log", "status overridden", "retry"):
+        assert part in js, part
+
+
+def test_tradeoffs_name_each_choice_with_its_cost_and_link_its_adr() -> None:
+    """AC-DR6.1, AC-DR6.2: five choices with their cost, five ADR links, each file in docs/adr/."""
+    text = _text(_svg("tradeoffs"))
+    for word in (
+        "Raw tool-calling loop",
+        "retries are ours to write",
+        "One agent",
+        "no parallel investigation",
+        "policy to maintain",
+        "a few extra pages",
+    ):
+        assert word in text, word
+    adrs = re.findall(r'data-gh="blob/main/(docs/adr/\d{4}-[^"]+\.md)">\d{4}</a>', _slide("tradeoffs"))
+    assert len(adrs) == 5
+    for rel in adrs:
+        assert (ROOT / rel).exists(), rel
+
+
+def test_deck_links_ways_diagram_run_guide_and_releases_and_shows_the_version() -> None:
+    """AC-DR7.1, AC-DR7.2, AC-DR7.3: one line links the ways diagram, slide one links the run guide, the."""
+    html = DECK.read_text()
+    assert 'data-gh="blob/main/docs/diagrams/ways-of-working.svg"' in _slide("recap")
+    assert 'data-gh="blob/main/docs/run-it-yourself.md"' in _slide("recap")
+    foot = html.split('<footer class="foot">')[1].split("</footer>")[0]
+    assert 'data-n="version"' in foot and 'data-gh="releases"' in foot
+    assert _data()["version"] == (ROOT / "VERSION").read_text().strip()

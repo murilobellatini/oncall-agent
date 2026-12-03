@@ -5,6 +5,17 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.35.0 - 2026-12-03
+
+The deck answers the brief in seven slides, one short place per question, details behind a link. Run views share one colour source with the report.
+
+**What changed**
+
+- Slides: the work, the loop, architecture (containers, tools and sim, deployment, one at a time), assumptions and tradeoffs with ADR links, the report, safe operations from `policy.py`, proof.
+- New diagrams: C4 container view with labelled arrows and the simulated person paged, tools and sim, C4 deployment (example of today's setup). A test checks every name in the deployment diagram against `nightly-run.yml`.
+- Run view: one compact legend strip; failures and denied actions are red, guard amber, success green, reasoning blue, observation grey, all from `report/palette.py`.
+- Footer shows the version and links the releases.
+
 ## 0.34.2 - 2026-12-03
 
 The Tag workflow works again: it makes the tags through the GitHub API, so the missing tags and releases from v0.13.1 on are created from the CHANGELOG.

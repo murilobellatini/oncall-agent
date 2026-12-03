@@ -5,7 +5,7 @@ release: v0.35.0
 version: 0.35.0
 issue: 61
 spec: SPEC-v0.35.0.md
-status: draft
+status: done
 backfilled: false
 ---
 # PRD v0.35.0: Deck round 2
