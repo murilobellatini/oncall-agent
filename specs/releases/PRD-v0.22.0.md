@@ -36,7 +36,7 @@ backfilled: false
 
 ## Spec
 
-Criteria AC-RT1.1 to AC-RT5.1 in [SPEC-v0.22.0](SPEC-v0.22.0.md): tag and release, backfill, PR check, consistency check, the rule.
+Criteria AC-RT1.1 to AC-RT6.1 in [SPEC-v0.22.0](SPEC-v0.22.0.md): tag and release, backfill, PR check, consistency check, the rule, the index cap.
 
 ## Risks
 

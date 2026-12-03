@@ -52,6 +52,9 @@ status: in review
 - **AC-RT4.5** Given several problems, when checked, then each prints on its own line with a count and the exit code is 1; given none, it prints `releases: ok, n versions`. *Test: `unit/test_check_releases`*
 - **AC-RT4.6** Given the repo, when read, then the check runs in CI job `releases`, in `scripts/hooks/pre-push` and after the tag step of `tag.yml`. *Test: `unit/test_release_workflows`*
 
+### RT6 Index cap
+- **AC-RT6.1** Given `specs/SPEC.md`, when read, then it is an index of 60 lines or less (was 40 in AC-R2.2) that links every `SPEC-v*.md`. *Test: `unit/test_spec_migration`*
+
 ### RT5 The rule
 - **AC-RT5.1** Given the constitution, when read, then it says once that tags and releases are automatic, names the check, stays within 900 words, and the `close` skill refers to it instead of tagging by hand. *Test: `unit/test_repo_hygiene`*
 - **AC-RT5.2** Given a merge that bumps `VERSION`, when the workflow ends, then the tag and release exist and `gh release list` matches the `CHANGELOG`. *Test: manual (checked at close)*
@@ -113,17 +116,18 @@ releases: failed, 3 problems
 - Skill `close` step 5 becomes "Tag: automatic (see constitution); check `gh release list`". Skill `board` line 30 and its description lose "tag releases".
 - `specs/releases/README.md` gets rows for v0.8.0 to v0.15.0 and v0.22.0; `specs/SPEC.md` gets the v0.22.0 row.
 
-## Open questions for the owner
+## Decisions of the owner
 
-1. **Backfill from the same workflow or by hand once?** A: same workflow, one path, self-healing (recommended). B: a one-off manual run.
-2. **Old versions without a SPEC (0.2.1 to 0.13.0, 16 of them).** A: a fixed exemption list, the SPEC rule starts at 0.15.0 (recommended). B: write 16 empty SPEC files.
-3. **Does a tag by `GITHUB_TOKEN` suffice?** A: yes, with `gh workflow run` (recommended). B: a personal token secret so the tag starts `release.yml` itself.
-4. **Backfilled release dates.** The releases will show today's date, not the merge date; fine?
+1. The missing old releases are created automatically from `tag.yml` (the backfill above).
+2. Versions 0.2.1 to 0.13.0 have no SPEC and stay exempt from the pair rule; history is done. Every new version from 0.15.0 on follows all rules.
+3. Backfilled releases show today's date; accepted.
+4. The index `specs/SPEC.md` may hold 60 lines (was 40), so each new release adds its row without trimming.
+5. Tag by `GITHUB_TOKEN` plus `gh workflow run`, no personal token (default, not contested).
 
 ## Tasks
 
 - [ ] Tests first: `test_release_tag`, `test_check_releases`, `test_release_workflows`
 - [ ] `scripts/release_tag.py`, `tag.yml`, `release.yml` dispatch input
 - [ ] `scripts/check_releases.py`, CI job `releases`, pre-push step
-- [ ] Constitution, skills, index rows
+- [ ] Constitution, skills, index rows; raise the cap in `test_spec_migration` to 60
 - [ ] Bump `VERSION` to 0.22.0, `CHANGELOG.md`
