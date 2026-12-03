@@ -57,6 +57,8 @@ jobs:
         run: ruff format --check .
       - name: "7. Check every function, method and class has a docstring"
         run: python scripts/check_docstrings.py
+      - name: "7b. Check no function is nested deeper than 2 levels"
+        run: python scripts/check_nesting.py
       - name: "8. Check no old board or column name is left"
         run: python scripts/check_legacy_names.py
 
@@ -171,6 +173,19 @@ jobs:
           READY: ${{ github.event.pull_request.draft && '' || '--ready' }}
           BASE: ${{ github.event.pull_request.base.ref }}
         run: python3 scripts/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
+
+  releases:
+    name: "Releases consistent (PRD, SPEC, indexes, CHANGELOG, VERSION bump)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: "1. Check out the code and its tags"
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: "2. Check every version has its files, index rows and a free tag"
+        run: python3 scripts/check_releases.py --base "origin/${{ github.event.pull_request.base.ref }}"
 
   e2e:
     name: "Browser end-to-end tests (Playwright)"

@@ -10,6 +10,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 ## Code
 
 - **Quality:** independently testable features, explicit and tested business logic, simple over abstract, strict types, methods under 70 lines.
+- **Readable code:** at most 2 levels of nesting, early returns, one job per function, no repeated logic; extract a named method.
 - **Docstrings everywhere:** every function, method and class says in plain words what it does.
 - **Zero-cost tests:** everything runs locally with fakes, never the real LLM or a paid API.
 - **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risky actions.
@@ -19,8 +20,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 
 ## Docs
 
-- **Evidence over claims:** numbers instead of adjectives.
-- **Short writing:** every issue, pull request, doc and reply follows the skill `write-short`: one short paragraph, bullets only if needed.
+- **Evidence:** numbers, not adjectives.
+- **Short writing:** everything written follows the skill `write-short`.
 - **Digestible slides:** one idea per slide, inside a budget of words, cards, links and images.
 - **Decisions as ADRs:** every decision is an ADR in `docs/adr/`; the skill `decide` writes it.
 - **Links checked:** run `scripts/check_links.py` before posting a link.
@@ -28,16 +29,15 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 
 ## Work flow
 
-- **Backlog first:** every ask becomes an issue on the board "OnCall Agent Delivery Tracker", with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
+- **Backlog first:** every ask becomes an issue on the board "OnCall Agent Delivery Tracker" with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
 - **Columns and gates:** Backlog, Specification, Spec Review, In Development, Acceptance, Done. The owner acts in Backlog, Spec Review, Acceptance; the agent in Specification, In Development.
-- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs and notes, in a draft PR. A ready PR for a card not in In Development is not merged.
-- **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge.
-- **Board transparency:** the board shows requirements, PRD link, Priority, Package and Waiting on.
-- **Small isolated PRs:** one concern per PR, built in its own worktree. An issue has ideally one PR.
-- **Auto-merge on green:** agents squash-merge a green PR of an In Development card, never on red.
-- **Pushback:** the owner moves the card from Acceptance back to In Development with remarks; the agent opens a follow-up PR.
-- **Statuses in sync:** `scripts/sync_board.py` does the agent moves and closes Done issues after merges.
-- **Sub-agents by default:** the main chat talks to the owner and plans. Waiting (CI, merge, release) and independent tasks go to a background sub-agent with a self-contained brief.
+- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR. A ready PR for a card not in In Development is not merged.
+- **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge (`scripts/sync_board.py`).
+- **Small isolated PRs:** one concern per PR, built in its own worktree.
+- **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, in order, never on red; a conflict is labelled `needs-fix`.
+- **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, the owner moves it to Done. Every close has a reason comment; the agent first ticks the verified `Check before closing` items, with proof.
+- **Pushback:** the owner moves the card from Acceptance back to In Development with remarks.
+- **Sub-agents by default:** the main chat plans; waiting and independent tasks go to a sub-agent.
 - **Clean up after merge:** delete the branch and remove the worktree.
 
 ## Enforcement map
@@ -48,15 +48,17 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | No secrets in code or git | `tests/unit/test_repo_hygiene.py`, `.gitignore` for `.env` |
 | Zero-cost tests | tests use `ScriptedLLM` and a mocked HTTP client only |
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
+| Merge queue | `tests/unit/test_merge_queue.py` |
 | Spec first | `scripts/check_spec_pair.py`, CI job `specs`, `tests/unit/test_check_spec_pair.py` |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
-| Gates 0 and 1 | `scripts/check_go_gate.py` (draft PR: Specification, Spec Review or In Development; ready PR: In Development), CI job `gate`, pre-push |
-| Gate 2, who moves cards | Written rule: GitHub cannot tell who moved a card, and a red check blocks no merge while `main` is unprotected (issue #9). `sync_board.py` closes only Done cards |
+| Gates 0 and 1 | `scripts/check_go_gate.py` (draft PR: before In Development; ready PR: In Development), CI job `gate`, pre-push |
+| Gate 2, close only via Acceptance | `scripts/check_close_gate.py`, `sync_board.py`, `tests/unit/test_close_gate.py`; Written rule: mover unknowable (#9) |
 | No old board names | `scripts/check_legacy_names.py`, `tests/unit/test_check_legacy_names.py`, CI lint and pre-push |
 | Decisions as ADRs | `tests/unit/test_adr.py` |
+| Readable code | `scripts/check_nesting.py`, `tests/unit/test_check_nesting.py`, CI and pre-push |
 | Docstrings everywhere | `scripts/check_docstrings.py`, `tests/unit/test_check_docstrings.py`, CI and pre-push |
-| Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` runs `scripts/clean_branches.sh` on `git pull` in main |
-| Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
+| Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |
+| Versioned releases | `VERSION`, `CHANGELOG.md`; `tag.yml` tags and releases, `scripts/check_releases.py` in CI and pre-push |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |
 | Branching | `scripts/hooks/pre-push` (branch names, no direct push to main) |
@@ -68,5 +70,5 @@ Trunk-based: `main` is always releasable. Every change reaches `main` through a 
 - **Branches:** `feat/<topic>`, `fix/<topic>`, and `docs/`, `ci/`, `chore/`, `refactor/`, `test/`. Lowercase words with dashes.
 - **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf. The squash commit takes the PR title.
 - **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. Pre-1.0, breaking bumps the minor.
-- **Tags:** after merging, tag `vX.Y.Z` on `main`. The release workflow checks `VERSION`, runs the tests and publishes the release.
+- **Tags:** automatic. On `main`, `tag.yml` tags and releases every `CHANGELOG` version lacking one. Never tag by hand.
 - **Hotfix:** a `fix/` branch from `main`, a patch tag.

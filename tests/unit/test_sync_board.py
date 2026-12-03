@@ -49,3 +49,16 @@ def test_specification_and_spec_review_stay() -> None:
     """The agent moves Specification to Spec Review by hand, never the sync."""
     assert sync_board.next_move("Specification", True, ["MERGED"]) == (None, False)
     assert sync_board.next_move("Spec Review", True, ["MERGED"]) == (None, False)
+
+
+def test_closed_outside_acceptance_moves_to_acceptance() -> None:
+    """AC-G1.3: a closed issue whose card is not in Acceptance or Done moves to Acceptance."""
+    assert sync_board.next_move("Backlog", False, []) == (ACCEPTANCE, False)
+    assert sync_board.next_move("In Development", False, []) == (ACCEPTANCE, False)
+    assert sync_board.next_move(DONE, False, []) == (None, False)
+
+
+def test_unticked_agent_items_block_acceptance() -> None:
+    """AC-G3.2: a card with unticked agent items does not move to Acceptance."""
+    assert sync_board.next_move(IN_DEVELOPMENT, True, ["MERGED"], agent_open=1) == (None, False)
+    assert sync_board.next_move("Backlog", False, [], agent_open=2) == (None, False)

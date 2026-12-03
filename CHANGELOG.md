@@ -5,6 +5,45 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.28.0 - 2026-12-03
+
+Every version merged to main gets its git tag and GitHub release on its own, and one check keeps PRD, SPEC, indexes, tags and releases consistent.
+
+**What changed**
+
+- `.github/workflows/tag.yml` and `scripts/release_tag.py` tag and release each `CHANGELOG` version without a tag; `release.yml` also starts by hand with a tag.
+- Backfill from the same run: 0.13.1, 0.14.0, 0.14.1, 0.15.0, 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0.
+- `scripts/check_releases.py` in CI job `releases` and the pre-push hook; the rule in the constitution once, skills `close` and `board` point to it.
+- The index `specs/SPEC.md` may hold 60 lines; missing rows added in `specs/releases/README.md`.
+
+## 0.27.0 - 2026-12-03
+
+An issue closes only via Acceptance: a closed issue outside Acceptance or Done is caught and its card moved, every close needs a reason comment, and unticked checks are listed.
+
+**What changed**
+
+- `scripts/close_gate.py` and `scripts/check_close_gate.py`; `sync_board.py` moves such cards and holds back cards with unticked agent items.
+- The rule in the constitution once; skills `close` and `board` point to it.
+
+## 0.24.0 - 2026-12-03
+
+A rule that no function nests deeper than 2 levels, checked in CI and before every push, and the offenders flattened.
+
+**What changed**
+
+- `scripts/check_nesting.py` and its tests; the rule in the constitution with its map row.
+- Functions flattened with helpers, behaviour unchanged, in `src`, `scripts`, `run.py` and two tests.
+
+## 0.23.0 - 2026-12-03
+
+Agents push a green PR and stop; a queue merges ready PRs one at a time, first in first out. GitHub's own queue needs an organization, so the queue is ours.
+
+**What changed**
+
+- `scripts/merge_queue.py` and workflow `merge-queue.yml`: a `Queue` number on the card, update branch, wait for green, squash-merge, sync the board.
+- A conflict or red PR is labelled `needs-fix` with a comment; the board skill starts a sub-agent to fix and re-queue it.
+- Constitution and skills `board` and `close` say an agent is done at a queued green PR; ADR 0013.
+
 ## 0.18.0 - 2026-12-03
 
 Every step in the log and the report says what it was: a `type` and a `category`, set by the loop, never by the model.

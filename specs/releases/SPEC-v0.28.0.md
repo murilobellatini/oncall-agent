@@ -1,21 +1,21 @@
 ---
 type: Spec
-title: SPEC v0.22.0 Automatic release tags
-release: v0.22.0
-version: 0.22.0
+title: SPEC v0.28.0 Automatic release tags
+release: v0.28.0
+version: 0.28.0
 issue: 71
-prd: PRD-v0.22.0.md
+prd: PRD-v0.28.0.md
 status: in review
 ---
-# SPEC v0.22.0: Automatic release tags
+# SPEC v0.28.0: Automatic release tags
 
-**Issue:** [#71](https://github.com/murilobellatini/oncall-agent/issues/71) | **Version:** 0.22.0 | **PRD:** [PRD-v0.22.0](PRD-v0.22.0.md)
+**Issue:** [#71](https://github.com/murilobellatini/oncall-agent/issues/71) | **Version:** 0.28.0 | **PRD:** [PRD-v0.28.0](PRD-v0.28.0.md)
 
 **Implementation model: Sonnet.** Python scripts with fakes, two workflows and a few doc edits need care but no hard design; Haiku risks mistakes in the workflow permissions, Opus is not needed.
 
 ## Facts checked
 
-- `git tag` and `gh release list` stop at v0.13.0; `VERSION` is 0.15.0 and the `CHANGELOG` has entries for 0.13.1, 0.14.0, 0.14.1 and 0.15.0.
+- `git tag` and `gh release list` stop at v0.13.0; `VERSION` is 0.15.0 and the `CHANGELOG` had entries for 0.13.1, 0.14.0, 0.14.1 and 0.15.0 (main later added 0.17.0, 0.18.0, 0.23.0, 0.24.0 and 0.27.0, also untagged).
 - `release.yml` runs only on a pushed tag; `scripts/hooks/post-merge` only deletes merged branches; the skills `close` and `board` say "tag by hand", which is why it was forgotten.
 - Pushes made with the default `GITHUB_TOKEN` do not start other workflows, so a tag made by a workflow needs an explicit start of `release.yml`.
 - `specs/releases/README.md` has no rows after v0.7.0; PRDs exist for every version; SPEC files exist only from the versions that added criteria.
@@ -37,7 +37,7 @@ status: in review
 
 ### RT2 Backfill
 - **AC-RT2.1** Given the `CHANGELOG` versions and the existing tags, when the plan runs, then every version without a tag is tagged in version order, at the commit that set it in `VERSION`. *Test: `unit/test_release_tag`*
-- **AC-RT2.2** Given the repo history, when the plan runs, then the missing versions are exactly 0.13.1 (065cfd0), 0.14.0 (a41fedc), 0.14.1 (4157abf) and 0.15.0 (612cf77). *Test: `unit/test_release_tag`*
+- **AC-RT2.2** Given the repo history, when the plan runs, then the missing versions of the history at the time of the spec are 0.13.1 (065cfd0), 0.14.0 (a41fedc), 0.14.1 (4157abf) and 0.15.0 (612cf77), each at its own commit. *Test: `unit/test_release_tag`*
 - **AC-RT2.3** Given several releases, when they are created, then only the highest version is marked latest. *Test: `unit/test_release_tag`*
 
 ### RT3 PR check
@@ -85,9 +85,14 @@ The same run does it, so there is one path, no manual tagging. It tags every `CH
 | v0.14.0 | a41fedc | #43 |
 | v0.14.1 | 4157abf | #60 |
 | v0.15.0 | 612cf77 | #52 |
+| v0.17.0 | 4abad08 | #58 |
+| v0.18.0 | ed97ad2 | #57 |
+| v0.23.0 | 8ed1675 | #72 |
+| v0.24.0 | 2db7d20 | #59 |
+| v0.27.0 | 54edce8 | #75 |
 
-- v0.22.0 itself is tagged by the same run after the merge, so five tags in all. Nothing is tagged for 0.16.0 to 0.21.0: they are held by other specs, not in the `CHANGELOG` yet.
-- Release notes come from `scripts/release_notes.py`; the backfilled ones are marked as such, like the PRDs of v0.1.0 to v0.7.0.
+- v0.28.0 itself is tagged by the same run after the merge, so ten tags in all. Versions not yet in the `CHANGELOG` (held by other specs) are not tagged.
+- Release notes come from `scripts/release_notes.py`. Old versions run `release.yml` with `tests=false`: they passed when merged.
 - The release marked Latest is v0.12.0 today; the run moves it to the highest version.
 
 ### (c) The check, in order of the issue
@@ -98,7 +103,7 @@ The same run does it, so there is one path, no manual tagging. It tags every `CH
 - **Consistency:** for each version in `VERSION` and the `CHANGELOG`: PRD file; SPEC file (from 0.15.0; the older ones without a SPEC are a fixed list in the script); a row in `specs/releases/README.md`; a row in `specs/SPEC.md` when it has a SPEC.
 - **Tags and releases:** with `--remote`, every version below `VERSION` needs both. The current `VERSION` is exempt in a PR (the merge creates it) and checked on main.
 - **CI:** a job `releases` in `ci.yml` without `--remote`, so a PR works offline. The pre-push hook runs it the same way. `tag.yml` runs it with `--remote`.
-- The backfill runs before the first strict check on main, so the four old gaps never block a PR.
+- The backfill runs before the first strict check on main, so the old gaps never block a PR.
 
 Failing run (what it prints today on main):
 
@@ -114,7 +119,7 @@ releases: failed, 3 problems
 
 - Constitution: the line "Tags: after merging, tag `vX.Y.Z` on `main`..." becomes one line saying tags and releases are automatic from `VERSION` and the `CHANGELOG`, and the enforcement row "Versioned releases" names `scripts/check_releases.py` and `tag.yml`. Words are traded, not added: now 899, cap 900.
 - Skill `close` step 5 becomes "Tag: automatic (see constitution); check `gh release list`". Skill `board` line 30 and its description lose "tag releases".
-- `specs/releases/README.md` gets rows for v0.8.0 to v0.15.0 and v0.22.0; `specs/SPEC.md` gets the v0.22.0 row.
+- `specs/releases/README.md` gets rows for v0.8.0 to v0.15.0 and v0.28.0; `specs/SPEC.md` gets the v0.28.0 row.
 
 ## Decisions of the owner
 
@@ -126,8 +131,8 @@ releases: failed, 3 problems
 
 ## Tasks
 
-- [ ] Tests first: `test_release_tag`, `test_check_releases`, `test_release_workflows`
-- [ ] `scripts/release_tag.py`, `tag.yml`, `release.yml` dispatch input
-- [ ] `scripts/check_releases.py`, CI job `releases`, pre-push step
-- [ ] Constitution, skills, index rows; raise the cap in `test_spec_migration` to 60
-- [ ] Bump `VERSION` to 0.22.0, `CHANGELOG.md`
+- [x] Tests first: `test_release_tag`, `test_check_releases`, `test_release_workflows`
+- [x] `scripts/release_tag.py`, `tag.yml`, `release.yml` dispatch input
+- [x] `scripts/check_releases.py`, CI job `releases`, pre-push step
+- [x] Constitution, skills, index rows; raise the cap in `test_spec_migration` to 60
+- [x] Bump `VERSION` to 0.28.0, `CHANGELOG.md`
