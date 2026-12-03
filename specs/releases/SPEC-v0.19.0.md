@@ -82,6 +82,14 @@ Words freed, so the total stays at 900 or less:
 
 Total freed about 30, so the new total is about 900. The PR counts the words with `wc -w` and says the number.
 
+## Tasks
+
+- [x] Tests first: `tests/unit/test_check_nesting.py`
+- [x] `scripts/check_nesting.py`, CI step and pre-push line
+- [x] Constitution rule, map row and the words freed to stay at 900 or less
+- [x] Refactor of the offenders in one PR, so no baseline list is needed
+- [x] Bump `VERSION` to 0.19.0, `CHANGELOG.md`, ACs name their tests
+
 ## Test strategy
 
 - Unit tests with fakes: the check parses source strings, so no files, no network, no cost. One test file: `tests/unit/test_check_nesting.py`.
@@ -92,28 +100,28 @@ Total freed about 30, so the new total is about 900. The PR counts the words wit
 
 ## Acceptance criteria
 
-### N1 The rule
-- **AC-N1.1** Given the constitution, when read, then the readable code rule is stated once with the 5 parts (2 levels, early returns, one job, no repeated logic, extract a named method) and a map row names the check. *Test: manual (checked in the PR)*
-- **AC-N1.2** Given the constitution, when counted, then it has 900 words or less. *Test: manual (`wc -w CONSTITUTION.md`, checked in the PR)*
+### L1 The rule
+- **AC-L1.1** Given the constitution, when read, then the readable code rule is stated once with the 5 parts (2 levels, early returns, one job, no repeated logic, extract a named method) and a map row names the check. *Test: manual (checked in the PR)*
+- **AC-L1.2** Given the constitution, when counted, then it has 900 words or less. *Test: manual (`wc -w CONSTITUTION.md`, checked in the PR)*
 
-### N2 The check (`scripts/check_nesting.py`)
-- **AC-N2.1** Given a function with `for` inside `if` inside `try`, when checked, then it fails and prints `file:line: name depth 3, limit 2, extract a named method`. *Test: `unit/test_check_nesting`*
-- **AC-N2.2** Given a function at depth 2, when checked, then it passes. *Test: `unit/test_check_nesting`*
-- **AC-N2.3** Given an `if / elif / else` chain, when checked, then the branches count as one level. *Test: `unit/test_check_nesting`*
-- **AC-N2.4** Given a nested function, when checked, then it is measured on its own and does not add to the outer one. *Test: `unit/test_check_nesting`*
-- **AC-N2.5** Given `try`, `with`, `while` and `match` blocks, when checked, then each counts as one level. *Test: `unit/test_check_nesting`*
-- **AC-N2.6** Given a file that fails the rule, when the script runs on it, then the exit code is 1 and the last line says `nesting: failed, <n> over the limit`; on clean code it prints `nesting: ok, 0 over the limit` and exits 0. *Test: `unit/test_check_nesting`*
+### L2 The check (`scripts/check_nesting.py`)
+- **AC-L2.1** Given a function with `for` inside `if` inside `try`, when checked, then it fails and prints `file:line: name depth 3, limit 2, extract a named method`. *Test: `unit/test_check_nesting`*
+- **AC-L2.2** Given a function at depth 2, when checked, then it passes. *Test: `unit/test_check_nesting`*
+- **AC-L2.3** Given an `if / elif / else` chain, when checked, then the branches count as one level. *Test: `unit/test_check_nesting`*
+- **AC-L2.4** Given a nested function, when checked, then it is measured on its own and does not add to the outer one. *Test: `unit/test_check_nesting`*
+- **AC-L2.5** Given `try`, `with`, `while` and `match` blocks, when checked, then each counts as one level. *Test: `unit/test_check_nesting`*
+- **AC-L2.6** Given a file that fails the rule, when the script runs on it, then the exit code is 1 and the last line says `nesting: failed, <n> over the limit`; on clean code it prints `nesting: ok, 0 over the limit` and exits 0. *Test: `unit/test_check_nesting`*
 
-### N3 Wiring
-- **AC-N3.1** Given `ci.yml` and `scripts/hooks/pre-push`, when read, then both run `scripts/check_nesting.py`, in the lint job and before the push. *Test: `unit/test_check_nesting`*
+### L3 Wiring
+- **AC-L3.1** Given `ci.yml` and `scripts/hooks/pre-push`, when read, then both run `scripts/check_nesting.py`, in the lint job and before the push. *Test: `unit/test_check_nesting`*
 
-### N4 The refactor
-- **AC-N4.1** Given the repo at release, when the check runs, then 0 functions are over the limit, with no exception list. *Test: `unit/test_check_nesting`*
-- **AC-N4.2** Given the refactor, when the full test run is done, then all existing tests pass; one test (`test_methods_under_70_lines`) was flattened with the owner's approval and checks the same thing. *Test: `unit/test_repo_hygiene`* and the existing scenario tests
+### L4 The refactor
+- **AC-L4.1** Given the repo at release, when the check runs, then 0 functions are over the limit, with no exception list. *Test: `unit/test_check_nesting`*
+- **AC-L4.2** Given the refactor, when the full test run is done, then all existing tests pass; one test (`test_methods_under_70_lines`) was flattened with the owner's approval and checks the same thing. *Test: `unit/test_repo_hygiene`* and the existing scenario tests
 
-### N5 Docs
-- **AC-N5.1** Given `AGENTS.md` and the skills, when read, then the rule is not repeated; they point to the constitution. *Test: manual (checked in the PR)*
-- **AC-N5.2** Given the release, when closed, then `VERSION` is 0.19.0 and the changelog lists the check and the refactors. *Test: `unit/test_repo_hygiene`*
+### L5 Docs
+- **AC-L5.1** Given `AGENTS.md` and the skills, when read, then the rule is not repeated; they point to the constitution. *Test: manual (checked in the PR)*
+- **AC-L5.2** Given the release, when closed, then `VERSION` is 0.19.0 and the changelog lists the check and the refactors. *Test: `unit/test_repo_hygiene`*
 
 ## Mock
 

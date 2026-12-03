@@ -49,7 +49,7 @@ Only the depth is mechanical. A check for SRP or DRY would produce false alarms,
 
 ## Spec
 
-Criteria AC-N1.1 to AC-N5.2 in [SPEC-v0.19.0](SPEC-v0.19.0.md): the rule, the check, the wiring, the refactor, the docs.
+Criteria AC-L1.1 to AC-L5.2 in [SPEC-v0.19.0](SPEC-v0.19.0.md): the rule, the check, the wiring, the refactor, the docs.
 
 ## Risks
 
