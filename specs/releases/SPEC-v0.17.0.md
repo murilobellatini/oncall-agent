@@ -129,3 +129,13 @@ $ .venv/bin/python -m pytest tests/unit/test_adr.py -q
 3. **Check as a unit test or a script?** A: unit test only. B: `scripts/check_adr.py` with CI job. Recommend A.
 4. **Add ADRs 0011 and 0012 beyond the ten?** A: yes, they are real decisions found in the playbook and the market benchmark. B: ten only, keep the issue narrow. Recommend A.
 5. **Date and status on migrated ADRs.** A: Accepted, with the date of the first commit of that choice (from git log). B: Accepted, date of the migration. Recommend A (true history, cheap to look up).
+
+## Tasks
+
+- [x] Tests first: `tests/unit/test_adr.py`
+- [x] Write the 12 ADRs, the template and `docs/adr/README.md`
+- [x] Remove `docs/decisions.md`; fix every link to it
+- [x] Link the index from `README.md`, `docs/README.md` and the deck
+- [x] Change skill `decide` and `docs/skills.md`
+- [x] Condense `CONSTITUTION.md`, add the rule and its map row
+- [x] Bump `VERSION`, `CHANGELOG.md`

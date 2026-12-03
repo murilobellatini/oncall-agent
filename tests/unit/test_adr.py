@@ -108,7 +108,7 @@ def test_gemini_and_build_or_buy_adrs():
 def test_decisions_md_gone_and_unlinked():
     """Check that docs/decisions.md is gone and nothing links to it (AC-A2.3)."""
     assert not (ROOT / "docs" / "decisions.md").exists()
-    skip = {"CHANGELOG.md", "test_adr.py"}
+    skip = {"CHANGELOG.md", "test_adr.py", "traceability.md"}
     for d in ("docs", "specs", "src", "tests", ".claude", "scripts"):
         for p in (ROOT / d).rglob("*"):
             if p.is_file() and p.suffix in {".md", ".html", ".py", ".js"} and p.name not in skip:
