@@ -23,10 +23,10 @@ def test_checker_catches_an_overloaded_slide(tmp_path: Path) -> None:
     assert any("cards 6" in v for v in cs.violations(page))
 
 
-def test_deck_slide_two_links_the_guide_inside_the_budget() -> None:
-    """AC-Y4.1: slide 2 (Architecture) links the guide and the deck stays inside the budget."""
+def test_deck_slide_one_links_the_guide_inside_the_budget() -> None:
+    """AC-DR7.2: slide 1 links the run-it-yourself guide and the deck stays inside the budget (AC-DR2.4)."""
     deck = ROOT / "docs" / "deck.html"
     page = deck.read_text()
-    arch = page.split('<section id="arch"')[1].split("</section>")[0]
-    assert "docs/run-it-yourself.md" in arch
+    recap = page.split('<section id="recap"')[1].split("</section>")[0]
+    assert "docs/run-it-yourself.md" in recap
     assert cs.violations(deck) == []

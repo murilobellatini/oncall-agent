@@ -34,6 +34,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.15.0](PRD-v0.15.0.md) | Spec and PRD review gate | [SPEC](SPEC-v0.15.0.md) | n/a |
 | [v0.32.0](PRD-v0.32.0.md) | Run it yourself guide | [SPEC](SPEC-v0.32.0.md) | n/a |
 | [v0.31.0](PRD-v0.31.0.md) | Automatic release tags | [SPEC](SPEC-v0.31.0.md) | n/a |
+| [v0.35.0](PRD-v0.35.0.md) | Deck round 2 | [SPEC](SPEC-v0.35.0.md) | n/a |
 | [v0.34.2](PRD-v0.34.2.md) | Fix the Tag workflow | [SPEC](SPEC-v0.34.2.md) | n/a |
 | [v0.34.1](PRD-v0.34.1.md) | Ways diagram tells the truth | [SPEC](SPEC-v0.34.1.md) | n/a |
 | [v0.34.0](PRD-v0.34.0.md) | Visual-first incident report | [SPEC](SPEC-v0.34.0.md) | n/a |
@@ -44,4 +45,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.27.0](PRD-v0.27.0.md) | Close only via Acceptance | [SPEC](SPEC-v0.27.0.md) | planned |
 | [v0.24.0](PRD-v0.24.0.md) | No deep nesting | [SPEC](SPEC-v0.24.0.md) | planned |
 | [v0.30.0](PRD-v0.30.0.md) | Visual incident report | [SPEC](SPEC-v0.30.0.md) | planned |
-| [v0.35.0](PRD-v0.35.0.md) | Tidy repo structure | [SPEC](SPEC-v0.35.0.md) | planned |
+| [v0.36.0](PRD-v0.36.0.md) | Tidy repo structure | [SPEC](SPEC-v0.36.0.md) | planned |

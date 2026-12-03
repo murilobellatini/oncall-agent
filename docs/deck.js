@@ -6,12 +6,16 @@ const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 function show(path){const v=path.split('.').reduce((o,k)=>o&&o[k],D.runs[path.split('.')[0]]?D.runs:D);
   if(typeof v==='boolean')return v?'yes':'no';
   return typeof v==='number'&&v>999?v.toLocaleString('en-US'):String(v)}
+/* one colour source: the report palette, sent in the data; the page only copies each value to its CSS variable */
+const root=document.documentElement.style;
+Object.entries(D.deck_vars).forEach(([v,m])=>root.setProperty(v,D.colours[m]));
+Object.entries(D.colours).forEach(([m,v])=>root.setProperty('--'+m,v));
 document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=show(e.dataset.n)});
 document.querySelectorAll('[data-gh]').forEach(a=>{a.href=GH+a.dataset.gh;a.target='_blank';a.rel='noopener'});
 document.querySelectorAll('.tile[data-run]').forEach(t=>t.classList.add(D.runs[t.dataset.run].status==='RESOLVED'?'res':'esc'));
 /* drill-down: nav, step strip, colour legend, log and report, all built from the data */
 /* a step's look comes only from its type and category, both copied from the report: colour is the type, border the category */
-const cls=s=>`t-${s.type} c-${s.category}`,TY=D.legend.types,CA=D.legend.categories;
+const cls=s=>`t-${s.type} c-${s.category} m-${s.meaning}`,TY=D.legend.types,CA=D.legend.categories;
 const marks=r=>r.log.filter(s=>s.type==='action'||(s.type==='guard_decision'&&s.text.startsWith('denied')));
 const failed=(r,s)=>r.log.some(o=>o.n===s.n&&o.type==='observation'&&/^(ERROR|BAD ARGUMENTS|verify healthy=False)/.test(o.text));
 const ring=(r,s)=>failed(r,s)?' ring':'';
@@ -21,10 +25,8 @@ document.querySelectorAll('.tile[data-run]').forEach(t=>{const r=D.runs[t.datase
 function drill(sec,idx){const id=sec.dataset.run,r=D.runs[id],n=DR.length,pv=DR[(idx+n-1)%n].dataset.run,nx=DR[(idx+1)%n].dataset.run,nm=x=>x.replace(/_/g,' ');
   sec.insertAdjacentHTML('afterbegin',`<nav class="dnav" aria-label="Runs"><a class="chip" href="#proof">${ic('layers')}Overview</a><a class="chip pv" href="#run-${pv}">${ic('arrow')}Previous run: ${nm(pv)}</a><a class="chip" href="#run-${nx}">Next run: ${nm(nx)}${ic('arrow')}</a></nav>`);
   sec.querySelector('.k').insertAdjacentHTML('beforeend',`<span class="origin${r.from_brief?' brief':''}">${r.from_brief?'From the brief':'Our addition'}</span>`);
-  sec.querySelector('.strip').insertAdjacentHTML('beforebegin',`<div class="legend" role="list" aria-label="Step types and categories"><p class="note lh"><b>Step type</b> (colour) and <b>category</b> (left border), both written by the harness</p>${Object.keys(TY).map(k=>{
-    const st=r.log.filter(s=>s.type===k).length;
-    return`<div class="lg t-${k}${st?'':' none'}" role="listitem"><u></u><div class="t"><b>${esc(TY[k])}</b><em>${st?st+' in this run':'none in this run'}</em></div></div>`}).join('')}${Object.keys(CA).map(k=>`<div class="lg c-${k} cat" role="listitem"><u></u><div class="t"><b>${esc(CA[k])}</b><em>${r.log.filter(s=>s.category===k).length} in this run</em></div></div>`).join('')}
-    <p class="note"><i class="rg"></i> Red ring: the call failed or the metrics stayed unhealthy.</p></div>`);
+  const cnt=f=>r.log.filter(f).length,tip=k=>`${cnt(s=>s.type===k)} in this run`;
+  sec.querySelector('.strip').insertAdjacentHTML('beforebegin',`<div class="legend" role="list" aria-label="Step types and categories">${Object.keys(TY).map(k=>`<span class="lg t-${k}" role="listitem" title="${tip(k)}"><u></u>${esc(TY[k])}</span>`).join('')}<span class="sep"></span>${Object.keys(CA).map(k=>`<span class="lg cat c-${k}" role="listitem" title="${cnt(s=>s.category===k)} in this run"><u></u>${esc(CA[k])}</span>`).join('')}<span class="sep"></span><span class="lg" role="listitem" title="The call failed, was denied, or the metrics stayed unhealthy"><u class="rg"></u>failed or denied</span></div>`);
   sec.querySelector('.strip').innerHTML=marks(r).map((s,i)=>{
     const denied=s.type==='guard_decision',retry=r.log.some(o=>o.n===s.n&&o.text.startsWith('retry,'));
     return `<div class="st ${cls(s)}${ring(r,s)}" style="--i:${i}"><u>${s.category==='failsafe'?'!':s.n}</u>${esc((denied?'denied':s.tool||'').replace(/^get_/,'').replace(/_/g,'_\u200b'))}${retry?'<em>retry</em>':''}</div>`}).join('');
@@ -42,7 +44,7 @@ DR.forEach(drill);
 /* glossary: one source (D.glossary), every term in the text gets a tooltip on hover, focus and tap */
 const GL=D.glossary,rx=new RegExp('(?<![\\w-])('+GL.flatMap(g=>g.match.map(m=>[m,g.id])).sort((a,b)=>b[0].length-a[0].length).map(([m])=>m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w-])','i');
 const byWord=Object.fromEntries(GL.flatMap(g=>g.match.map(m=>[m.toLowerCase(),g])));
-function gloss(root){const seen=new Set(),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('a,h2,.k,.chip,.g-t,.status,code,.dnav,.strip,.mini,small')||!rx.test(n.nodeValue)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),nodes=[];
+function gloss(root){const seen=new Set(),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('a,button,h2,.k,.chip,.g-t,.status,code,.dnav,.strip,.mini,small')||!rx.test(n.nodeValue)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),nodes=[];
   while(w.nextNode())nodes.push(w.currentNode);
   nodes.forEach(n=>{let t=n.nodeValue,m,frag=document.createDocumentFragment(),any=false;
     while((m=rx.exec(t))){const g=byWord[m[0].toLowerCase()];if(seen.has(g.id)){frag.append(t.slice(0,m.index+m[0].length));t=t.slice(m.index+m[0].length);continue}
@@ -62,6 +64,8 @@ document.addEventListener('focusin',e=>{const a=e.target.closest('.g-t');a?showT
 document.addEventListener('click',e=>{const a=e.target.closest('.g-t');if(a&&tipFor!==a)showTip(a);else hideTip()});
 addEventListener('scroll',hideTip,{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden){hideTip();e.stopPropagation()}},true);
+/* architecture slide: one diagram at a time (containers, tools and sim, deployment) */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{const im=$('archimg');im.src=t.dataset.src;im.alt=t.dataset.alt;document.querySelectorAll('.tab').forEach(o=>o.classList.toggle('on',o===t))});
 /* views and navigation */
 const S=[...document.querySelectorAll('#main section')];
 $('dots').innerHTML=S.map(s=>`<a href="#${s.id}" data-t="${s.dataset.title}" aria-label="${s.dataset.title}"></a>`).join('');
@@ -79,7 +83,7 @@ addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.m
   if(['ArrowDown','ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(i+1)}
   else if(['ArrowUp','ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(i-1)}
   else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(S.length-1)}
-  else if(/^[1-6]$/.test(k))go(+k-1)});
+  else if(/^[1-7]$/.test(k))go(+k-1)});
 $('up').onclick=()=>{const d=DR.findIndex(s=>!s.hidden);d>=0?location.hash='#proof':go(cur()-1)};
 $('dn').onclick=()=>{const d=DR.findIndex(s=>!s.hidden);d>=0?location.hash='#'+DR[(d+1)%DR.length].id:go(cur()+1)};
 const mark=()=>{const c=cur();document.querySelectorAll('#dots a').forEach((a,i)=>a.classList.toggle('on',i===c));

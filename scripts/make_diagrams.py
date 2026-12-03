@@ -242,52 +242,173 @@ def trust() -> str:
     return svg(360, b, "Split between what the model writes and what the harness writes in the IncidentReport")
 
 
+def nbox(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    sub: str = "",
+    c: str = ACC,
+    outside: bool = False,
+    cls: str = "",
+) -> str:
+    """A diagram box that always names its resource in the second line; dashed grey when it is outside our code."""
+    line = f'stroke="{MUTE}" stroke-dasharray="6 5"' if outside else f'stroke="{c}"'
+    r = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" class="bx {cls}" {line} stroke-width="1.6"/>'
+    cx = x + w / 2
+    if not sub:
+        return r + txt(cx, y + h / 2 + 7, title, 20, "#ffffff", 700)
+    return r + txt(cx, y + h / 2 - 4, title, 19, "#ffffff", 700) + txt(cx, y + h / 2 + 18, sub, 14)
+
+
+def edge(
+    pts: list[tuple[float, float]], label: str, lx: float, ly: float, c: str = MUTE, anchor: str = "middle"
+) -> str:
+    """A labelled arrow: every arrow of the deck diagrams says what flows (lines split with |)."""
+    d = "M" + " L".join(f"{x} {y}" for x, y in pts)
+    out = f'<g class="edge"><path d="{d}" fill="none" stroke="{c}" stroke-width="2" marker-end="url(#a)" class="flow"/>'
+    for i, line in enumerate(label.split("|")):
+        out += txt(lx, ly + i * 16, line, 13, MUTE, 400, anchor)
+    return out + "</g>"
+
+
 def c4() -> str:
-    """C4 container view: who starts a run, the containers of the agent, the outside systems, where each is hosted."""
-
-    def ext(x: float, y: float, w: float, h: float, title: str, sub: str, sub2: str = "") -> str:
-        """An outside system in C4: dashed, grey."""
-        r = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="bx" stroke="{MUTE}" stroke-width="1.6" stroke-dasharray="6 5"/>'
-        r += txt(x + w / 2, y + 36, title, 22, "#ffffff", 700) + txt(x + w / 2, y + 62, sub, 16)
-        return r + (txt(x + w / 2, y + 84, sub2, 16) if sub2 else "")
-
-    def tag(x: float, y: float, s: str, c: str) -> str:
-        """A small caps label above a box."""
-        return txt(x, y, s, 12, c, 700, "start")
-
-    b = (
-        tag(30, 40, "TRIGGERS", WARN)
-        + tag(320, 40, "THE AGENT (ONE PYTHON PACKAGE)", ACC)
-        + tag(1040, 40, "OUTSIDE: THE MODEL AND THE HOSTS", MUTE)
+    """C4 container view: who starts a run, the containers, the model, and the simulated person the code pages."""
+    cols, w, h = (270, 550, 830), 180, 84
+    r1, r2, r3 = 170, 320, 470
+    b = txt(30, 36, "TRIGGERS", 12, WARN, 700, "start") + txt(
+        250, 36, "THE AGENT (ONE PYTHON PACKAGE)", 12, ACC, 700, "start"
     )
-    b += ext(30, 60, 240, 100, "You, on the CLI", "python run.py --scenario ...", "starts one run")
-    b += ext(30, 200, 240, 110, "Nightly schedule", "GitHub Actions, 03:14 UTC", "one job per scenario")
-    b += ext(30, 380, 240, 110, "Playground", "replays recorded runs", "no live model")
-    b += f'<rect x="300" y="52" width="700" height="448" rx="18" fill="none" stroke="{ACC}" stroke-opacity=".5" stroke-width="1.4"/>'
-    b += box(320, 90, 300, 86, "run.py", "ENTRY POINT: every run starts here", WARN)
-    b += box(690, 90, 290, 86, "report/", "IncidentReport: schema + text", ACC)
-    b += box(320, 235, 300, 86, "safety/", "guard: allow or deny each call", OK)
-    b += box(690, 235, 290, 86, "core/agent.py", "the loop: ask, check, run, verify", ACC)
-    b += box(320, 380, 300, 86, "tools/ (stubs)", "nine tools, the allowlist", ACC)
-    b += box(690, 380, 290, 86, "sim/ world", "fake fintech, 4 scenarios", MUTE)
-    b += arrow([(270, 110), (320, 130)], WARN) + arrow([(270, 255), (288, 255), (288, 150), (320, 150)], WARN)
-    b += arrow([(620, 150), (690, 245)]) + arrow([(835, 235), (835, 176)], ACC, "report")
-    b += arrow([(690, 278), (620, 278)], OK, "each call") + arrow([(470, 321), (470, 380)], OK)
-    b += arrow([(700, 321), (620, 395)]) + arrow([(620, 423), (690, 423)])
-    b += ext(1040, 235, 210, 100, "Gemini API", "real model calls", "function calling")
-    b += arrow([(980, 278), (1040, 278)], ACC, "") + arrow([(1045, 435), (1000, 435)], MUTE)
-    b += ext(1040, 380, 210, 110, "GitHub Actions", "hosts the nightly run", "keeps log + JSON report")
-    b += ext(1040, 90, 210, 110, "Pi site", "hosts playground,", "slides and this deck")
+    b += txt(1090, 36, "OUTSIDE", 12, MUTE, 700, "start")
+    b += f'<rect x="250" y="130" width="790" height="470" rx="18" fill="none" stroke="{ACC}" stroke-opacity=".5" stroke-width="1.4"/>'
+    b += nbox(20, r1, 190, h, "You on the CLI", "terminal: run.py", outside=True)
+    b += nbox(20, r2, 190, h, "Nightly schedule", "GitHub Actions cron", outside=True)
+    b += nbox(550, 20, 180, 70, "Gemini API", "Google, HTTPS", outside=True)
+    b += nbox(1090, r1, 170, h, "Person paged", "simulated recipient", outside=True)
+    b += nbox(1090, r2, 170, h, "Playground", "docs/ on the Pi site", outside=True)
+    b += nbox(cols[0], r1, w, h, "run.py", "entry point, reads .env", WARN)
+    b += nbox(cols[1], r1, w, h, "core/agent.py", "the loop: ask, check", ACC)
+    b += nbox(cols[2], r1, w, h, "Final check", "core/agent.py", OK)
+    b += nbox(cols[1], r2, w, h, "safety/", "guardrails.py, policy.py", OK)
+    b += nbox(cols[2], r2, w, h, "report/", "schema.py, render.py", ACC)
+    b += nbox(cols[1], r3, w, h, "tools/", "read_tools, action_tools", ACC)
+    b += nbox(cols[2], r3, w, h, "sim/", "world.py, 4 scenarios", MUTE)
+    b += edge([(210, 212), (270, 212)], "starts", 240, 202, WARN)
+    b += edge([(210, 362), (360, 362), (360, 254)], "cron|03:14 UTC", 372, 306, WARN, "start")
+    b += edge([(450, 212), (550, 212)], "runs", 500, 202)
+    b += edge([(730, 212), (830, 212)], "result", 780, 202)
+    b += edge([(640, 170), (640, 90)], "asks, tool calls (HTTPS)", 652, 134, ACC, "start")
+    b += edge([(640, 254), (640, 320)], "each call: allow or deny", 652, 292, OK, "start")
+    b += edge([(640, 404), (640, 470)], "only if allowed", 652, 442, OK, "start")
+    b += edge([(730, 512), (830, 512)], "reads, writes", 780, 502)
+    b += edge([(920, 254), (920, 320)], "status, page", 932, 292, OK, "start")
+    b += edge([(1010, 212), (1090, 212)], "pages with|the report", 1050, 178, BAD)
+    b += edge([(1010, 362), (1090, 362)], "saved JSON", 1050, 346)
     b += txt(
         640,
-        532,
-        "C4 container view: solid = ours, dashed = outside. Entry point run.py; three ways to start; two places that host it.",
+        628,
+        "The code pages, not the report: metrics healthy, confidence at least 0.7, fix verified. The report is a record.",
+        15,
+        "#ffffff",
+    )
+    b += txt(
+        640,
+        654,
+        "The person paged is simulated: page_oncall writes a record to the sim world, and the page delivers the incident report.",
         15,
     )
     return svg(
-        560,
+        680,
         b,
-        "C4 container view: what starts a run, the agent containers, the outside systems and where each is hosted",
+        "C4 container view with labelled arrows: triggers start run.py, the agent asks Gemini, safety checks each tool call, the final check pages the simulated person",
+    )
+
+
+def tools_sim() -> str:
+    """Which tools exist, which call the sim endpoints, and where the guard sits."""
+    b = nbox(30, 130, 190, 84, "core/agent.py", "the loop", ACC)
+    b += nbox(300, 250, 200, 84, "safety/guardrails.py", "allow or deny", OK)
+    b += panel(590, 20, 330, 190, "Read tools", [], OK) + txt(610, 40, "tools/read_tools.py", 13, MUTE, 400, "start")
+    for i, name in enumerate(
+        ("get_recent_deployments", "get_service_dependencies", "get_error_logs", "get_metrics_history", "get_runbook")
+    ):
+        b += txt(618, 90 + i * 24, name, 16, "#a9c1e0", 400, "start")
+    b += panel(590, 230, 330, 160, "Action tools", [], WARN) + txt(
+        610, 250, "tools/action_tools.py", 13, MUTE, 400, "start"
+    )
+    for i, name in enumerate(("rollback_deployment", "restart_service", "scale_out", "page_oncall")):
+        b += txt(618, 300 + i * 24, name, 16, "#a9c1e0", 400, "start")
+    b += panel(1010, 60, 240, 290, "Sim endpoints", [], MUTE) + txt(1030, 80, "sim/world.py", 13, MUTE, 400, "start")
+    for i, name in enumerate(
+        ("deployments", "dependencies", "error logs", "metrics", "runbooks", "service state", "page records")
+    ):
+        b += txt(1038, 140 + i * 28, name, 16, "#a9c1e0", 400, "start")
+    b += edge([(220, 160), (405, 160), (405, 115), (590, 115)], "read call", 410, 150, OK, "start")
+    b += edge([(125, 214), (125, 292), (300, 292)], "action call", 140, 282, WARN, "start")
+    b += edge([(500, 292), (590, 292)], "allowed", 545, 282, OK)
+    b += edge([(920, 115), (1010, 115)], "reads", 965, 105)
+    b += edge([(920, 330), (1010, 330)], "changes|state", 965, 298)
+    b += txt(
+        640,
+        430,
+        "Nine tools: five read, four action. Reads are open; every action passes the guard first.",
+        16,
+        "#ffffff",
+    )
+    return svg(450, b, "Tools and sim: read tools, action tools behind the guard, and the sim endpoints they call")
+
+
+def c4_deployment() -> str:
+    """C4 deployment view, today's setup only: the nightly GitHub Actions run and a manual run on a dev machine."""
+    b = txt(30, 40, "C4 deployment: example of today's setup", 26, "#ffffff", 700, "start")
+    b += txt(
+        30, 68, "Environments: nightly run on GitHub Actions, manual run on the dev machine.", 15, MUTE, 400, "start"
+    )
+    b += txt(
+        30,
+        92,
+        "In reality the agent would run on a trigger: on events (alerts) or on a recurring scan.",
+        15,
+        MUTE,
+        400,
+        "start",
+    )
+    b += f'<rect x="30" y="115" width="700" height="335" rx="14" class="bx node" stroke="{ACC}" stroke-width="1.6"/>'
+    b += txt(48, 142, "Node: GitHub Actions, nightly 03:14 UTC", 16, "#ffffff", 700, "start")
+    b += f'<rect x="55" y="160" width="650" height="270" rx="12" class="bx node" stroke="{ACC}" stroke-width="1.4"/>'
+    b += txt(72, 186, "Node: runner ubuntu-latest, Python 3.12", 15, "#ffffff", 700, "start")
+    b += txt(72, 210, "secret GEMINI_API_KEY, one job per scenario", 14, MUTE, 400, "start")
+    for i, name in enumerate(("clean", "rollback_fails", "injection", "flaky_tools")):
+        b += nbox(75 + i * 155, 250, 145, 84, "run.py", name, OK, cls="inst")
+    b += txt(380, 370, "Container instances: run.py, one per scenario", 14, MUTE)
+    b += txt(380, 398, "log and JSON report are kept as a workflow artifact", 14, MUTE)
+    b += f'<rect x="30" y="475" width="700" height="130" rx="14" class="bx node" stroke="{ACC}" stroke-width="1.6"/>'
+    b += txt(48, 502, "Node: dev machine, run by hand", 16, "#ffffff", 700, "start")
+    b += nbox(75, 520, 230, 70, "run.py", "reads .env, GEMINI_API_KEY", OK, cls="inst")
+    b += nbox(900, 140, 340, 90, "Gemini API", "outside system", outside=True)
+    b += nbox(900, 300, 240, 90, "Person paged", "outside the nodes, simulated", outside=True)
+    b += edge([(705, 280), (850, 280), (850, 185), (900, 185)], "function calls|over HTTPS", 760, 170, ACC, "start")
+    b += edge([(705, 345), (900, 345)], "incident report|(simulated page)", 800, 322, BAD)
+    b += edge([(190, 590), (190, 628), (1180, 628), (1180, 230)], "function calls over HTTPS", 700, 620, ACC)
+    b += txt(780, 440, "LEGEND", 12, MUTE, 700, "start")
+    b += f'<rect x="780" y="455" width="40" height="22" rx="5" class="bx" stroke="{OK}" stroke-width="1.6"/>' + txt(
+        832, 472, "container instance, ours", 14, MUTE, 400, "start"
+    )
+    b += (
+        f'<rect x="780" y="487" width="40" height="22" rx="5" class="bx" stroke="{MUTE}" stroke-dasharray="4 3" stroke-width="1.6"/>'
+        + txt(832, 504, "outside system or person", 14, MUTE, 400, "start")
+    )
+    b += (
+        f'<rect x="780" y="519" width="40" height="22" rx="5" class="bx" stroke="{ACC}" stroke-width="1.6"/><rect x="788" y="525" width="14" height="10" rx="2" class="bx" stroke="{OK}"/>'
+        + txt(832, 536, "node: runs what sits inside it", 14, MUTE, 400, "start")
+    )
+    b += txt(780, 568, "arc42 is a free template for documenting", 14, MUTE, 400, "start")
+    b += txt(780, 588, "software architecture (section 7: deployment view).", 14, MUTE, 400, "start")
+    return svg(
+        660,
+        b,
+        "C4 deployment view, example of today's setup: the nightly GitHub Actions runner and the dev machine run run.py, which calls the Gemini API",
     )
 
 
@@ -647,7 +768,7 @@ def tradeoffs() -> str:
     b += txt(
         40,
         458,
-        "the previous version is good  ·  healthy means the four alert metrics are inside their limits",
+        "tools: a service account holds only these nine  ·  alerts: healthy means the four alert metrics are inside their limits",
         17,
         "#ffffff",
         400,
@@ -656,7 +777,7 @@ def tradeoffs() -> str:
     b += txt(
         40,
         486,
-        "one incident at a time  ·  the service account holds only these nine tools",
+        "system: the previous version is good, so a rollback is safe  ·  one incident at a time",
         17,
         "#ffffff",
         400,
@@ -818,6 +939,8 @@ DIAGRAMS = (
     ("scenarios", scenarios),
     ("trust", trust),
     ("c4-containers", c4),
+    ("tools-sim", tools_sim),
+    ("c4-deployment", c4_deployment),
     ("tradeoffs", tradeoffs),
     ("ways-of-working", ways_of_working),
 )
