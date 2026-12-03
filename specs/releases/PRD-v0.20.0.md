@@ -20,11 +20,11 @@ backfilled: false
 - Slide one says what was asked and what was built, linking `core/`, `tools/` and `safety/`
 - One short answer per slide: the reasoning loop and why; assumptions on tools, alerts and system; trade-offs and why; what the report holds and why; the safety rules in `policy.py`
 - How the read tools, action tools and sim endpoints interact, in one small diagram
-- C4 with labelled arrows and the resources, plus the person paged: who triggers it, how code checks it, and that the report is not the trigger
+- Architecture as two standard views: a C4 container diagram (labelled arrows, the person paged: who triggers it, how code checks it, the report is not the trigger) and a small C4 deployment diagram that names the resource that runs the agent in each environment (GitHub Actions runner for the nightly run, the dev machine for manual runs, Gemini API and the on-call person as outside)
 - A line that the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and what 24/7 would need
 - Run view: one simple colour legend, less clutter, all information kept
 
-**Out of scope:** new agent code in `src/`, a real model run, a 24/7 trigger (only explained), new sample runs (that is #55).
+**Out of scope:** a diagram for production (none exists; only the nightly and dev environments are drawn), new agent code in `src/`, a real model run, a 24/7 trigger (only explained), new sample runs (that is #55).
 
 ## Dependencies
 
@@ -38,7 +38,9 @@ backfilled: false
 - [ ] Slide one: asked, built, links to the three code folders
 - [ ] Loop slide, assumptions slide, report slide, safety slide: one answer each, one link each
 - [ ] Tools and sim diagram (`scripts/make_diagrams.py`)
-- [ ] C4 diagram: labelled arrows, resources, person paged, nightly note
+- [ ] C4 container diagram: labelled arrows, person paged, nightly note
+- [ ] C4 deployment diagram (`scripts/make_diagrams.py`): nodes, container instances, legend, true to `nightly-run.yml` and `run.py`
+- [ ] Architecture slide shows both views, the deployment one small, with a note that the person paged is simulated (a record in the sim world)
 - [ ] Run view: one legend from `type` and `category` (needs #55)
 - [ ] Trade-offs slide links the ADRs (needs #54)
 - [ ] Bump `VERSION` to 0.20.0, `CHANGELOG.md`, ACs name their tests

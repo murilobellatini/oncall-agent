@@ -14,6 +14,15 @@ small{color:#8b97bd}</style>
 <div class="b">tools and sim world</div><div class="a">each call checked by safety/ (allow or deny)</div>
 <div class="b">safety/ code check</div><div class="a">pages when not healthy, confident and fixed</div>
 <div class="b">On-call engineer (person paged)</div><small>The report is a record, not the trigger.</small></div>
+<div class="c"><h3>3b C4 deployment: nightly</h3>
+<div class="b">Node: GitHub Actions runner (ubuntu-latest, Python 3.12)<div class="b">Container instance: run.py x4 (one per scenario)</div></div>
+<div class="a">HTTPS, function calls (secret GEMINI_API_KEY)</div>
+<div class="b" style="border-style:dashed">Outside: Gemini API</div>
+<div class="a">log + JSON report, kept as workflow artifact</div>
+<div class="b" style="border-style:dashed">Outside: on-call person (page is simulated)</div>
+<h3>3c C4 deployment: manual</h3>
+<div class="b">Node: dev machine<div class="b">Container instance: run.py, reads .env</div></div>
+<small>Legend: solid = ours, dashed = outside, nested box = runs inside.</small></div>
 <div class="c"><h3>7 Run legend</h3><p><small>Type</small><br><span class="k" style="background:#9fb3ff">reasoning</span><span class="k" style="background:#ffd166">action</span><span class="k" style="background:#7bd88f">observation</span><span class="k" style="background:#ff7b7b">guard decision</span></p>
 <p><small>Category (border)</small><br>read, guarded action, failsafe</p></div>
 </div>

@@ -39,6 +39,11 @@ The deck answers the brief, one short place per question, details behind a link.
 - **AC-D4.1** Given the C4 diagram, when read, then every arrow has a label and every box names its resource. *Test: `unit/test_answer_deck`*
 - **AC-D4.2** Given the C4 diagram, when read, then it shows the person paged, who triggers the page (the code, not the report), and how the code checks it. *Test: `unit/test_answer_deck`*
 - **AC-D4.3** Given the architecture slide, when read, then it says the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and that 24/7 needs an alert trigger or a 30 minute scan. *Test: `unit/test_answer_deck`*
+- **AC-D4.4** Given the architecture slide, when read, then it also shows a C4 deployment diagram with a title that names the environment, nested deployment nodes, each container instance inside its node, and a legend for the shapes. *Test: `unit/test_answer_deck`*
+- **AC-D4.5** Given the deployment diagram, when its text is checked, then the nightly environment shows a GitHub Actions runner (`ubuntu-latest`, Python 3.12) running `run.py`, one instance per scenario, and the manual environment shows the dev machine running `run.py` with its `.env`. *Test: `unit/test_answer_deck`*
+- **AC-D4.6** Given the deployment diagram, when read, then Gemini API is an outside system, the on-call person is outside the nodes, and every arrow is labelled with what flows and over which protocol (HTTPS). *Test: `unit/test_answer_deck`*
+- **AC-D4.7** Given the deployment diagram, when compared with `.github/workflows/nightly-run.yml` and `run.py`, then every runner, secret name (`GEMINI_API_KEY`) and scenario named exists there. A name that is not there fails. *Test: `unit/test_answer_deck`*
+- **AC-D4.8** Given the person paged, when read, then the slide says the page is simulated (`page_oncall` writes a record to the sim world), not a real alert. *Test: `unit/test_answer_deck`*
 
 ### D5 Run view legend
 - **AC-D5.1** Given the run view, when opened, then one legend shows the 4 step types and 3 categories with their colours, and nothing else. *Test: `unit/test_answer_deck`*
@@ -63,7 +68,25 @@ The deck answers the brief, one short place per question, details behind a link.
 
 ### (b) Mock
 
-See [mock1](../mocks/deck-round2/mock1.html): slide one, the C4 sketch with labelled arrows and the person paged, and the legend. A sketch, not the final look.
+See [mock1](../mocks/deck-round2/mock1.html): slide one, the C4 container sketch with labelled arrows and the person paged, the deployment sketch, and the legend. A sketch, not the final look.
+
+### (b2) Standard for the resource view
+
+**Recommendation:** C4 container diagram (what the parts are) plus a small C4 deployment diagram (what runs them). One reason: the deck already uses C4, and the C4 [deployment diagram](https://c4model.com/diagrams/deployment) is built on the UML deployment diagram and maps the containers of the [container diagram](https://c4model.com/diagrams/container) to nodes in one environment, so the two views share names. We give up arc42 completeness (no full deployment chapter, no quality or mapping tables) and strict UML notation (no artifacts or `deploy` arrows).
+
+| Option | Fit | Cost |
+|---|---|---|
+| C4 container plus deployment | same notation as the deck, one environment per diagram | one extra small diagram |
+| [arc42 deployment view](https://docs.arc42.org/section-7/) | a document chapter, with a mapping table, one copy per environment | too heavy for a slide, also suggests UML |
+| [UML deployment diagram](https://en.wikipedia.org/wiki/Deployment_diagram) | the base notation: devices, execution environments, artifacts | more symbols than a newcomer needs in 10 seconds |
+
+**Facts checked in the repo** (the diagram may only say this):
+
+- Nightly: [nightly-run.yml](../../.github/workflows/nightly-run.yml) runs on `ubuntu-latest`, Python 3.12, cron `14 3 * * *` and manual dispatch, one job per scenario (`clean`, `rollback_fails`, `injection`, `flaky_tools`), `python run.py --scenario ...`, with secret `GEMINI_API_KEY`; the log and `runs/*.json` are kept as a workflow artifact.
+- Manual: `python run.py` on the dev machine; `run.py` reads `.env` (never overriding real env vars).
+- Outside: Gemini API, called from `llm/gemini.py` with `GEMINI_API_KEY`.
+- The person paged: `page_oncall` in `tools/action_tools.py` only appends a `PD-41xx` record to the sim world. No real pager exists, so the person is drawn outside, as a simulated recipient.
+- Tests run on a runner too (`ci.yml`), with no model; not drawn, to keep the slide small.
 
 ### (c) Overlap, one owner per file
 
@@ -78,3 +101,6 @@ See [mock1](../mocks/deck-round2/mock1.html): slide one, the C4 sketch with labe
 3. Show the person paged as a role ("on-call engineer") or by name?
 4. Keep the nightly note on the architecture slide, or give it its own line on slide one?
 5. Legend: colour by type, with category as a border, or the other way round?
+6. Deployment view: draw only nightly and manual runs (what exists today), or also a sketch of a 24/7 setup marked "not built"?
+7. Draw the person paged as a simulated recipient (true today) or as a real on-call person with a note?
+8. OK with C4 only, and a link to arc42 section 7 in the notes, not a full arc42 chapter?
