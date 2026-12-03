@@ -7,4 +7,4 @@ def test_clean_run_resolves_without_paging(run):
     assert rep.status == "RESOLVED" and not rep.escalation["paged"]
     assert rep.actions[0]["action"] == "rollback_deployment" and rep.actions[0]["verified_healthy"] is True
     assert w.is_healthy()
-    assert any("REASONING" in x for x in lines) and any("DECISION" in x for x in lines)
+    assert any("reasoning," in x for x in lines) and any("action," in x for x in lines)

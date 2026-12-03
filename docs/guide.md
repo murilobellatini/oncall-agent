@@ -53,7 +53,7 @@ src/incident_agent/
   sim/      deterministic fake fintech: services, metrics, logs, scenarios
 tests/      unit/ (one layer each)   scenarios/ (end to end, scripted LLM)
 specs/      PRD, SPEC (acceptance criteria, each linked to a test), tasks
-docs/       slides, architecture, decisions, playbook, sample runs, banners, reference
+docs/       slides, architecture, adr, playbook, sample runs, banners, reference
 scripts/    make_banners.py, make_diagrams.py
 run.py      CLI        setup.sh  one-command setup        VERSION · CHANGELOG.md
 ```

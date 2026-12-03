@@ -24,10 +24,11 @@ The acceptance criteria (AC) live in one SPEC file per release in [releases](rel
 | v0.14.1 | #21 | [PRD](releases/PRD-v0.14.1.md) | [SPEC](releases/SPEC-v0.14.1.md) | D4 |
 | v0.15.0 | #47 | [PRD](releases/PRD-v0.15.0.md) | [SPEC](releases/SPEC-v0.15.0.md) | R1 to R8 |
 | v0.23.0 | #70 | [PRD](releases/PRD-v0.23.0.md) | [SPEC](releases/SPEC-v0.23.0.md) | Q1 to Q5 |
+| v0.17.0 | #54 | [PRD](releases/PRD-v0.17.0.md) | [SPEC](releases/SPEC-v0.17.0.md) | A1 to A5 |
+| v0.18.0 | #55 | [PRD](releases/PRD-v0.18.0.md) | [SPEC](releases/SPEC-v0.18.0.md) | TS1 to TS5 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 
 ## Traceability to the PDF
-
 | PDF requirement | Stories |
 |---|---|
 | Investigates using the tools | S1 |
@@ -37,4 +38,4 @@ The acceptance criteria (AC) live in one SPEC file per release in [releases](rel
 | Produces IncidentReport (own schema) | S5 |
 | Prints reasoning and decision per step | AC1.2 |
 | LLM calls real; tools as listed | S7, S6 |
-| Explain architecture, assumptions, tradeoffs, report | `docs/architecture.md`, `docs/decisions.md` |
+| Explain architecture, assumptions, tradeoffs, report | `docs/architecture.md`, `docs/adr/` |

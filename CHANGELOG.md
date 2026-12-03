@@ -5,6 +5,26 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.18.0 - 2026-12-03
+
+Every step in the log and the report says what it was: a `type` and a `category`, set by the loop, never by the model.
+
+**What changed**
+
+- Types: reasoning, action, observation, guard_decision. Categories: read, guarded_action, failsafe.
+- Report JSON: new `steps` list and `meta.schema_version`; no old field changed. Log lines read `[step NN] type, category: text`.
+- Deck colours and legend read those fields; the four sample runs carry them, marked `derived` (no real model call).
+
+## 0.17.0 - 2026-12-03
+
+Every decision is now one short ADR in `docs/adr/`, so it can be linked, dated and replaced on its own.
+
+**What changed**
+
+- 12 ADRs migrated from `docs/decisions.md` (removed), the playbook and the market benchmark; `docs/adr/README.md` is the index with assumptions and out of scope.
+- Skill `decide` writes an ADR; links in the README, docs index and deck point to `docs/adr/`.
+- `tests/unit/test_adr.py` checks format, numbers and links; the constitution holds the rule.
+
 ## 0.15.0 - 2026-12-03
 
 Every issue gets one PRD and one SPEC file, reviewed in a draft PR before the build, and CI checks the pair.

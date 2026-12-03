@@ -15,6 +15,6 @@ description: Source requirements against the solution.
 | LLM calls real | OK | Gemini; --offline is tests/backup only |
 | Tool signatures/returns as given | OK (v0.2.0) | S6, unit/test_contract |
 | Stubs realistic | OK | |
-| Explain architecture, assumptions, tradeoffs, report | OK | README, docs/decisions.md |
+| Explain architecture, assumptions, tradeoffs, report | OK | README, docs/adr/ |
 | Extend live | OK | README "Extend live" |
 | Runnable submission | OK | ./setup.sh |

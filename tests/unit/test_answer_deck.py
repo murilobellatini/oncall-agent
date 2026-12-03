@@ -167,30 +167,12 @@ def test_every_repo_link_in_the_deck_still_exists() -> None:
     assert "stub" in arch.lower() and "simulated" in arch
 
 
-def test_colour_legend_matches_the_data() -> None:
-    """AC-D4.3: every step colour is a legend entry, and the legend tools are the ones in the tool registry."""
-    from incident_agent.tools.registry import MUTATING, TOOLS
-
-    data = _data()
-    legend = {entry["cat"]: entry for entry in data["legend"]}
-    assert set(legend) == {"read", "action", "page", "denied", "report", "override"}
-    assert set(legend["action"]["tools"]) == MUTATING
-    assert set(legend["read"]["tools"]) == set(TOOLS) - MUTATING - {"page_oncall"}
-    used = {s["cat"] for run in data["runs"].values() for s in run["log"]}
-    assert used <= set(legend)
-    rb = data["runs"]["rollback_fails"]
-    assert rb["status_overridden"] and any(s["cat"] == "override" for s in rb["log"])
-    assert not any(s["cat"] == "override" for s in data["runs"]["clean"]["log"])
-
-
 def test_log_text_is_not_cut() -> None:
-    """AC-D4.4: reasoning and results in the data are the full text of the recorded log."""
+    """AC-D4.4: each step text in the data is the full text of the recorded log."""
     for name in SCENARIOS:
         log = (RUNS / f"{name}.txt").read_text()
         for step in _data()["runs"][name]["log"]:
-            for key in ("reasoning", "result"):
-                if key in step:
-                    assert step[key] in log, (name, step["n"], key)
+            assert step["text"] in log, (name, step["n"])
 
 
 def test_scenarios_say_what_the_brief_required() -> None:
@@ -235,3 +217,51 @@ def test_plain_wording_on_the_safety_slides() -> None:
         assert word in report, word
     guard = (ROOT / "src" / "incident_agent" / "safety" / "guardrails.py").read_text()
     assert "attempt a safe fix first" in guard  # the rule the slide names is in the code
+
+
+def test_log_steps_are_copied_from_the_report() -> None:
+    """AC-TS4.1: each deck log step carries type and category exactly as in the report, none inferred."""
+    data = _data()
+    for name in SCENARIOS:
+        rep = json.loads((RUNS / f"{name}.json").read_text())
+        log = data["runs"][name]["log"]
+        assert len(log) == len(rep["steps"])
+        for got, want in zip(log, rep["steps"], strict=True):
+            assert (got["type"], got["category"], got["tool"], got["n"]) == (
+                want["type"],
+                want["category"],
+                want["tool"],
+                want["n"],
+            )
+    assert "parse_log" not in (ROOT / "scripts" / "make_deck.py").read_text()
+
+
+def test_deck_js_does_not_guess_the_kind_of_a_step() -> None:
+    """AC-TS4.2: no tool-name list in deck.js; classes come only from type and category."""
+    js = (DOCS / "deck.js").read_text()
+    for tool in ("rollback_deployment", "restart_service", "scale_out", "page_oncall", "kind("):
+        assert tool not in js, tool
+    assert "t-${s.type} c-${s.category}" in js
+
+
+def test_run_view_has_a_legend_of_four_types_and_three_categories() -> None:
+    """AC-TS4.3: the legend lists every type and category, each with a colour or border rule in the css."""
+    data = _data()
+    assert list(data["legend"]["types"]) == ["reasoning", "action", "observation", "guard_decision"]
+    assert list(data["legend"]["categories"]) == ["read", "guarded_action", "failsafe"]
+    assert "legend" in (DOCS / "deck.js").read_text()
+    css = (DOCS / "deck.css").read_text()
+    for k in data["legend"]["types"]:
+        assert f".t-{k}{{--c:var(--t-{k})}}" in css, k
+    for k in ("guarded_action", "failsafe"):
+        assert f".c-{k}" in css, k
+
+
+def test_sample_runs_carry_typed_steps_and_the_new_log_format() -> None:
+    """AC-TS5.1: each sample report has steps, each log uses the new line format, and derived ones say so (AC-TS5.2)."""
+    for name in SCENARIOS:
+        rep = json.loads((RUNS / f"{name}.json").read_text())
+        assert rep["steps"] and rep["meta"]["steps_source"] in ("derived", "recorded")
+        lines = [x for x in (RUNS / f"{name}.txt").read_text().splitlines() if x.startswith(("[step", "[final"))]
+        assert len(lines) == len(rep["steps"])
+        assert all(re.match(r"\[(step \d\d|final)\] [a-z ]+, [a-z ]+: ", x) for x in lines)
