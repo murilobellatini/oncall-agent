@@ -34,6 +34,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.15.0](PRD-v0.15.0.md) | Spec and PRD review gate | [SPEC](SPEC-v0.15.0.md) | n/a |
 | [v0.32.0](PRD-v0.32.0.md) | Run it yourself guide | [SPEC](SPEC-v0.32.0.md) | n/a |
 | [v0.31.0](PRD-v0.31.0.md) | Automatic release tags | [SPEC](SPEC-v0.31.0.md) | n/a |
+| [v0.34.1](PRD-v0.34.1.md) | Fix the Tag workflow | [SPEC](SPEC-v0.34.1.md) | n/a |
 | [v0.34.0](PRD-v0.34.0.md) | Visual-first incident report | [SPEC](SPEC-v0.34.0.md) | n/a |
 | [v0.33.0](PRD-v0.33.0.md) | Diagram of the ways of working | [SPEC](SPEC-v0.33.0.md) | n/a |
 | [v0.17.0](PRD-v0.17.0.md) | Decisions as ADRs | [SPEC](SPEC-v0.17.0.md) | planned |
