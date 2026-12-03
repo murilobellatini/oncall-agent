@@ -36,7 +36,7 @@ One decision, one short file. The acceptance criteria use the line format `trace
 
 ### A3 Links
 - **AC-A3.1** Given `README.md` and `docs/README.md`, when read, then each links `docs/adr/README.md`. *Test: `unit/test_adr`*
-- **AC-A3.2** Given `docs/site/deck.html`, when read, then its decision chips link `docs/adr/` and none links `decisions.md`. *Test: `unit/test_adr`*
+- **AC-A3.2** Given `docs/deck.html`, when read, then its decision chips link `docs/adr/` and none links `decisions.md`. *Test: `unit/test_adr`*
 - **AC-A3.3** Given the deck, when the slide check runs, then every slide stays inside its budget. *Test: `unit/test_slides_digestible`*
 
 ### A4 Skill and constitution
@@ -87,7 +87,7 @@ It is removed. `docs/adr/README.md` replaces it: a lead paragraph, a table (`num
 - `README.md`: add "Decisions" to the reviewer row of the audience table.
 - `docs/README.md`: replace the `decisions.md` row with `adr/` and one line.
 - Deck: the two `Decisions` chips (loop slide, tradeoffs slide) point to `blob/main/docs/adr/README.md`; the tradeoffs chip may also link `0006-rollback-before-restart.md`. No new slide, so the budget holds.
-- Other mentions fixed: `docs/architecture.md`, `docs/guide.md`, `docs/interview/industry-ai-fit.md`.
+- Other mentions fixed: `docs/architecture.md`, `docs/guide.md`, `docs/industry-ai-fit.md`.
 
 ### (d) The skill `decide`
 

@@ -12,7 +12,7 @@ backfilled: false
 
 **Issue:** [#55](https://github.com/murilobellatini/oncall-agent/issues/55) | **Version:** 0.18.0 | **SPEC:** [SPEC-v0.18.0](SPEC-v0.18.0.md)
 
-**Problem:** a step in the log or the report does not say what it was. The deck guesses it from tool names and error text (`kind()` in `docs/site/deck.js`), so colours can be wrong and nobody can filter a run by type.
+**Problem:** a step in the log or the report does not say what it was. The deck guesses it from tool names and error text (`kind()` in `docs/deck.js`), so colours can be wrong and nobody can filter a run by type.
 **Goal:** every step carries a `type` and a `category`, in the log and in the report JSON. The deck colours and legend read those fields. 15 criteria in the SPEC, all tested with no real LLM.
 
 ## Scope
@@ -20,7 +20,7 @@ backfilled: false
 - Step model: type (reasoning, action, observation, guard decision) and category (read, guarded action, failsafe), set by the loop in `core/agent.py`, never by the model
 - Report JSON: new `steps` list, added without changing any existing field
 - Run log: the type in plain words at the start of every step
-- Deck: `scripts/make_deck.py` and `docs/site/deck.js` read the fields and draw a legend; no guessing
+- Deck: `scripts/make_deck.py` and `docs/deck.js` read the fields and draw a legend; no guessing
 - The 4 sample runs carry the fields (regeneration needs the owner's approval, see the SPEC)
 - Tests with the scripted offline mode, no network, no cost
 
@@ -32,7 +32,7 @@ backfilled: false
 - [x] `report/steps.py`: the step record, the type and category names, one place
 - [x] `core/agent.py`: emit each step once, to the log and to the list
 - [x] `report/schema.py`: `steps` field and `meta.schema_version` (render text unchanged)
-- [x] `scripts/make_deck.py`, `docs/site/deck.js`, `docs/site/deck.css`: read the fields, add the legend
+- [x] `scripts/make_deck.py`, `docs/deck.js`, `docs/deck.css`: read the fields, add the legend
 - [x] Sample runs: free backfill with `scripts/backfill_steps.py`, marked derived (open question 1, option B)
 - [x] Bump `VERSION` to 0.18.0, `CHANGELOG.md`, ACs name their tests
 

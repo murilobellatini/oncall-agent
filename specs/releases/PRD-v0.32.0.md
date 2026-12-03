@@ -34,7 +34,7 @@ backfilled: false
 - [x] `ci.yml`, `nightly-run.yml` and `scripts/hooks/pre-push` call `dev.sh`
 - [x] `scripts/bundle_docs.py` and `dev.sh bundle`
 - [x] `docs/run-it-yourself.md`, shorten the Run section of `docs/guide.md`, link from `README.md`
-- [x] Deck slide 2 chip to the guide in `docs/site/deck.html` (replaces the `world.py` chip)
+- [x] Deck slide 2 chip to the guide in `docs/deck.html` (replaces the `world.py` chip)
 - [x] Skill `hooks`, `AGENTS.md` and `CONTRIBUTING.md` name `dev.sh test` and `dev.sh check`
 - [x] Bump `VERSION` to 0.32.0, `CHANGELOG.md`, ACs name their tests
 

@@ -15,7 +15,7 @@ The deck answers the brief, one short place per question, details behind a link.
 
 ## Test strategy
 
-- All unit tests, no network, no cost: they read `docs/site/deck.html`, `docs/site/deck.js` and `docs/site/deck-data.js` in `tests/unit/test_answer_deck.py`.
+- All unit tests, no network, no cost: they read `docs/deck.html`, `docs/deck.js` and `docs/deck-data.js` in `tests/unit/test_answer_deck.py`.
 - Failure paths: a missing link, an unlabelled arrow, a slide over budget, a legend colour with no data behind it each fail a test.
 - Diagram text is checked in the SVG source from `scripts/make_diagrams.py`; looks are checked by hand with a screenshot at close.
 
@@ -62,7 +62,7 @@ The deck answers the brief, one short place per question, details behind a link.
 - **AC-DR6.2** Given the ADR links, when checked, then each file exists in `docs/adr/`. *Test: `unit/test_answer_deck`*
 
 ### DR7 Shipped since
-- **AC-DR7.1** Given the deck, when read, then one slide links the ways of working diagram (`docs/assets/diagrams/ways-of-working.svg`) in one line. *Test: `unit/test_answer_deck`*
+- **AC-DR7.1** Given the deck, when read, then one slide links the ways of working diagram (`docs/diagrams/ways-of-working.svg`) in one line. *Test: `unit/test_answer_deck`*
 - **AC-DR7.2** Given the first slide or the proof slide, when read, then it links `docs/run-it-yourself.md` for running the agent. *Test: `unit/test_answer_deck`*
 - **AC-DR7.3** Given the deck footer, when read, then it shows the current `VERSION` and links the GitHub releases page, where the tags now exist. *Test: `unit/test_answer_deck`*
 - **AC-DR7.4** Given the run view colours, when compared with the v0.34.0 report, then they are the same colour values (see AC-DR5.6). *Test: `unit/test_answer_deck`*

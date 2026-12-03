@@ -14,8 +14,8 @@ backfilled: true
 ## Scope
 
 - Apache-2.0 LICENSE and NOTICE
-- docs/interview/market-benchmark.md
-- docs/interview/industry-ai-fit.md
+- docs/market-benchmark.md
+- docs/industry-ai-fit.md
 - SRE glossary
 
 **Out of scope:** Making the repo public.
@@ -23,8 +23,8 @@ backfilled: true
 ## Tasks
 
 - [x] Apache-2.0 LICENSE and NOTICE
-- [x] docs/interview/market-benchmark.md
-- [x] docs/interview/industry-ai-fit.md
+- [x] docs/market-benchmark.md
+- [x] docs/industry-ai-fit.md
 - [x] SRE glossary
 
 ## Acceptance

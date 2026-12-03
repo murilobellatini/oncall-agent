@@ -25,7 +25,7 @@ The HTML layout of V2.2, V2.4, V3.1 and V3.2 is replaced by the visual-first pag
 
 ### V1 One palette
 - **AC-V1.1** Given `report/palette.py`, when read, then it holds one colour value per meaning (failure, guard, success, reasoning, action, observation) and maps each step type to a meaning: reasoning blue, action violet, observation grey, guard decision amber; a failed or denied step is red. *Test: `unit/test_visual_report`*
-- **AC-V1.2** Given `docs/site/slides.css`, when its colour variables are compared with the palette, then `--ok`, `--warn`, `--bad`, `--acc`, `--vio` and `--mute` equal the palette values, so the deck and the report share one source of colours (#61 reuses it). *Test: `unit/test_visual_report`*
+- **AC-V1.2** Given `docs/slides.css`, when its colour variables are compared with the palette, then `--ok`, `--warn`, `--bad`, `--acc`, `--vio` and `--mute` equal the palette values, so the deck and the report share one source of colours (#61 reuses it). *Test: `unit/test_visual_report`*
 - **AC-V1.3** Given the report HTML, when read, then every colour is a CSS variable generated from the palette, with no other hex value. *Test: `unit/test_visual_report`*
 
 ### V2 Briefing
@@ -64,7 +64,7 @@ The HTML layout of V2.2, V2.4, V3.1 and V3.2 is replaced by the visual-first pag
 
 - Files: `report/palette.py` (colours), `report/view.py` (what a page says, so both views agree), `report/web.py`, `report/markdown.py`, `report/page.py` (card), `report/export.py` (`save_report`). The `Agent` sets `metrics` and the card; `run.py` saves the files.
 - Colour meanings follow #61: red failures, denied actions and ESCALATED; amber guard decisions; green success and RESOLVED; blue reasoning; grey observations; violet is the action circle already in the deck. Amber is not used for warnings.
-- Open for the owner: the deck tile for an escalated run is amber today (`docs/site/deck.css`); under the shared rule it turns red, done in #61.
+- Open for the owner: the deck tile for an escalated run is amber today (`docs/deck.css`); under the shared rule it turns red, done in #61.
 
 ## Tasks
 

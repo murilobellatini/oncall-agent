@@ -57,7 +57,7 @@ Look to approve before it is built (the real one is an animated SVG in the share
 
 ## Generator design
 
-- **One generator:** a function `ways_of_working()` in `scripts/make_diagrams.py`, next to the others; `main` writes `docs/assets/diagrams/ways-of-working.svg` and the dark copy in `docs/assets/diagrams/dark/`.
+- **One generator:** a function `ways_of_working()` in `scripts/make_diagrams.py`, next to the others; `main` writes `docs/diagrams/ways-of-working.svg` and the dark copy in `docs/diagrams/dark/`.
 - **Names, DRY:** it imports `COLUMNS`, `OWNER_TURN`, `AGENT_TURN` and `COLUMN_STYLE` from `scripts/board_names.py`. Column titles, the turn colour and the gate wording come from there; no column name is typed in the diagram code.
 - **Enforcements:** one list `ENFORCEMENTS` of `(column, label, ref, status)`; `ref` is the file, job or hook that proves it (for example `scripts/check_go_gate.py`, CI job `gate`), status is `real` or `planned`.
 - **Style:** the helpers `svg`, `box`, `card`, `arrow`, `txt` and the palette (ACC, OK, WARN, MUTE) already used; the flow arrows use the `flow` dashed animation, the planned boxes use the `pulse` animation, both stop under `prefers-reduced-motion`. Width 1280, light and dark through the same media query.
@@ -68,7 +68,7 @@ Look to approve before it is built (the real one is an animated SVG in the share
 
 - `README.md`: the diagram under one short paragraph, link to `docs/sdd.md`.
 - `docs/sdd.md`: banner and diagram after the lifecycle diagram, one short paragraph.
-- The answer deck (`docs/site/deck.html`): the diagram on the slide that explains how the work is done, with the paragraph from the README.
+- The answer deck (`docs/deck.html`): the diagram on the slide that explains how the work is done, with the paragraph from the README.
 
 ## Test strategy
 
@@ -93,8 +93,8 @@ Look to approve before it is built (the real one is an animated SVG in the share
 - **AC-W3.3** Given the check list, when read, then it covers the build gate, docstrings, link check, legacy names, the spec and PRD pair and no deep nesting. *Test: `unit/test_ways_diagram`*
 
 ### W4 Links and banner
-- **AC-W4.1** Given the repo, when read, then `README.md`, `docs/sdd.md` and `docs/site/deck.html` reference `ways-of-working.svg`, and the file exists. *Test: `unit/test_ways_diagram`*
-- **AC-W4.2** Given `scripts/banners.json`, when banners are made, then the `ways` banner exists in `docs/assets/banners/` with an icon, title and subtitle. *Test: `unit/test_ways_diagram`*
+- **AC-W4.1** Given the repo, when read, then `README.md`, `docs/sdd.md` and `docs/deck.html` reference `ways-of-working.svg`, and the file exists. *Test: `unit/test_ways_diagram`*
+- **AC-W4.2** Given `scripts/banners.json`, when banners are made, then the `ways` banner exists in `docs/banners/` with an icon, title and subtitle. *Test: `unit/test_ways_diagram`*
 
 ### W5 Look
 - **AC-W5.1** Given the SVG, when read, then it is 1280 wide, has light and dark colours, animates the arrows and planned boxes, and stops the animation under reduced motion, like the other diagrams. *Test: `unit/test_ways_diagram`*
