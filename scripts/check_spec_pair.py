@@ -73,7 +73,8 @@ def problems(text: str, files: list[str], root: Path, version: str, ready: bool)
     missing = [f"specs: #{n} has no {k}-v*.md in this PR" for k in ("PRD", "SPEC") if not found[k]]
     if missing:
         return missing
-    (prd, pv), (spec, sv) = found["PRD"][0], found["SPEC"][0]
+    prd, pv = found["PRD"][0]
+    spec, sv = next((s for s in found["SPEC"] if s[1] == pv), found["SPEC"][0])
     if pv != sv:
         return [f"specs: {Path(prd).name} and {Path(spec).name} differ in version"]
     bad = file_problems("PRD", prd, pv, None, root) + file_problems("SPEC", spec, sv, None, root)
@@ -113,7 +114,9 @@ def main(argv: list[str]) -> int:
     if bad:
         print(f"specs: failed, {len(bad)} problem{'s' * (len(bad) != 1)}")
         return 1
-    prd, spec = pair_files(files)["PRD"][0][0], pair_files(files)["SPEC"][0][0]
+    found = pair_files(files)
+    prd = found["PRD"][0][0]
+    spec = next(s for s, v in found["SPEC"] if v == found["PRD"][0][1])
     count = len(AC_LINE.findall((ROOT / spec).read_text()))
     print(f"specs: ok, {Path(prd).name} and {Path(spec).name} ({count} criteria, all name a test)")
     return 0

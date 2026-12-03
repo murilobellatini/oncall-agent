@@ -126,3 +126,10 @@ def test_real_pair_of_this_release_passes() -> None:
     root = Path(__file__).parents[2]
     files = ["specs/releases/PRD-v0.15.0.md", "specs/releases/SPEC-v0.15.0.md"]
     assert pair.problems("Closes #47", files, root, "0.15.0", True) == []
+
+
+def test_other_spec_files_in_the_diff_are_ignored(tmp_path: Path) -> None:
+    """A migration PR that also touches old SPEC files still passes on its own pair (AC-R3.5)."""
+    make(tmp_path)
+    write(tmp_path, "SPEC-v1.0.0.md", issue=1, version="1.0.0")
+    assert run(tmp_path, files=f"{PRD} {SPEC} specs/releases/SPEC-v1.0.0.md") == []
