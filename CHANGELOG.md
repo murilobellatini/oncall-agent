@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.17.0 - 2026-12-03
+
+Every decision is now one short ADR in `docs/adr/`, so it can be linked, dated and replaced on its own.
+
+**What changed**
+
+- 12 ADRs migrated from `docs/decisions.md` (removed), the playbook and the market benchmark; `docs/adr/README.md` is the index with assumptions and out of scope.
+- Skill `decide` writes an ADR; links in the README, docs index and deck point to `docs/adr/`.
+- `tests/unit/test_adr.py` checks format, numbers and links; the constitution holds the rule.
+
 ## 0.15.0 - 2026-12-03
 
 Every issue gets one PRD and one SPEC file, reviewed in a draft PR before the build, and CI checks the pair.

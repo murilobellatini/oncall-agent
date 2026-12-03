@@ -5,7 +5,7 @@ release: v0.17.0
 version: 0.17.0
 issue: 54
 prd: PRD-v0.17.0.md
-status: in review
+status: approved
 ---
 # SPEC v0.17.0: Decisions as ADRs
 

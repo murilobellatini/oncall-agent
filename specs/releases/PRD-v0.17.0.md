@@ -5,7 +5,7 @@ release: v0.17.0
 version: 0.17.0
 issue: 54
 spec: SPEC-v0.17.0.md
-status: in progress
+status: done
 backfilled: false
 ---
 # PRD v0.17.0: Decisions as ADRs
@@ -56,13 +56,13 @@ Room is made by condensing, no rule is dropped: the "Sub-agents by default" bull
 
 ## Tasks
 
-- [ ] Tests first: `tests/unit/test_adr.py` (see SPEC)
-- [ ] Write the 12 ADRs and `docs/adr/README.md` (index, assumptions, out of scope)
-- [ ] Remove `docs/decisions.md`; fix every link to it (`docs/README.md`, `docs/architecture.md`, `docs/guide.md`, `docs/industry-ai-fit.md`, deck chips, `docs/deck.html`)
-- [ ] Add the ADR link to `README.md` and `docs/README.md`
-- [ ] Change skill `decide` (steps 6 and Output) and `docs/skills.md`
-- [ ] Condense `CONSTITUTION.md` and add the rule and its map row
-- [ ] Bump `VERSION` to 0.17.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first: `tests/unit/test_adr.py` (see SPEC)
+- [x] Write the 12 ADRs and `docs/adr/README.md` (index, assumptions, out of scope)
+- [x] Remove `docs/decisions.md`; fix every link to it (`docs/README.md`, `docs/architecture.md`, `docs/guide.md`, `docs/industry-ai-fit.md`, deck chips, `docs/deck.html`)
+- [x] Add the ADR link to `README.md` and `docs/README.md`
+- [x] Change skill `decide` (steps 6 and Output) and `docs/skills.md`
+- [x] Condense `CONSTITUTION.md` and add the rule and its map row
+- [x] Bump `VERSION` to 0.17.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 

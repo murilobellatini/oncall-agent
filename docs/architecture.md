@@ -191,5 +191,5 @@ src/incident_agent/
   report/   schema.py render.py
   sim/      data.py world.py scenarios.py errors.py
 tests/      unit/  scenarios/
-docs/       index.html (slides)  architecture.md  decisions.md  INTERVIEW_PLAYBOOK.md  sample-runs/
+docs/       index.html (slides)  architecture.md adr/  INTERVIEW_PLAYBOOK.md  sample-runs/
 ```

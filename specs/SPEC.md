@@ -36,4 +36,4 @@ The acceptance criteria (AC) live in one SPEC file per release in [releases](rel
 | Produces IncidentReport (own schema) | S5 |
 | Prints reasoning and decision per step | AC1.2 |
 | LLM calls real; tools as listed | S7, S6 |
-| Explain architecture, assumptions, tradeoffs, report | `docs/architecture.md`, `docs/decisions.md` |
+| Explain architecture, assumptions, tradeoffs, report | `docs/architecture.md`, `docs/adr/` |

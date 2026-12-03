@@ -24,7 +24,7 @@ The agent is a tool-calling loop: the model reasons, calls a tool, observes the 
 - **AC8.3** A denied call is returned to the model with the reason, so it can adapt. *Test: `scenarios/test_loop`*
 
 ### S9 One agent, nine tools, no sub-agents
-At 12 steps one agent is enough; sub-agents would add tokens and failure modes (decision 2 in `docs/decisions.md`).
+At 12 steps one agent is enough; sub-agents would add tokens and failure modes (ADR 0002 in `docs/adr/`).
 - **AC9.1** The allowlist is exactly the nine assignment tools; none spawns another agent. *Test: `unit/test_tool_allowlist`*
 - **AC9.2** The model sees those nine tools plus `submit_report`, nothing else. *Test: `unit/test_tool_allowlist`*
 
