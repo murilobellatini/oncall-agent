@@ -13,7 +13,7 @@ backfilled: false
 **Issue:** [#63](https://github.com/murilobellatini/oncall-agent/issues/63) | **Version:** 0.21.0 | **SPEC:** [SPEC-v0.21.0](SPEC-v0.21.0.md)
 
 **Problem:** the commands to run the agent are spread over `setup.sh`, `docs/guide.md`, the CI workflows, the pre-push hook and the skills. A newcomer or a showcase viewer cannot run a scenario from one place, and each command is written more than once.
-**Goal:** a fresh clone runs a scenario with the guide alone, in 3 commands. One script, `scripts/dev.sh`, holds every command; CI, hooks and skills call it, so each command is written once. The 10 criteria in the SPEC are all tested.
+**Goal:** a fresh clone runs a scenario with the guide alone, in 3 commands. One script, `scripts/dev.sh`, holds every command; CI, hooks and skills call it, so each command is written once. The 12 criteria in the SPEC are all tested.
 
 ## Scope
 
@@ -38,7 +38,7 @@ backfilled: false
 
 ## Spec
 
-Criteria AC-G1.1 to AC-G5.1 in [SPEC-v0.21.0](SPEC-v0.21.0.md): the script, the guide, reuse, the deck link.
+Criteria AC-G1.1 to AC-G4.1 in [SPEC-v0.21.0](SPEC-v0.21.0.md): the script, the guide, reuse, the deck link.
 
 ## Risks
 
