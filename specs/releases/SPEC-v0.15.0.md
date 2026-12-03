@@ -44,6 +44,16 @@ This pair is the example of the new format: one PRD and one SPEC per issue and v
 - **AC-R4.2** Given a draft PR, when the gate 0 rule runs, then the card must be in Specification, Spec Review or In Development, else it fails. *Test: `unit/test_check_go_gate`*
 - **AC-R4.3** Given the constitution, when read, then it says which gates CI enforces and which stay a written rule. *Test: `unit/test_repo_hygiene`*
 
+### R6 Tasks and evidence per release
+- **AC-R6.1** Given a release SPEC, when read, then it holds its own `## Tasks` checklist, so what was planned and done is traceable per release, not in one file. *Test: `unit/test_spec_migration`*
+- **AC-R6.2** Given the traceability report, when it runs, then it shows tasks done of total per release next to the criteria. *Test: `unit/test_trace_report`*
+
+### R7 Method note
+- **AC-R7.1** Given `specs/README.md`, when read, then it says this repo uses a custom light spec-driven method and lists the trade-offs against spec kits, with sources. *Test: `unit/test_spec_migration`*
+
+### R8 No empty folders
+- **AC-R8.1** Given `specs/`, when listed, then no folder holds only a README, and the release notes do not link a `mocks` folder. *Test: `unit/test_spec_migration`*
+
 ### R5 Issue links
 - **AC-R5.1** Given an issue with a spec PR, when checked, then its text links both files. *Test: `unit/test_check_spec_pair`*
 - **AC-R5.2** Given the card, when the agent drafts the specs, then the `PRD` field holds the PRD file link. *Test: manual (checked at close)*
@@ -71,10 +81,13 @@ specs/releases/SPEC-v0.15.0.md     acceptance criteria and test strategy
 | `SPEC-v0.4.0.md` | S8, S9 | agentic loop |
 | `SPEC-v0.13.1.md` | T1 | tools page |
 | `SPEC-v0.14.0.md` | D1 | answer deck |
+| `SPEC-v0.14.1.md` | D4 | deck owner feedback |
 | `specs/planned/SPEC-always-on-intake.md` | N1 to N4 and the N tasks | `Test: planned`, no issue yet; gets a version when scheduled |
 
 - Ids do not change, so every link and test docstring keeps its meaning.
 - `specs/SPEC.md` stays as a short index: goal, users, success, out of scope, the PDF traceability table, and one table `version | issue | PRD | SPEC`.
+- Each release SPEC gets a `## Tasks` list: the old T1 to T7 go to `SPEC-v0.1.0.md` (ticked), the N tasks to the planned file (open). The PRD keeps its own tasks and its `## Evidence` says what was done.
+- The mocks folder held only a README, so it is removed. A mock lives in the SPEC (section Mock) or in `docs/`; the `mock` skill and the release notes stop pointing at `specs/mocks`.
 - Old pairs have no `issue` header until backfilled; the check only runs on the PR's own pair.
 - Files that read `specs/SPEC.md` and change:
   - `scripts/trace_report.py` (reads the files from a glob of `specs/releases/SPEC-v*.md` and `specs/planned/`)
@@ -123,7 +136,20 @@ specs/releases/SPEC-v0.15.0.md     acceptance criteria and test strategy
 - The `PRD` card field holds the PRD file link, set by the agent when it drafts the specs (the owner or the agent can set it).
 - The agent moves the card to Spec Review when the draft PR is ready for review.
 
-### (f) Mock
+### (f) Method note: a custom light method
+
+`specs/README.md` gets a short section "Method" (AC-R7.1). Short online research (2026 comparisons of [GitHub Spec Kit](https://github.com/github/spec-kit), [OpenSpec](https://github.com/Fission-AI/OpenSpec) and [Kiro](https://kiro.dev)) gives the trade-offs:
+
+| | Spec Kit | OpenSpec | Kiro | This repo |
+|---|---|---|---|---|
+| Weight | heavy process, many steps | light, for existing code | IDE-bound workflow | lightest: two files per issue |
+| Tools | 30+ agents | any agent | its own agent | any agent, via `AGENTS.md` |
+| "Done" | tasks and checklists | loosely defined | EARS and property tests | every criterion names a test, CI checks it |
+| Cost | long to learn | few guarantees | vendor lock-in | we maintain our own scripts |
+
+- We give up the ready-made tooling and community of a kit; we gain gates tied to our board and a check in CI. Consensus of the sources: the tools fit different situations, none wins; a benchmark claim of better merge rates is one vendor test, so we do not use it.
+
+### (g) Mock
 
 Failing run (draft PR for #47 with a SPEC from the wrong version):
 
@@ -139,7 +165,7 @@ Passing run:
 
 ```
 $ python scripts/check_spec_pair.py --text "Closes #47" --files "specs/releases/PRD-v0.15.0.md specs/releases/SPEC-v0.15.0.md"
-specs: ok, #47 has PRD-v0.15.0.md and SPEC-v0.15.0.md (15 criteria, all name a test)
+specs: ok, #47 has PRD-v0.15.0.md and SPEC-v0.15.0.md (19 criteria, all name a test)
 ```
 
 `specs/releases/` after the migration:
