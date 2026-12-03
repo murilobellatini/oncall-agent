@@ -4,6 +4,7 @@
 
 **[Slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site")** ·
 **[Playground ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/#play "Opens an external site")** ·
+**[Run it yourself](docs/run-it-yourself.md)** ·
 **[Docs](docs/README.md)** ·
 **[Releases](https://github.com/murilobellatini/oncall-agent/releases)** ·
 **[Contribute](CONTRIBUTING.md)**
@@ -19,6 +20,10 @@
 Safety rules live in code, not in the prompt. Every release has a PRD, every criterion has a test, and the agent runs for real every night.
 
 <div align="center"><img src="docs/diagrams/overview.svg" alt="Alerts go to the agent, which resolves or escalates" width="900"></div>
+
+You decide at three gates and the agent does the rest. See [how we work](docs/sdd.md).
+
+<div align="center"><img src="docs/diagrams/ways-of-working.svg" alt="Six board columns, your three gates, the agent's steps and the check behind each" width="900"></div>
 
 ## What's new
 

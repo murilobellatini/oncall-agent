@@ -5,6 +5,88 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.34.2 - 2026-12-03
+
+The Tag workflow works again: it makes the tags through the GitHub API, so the missing tags and releases from v0.13.1 on are created from the CHANGELOG.
+
+**What changed**
+
+- `release_tag.py` creates each tag with `gh api git/refs` instead of `git push`, which the default token was refused.
+- A failing command now prints its error in the log.
+
+## 0.34.1 - 2026-12-03
+
+The ways-of-working diagram now tells the truth: "Card moves itself" and "Issue closes itself" really run in CI. The merge queue workflow syncs the board on its 15 minute timer and on demand, not after every CI run, to spare the GraphQL limit.
+
+**What changed**
+
+- `.github/workflows/merge-queue.yml`: new step runs `scripts/sync_board.py` (which applies the close gate).
+- `tests/unit/test_ways_diagram.py`: a test fails if a board check shown in the diagram runs in no workflow.
+
+## 0.34.0 - 2026-12-03
+
+The HTML report is rebuilt visual-first, as in the approved mock: light and professional, SVG icons, almost no text. You see in seconds what broke, what the agent did and what to do next.
+
+**What changed**
+
+- Hero with the status badge, a headline, one line and link buttons; four tiles (Cause, Impact, Agent did, Now); "Your next steps" with P1/P2 items and a link each; "Peak vs limit" bars.
+- Summary, Evidence, Ruled out, Actions and risk and All steps are closed sections, nothing is dropped.
+- All text comes from the run; all numbers from the sim; all links are `sim://` read tools or the `.md` file.
+- `palette.py` gains light neutrals, a text colour and a tint per meaning; new `glance.py`, `css.py`, `icons.py`.
+- The page card also carries the `summary`.
+
+## 0.33.0 - 2026-12-03
+
+One animated diagram shows how we work: the six board columns, your three gates, the agent's moves and the check behind each step. Names come from `scripts/board_names.py`, so it cannot drift.
+
+**What changed**
+
+- `ways_of_working()` in `scripts/make_diagrams.py`, light and dark, with a `ways` banner.
+- Checks are listed once in `ENFORCEMENTS` as real or planned; a test fails if a real check is missing or a planned one already exists.
+- Linked from `README.md`, `docs/sdd.md` and the answer deck.
+- #47 and #53 shipped first, so every check is real today.
+
+## 0.32.0 - 2026-12-03
+
+Run it yourself: one script for the commands, one guide with a copy-paste block each.
+
+**What changed**
+
+- `scripts/dev.sh` with setup, run, test, check, report and bundle; CI, the nightly run, the pre-push hook and `setup.sh` call it.
+- `docs/run-it-yourself.md` lists all ten must-know commands, linked from the README and from slide 2 of the deck.
+- `scripts/bundle_docs.py` writes all docs and source into one `oncall-agent-solution-v<VERSION>.txt` outside the repo, for NotebookLM.
+- `scripts/show_report.py` prints the incident report of the last saved run.
+
+## 0.31.0 - 2026-12-03
+
+Every version merged to main gets its git tag and GitHub release on its own, and one check keeps PRD, SPEC, indexes, tags and releases consistent.
+
+**What changed**
+
+- `.github/workflows/tag.yml` and `scripts/release_tag.py` tag and release each `CHANGELOG` version without a tag; `release.yml` also starts by hand with a tag.
+- Backfill from the same run: 0.13.1, 0.14.0, 0.14.1, 0.15.0, 0.17.0, 0.18.0, 0.23.0, 0.24.0, 0.27.0, 0.30.0.
+- `scripts/check_releases.py` in CI job `releases` and the pre-push hook; the rule in the constitution once, skills `close` and `board` point to it.
+- The index `specs/SPEC.md` may hold 60 lines; missing rows added in `specs/releases/README.md`.
+
+## 0.30.0 - 2026-12-03
+
+A visual incident report: one standalone HTML page and a Markdown view, built by the harness from the finished report, and a page card for the simulated recipient. The model writes no HTML.
+
+**What changed**
+
+- `report/` gains `palette.py` (one colour source, shared with the deck), `view.py`, `web.py`, `markdown.py`, `page.py` and `export.py`.
+- The report adds `metrics` (baseline, peak, SLO, after action, from the sim); old fields are unchanged and old reports still load.
+- A paged run puts the card on the recipient's page record; `run.py` saves json, html and md in one folder per run.
+
+## 0.27.0 - 2026-12-03
+
+An issue closes only via Acceptance: a closed issue outside Acceptance or Done is caught and its card moved, every close needs a reason comment, and unticked checks are listed.
+
+**What changed**
+
+- `scripts/close_gate.py` and `scripts/check_close_gate.py`; `sync_board.py` moves such cards and holds back cards with unticked agent items.
+- The rule in the constitution once; skills `close` and `board` point to it.
+
 ## 0.24.0 - 2026-12-03
 
 A rule that no function nests deeper than 2 levels, checked in CI and before every push, and the offenders flattened.

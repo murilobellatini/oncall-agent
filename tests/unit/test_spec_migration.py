@@ -26,9 +26,9 @@ def test_every_ac_id_appears_exactly_once() -> None:
 
 
 def test_index_is_short_and_links_every_spec() -> None:
-    """specs/SPEC.md is an index of 40 lines or less that links every SPEC file (AC-R2.2)."""
+    """specs/SPEC.md is an index of 60 lines or less that links every SPEC file (AC-R2.2, AC-RT6.1)."""
     index = (SPECS / "SPEC.md").read_text()
-    assert len(index.splitlines()) <= 40
+    assert len(index.splitlines()) <= 60
     for f in NEW_FILES:
         assert f.name in index, f"index misses {f.name}"
     assert not ids(index), "the index holds no criteria"

@@ -6,6 +6,8 @@ Rules (the owner moves cards into Specification, In Development and Done; see th
 - In Development + a pull request is merged  ->  move the card to Acceptance.
 - In Development + only open pull requests   ->  stays (Acceptance means merged).
 - Done + the issue is still open             ->  close the issue as completed.
+- A closed issue outside Acceptance and Done ->  move the card to Acceptance (rule: Close only via Acceptance).
+- Unticked agent items in `Check before closing` keep a card out of Acceptance; scripts/check_close_gate.py lists them.
 Anything else is left alone. Needs gh with the project scope.
 """
 
@@ -19,21 +21,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from board_names import ACCEPTANCE, DONE, IN_DEVELOPMENT  # noqa: E402
+from close_gate import unticked  # noqa: E402
 
 OWNER = "murilobellatini"
 PROJECT = 1
+REPO = "murilobellatini/oncall-agent"
 
 
-def next_move(status: str, issue_open: bool, pr_states: list[str]) -> tuple[str | None, bool]:
+def next_move(status: str, issue_open: bool, pr_states: list[str], agent_open: int = 0) -> tuple[str | None, bool]:
     """Return (new status or None, close the issue?) for one card.
 
     pr_states holds the state of every pull request that closes the issue (OPEN, MERGED, CLOSED).
-    A card reaches Acceptance only once a pull request is merged; open ones keep it in In Development.
+    A card reaches Acceptance only once a pull request is merged or the issue is closed, and only when
+    `agent_open` (unticked items the agent can verify) is 0.
     """
-    if status == IN_DEVELOPMENT and "MERGED" in pr_states:
-        return ACCEPTANCE, False
     if status == DONE and issue_open:
         return None, True
+    if agent_open:
+        return None, False
+    if status == IN_DEVELOPMENT and "MERGED" in pr_states:
+        return ACCEPTANCE, False
+    if status and not issue_open and status not in (ACCEPTANCE, DONE):
+        return ACCEPTANCE, False
     return None, False
 
 
@@ -51,13 +60,40 @@ def move_item(item_id: str, project_id: str, field_id: str, option_id: str) -> N
     )
 
 
+def rest_issues() -> dict[int, dict]:
+    """Read every issue over REST (number, state, comments, body), 100 per page; pull requests are skipped."""
+    found: dict[int, dict] = {}
+    page = 1
+    while True:
+        rows = gh_json("api", f"repos/{REPO}/issues?state=all&per_page=100&page={page}")
+        found.update({r["number"]: r for r in rows if "pull_request" not in r})  # type: ignore[union-attr]
+        if len(rows) < 100:  # type: ignore[arg-type]
+            return found
+        page += 1
+
+
+def board_cards() -> list[dict]:
+    """Return one dict per board card that is an issue: number, status, state, comments, body."""
+    items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
+    issues = rest_issues()
+    return [
+        {
+            "number": n,
+            "status": item.get("status", ""),
+            "state": issues[n]["state"].upper(),
+            "comments": issues[n]["comments"],
+            "body": issues[n]["body"] or "",
+        }
+        for item in items["items"]  # type: ignore[index]
+        if (n := item["content"].get("number")) in issues
+    ]
+
+
 def main(argv: list[str]) -> int:
     """Read the board, apply the moves, print one line per change."""
     dry = "--dry-run" in argv
     items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
-    issues = {
-        i["number"]: i for i in gh_json("issue", "list", "--state", "all", "--limit", "200", "--json", "number,state")
-    }  # type: ignore[union-attr,index]
+    issues = rest_issues()
     prs = gh_json("pr", "list", "--state", "all", "--limit", "200", "--json", "state,body")
     pr_states: dict[int, list[str]] = {}
     for pr in prs:  # type: ignore[union-attr]
@@ -71,8 +107,12 @@ def main(argv: list[str]) -> int:
         number = item["content"].get("number")
         if number not in issues:
             continue
+        issue = issues[number]
         new_status, close = next_move(
-            item.get("status", ""), issues[number]["state"] == "OPEN", pr_states.get(number, [])
+            item.get("status", ""),
+            issue["state"].upper() == "OPEN",
+            pr_states.get(number, []),
+            len(unticked(issue["body"])[0]),
         )
         if new_status:
             print(f"#{number}: {item['status']} -> {new_status}")

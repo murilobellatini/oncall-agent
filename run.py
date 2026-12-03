@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 import time
@@ -16,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from incident_agent.core.agent import Agent  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
 from incident_agent.llm.scripted import SCRIPTS, ScriptedLLM  # noqa: E402
+from incident_agent.report.export import save_report  # noqa: E402
 from incident_agent.report.render import render  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
 from incident_agent.sim.scenarios import scenarios  # noqa: E402
@@ -58,10 +58,9 @@ def main() -> int:
         print(f"LLM unavailable: {e}", file=sys.stderr)
         return 3
     print("\n" + render(report))
-    (ROOT / "runs").mkdir(exist_ok=True)
-    out = ROOT / "runs" / f"{a.scenario}-{time.strftime('%Y%m%d-%H%M%S')}.json"
-    out.write_text(json.dumps(report.to_dict(), indent=2))
-    print(f"\nsaved {out.relative_to(ROOT)}")
+    folder = ROOT / "runs" / f"{a.scenario}-{time.strftime('%Y%m%d-%H%M%S')}"
+    for path in save_report(report, folder, report.incident_id):
+        print(f"saved {path.relative_to(ROOT)}")
     return 0
 
 

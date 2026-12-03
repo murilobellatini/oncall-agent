@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.26.0 Deck round 2
-release: v0.26.0
-version: 0.26.0
+title: SPEC v0.35.0 Deck round 2
+release: v0.35.0
+version: 0.35.0
 issue: 61
-prd: PRD-v0.26.0.md
+prd: PRD-v0.35.0.md
 status: draft
 ---
-# SPEC v0.26.0: Deck round 2
+# SPEC v0.35.0: Deck round 2
 
-**Issue:** [#61](https://github.com/murilobellatini/oncall-agent/issues/61) | **Version:** 0.26.0 | **PRD:** [PRD-v0.26.0](PRD-v0.26.0.md)
+**Issue:** [#61](https://github.com/murilobellatini/oncall-agent/issues/61) | **Version:** 0.35.0 | **PRD:** [PRD-v0.35.0](PRD-v0.35.0.md)
 
 The deck answers the brief, one short place per question, details behind a link. Format: `**AC-id** text. *Test: `file`*`.
 
@@ -54,20 +54,26 @@ The deck answers the brief, one short place per question, details behind a link.
 - **AC-DR5.6** Given the strip, report and legend, when their colour values are compared, then each meaning maps to one colour value shared by all three (one source, no copy). *Test: `unit/test_answer_deck`*
 - **AC-DR5.7** Given the legend, when its red-ring sample is compared with the real rings, then it is the same red ring on the same purple action circle (today it is drawn on blue). *Test: `unit/test_answer_deck`*
 - **AC-DR5.8** Given failures and denied actions in a run, when the strip and report are read, then they stand out against the other colours (a visible contrast check of red against the dark background and the neighbouring colours). *Test: `unit/test_answer_deck`*
-- **AC-DR5.2** Given the legend, when its colours are compared with the data, then each comes from `type` or `category`, none from a tool name. Needs #55. *Test: `unit/test_answer_deck`*
+- **AC-DR5.2** Given the legend, when its colours are compared with the data, then each comes from `type` or `category`, none from a tool name. *Test: `unit/test_answer_deck`*
 - **AC-DR5.3** Given the old run view, when compared with the new one, then every piece of information is still reachable. *Test: `unit/test_answer_deck`*
 
 ### DR6 Trade-offs
-- **AC-DR6.1** Given the trade-offs slide, when read, then it names each choice with its cost and links its ADR. Needs #54. *Test: `unit/test_answer_deck`*
+- **AC-DR6.1** Given the trade-offs slide, when read, then it names each choice with its cost and links its ADR. *Test: `unit/test_answer_deck`*
 - **AC-DR6.2** Given the ADR links, when checked, then each file exists in `docs/adr/`. *Test: `unit/test_answer_deck`*
+
+### DR7 Shipped since
+- **AC-DR7.1** Given the deck, when read, then one slide links the ways of working diagram (`docs/diagrams/ways-of-working.svg`) in one line. *Test: `unit/test_answer_deck`*
+- **AC-DR7.2** Given the first slide or the proof slide, when read, then it links `docs/run-it-yourself.md` for running the agent. *Test: `unit/test_answer_deck`*
+- **AC-DR7.3** Given the deck footer, when read, then it shows the current `VERSION` and links the GitHub releases page, where the tags now exist. *Test: `unit/test_answer_deck`*
+- **AC-DR7.4** Given the run view colours, when compared with the v0.34.0 report, then they are the same colour values (see AC-DR5.6). *Test: `unit/test_answer_deck`*
 
 ## Tasks
 
 - [ ] Tests first: new cases in `tests/unit/test_answer_deck.py`
 - [ ] Slide one, loop, assumptions, report and safety slides
 - [ ] Tools and sim diagram, C4 container diagram, C4 deployment diagram (`scripts/make_diagrams.py`)
-- [ ] Run view compact legend strip (needs #55), trade-offs ADR links (needs #54)
-- [ ] Bump `VERSION` to 0.26.0, `CHANGELOG.md`, ACs name their tests
+- [ ] Run view compact legend strip, trade-offs ADR links, links to ways diagram, run guide, releases
+- [ ] Bump `VERSION` to 0.35.0, `CHANGELOG.md`, ACs name their tests
 
 ## Design
 
@@ -118,6 +124,6 @@ Decided by the owner:
 3. C4 only, with a one-line plain note and an arc42 link (see AC-DR4.9).
 
 4. Seven slides, Proof stays its own slide.
-5. Build only after #54 and #55 are merged.
+5. Build after the go. #54 and #55 are merged, so nothing blocks it.
 6. The nightly note sits right next to the architecture diagram (AC-DR4.3).
 7. The run legend is one small compact strip (AC-DR5.4).

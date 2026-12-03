@@ -1,0 +1,80 @@
+---
+type: Guide
+title: Run it yourself
+description: Every must-know command in one place, one copy-paste block each.
+---
+# Run it yourself
+
+Copy a block, paste it in a terminal at the repo root. The first six go through `scripts/dev.sh`, the one script CI and the hooks also call. Python 3.12 and git are enough; no key is needed with `--offline`.
+
+## Run and check
+
+Create the virtual environment and install the packages (add `--dev` for the check tools).
+
+```bash
+scripts/dev.sh setup
+```
+
+Run one incident with the scripted fake model, no key and no cost (scenarios: clean, rollback_fails, injection, flaky_tools).
+
+```bash
+scripts/dev.sh run clean --offline
+```
+
+Run the same incident with the real model (needs `GEMINI_API_KEY` in `.env`, a free key works).
+
+```bash
+scripts/dev.sh run rollback_fails
+```
+
+Print the incident report of the last saved run.
+
+```bash
+scripts/dev.sh report
+```
+
+Run all tests, no network, no cost.
+
+```bash
+scripts/dev.sh test
+```
+
+Run lint, types and the criterion-to-test report (add `lint`, `types` or `trace` to run one).
+
+```bash
+scripts/dev.sh check
+```
+
+## Docs and the board
+
+Put all docs and source in one `.txt` file outside the repo for NotebookLM; it is named with the version.
+
+```bash
+scripts/dev.sh bundle
+```
+
+Sync the board columns with the issues and pull requests.
+
+```bash
+python scripts/sync_board.py
+```
+
+Delete local branches whose pull request is merged or closed (add `--dry-run` to only look).
+
+```bash
+scripts/clean_branches.sh
+```
+
+Run the merge queue: squash-merge the queued green pull requests, one at a time (add `--dry-run` to only look).
+
+```bash
+python scripts/merge_queue.py
+```
+
+Publish the slides and the deck to the Pi site (only the owner, after a deck merge).
+
+```bash
+scripts/publish_pi.sh
+```
+
+More: [developer guide](guide.md), [skills](skills.md).
