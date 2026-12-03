@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
+from incident_agent.report.glance import ENDPOINTS
 from incident_agent.report.schema import IncidentReport
 from incident_agent.report.web import briefing_html
 
-# simulated read endpoints the paged person can open (the sim read tools; no real system exists)
-ENDPOINTS = ("get_error_logs", "get_metrics_history", "get_recent_deployments")
+__all__ = ["ENDPOINTS", "build_page"]
 
 
 def build_page(r: IncidentReport) -> dict[str, Any]:
@@ -19,6 +19,7 @@ def build_page(r: IncidentReport) -> dict[str, Any]:
         "team": esc.get("team"),
         "page_id": esc.get("page_id"),
         "reason": esc.get("reason"),
+        "summary": r.summary,
         "report": f"{r.incident_id}.html",
         "report_md": f"{r.incident_id}.md",
         "endpoints": [f"sim://{t}" for t in ENDPOINTS],

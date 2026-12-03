@@ -15,7 +15,31 @@ COLOURS = {
     "action": "#b392f0",
     "observation": "#9db5d4",
 }
-NEUTRALS = {"bg": "#07142a", "card": "#0f2547", "line": "#24406b", "ink": "#f2f6fc"}
+# the report page is light: neutrals, then per meaning a readable text colour (INK) and a soft tint (SOFT)
+NEUTRALS = {
+    "bg": "#f4f6fa",
+    "card": "#ffffff",
+    "line": "#e2e7f0",
+    "ink": "#0f1b33",
+    "mute": "#5b6b86",
+    "track": "#edf0f6",
+}
+INK = {
+    "failure": "#c4281c",
+    "guard": "#a85d00",
+    "success": "#127a55",
+    "reasoning": "#1f5eff",
+    "action": "#6d3fd1",
+    "observation": "#5b6b86",
+}
+SOFT = {
+    "failure": "#fdecea",
+    "guard": "#fff3df",
+    "success": "#e4f5ee",
+    "reasoning": "#e8efff",
+    "action": "#efe9fb",
+    "observation": "#edf0f6",
+}
 STEP_MEANING = {"reasoning": "reasoning", "action": "action", "observation": "observation", "guard_decision": "guard"}
 # the deck's CSS variable -> the meaning it must equal
 DECK_VARS = {
@@ -42,4 +66,5 @@ def step_meaning(step: dict[str, Any]) -> str:
 def css_vars() -> str:
     """The `:root` block of CSS variables for the report page."""
     pairs = {**NEUTRALS, **COLOURS}
+    pairs |= {f"{k}-ink": v for k, v in INK.items()} | {f"{k}-soft": v for k, v in SOFT.items()}
     return ":root{" + ";".join(f"--{k}:{v}" for k, v in pairs.items()) + "}"

@@ -66,9 +66,11 @@ def test_html_colours_come_from_the_palette():
     """AC-V1.3: the HTML has only palette colours, as CSS variables."""
     rep, _ = make("rollback_fails")
     html = render_html(rep)
-    allowed = {v.lower() for v in palette.COLOURS.values()} | {c.lower() for c in palette.NEUTRALS.values()}
-    assert {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}\b", html)} <= allowed
-    assert "var(--failure)" in html and "--failure:" in html
+    assert not re.findall(r"#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", re.sub(r":root\{[^}]*\}", "", html))
+    root = re.search(r":root\{([^}]*)\}", html).group(1)
+    allowed = {v.lower() for d in (palette.COLOURS, palette.NEUTRALS, palette.INK, palette.SOFT) for v in d.values()}
+    assert {h.lower() for h in re.findall(r"#[0-9a-fA-F]{6}\b", root)} <= allowed
+    assert "var(--failure)" in html and "--failure:" in root and "--failure-ink:" in root
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -84,13 +86,12 @@ def test_briefing_equals_report_fields(name, colour):
     """AC-V2.2: badge, culprit, category, confidence and summary equal the fields and come first."""
     rep, _ = make(name)
     html = render_html(rep)
-    assert re.search(rf'<span class="badge {colour}">{rep.status}</span>', html)
+    assert re.search(rf'<div class="hero m-{colour}"><div class="top"><span class="badge">.*?{rep.status}</span>', html)
     text = text_of(html)
     rc = rep.root_cause
-    for value in (rc["culprit_service"], rc["category"], f"{rc['confidence']:.2f}", rep.summary):
+    for value in (rc["culprit_service"], rc["category"].replace("_", " "), f"{rc['confidence']:.2f}", rep.summary):
         assert value in text
-    first = [text.index(v) for v in (rep.status, rc["culprit_service"], rep.summary)]
-    assert max(first) < text.index("Action taken")
+    assert text.index(rep.status) < text.index(rc["culprit_service"]) < text.index("YOUR NEXT STEPS")
 
 
 def test_html_escapes_model_text():
@@ -104,24 +105,31 @@ def test_html_escapes_model_text():
     assert "<b>x</b>" not in html
 
 
-def test_metrics_table_matches_report_metrics():
-    """AC-V2.4: one row per alert metric, values equal `metrics`, a value over its SLO is red."""
+def test_metric_bars_match_report_metrics():
+    """AC-V2.4: one bar per alert metric with peak, now and limit equal to `metrics`; over its limit is red."""
     rep, _ = make("rollback_fails")
     html = render_html(rep)
-    assert html.count('<tr class="metric') == len(rep.metrics) == 4
-    for m in rep.metrics:
-        row = re.search(rf'<tr class="metric[^"]*"><td>{m["service"]} {m["metric"]}</td>(.*?)</tr>', html).group(1)
-        assert [str(m[k]) for k in ("baseline", "peak", "slo", "after")] == re.findall(r">([^<]+)</td>", row)
-    assert html.count('<tr class="metric over">') == sum(m["after"] > m["slo"] for m in rep.metrics)
+    assert html.count('<div class="bar">') == len(rep.metrics) == 4
+    for m, row in zip(rep.metrics, re.findall(r'<div class="bar">(.*?)</div></div>', html, re.S), strict=True):
+        text = text_of(row)
+        for key in ("peak", "after", "slo"):
+            assert str(m[key]) in text
+        assert f'now m-{"failure" if m["after"] > m["slo"] else "success"}"' in row
     ok = render_html(make("clean")[0])
-    assert 'class="metric over"' not in ok
+    assert "now m-failure" not in ok and ok.count("now m-success") == 4
+
+
+def test_old_metrics_table_stays_in_markdown():
+    """AC-V2.4: the Markdown view keeps the table with baseline, peak, SLO and after action."""
+    md = render_markdown(make("rollback_fails")[0])
+    assert "| Metric | Baseline | Peak | SLO | After action |" in md
 
 
 def test_bullets_equal_fields():
     """AC-V3.1: action, verification, ruled out, residual risk and follow-ups equal the fields; none when empty."""
     rep, _ = make("rollback_fails")
     text = text_of(render_html(rep))
-    for title in ("Action taken", "Verification", "Ruled out", "Residual risk", "Follow-ups"):
+    for title in ("Action taken", "Verification", "Ruled out", "Residual risk", "YOUR NEXT STEPS"):
         assert title in text
     for a in rep.actions:
         assert f"{a['action']}" in text and a["outcome"] in text
@@ -141,7 +149,7 @@ def test_step_audit_is_closed_ordered_and_coloured():
     rep, _ = make("rollback_fails")
     html = render_html(rep)
     assert re.search(r"<details>\s*<summary>", html) and "<details open" not in html
-    items = re.findall(r'<div class="step ([a-z]+)"><b>(\d+|final) ', html)
+    items = re.findall(r'<div class="step m-([a-z]+)"><b>(\d+|final) ', html)
     assert len(items) == len(rep.steps)
     assert [i[1] for i in items] == [str(s["n"]) for s in rep.steps]
     assert [i[0] for i in items] == [palette.step_meaning(s) for s in rep.steps]
@@ -157,7 +165,7 @@ def test_old_report_still_renders():
         old.pop(key, None)
     rep = IncidentReport.from_dict(old)
     html = render_html(rep)
-    assert "<details>" not in html and "<table" not in html and rep.summary in text_of(html)
+    assert "All steps" not in html and "PEAK VS LIMIT" not in html and rep.summary in text_of(html)
     assert render_markdown(rep).startswith("# ")
 
 
@@ -186,7 +194,7 @@ def test_page_card_has_all_to_act():
     assert card["page_id"] == esc["page_id"] and card["reason"] == esc["reason"]
     assert card["report"] == f"{rep.incident_id}.html" and card["report_md"] == f"{rep.incident_id}.md"
     assert card["metrics"] == rep.metrics
-    assert card["preview"] in render_html(rep) and rep.summary in text_of(card["preview"])
+    assert card["preview"] in render_html(rep) and card["summary"] == rep.summary
 
 
 def test_card_sits_on_the_recipient_record():
@@ -249,3 +257,110 @@ def test_old_fields_unchanged():
     old = ["incident_id", "status", "summary", "root_cause", "evidence", "timeline"]
     old += ["actions", "ruled_out", "residual_risk", "follow_ups", "escalation", "meta", "steps"]
     assert set(rep) == set(old) | {"metrics"}
+
+
+# ---- v0.34.0: visual-first page (#76) ----------------------------------------------------------------------------
+
+
+def test_hero_has_badge_headline_line_and_buttons():
+    """AC-RV1.1: the hero shows the badge, a headline and one line from the run, and the link buttons."""
+    rep, _ = make("rollback_fails")
+    html = render_html(rep)
+    hero = re.search(r'<div class="hero.*?</div></div>', html, re.S).group(0)
+    assert "ESCALATED" in hero and "Bad deploy in fraud-detection-service" in text_of(hero)
+    assert "Rollback deployment failed. Restart service done. Health not confirmed." in text_of(hero)
+    assert f"{rep.escalation['team'].capitalize()} paged" in text_of(hero)
+    assert hero.count('<a class="btn') == len(ENDPOINTS) + 1
+    assert "Rollback deployment done. Health confirmed." in text_of(render_html(make("clean")[0]))
+
+
+def test_four_tiles_in_order():
+    """AC-RV1.2: tiles Cause, Impact, Agent did and Now, each from the report fields."""
+    rep, _ = make("rollback_fails")
+    html = render_html(rep)
+    labels = re.findall(r'<div class="n">([A-Z ]+)</div>', html)
+    assert labels == ["CAUSE", "IMPACT", "AGENT DID", "NOW"]
+    tiles = text_of(html[html.index('class="flow"') : html.index('class="row')])
+    for value in (rep.root_cause["culprit_service"], "Bad deploy", rep.escalation["team"], rep.escalation["page_id"]):
+        assert value in tiles
+    assert "2 x rollback deployment" in tiles and "restart service" in tiles
+    assert "Resolved" in text_of(render_html(make("clean")[0]))
+
+
+def test_next_steps_are_the_follow_ups_with_links():
+    """AC-RV1.3: one item per follow-up with its priority, owner and a link button to a sim read tool."""
+    rep, _ = make("rollback_fails")
+    html = render_html(rep)
+    box = html[html.index("YOUR NEXT STEPS") : html.index("PEAK VS LIMIT")]
+    todos = re.findall(r'<div class="todo">(.*?)</a></div>', box, re.S)
+    assert len(todos) == len(rep.follow_ups)
+    for f, todo in zip(sorted(rep.follow_ups, key=lambda f: f["priority"]), todos, strict=True):
+        assert f["priority"] in todo and f["item"] in todo and f["owner"] in todo
+        tool = re.search(r'href="sim://(\w+)"', todo).group(1)
+        assert tool in ENDPOINTS and tool in TOOLS
+
+
+def test_every_link_is_a_sim_endpoint_or_a_sibling_file():
+    """AC-RV1.4: each href is sim://<read tool> or the report's own .md file; nothing else."""
+    rep, _ = make("rollback_fails")
+    hrefs = re.findall(r'href="([^"#][^"]*)"', render_html(rep))
+    assert hrefs
+    for h in hrefs:
+        assert h == f"{rep.incident_id}.md" or (h.startswith("sim://") and h[6:] in TOOLS and h[6:].startswith("get_"))
+
+
+def test_bars_use_sim_numbers_not_the_mock():
+    """AC-RV1.5: peak and limit bars take baseline, peak and SLO from the sim data; the limit sits at SLO over scale."""
+    from incident_agent.sim.data import SERIES, SLO
+
+    rep, _ = make("rollback_fails")
+    html = render_html(rep)
+    for (svc, metric), slo in SLO.items():
+        peak = SERIES[(svc, metric)][1]
+        assert f"left:{round(100 * slo / max(peak, slo), 1)}%" in html
+    assert "left:25.0%" in html and "peak 2400 ms" in html and "limit 600 ms" in html
+    assert "peak 96% " in html and "limit 70%" in html
+
+
+def test_closed_folds_hold_evidence_ruled_out_and_steps():
+    """AC-RV1.6: Evidence, Ruled out and All steps are closed sections with every item of the report."""
+    rep, _ = make("rollback_fails")
+    html = render_html(rep)
+    assert "<details open" not in html
+    for title in ("Evidence", "Ruled out", f"All steps ({len(rep.steps)})"):
+        assert re.search(rf"<details><summary>(<svg.*?</svg>){re.escape(title)}</summary>", html)
+    text = text_of(html)
+    for e in rep.evidence:
+        assert e["finding"] in text
+    for x in rep.ruled_out:
+        assert x["why"] in text
+
+
+def test_no_emoji_and_no_sample_text():
+    """AC-RV1.7: icons are inline SVG, no emoji; a made-up run shows its own words, none of the mock's."""
+    rep, _ = make("rollback_fails")
+    html = render_html(rep)
+    assert "<svg" in html and not re.search("[\U0001f300-\U0001faff☀-➿]", html)
+    other = replace(
+        rep,
+        root_cause={**rep.root_cause, "culprit_service": "zeta-service", "category": "config_change"},
+        escalation={"paged": True, "team": "zeta-oncall", "page_id": "PD-1", "reason": "x"},
+        follow_ups=[{"item": "Rotate the zeta key", "owner": "zed", "priority": "P2"}],
+        actions=[],
+        metrics=[],
+    )
+    text = text_of(render_html(other))
+    for value in ("Config change in zeta-service", "zeta-oncall", "Rotate the zeta key"):
+        assert value in text
+    for mock_word in ("payments", "Release v2.3.1", "Payment speed", "platform-oncall", "Free the deploy lock"):
+        assert mock_word not in text
+    assert "PEAK VS LIMIT" not in text
+
+
+def test_clean_run_is_green_and_old_report_has_no_bars():
+    """AC-RV1.8: a resolved run has the success badge and green dots; an old report shows next steps only."""
+    html = render_html(make("clean")[0])
+    assert 'class="hero m-success"' in html
+    old = json.loads((ROOT / "docs" / "sample-runs" / "clean.json").read_text())
+    old.pop("metrics", None)
+    assert "PEAK VS LIMIT" not in render_html(IncidentReport.from_dict(old))

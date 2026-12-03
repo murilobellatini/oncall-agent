@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.34.0 - 2026-12-03
+
+The HTML report is rebuilt visual-first, as in the approved mock: light and professional, SVG icons, almost no text. You see in seconds what broke, what the agent did and what to do next.
+
+**What changed**
+
+- Hero with the status badge, a headline, one line and link buttons; four tiles (Cause, Impact, Agent did, Now); "Your next steps" with P1/P2 items and a link each; "Peak vs limit" bars.
+- Summary, Evidence, Ruled out, Actions and risk and All steps are closed sections, nothing is dropped.
+- All text comes from the run; all numbers from the sim; all links are `sim://` read tools or the `.md` file.
+- `palette.py` gains light neutrals, a text colour and a tint per meaning; new `glance.py`, `css.py`, `icons.py`.
+- The page card also carries the `summary`.
+
 ## 0.33.0 - 2026-12-03
 
 One animated diagram shows how we work: the six board columns, your three gates, the agent's moves and the check behind each step. Names come from `scripts/board_names.py`, so it cannot drift.

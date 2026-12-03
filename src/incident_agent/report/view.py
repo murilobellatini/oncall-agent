@@ -18,6 +18,7 @@ def briefing(r: IncidentReport) -> dict[str, str]:
         "status": r.status,
         "meaning": "success" if r.status == "RESOLVED" else "failure",
         "culprit": str(rc.get("culprit_service")),
+        "headline": f"{str(rc.get('category')).replace('_', ' ').capitalize()} in {rc.get('culprit_service')}",
         "category": str(rc.get("category")),
         "confidence": f"{float(rc.get('confidence') or 0):.2f}",
         "summary": r.summary,

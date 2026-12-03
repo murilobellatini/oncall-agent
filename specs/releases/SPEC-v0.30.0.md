@@ -21,6 +21,8 @@ The harness renders the finished report as HTML and Markdown. Format: `**AC-id**
 
 ## Acceptance criteria
 
+The HTML layout of V2.2, V2.4, V3.1 and V3.2 is replaced by the visual-first page of [SPEC-v0.34.0](SPEC-v0.34.0.md); the Markdown view keeps them.
+
 ### V1 One palette
 - **AC-V1.1** Given `report/palette.py`, when read, then it holds one colour value per meaning (failure, guard, success, reasoning, action, observation) and maps each step type to a meaning: reasoning blue, action violet, observation grey, guard decision amber; a failed or denied step is red. *Test: `unit/test_visual_report`*
 - **AC-V1.2** Given `docs/slides.css`, when its colour variables are compared with the palette, then `--ok`, `--warn`, `--bad`, `--acc`, `--vio` and `--mute` equal the palette values, so the deck and the report share one source of colours (#61 reuses it). *Test: `unit/test_visual_report`*
