@@ -11,7 +11,7 @@ I decide what is built and which architecture calls to make. The AI does the hea
 
 I am in the loop at three gates only: the idea, the approval of the mock and criteria, and the production release. Everything between is AI work that I can review at any time.
 
-- **Spec:** a PRD per release, acceptance criteria in Given/When/Then in the living SPEC, tasks, a test strategy. Skill: `.claude/skills/spec`.
+- **Spec:** a PRD per release, acceptance criteria in Given/When/Then in one SPEC file per release, tasks, a test strategy. Skill: `.claude/skills/spec`.
 - **Deliver:** small slices, tests first, a tag and changelog per release, status after every slice. Skill: `.claude/skills/deliver`.
 - **Pragmatic by design:** the whole ceremony is a PRD, a spec and a checklist, not a process document.
 

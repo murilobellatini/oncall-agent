@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.15.0 - 2026-12-03
+
+Every issue gets one PRD and one SPEC file, reviewed in a draft PR before the build, and CI checks the pair.
+
+**What changed**
+
+- `scripts/check_spec_pair.py` and CI job `specs`; the Go gate takes draft PRs (gate 0).
+- `specs/SPEC.md` split into `specs/releases/SPEC-v*.md` with tasks per release; it is now an index.
+- A method note in `specs/README.md`; the empty `specs/mocks` folder is gone.
+
 ## 0.14.1 - 2026-12-03
 
 The deck after the owner's first read: a recap slide first, plain words where it was unclear, a C4 view of what starts a run, tooltips for technical terms and a clearer run view.

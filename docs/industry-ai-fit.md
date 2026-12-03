@@ -14,7 +14,7 @@ Seven asks of the posting and where each is shown:
 | Agentic AI, agentic use cases end to end | `core/`, 4 scenarios, real Gemini runs |
 | Architectural governance, technology decisions | `docs/decisions.md`, `docs/market-benchmark.md` |
 | Optimise for performance and **cost** | step and action budgets, token counts in `meta.tokens`, model fallback |
-| Structure technical ambiguity, first design to validated implementation | `specs/SPEC.md`: stories, acceptance criteria, tests |
+| Structure technical ambiguity, first design to validated implementation | `specs/releases/SPEC-v*.md`: stories, acceptance criteria, tests |
 | Uses AI daily in design, review, testing | Built with AI coding agents; decisions and review by me (see `specs/README.md`) |
 | Lead and mentor teams, set direction | One-page docs, folder map, playbook anyone can pick up |
 | Critical infrastructure, regulation | Allowlist, protected stateful services, human approval switch, audit trail in every report |

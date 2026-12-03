@@ -11,7 +11,7 @@ The project board "OnCall Agent Delivery Tracker" (`gh project view 1 --owner mu
 
 Names, owners and gates: `CONSTITUTION.md` (Work flow). Yours to act on:
 
-- **Specification**: draft the PRD and SPEC in a draft PR, then move the card to Spec Review.
+- **Specification**: draft the PRD and SPEC pair in a draft PR (`Closes #n`, the build gate skips drafts), then move the card to Spec Review.
 - **In Development**: build it, highest `Priority` first; after the merge it moves to Acceptance.
 
 ## Fields
