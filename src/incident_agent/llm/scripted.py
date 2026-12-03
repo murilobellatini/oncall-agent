@@ -8,10 +8,12 @@ from incident_agent.llm.gemini import LLMResponse
 
 
 def call(name: str, why: str = "scripted step", **args: Any) -> dict[str, Any]:
+    """Call."""
     return {"name": name, "args": {**args, "rationale": why}}
 
 
 def report(confidence: float = 0.93, believes_resolved: bool = True) -> dict[str, Any]:
+    """Report."""
     return {
         "name": "submit_report",
         "args": {
@@ -89,12 +91,14 @@ class ScriptedLLM:
     """Replays a fixed list of function calls, one per turn, ignoring the conversation."""
 
     def __init__(self, script: list[dict[str, Any]]) -> None:
+        """Set up the instance."""
         self.script, self.i = list(script), 0
         self.model = "offline-script"
 
     def generate(
         self, system: str, history: list[dict[str, Any]], decls: list[dict[str, Any]], only: list[str] | None = None
     ) -> LLMResponse:
+        """Generate."""
         if self.i >= len(self.script):
             return LLMResponse({"role": "model", "parts": [{"text": "thinking..."}]})
         fc = self.script[self.i]

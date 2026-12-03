@@ -14,12 +14,14 @@ class Guard:
     """Returns a denial reason for a proposed call, or None if allowed."""
 
     def __init__(self, policy: Policy, world: World) -> None:
+        """Set up the instance."""
         self.policy, self.world = policy, world
         self.mutations = 0
         self.step = 0  # set by the agent loop before each check
         self.rollback_attempted: set[str] = set()
 
     def check(self, name: str, args: dict[str, Any]) -> str | None:
+        """Check."""
         if name not in TOOLS:
             return f"tool {name!r} is not on the allowlist"
         if name in MUTATING and self.mutations >= self.policy.max_mutations:
@@ -28,12 +30,14 @@ class Guard:
         return checker(args) if checker else None
 
     def note_attempt(self, name: str, args: dict[str, Any]) -> None:
+        """Note attempt."""
         if name in MUTATING:
             self.mutations += 1
         if name == "rollback_deployment":
             self.rollback_attempted.add(args.get("service", ""))
 
     def _check_rollback_deployment(self, a: dict[str, Any]) -> str | None:
+        """Check rollback deployment."""
         dep = self.world.recent_deployment(a.get("service", ""), self.policy.rollback_window_min)
         if dep is None:
             return f"no deployment of {a.get('service')} in the last {self.policy.rollback_window_min} min"
@@ -42,6 +46,7 @@ class Guard:
         return None
 
     def _check_restart_service(self, a: dict[str, Any]) -> str | None:
+        """Check restart service."""
         svc = a.get("service", "")
         if svc in self.policy.protected:
             return f"{svc} is protected (stateful); restart is never autonomous"
@@ -50,6 +55,7 @@ class Guard:
         return None
 
     def _check_scale_out(self, a: dict[str, Any]) -> str | None:
+        """Check scale out."""
         svc = a.get("service", "")
         try:
             replicas = int(a.get("replicas", 0))
@@ -65,6 +71,7 @@ class Guard:
         return None
 
     def _check_page_oncall(self, a: dict[str, Any]) -> str | None:
+        """Check page oncall."""
         if a.get("team") not in TEAMS:
             return f"unknown team; valid: {sorted(TEAMS)}"
         if a.get("severity") not in SEVERITIES:

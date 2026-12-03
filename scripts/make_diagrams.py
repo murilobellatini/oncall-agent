@@ -43,11 +43,13 @@ def svg(h: int, body: str, label: str) -> str:
 def txt(
     x: float, y: float, s: str, size: int = 16, fill: str = "#a9c1e0", weight: int = 400, anchor: str = "middle"
 ) -> str:
+    """Txt."""
     look = 'class="t"' if fill == "#ffffff" else 'class="m"' if fill in ("#a9c1e0", MUTE) else f'fill="{fill}"'
     return f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" {look} text-anchor="{anchor}">{escape(s)}</text>'
 
 
 def box(x: float, y: float, w: float, h: float, title: str, sub: str = "", c: str = ACC) -> str:
+    """Box."""
     cx = x + w / 2
     r = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="bx" stroke="{c}" stroke-width="1.6"/>'
     if not sub:
@@ -56,6 +58,7 @@ def box(x: float, y: float, w: float, h: float, title: str, sub: str = "", c: st
 
 
 def panel(x: float, y: float, w: float, h: float, title: str, lines: list[str], c: str) -> str:
+    """Panel."""
     out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" class="bx" stroke="{c}" stroke-width="1.6"/>'
     out += txt(x + 28, y + 44, title, 24, "#ffffff", 700, "start")
     for i, line in enumerate(lines):
@@ -64,6 +67,7 @@ def panel(x: float, y: float, w: float, h: float, title: str, lines: list[str], 
 
 
 def arrow(pts: list[tuple[float, float]], c: str = MUTE, label: str = "") -> str:
+    """Arrow."""
     d = "M" + " L".join(f"{x} {y}" for x, y in pts)
     out = f'<path d="{d}" fill="none" stroke="{c}" stroke-width="2" marker-end="url(#a)" class="flow"/>'
     if label:
@@ -73,6 +77,7 @@ def arrow(pts: list[tuple[float, float]], c: str = MUTE, label: str = "") -> str
 
 
 def overview() -> str:
+    """Overview."""
     b = box(40, 130, 220, 100, "4 alerts", "03:14 UTC", BAD)
     b += '<rect x="330" y="40" width="520" height="280" rx="18" fill="none" stroke="#5ab0ff" stroke-dasharray="6 6" stroke-opacity=".6"/>'
     b += txt(352, 70, "AGENT", 14, ACC, 700, "start")
@@ -88,6 +93,7 @@ def overview() -> str:
 
 
 def layers() -> str:
+    """Layers."""
     b = box(
         40,
         30,
@@ -109,6 +115,7 @@ def layers() -> str:
 
 
 def loop() -> str:
+    """Loop."""
     xs = [40 + i * 252.5 for i in range(5)]
     items = [
         ("Gemini", "proposes a call", ACC),
@@ -134,6 +141,7 @@ def loop() -> str:
 
 
 def decision() -> str:
+    """Decision."""
     b = box(40, 120, 170, 80, "Report in", "or budget hit") + box(265, 120, 190, 80, "Healthy?", "metrics vs SLO", OK)
     b += box(510, 120, 190, 80, "Confident?", "≥ 0.7", OK) + box(755, 120, 190, 80, "Fixed it?", "acted, no page", OK)
     b += box(1000, 120, 240, 80, "RESOLVED", "", OK) + box(1000, 250, 240, 80, "ESCALATED", "", WARN)
@@ -147,6 +155,7 @@ def decision() -> str:
 
 
 def cascade() -> str:
+    """Cascade."""
     names = [
         ("fraud-detection", "v2.3.1 · memory 55 → 96%"),
         ("postgres-primary", "pool 45 → 100%"),
@@ -168,6 +177,7 @@ def cascade() -> str:
 
 
 def scenarios() -> str:
+    """Scenarios."""
     cards = [
         ("clean", "rollback works", OK, "RESOLVED", "no page"),
         ("rollback_fails", "deploy lock blocks it", WARN, "ESCALATED", "restart is a stopgap"),
@@ -187,6 +197,7 @@ def scenarios() -> str:
 
 
 def trust() -> str:
+    """Trust."""
     b = panel(
         40,
         30,
@@ -333,6 +344,7 @@ def sdd_lifecycle() -> str:
 
 
 def sdd_trace() -> str:
+    """Sdd trace."""
     cols = [
         ("PRD", ["Escalate only if", "it cannot resolve"], "specs/releases/PRD-v0.2.0"),
         ("SPEC", ["AC4.1 page denied", "before a safe fix"], "specs/SPEC.md"),
@@ -357,6 +369,7 @@ def sdd_trace() -> str:
 
 
 def sdd_isolation() -> str:
+    """Sdd isolation."""
     cards = [
         ("1 · BRANCH", ["One worktree", "per release"]),
         ("2 · TESTS", ["No network,", "no real key"]),
@@ -369,10 +382,12 @@ def sdd_isolation() -> str:
 
 
 def _count(pattern: str, glob: str, base: Path) -> int:
+    """Count."""
     return sum(len(re.findall(pattern, f.read_text(errors="ignore"), re.M)) for f in base.rglob(glob))
 
 
 def sdd_stats() -> str:
+    """Sdd stats."""
     try:
         tags = len(subprocess.run(["git", "tag"], cwd=ROOT, capture_output=True, text=True).stdout.split())
     except OSError:
@@ -392,6 +407,7 @@ def sdd_stats() -> str:
 
 
 def group(x: float, y: float, w: float, h: float, title: str, risk: str, items: list[str], c: str) -> str:
+    """Group."""
     out = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" class="bx" stroke="{c}" stroke-width="1.6"/>'
     out += txt(x + 22, y + 40, title, 22, "#ffffff", 700, "start") + txt(x + 22, y + 64, risk, 14, c, 700, "start")
     for i, item in enumerate(items):
@@ -400,6 +416,7 @@ def group(x: float, y: float, w: float, h: float, title: str, risk: str, items: 
 
 
 def tools() -> str:
+    """Tools."""
     b = group(
         40,
         30,
@@ -606,6 +623,7 @@ DIAGRAMS = (
 
 
 def main() -> None:
+    """Main."""
     global DARK
     for dark in (False, True):
         DARK = dark

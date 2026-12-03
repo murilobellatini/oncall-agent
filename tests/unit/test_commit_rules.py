@@ -10,6 +10,7 @@ spec.loader.exec_module(ccm)
 
 
 def test_good_subjects_pass() -> None:
+    """Check that good subjects pass."""
     for s in [
         "feat(slides): two-step landing page",
         "fix(run): create runs folder",
@@ -20,6 +21,7 @@ def test_good_subjects_pass() -> None:
 
 
 def test_bad_subjects_fail() -> None:
+    """Check that bad subjects fail."""
     long = "feat: PRD per release, quality and security gates, OKF check, narrated playground (v0.8.0)"
     for s in [long, "Update stuff", "feat: Capital start", "fix: ends with a dot.", "wip"]:
         assert ccm.problems(s), s

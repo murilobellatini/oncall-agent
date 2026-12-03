@@ -30,6 +30,7 @@ def run_tests() -> dict[str, bool]:
 
 
 def rows(files: dict[str, bool]) -> list[tuple[str, str, str, str]]:
+    """Rows."""
     out = []
     for spec in [ROOT / "specs" / "SPEC.md"]:
         for line in spec.read_text().splitlines():
@@ -53,6 +54,7 @@ def rows(files: dict[str, bool]) -> list[tuple[str, str, str, str]]:
 
 
 def main() -> None:
+    """Main."""
     data = rows(run_tests())
     passed = sum(1 for r in data if r[3] == "pass")
     lines = [

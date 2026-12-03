@@ -48,8 +48,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Safe autonomy | `safety/guardrails.py`, `tests/scenarios/` |
 | Spec first | every AC in `specs/SPEC.md` names a test; `AGENTS.md` makes agents follow it |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
-| Go is the owner's gate | `AGENTS.md`, skills `board`, `issue`, `deliver`, `close`; a CI check that the card is in Go before merge (planned in the issue, built after Go) |
-| Docstrings everywhere | ruff docstring rules in CI (planned in the issue, built after Go) |
+| Go is the owner's gate | `AGENTS.md`, skills `board`, `issue`, `deliver`, `close`; `scripts/check_go_gate.py`, `tests/unit/test_check_go_gate.py`, CI job `gate` and pre-push |
+| Docstrings everywhere | `scripts/check_docstrings.py`, `tests/unit/test_check_docstrings.py`, CI and pre-push |
 | Clean up after merge | GitHub deletes the remote branch on merge; `scripts/hooks/post-merge` runs `scripts/clean_branches.sh` on `git pull` in main |
 | Versioned releases | `VERSION`, `CHANGELOG.md`, git tag; the release workflow builds the GitHub release from the tag |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |

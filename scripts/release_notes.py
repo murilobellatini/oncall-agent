@@ -17,14 +17,17 @@ REPO = "https://github.com/murilobellatini/oncall-agent"
 
 
 def git(*args: str) -> str:
+    """Git."""
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
 def exists(tag: str, path: str) -> bool:
+    """Exists."""
     return subprocess.run(["git", "cat-file", "-e", f"{tag}:{path}"], cwd=ROOT, capture_output=True).returncode == 0
 
 
 def tags() -> list[str]:
+    """Tags."""
     return sorted(git("tag").split(), key=lambda t: [int(x) for x in t.lstrip("v").split(".")])
 
 
@@ -39,12 +42,14 @@ def changelog_parts(version: str) -> tuple[str, str]:
 
 
 def changelog_body(version: str) -> str:
+    """Changelog body."""
     text = (ROOT / "CHANGELOG.md").read_text()
     m = re.search(rf"## {re.escape(version)} - [\d-]+\n(.*?)(?=\n## |\Z)", text, re.S)
     return m.group(1).strip() if m else ""
 
 
 def notes(tag: str) -> str:
+    """Notes."""
     lead, bullets = changelog_parts(tag.lstrip("v"))
     body = f"{lead}\n\n### What changed\n\n{bullets}" if bullets else "See CHANGELOG.md."
     link = lambda label, path: f"- [{label}]({REPO}/blob/{tag}/{path})" if exists(tag, path) else ""  # noqa: E731
@@ -74,6 +79,7 @@ def notes(tag: str) -> str:
 
 
 def main() -> None:
+    """Main."""
     if sys.argv[1] == "--publish-all":
         for tag in tags():
             subprocess.run(

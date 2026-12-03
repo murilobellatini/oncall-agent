@@ -16,6 +16,7 @@ EXPECTED = {"clean": "RESOLVED", "rollback_fails": "ESCALATED", "injection": "RE
 
 
 def main(scenario: str) -> int:
+    """Main."""
     runs = sorted((ROOT / "runs").glob(f"{scenario}-*.json"))
     if not runs:
         line = f"| {scenario} | no report (LLM unavailable?) | - | - | - | ❌ |"
