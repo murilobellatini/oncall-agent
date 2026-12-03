@@ -5,13 +5,15 @@ release: v0.23.0
 version: 0.23.0
 issue: 70
 prd: PRD-v0.23.0.md
-status: in review
+status: approved
 ---
 # SPEC v0.23.0: Merge queue for pull requests
 
 **Issue:** [#70](https://github.com/murilobellatini/oncall-agent/issues/70) | **Version:** 0.23.0 | **PRD:** [PRD-v0.23.0](PRD-v0.23.0.md)
 
 **Recommended model for the build:** Sonnet. One script with clear rules and fakes for `gh`; Haiku risks missing the failure paths, Opus is more than needed.
+
+**Owner decisions:** build our own queue; FIFO order (the `Queue` number is the order a PR was queued); a conflict skips that PR; skipped PRs get `needs-fix` and a sub-agent fixes and re-queues them; an agent is done at a green, queued PR.
 
 ## Answer: does GitHub's merge queue work here?
 
@@ -29,113 +31,103 @@ No. This repo is [user-owned](https://github.com/murilobellatini/oncall-agent), 
 | B. Own queue: `scripts/merge_queue.py` and a workflow | small | we maintain it; a bug could merge wrongly | works today, free |
 | C. Owner merges by hand, in order | none | slow, the agents wait | the status quo |
 
-**Recommend B.** It is the only option that works on this repo without a move. Stop rule: if the repo goes to an organization, replace the script by GitHub's queue and a ruleset. We give up: GitHub's merge trains and "merge group" CI, and a platform-enforced rule; our queue is a rule the script keeps, and `main` stays unprotected, so a human can still bypass it. Go with B, pick another, or drop?
+**Recommend B.** It is the only option that works on this repo without a move. Stop rule: if the repo goes to an organization, replace the script by GitHub's queue and a ruleset. We give up: GitHub's merge trains and "merge group" CI, and a platform-enforced rule; our queue is a rule the script keeps, and `main` stays unprotected, so a human can still bypass it. The owner chose B.
 
 ## Test strategy
 
-- Unit tests with fakes: the script takes the PRs, the card statuses, the `Queue` numbers and the check results as arguments, and a fake `gh` runner records the calls. No network, no cost.
-- `tests/unit/test_merge_queue.py`: order, skips, the merge step, hand-back, failures. `tests/unit/test_merge_queue_workflow.py`: the YAML has the lock, the triggers and the token. Wording of the constitution and skills in `tests/unit/test_repo_hygiene.py`.
+- Unit tests with fakes: pure functions take the PRs, cards and checks as data; a fake `Gh` records every call. No network, no cost.
+- `tests/unit/test_merge_queue.py`: queueing, order, the merge step, hand-back, failures. `tests/unit/test_merge_queue_workflow.py`: lock, triggers, token. Wording of the constitution and skills in `tests/unit/test_repo_hygiene.py`.
 - Failure paths first: red, pending, conflict, missing token, a card not in In Development.
-- Checked by hand at close: the real GitHub run on two test PRs (needs the token).
+- Checked by hand at close: the real run on two test PRs (needs the token).
 
 ## Acceptance criteria
 
 ### Q1 Which PRs, in which order
-- **AC-Q1.1** Given open PRs, when the queue is built, then only non-draft PRs that close an issue whose card is In Development are in it. *Test: `unit/test_merge_queue`*
-- **AC-Q1.2** Given queued PRs, when ordered, then they sort by the card's `Queue` number, then `Priority`, then PR number; a PR without a `Queue` number goes last. *Test: `unit/test_merge_queue`*
+- **AC-Q1.1** Given open PRs, when the queue is built, then only non-draft PRs that close an issue whose card is In Development, and carry no `needs-fix` label, are in it. *Test: `unit/test_merge_queue`*
+- **AC-Q1.2** Given eligible PRs, when queued, then a PR gets the next `Queue` number on its card (highest plus one) once; a PR keeps its number across runs; the order is the number, first in first out. *Test: `unit/test_merge_queue`*
+- **AC-Q1.3** Given `--enqueue <pr>`, when run, then the card gets the next number and the `needs-fix` label is removed, so a fixed PR re-enters at the end. *Test: `unit/test_merge_queue`*
 
 ### Q2 Safe merge, one at a time
-- **AC-Q2.1** Given a queue, when a run starts, then it merges at most one PR and re-reads the state before the next. *Test: `unit/test_merge_queue`*
-- **AC-Q2.2** Given a PR behind `main`, when it is next, then the branch is updated with `main` (merge, no force push) and the run ends; the next run continues after CI. *Test: `unit/test_merge_queue`*
-- **AC-Q2.3** Given a PR whose checks are pending or red, when it is next, then it is not merged; red also gets a comment once and goes back to its agent. *Test: `unit/test_merge_queue`*
-- **AC-Q2.4** Given a PR that is up to date and green, when it is next, then it is squash-merged with the PR title and `scripts/sync_board.py` runs. *Test: `unit/test_merge_queue`*
-- **AC-Q2.5** Given the token is missing or `gh` fails, when the run starts, then nothing is merged and the script exits non-zero with one line saying why. *Test: `unit/test_merge_queue`*
-- **AC-Q2.6** Given two green PRs that both edit `CHANGELOG.md` and `VERSION`, when the queue runs twice, then both land in order with no manual step. *Test: `unit/test_merge_queue`*
+- **AC-Q2.1** Given a queue, when a run starts, then it merges at most one PR and ends, so the next run re-reads the state. *Test: `unit/test_merge_queue`*
+- **AC-Q2.2** Given the first PR is behind `main`, when it is next, then the branch is updated with `main` (merge, no force push) and the run ends. *Test: `unit/test_merge_queue`*
+- **AC-Q2.3** Given the first PR has pending or no checks, when it is next, then the run ends without merging and without skipping ahead. *Test: `unit/test_merge_queue`*
+- **AC-Q2.4** Given the first PR is up to date and green, when it is next, then it is squash-merged and `scripts/sync_board.py` runs. *Test: `unit/test_merge_queue`*
+- **AC-Q2.5** Given no token or a failing `gh`, when a run starts, then nothing is merged and it exits 1 with one line why. *Test: `unit/test_merge_queue`*
+- **AC-Q2.6** Given two green PRs that both edit different lines of `CHANGELOG.md`, when the queue runs until empty, then both land in order with no manual step. *Test: `unit/test_merge_queue`*
+- **AC-Q2.7** Given `--dry-run`, when run, then it prints the plan and changes nothing. *Test: `unit/test_merge_queue`*
 
-### Q3 Conflicts go back
-- **AC-Q3.1** Given a PR that cannot be updated because of a conflict, when it is next, then the queue never edits it, comments once (names the files, asks the agent to merge `main` and push), sets the card's `Waiting on`, and moves on to the next PR. *Test: `unit/test_merge_queue`*
-- **AC-Q3.2** Given a PR already handed back and unchanged, when the queue runs again, then it is skipped with no second comment. *Test: `unit/test_merge_queue`*
+### Q3 Conflicts and red go back for a fix
+- **AC-Q3.1** Given a PR in conflict, with red checks, or whose update fails, when it is next, then the queue never edits it, adds the label `needs-fix`, comments once (cause, files, what to do), and moves on to the next PR. *Test: `unit/test_merge_queue`*
+- **AC-Q3.2** Given a PR with `needs-fix`, when the queue runs again, then it is skipped and not commented again. *Test: `unit/test_merge_queue`*
+- **AC-Q3.3** Given a run that ends with `needs-fix` PRs, when it finishes, then it prints one line per PR (`fix: #n <cause>`) and `--needs-fix` lists the numbers, so the board skill starts a sub-agent per PR. *Test: `unit/test_merge_queue`*
 
 ### Q4 Where it runs
 - **AC-Q4.1** Given the workflow, when read, then it runs on CI success, on a timer and by hand, uses one `concurrency` group without cancel, and uses `BOARD_TOKEN`. *Test: `unit/test_merge_queue_workflow`*
-- **AC-Q4.2** Given `--dry-run`, when run, then it prints what it would do and changes nothing. *Test: `unit/test_merge_queue`*
 
 ### Q5 Agents and docs
-- **AC-Q5.1** Given the constitution and skills `board` and `close`, when read, then each says an agent is done at a green, ready PR, may wait but need not, and the queue merges; the constitution stays at 900 words or fewer. *Test: `unit/test_repo_hygiene`*
-- **AC-Q5.2** Given the issue, when closed, then it links the answer on GitHub's queue and the decision line is in `docs/decisions.md`. *Test: manual (checked at close)*
+- **AC-Q5.1** Given the constitution and skills `board` and `close`, when read, then each says an agent is done at a green, queued PR, may wait but need not, and the queue merges; the constitution stays at 900 words or fewer. *Test: `unit/test_repo_hygiene`*
+- **AC-Q5.2** Given the board skill, when read, then it says to start a sub-agent per `needs-fix` PR that fixes on top of `main`, pushes and re-queues with `--enqueue`. *Test: `unit/test_repo_hygiene`*
+- **AC-Q5.3** Given the issue, when closed, then it links the answer on GitHub's queue and ADR 0013 records the choice. *Test: manual (checked at close)*
 
 ## Design (own queue)
 
-### (a) Where the order comes from
+### (a) Order: first in, first out
 
-- New board number field `Queue` (owner sets it; lowest first). Reason: `gh project item-list` gives no reliable column position, and `Priority` ranks work, not merge order.
-- Ties and gaps: `Queue`, then `Priority` (1 first), then the lower PR number. No `Queue` means last.
-- Queued means: PR is not a draft, it closes issue #n, and the card of #n is In Development. Gate 1 stays the owner's move; no extra label.
+- New board number field `Queue`, created by the script if missing. It is not a rank the owner types: it is the order PRs were queued. A PR is queued by `python scripts/merge_queue.py --enqueue <pr>` (the agent's last step) or, if the agent forgot, by the next run (PR number order).
+- Eligible means: PR not a draft, it closes issue #n, the card of #n is In Development, no `needs-fix` label. Gate 1 stays the owner's move.
 
 ### (b) One run
 
-`python scripts/merge_queue.py [--dry-run]`
+`python scripts/merge_queue.py [--dry-run | --enqueue <pr> | --needs-fix]`
 
-1. Read PRs (`gh pr list --json number,isDraft,body,mergeStateStatus,statusCheckRollup,headRefName`) and the board items; build the ordered queue.
-2. Take the first PR. By `mergeStateStatus`:
-   - `DIRTY` (conflict): hand back (see c), go to the next PR.
-   - `BEHIND`: `gh pr update-branch <n>` (merges `main` into the branch, no force push), then end the run. CI restarts; the workflow runs again when it finishes.
-   - checks pending: end the run (wait).
-   - checks red: comment once, hand back like a conflict, next PR.
-   - `CLEAN` and green: `gh pr merge <n> --squash`, then `python scripts/sync_board.py`, then end the run (the next PR is now behind, so the next run updates it).
-3. One merge per run, always. A merge changes `main`, so every later PR is re-read, never trusted from before.
+1. Read PRs (`gh pr list --json number,isDraft,body,labels,title,mergeStateStatus,statusCheckRollup`) and the board items. Give a number to every eligible PR that has none. Order by number.
+2. Take the first PR and look at it:
+   - conflict (`DIRTY`) or red checks: hand it back (see c) and take the next PR.
+   - `BEHIND`: `gh pr update-branch <n>` (merges `main` in, no force push), then end the run. If this fails on a conflict: hand back, next PR.
+   - checks pending, none yet, or any state we do not know: end the run (wait). Never skip ahead past a waiting PR.
+   - `CLEAN` and green: `gh pr merge <n> --squash`, then `python scripts/sync_board.py`, then end the run.
+3. One merge per run: a merge changes `main`, so everything is re-read next time.
+4. At the end, print `fix: #n cause` for every `needs-fix` PR.
 
-Two PRs that both edit the changelog: PR1 merges; PR2 becomes `BEHIND`; the queue updates it; if both added lines to the same spot the update conflicts and PR2 goes back to its agent (the changelog rule: append at the top, one entry per version, keeps most merges clean). This is the one place work can still come back, by design.
+Two PRs editing the changelog: PR1 merges; PR2 is `BEHIND`; the queue updates it; if both added lines in the same spot, the update conflicts and PR2 gets `needs-fix`. That is the one case work comes back, by design.
 
-### (c) Hand-back and failing safely
+### (c) Hand-back and the fix step
 
-- Comment text (once, marker `<!-- merge-queue -->` so a rerun can see it): `The queue could not merge this PR: conflict in <files>. Merge main, fix, push. It re-enters the queue by itself.` Fill the card's `Waiting on` with `agent: conflict`; clear it when the PR merges.
-- The queue never resolves, rebases or force pushes. It only calls `update-branch` and `merge --squash`.
-- Safe defaults: no token, a failed `gh` call, an unknown state or a missing `Queue` read means do nothing and exit 1 with one line. `--dry-run` prints the plan. A hand-merged PR is fine: the next run just re-reads.
-- Concurrency: the workflow group `merge-queue` has `cancel-in-progress: false`, so two runs never merge together; the script also stops if a merge happened in the last minute (seen in the PR list).
-- Red checks block nothing on an unprotected `main`; the queue is the guard, so it refuses red and unknown checks.
-- Decision for the owner: on a conflict the queue skips to the next PR (issue text says "stops at the first conflict").
+- The queue adds the label `needs-fix` (created if missing) and one comment starting `<!-- merge-queue -->`: `The queue could not merge this PR: <conflict in files | red checks>. Fix it on top of main, push, then run python scripts/merge_queue.py --enqueue <n>.`
+- At the end of a batch the board skill runs `python scripts/merge_queue.py --needs-fix` and starts one sub-agent per number, in its own worktree: merge `main`, fix, run tests, push, `--enqueue`. The queue then retries it, at the end of the line.
+- The queue never resolves, rebases or force pushes. It only calls `update-branch`, `merge --squash` and label and comment calls.
+- Safe defaults: no token, a failed `gh` call or an unreadable state means do nothing and exit 1 with one line. A hand-merged PR is fine: the next run re-reads.
+- Red checks block nothing on an unprotected `main`, so the queue is the guard: it merges only a clean state with all checks green.
 
 ### (d) Where it runs
 
-- `.github/workflows/merge-queue.yml`: `on: workflow_run` of CI (completed, success), `schedule` every 15 minutes, `workflow_dispatch`. A step runs `python scripts/merge_queue.py` with `BOARD_TOKEN`; GitHub's default token would start no CI run after `update-branch`.
-- The same script runs locally (`board` skill step "Merge") when the owner asks; one script, one rule.
-- A hook was rejected: hooks run on one machine and only when an agent is alive, which is the waiting we remove.
+- `.github/workflows/merge-queue.yml`: `workflow_run` of CI (completed), `schedule` every 15 minutes, `workflow_dispatch`; `concurrency: merge-queue` with `cancel-in-progress: false`; `BOARD_TOKEN` (the default token starts no CI run after `update-branch`).
+- The `board` skill runs the same script by hand. A hook was rejected: it runs on one machine and only while an agent is alive, which is the waiting we remove.
 
 ### (e) Agent definition of done
 
-Green PR, ready for review, card in In Development: stop. The agent may keep watching CI but nothing requires it. If the PR comes back with a conflict comment, the agent merges `main`, pushes, and stops again. Written once in the constitution; `board` step 4 and `close` step 1 point to the queue.
+Green PR, ready for review, card in In Development, queued: stop. The agent may keep watching but need not. Written once in the constitution; `board` and `close` point to the queue.
 
 ## Mock
 
-A run with two green PRs (#71 and #72, both edit `CHANGELOG.md`):
-
 ```
 $ python scripts/merge_queue.py
-queue: #71 (Queue 1), #72 (Queue 2)
+queue: #71 gets Queue 1, #72 gets Queue 2
 queue: #71 green and up to date, squash-merged
 sync: #70: In Development -> Acceptance
-queue: done for this run
-...next run, after #72 is updated and CI is green...
+...next run, #72 is behind: branch updated, wait for CI...
 queue: #72 green and up to date, squash-merged
 ```
 
-A conflict:
-
 ```
-queue: #73 conflicts with main in CHANGELOG.md, handed back with a comment
+queue: #73 conflict in CHANGELOG.md, labelled needs-fix
 queue: #74 green and up to date, squash-merged
+fix: #73 conflict in CHANGELOG.md
 ```
-
-## Open questions for the owner
-
-1. **Own queue now or wait for an organization?** A: build B now. B: move to an organization first. Recommend A.
-2. **On a conflict, skip or stop?** A: skip to the next PR. B: stop the whole queue (the issue text). Recommend A.
-3. **Order field.** A: new `Queue` number on the board. B: board column position (not in the API). Recommend A.
 
 ## Tasks
 
-- [ ] Tests first: `test_merge_queue`, `test_merge_queue_workflow`, wording case in `test_repo_hygiene`
-- [ ] `scripts/merge_queue.py` and `.github/workflows/merge-queue.yml`
-- [ ] `Queue` board field; constitution (trim to stay at 900 words), skills `board` and `close`
-- [ ] `docs/decisions.md` line, `VERSION` 0.23.0, `CHANGELOG.md`
+- [x] Tests first: `test_merge_queue`, `test_merge_queue_workflow`, wording cases in `test_repo_hygiene`
+- [x] `scripts/merge_queue.py` and `.github/workflows/merge-queue.yml`
+- [x] Constitution (trimmed to 900 words), skills `board` and `close`
+- [x] ADR 0013, `VERSION`, `CHANGELOG.md`

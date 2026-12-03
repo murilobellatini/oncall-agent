@@ -40,3 +40,15 @@ def test_constitution_says_what_ci_enforces_and_stays_written() -> None:
     text = (ROOT / "CONSTITUTION.md").read_text()
     assert len(text.split()) <= 900
     assert "check_spec_pair" in text and "Written rule" in text
+
+
+def test_agent_is_done_at_a_queued_green_pr() -> None:
+    """Constitution, board and close skills say it once; the board skill starts a fixer for needs-fix (AC-Q5.1, Q5.2)."""
+    constitution = (ROOT / "CONSTITUTION.md").read_text()
+    board = (ROOT / ".claude" / "skills" / "board" / "SKILL.md").read_text()
+    close = (ROOT / ".claude" / "skills" / "close" / "SKILL.md").read_text()
+    assert len(constitution.split()) <= 900
+    for text in (constitution, board, close):
+        assert "merge_queue" in text or "merge queue" in text.lower()
+    assert "queued" in constitution and "need not" in constitution
+    assert "needs-fix" in board and "--enqueue" in board

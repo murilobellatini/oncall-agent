@@ -18,25 +18,25 @@ backfilled: false
 ## Scope
 
 - Answer first, with sources: GitHub's own merge queue does not fit this repo (user-owned, private, free plan). See the decision note in the SPEC.
-- Fallback `scripts/merge_queue.py`: takes ready PRs of cards in In Development, orders them by the board field `Queue`, updates the branch, waits for green, squash-merges, runs `scripts/sync_board.py`
+- Fallback `scripts/merge_queue.py`: takes ready PRs of cards in In Development, orders them first in, first out by the board field `Queue` (the order they were queued), updates the branch, waits for green, squash-merges, runs `scripts/sync_board.py`
 - A workflow `merge-queue.yml` runs it (on CI success, on a timer, by hand); the board skill can run it too
-- A conflicting PR is never fixed by the queue: it gets a comment, goes back to its agent, and the queue moves on
-- Definition of done for an agent: PR green and ready, then stop (it may wait, it need not). Written once in the constitution, the `board` and `close` skills
+- A conflicting or red PR is never fixed by the queue: it gets the label `needs-fix` and a comment, the queue moves on, and at the end of a batch the board skill starts a sub-agent per PR to fix and re-queue it
+- Definition of done for an agent: PR green and queued, then stop (it may wait, it need not). Written once in the constitution, the `board` and `close` skills
 - Re-check GitHub's queue if the repo moves to an organization (issue [#22](https://github.com/murilobellatini/oncall-agent/issues/22) public is not enough)
 
 **Out of scope:** branch protection and rulesets (paid plan, issue [#9](https://github.com/murilobellatini/oncall-agent/issues/9)), resolving conflicts, merge trains that test PRs together, moving a card into In Development.
 
 ## Tasks
 
-- [ ] Tests first: `test_merge_queue`, `test_merge_queue_workflow`, wording case in `test_repo_hygiene`
-- [ ] `scripts/merge_queue.py` (order, update, wait, merge, hand back, sync)
-- [ ] `.github/workflows/merge-queue.yml` and the `Queue` board field
-- [ ] Constitution, skills `board` and `close`, `docs/decisions.md` say it once
-- [ ] Bump `VERSION` to 0.23.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first: `test_merge_queue`, `test_merge_queue_workflow`, wording case in `test_repo_hygiene`
+- [x] `scripts/merge_queue.py` (order, update, wait, merge, hand back, sync)
+- [x] `.github/workflows/merge-queue.yml` and the `Queue` board field (made by the script)
+- [x] Constitution, skills `board` and `close`, say it once; ADR 0013 records the choice
+- [x] Bump `VERSION` to 0.23.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-Q1.1 to AC-Q5.1 in [SPEC-v0.23.0](SPEC-v0.23.0.md): order, safe merge, conflict hand-back, agent done, the answer on GitHub's queue.
+Criteria AC-Q1.1 to AC-Q5.3 in [SPEC-v0.23.0](SPEC-v0.23.0.md): order, safe merge, fix hand-back, where it runs, agent done.
 
 ## Risks
 

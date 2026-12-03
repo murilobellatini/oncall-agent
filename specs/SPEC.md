@@ -7,7 +7,6 @@ status: v0.15.0, one PRD and one SPEC per issue
 ---
 # Spec index
 
-The acceptance criteria (AC) live in one SPEC file per release in [releases](releases/README.md), each with its own tasks. Every criterion names the test that proves it. Pass or fail per criterion: [docs/traceability.md](../docs/traceability.md). The product why is in [PRD](PRD.md). Rules for new specs: `CONSTITUTION.md`, templates `TEMPLATE-PRD.md` and `TEMPLATE-SPEC.md`.
 
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report.
 **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards.
