@@ -56,9 +56,9 @@ def test_keyboard_moves_between_slides(page) -> None:
     """AC-D3.5: the down arrow reaches the next slide and the number keys jump."""
     page.keyboard.press("ArrowDown")
     page.wait_for_function(
-        "document.querySelector('#arch').getBoundingClientRect().top < innerHeight * 0.45", timeout=5000
+        "document.querySelector('#loop').getBoundingClientRect().top < innerHeight * 0.45", timeout=5000
     )
-    page.keyboard.press("6")
+    page.keyboard.press("7")
     page.wait_for_function(
         "document.querySelector('#proof').getBoundingClientRect().top < innerHeight * 0.45", timeout=5000
     )
@@ -98,11 +98,22 @@ def test_run_view_has_nav_legend_and_full_text(page) -> None:
     assert "Overview" in nav and "Previous run" in nav and "Next run" in nav
     page.locator("#run-clean .dnav a", has_text="Next run").click()
     page.wait_for_function("location.hash === '#run-rollback_fails'")
-    assert page.locator("#run-rollback_fails .lg").count() == 7
-    assert "Red ring" in page.locator("#run-rollback_fails .legend").inner_text()
+    assert page.locator("#run-rollback_fails .lg").count() == 8  # AC-DR5.1: 4 types, 3 categories, the ring
+    assert "failed or denied" in page.locator("#run-rollback_fails .legend").inner_text()
     assert page.evaluate(
         "(() => { const l = document.querySelector('#run-rollback_fails .log');"
         " return l.scrollHeight <= l.clientHeight + 1 })()"
     )
     page.locator("#run-rollback_fails .dnav a", has_text="Overview").click()
     page.wait_for_function("location.hash === '#proof'")
+
+
+def test_architecture_tabs_switch_the_diagram(page) -> None:
+    """AC-DR4.4: the architecture slide shows one diagram at a time, and the deployment tab shows the C4 deployment."""
+    page.wait_for_timeout(300)
+    assert "c4-containers" in page.locator("#archimg").get_attribute("src")
+    page.locator("#arch .tab", has_text="Deployment").click()
+    assert "c4-deployment" in page.locator("#archimg").get_attribute("src")
+    page.wait_for_function(
+        "document.querySelector('#archimg').complete && document.querySelector('#archimg').naturalWidth > 0"
+    )

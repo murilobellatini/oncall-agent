@@ -1,5 +1,5 @@
 /* Answer deck: extends slides.css (same tokens, banners and diagrams). */
-header .tag{margin-left:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc,#5ab0ff);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+header .tag{margin-left:8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
 @media(max-width:560px){header .tag{display:none}}
 body{font-feature-settings:"tnum" 1,"ss01" 1}
 h2{max-width:30ch;font-weight:800}
@@ -24,9 +24,9 @@ i[data-n]{font-style:normal;color:var(--ink);font-weight:700;font-variant-numeri
 @media(max-width:820px){.flow{grid-template-columns:1fr;gap:12px}.nd{margin:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:14px}.nd::after{display:none}.nd .i{margin:0}.nd span{flex-basis:100%;padding-left:42px;margin-top:-6px}}
 .tiles.runs{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .tile b{font-size:22px;letter-spacing:.02em}
-.tile:has(i[data-n$=".status"]:is(.ok)){border-top-color:var(--ok)}
-.tile.esc{border-top-color:var(--warn)}.tile.res{border-top-color:var(--ok)}
-.tile.esc b{color:var(--warn)}.tile.res b{color:var(--ok)}
+.tile:has(i[data-n$=".status"]:is(.ok)){border-top-color:var(--success)}
+.tile.esc{border-top-color:var(--warn)}.tile.res{border-top-color:var(--success)}
+.tile.esc b{color:var(--warn)}.tile.res b{color:var(--success)}
 /* drill-down */
 body[data-view=drill] #main,body[data-view=drill] .dots{display:none}
 .drill{min-height:100svh}
@@ -43,7 +43,7 @@ body[data-view=drill] #main,body[data-view=drill] .dots{display:none}
 .rep dt{color:var(--mute)}.rep dd{margin:0;font-variant-numeric:tabular-nums}
 .rep h4{margin:12px 0 4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
 .rep .act{display:flex;gap:6px;align-items:baseline;color:var(--mute);font-size:13px;margin:2px 0}.rep .act b{color:var(--ink)}
-.rep .act .i{color:var(--ok);transform:translateY(3px)}.rep .act.no .i{color:var(--bad)}.rep .act.na .i{color:var(--mute)}
+.rep .act .i{color:var(--success);transform:translateY(3px)}.rep .act.no .i{color:var(--failure)}.rep .act.na .i{color:var(--mute)}
 .look{margin:0;padding:12px 16px;border-left:3px solid var(--acc);background:#0f254766;border-radius:0 12px 12px 0;color:var(--mute);font-size:15px}
 .look b{color:var(--ink)}
 .dots{position:fixed;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:9}
@@ -59,31 +59,29 @@ body[data-view=drill] #main,body[data-view=drill] .dots{display:none}
 .mini{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}.look{font-size:16px}
 @media(max-width:820px){.nd{padding:12px 14px}.nd .i{width:28px;height:28px}.nd b{font-size:19px}.nd span{font-size:14.5px}}
 /* step colours: one per category, from the legend data (tool category, guard denied, harness override) */
-:root{--t-reasoning:#5ab0ff;--t-action:#b392f0;--t-observation:#9db5d4;--t-guard_decision:#e3b341}
+:root{--t-reasoning:var(--reasoning);--t-action:var(--action);--t-observation:var(--observation);--t-guard_decision:var(--guard)}
 .t-reasoning{--c:var(--t-reasoning)}.t-action{--c:var(--t-action)}.t-observation{--c:var(--t-observation)}.t-guard_decision{--c:var(--t-guard_decision)}
+/* the meaning wins over the type: red failures and denied actions, amber guard, green success, blue reasoning, grey observation */
+.m-failure{--c:var(--failure)}.m-guard{--c:var(--guard)}.m-success{--c:var(--success)}.m-reasoning{--c:var(--reasoning)}.m-observation{--c:var(--observation)}.m-action{--c:var(--action)}
 /* category = left border: read thin grey, guarded action solid, failsafe dashed red */
-.log .s.c-read{border-left:2px solid #4a6585}.log .s.c-guarded_action{border-left:3px solid var(--ink)}.log .s.c-failsafe{border-left:3px dashed var(--bad)}
-.lg.cat u{border-radius:0;height:0;width:18px;background:none;border-top:2px solid #4a6585}.lg.cat.c-guarded_action u{border-top:3px solid var(--ink)}.lg.cat.c-failsafe u{border-top:3px dashed var(--bad)}
-.log .f{color:var(--bad);font-weight:700}
+.log .s.c-read{border-left:2px solid #4a6585}.log .s.c-guarded_action{border-left:3px solid var(--ink)}.log .s.c-failsafe{border-left:3px dashed var(--failure)}
+.lg.cat u{border-radius:0;height:0;width:18px;background:none;border-top:2px solid #4a6585}.lg.cat.c-guarded_action u{border-top:3px solid var(--ink)}.lg.cat.c-failsafe u{border-top:3px dashed var(--failure)}
+.log .f{color:var(--failure);font-weight:700}
 .mini s{width:9px;height:9px;border-radius:50%;background:var(--c);display:block}
 .st u,.sh u,.lg u{text-decoration:none;display:grid;place-items:center;border-radius:50%;background:var(--c);color:#04152b;font-weight:700}
 .st u{position:relative;z-index:1;width:28px;height:28px;font-size:12px}
-.st.ring u,.s.ring .sh u{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--bad)}
+.st.ring u,.s.ring .sh u{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--failure)}
 .dnav{display:flex;flex-wrap:wrap;gap:8px}
 .dnav .chip.pv svg{transform:scaleX(-1)}
 .origin{margin-left:6px;font-size:11px;letter-spacing:.08em;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mute)}
-.origin.brief{color:var(--ok);border-color:var(--ok)}
+.origin.brief{color:var(--success);border-color:var(--success)}
 .tile::before{content:attr(data-tag);order:-1;align-self:flex-start;margin-bottom:6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:1px 8px}
-.tile[data-tag="From the brief"]::before{color:var(--ok);border-color:var(--ok)}
-.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 12px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:#0b1e3d99}
-.lg{display:flex;gap:9px;font-size:13px;color:var(--mute);align-items:flex-start}
-.lg u{width:14px;height:14px;flex:none;margin-top:3px}
-.lg .t{display:flex;flex-direction:column}
-.lg b{color:var(--ink);font-size:14px}.lg em{font-style:normal;color:var(--c)}
-.lg.none{opacity:.5}.lg.none em{color:var(--mute)}
-.legend .note{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:var(--mute)}
-.legend .note a{color:var(--acc)}
-.rg{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--t-reasoning);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--bad);margin:0 6px 0 3px;vertical-align:-2px}
+.tile[data-tag="From the brief"]::before{color:var(--success);border-color:var(--success)}
+.legend{display:flex;flex-wrap:nowrap;align-items:center;gap:6px 14px;padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:#0b1e3d99;overflow-x:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.lg{display:inline-flex;gap:6px;align-items:center}
+.lg u{width:11px;height:11px;flex:none}
+.legend .sep{width:1px;height:14px;background:var(--line);flex:none}
+.rg{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--failure);background:var(--t-action)!important;margin:0 3px}
 .twin .log{font:13px/1.5 'Segoe UI',system-ui,sans-serif;padding:12px;max-height:none;overflow:visible;color:var(--ink)}
 .log .s div{margin-bottom:0}
 .log .s{margin:0 0 12px;padding:8px 10px 8px 12px;border-left:3px solid var(--c);background:#ffffff06;border-radius:0 10px 10px 0;overflow-wrap:anywhere}
@@ -97,7 +95,7 @@ body[data-view=drill] #main,body[data-view=drill] .dots{display:none}
 .log .r em{font-style:normal}
 .log .c{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--ink);background:#04101fcc;border:1px solid var(--c);border-radius:8px;padding:4px 8px}
 .log .c em{font-family:'Segoe UI',system-ui,sans-serif;font-weight:400;color:var(--c)}
-.log .o{color:#8fa8c8}.log .g{color:var(--bad)}.log .f{color:var(--warn)}.log .v{color:var(--ok)}
+.log .o{color:#8fa8c8}.log .g{color:var(--failure)}.log .f{color:var(--warn)}.log .v{color:var(--success)}
 #tip{position:fixed;z-index:50;max-width:min(320px,calc(100vw - 16px));padding:9px 12px;border-radius:10px;background:#0b1e3d;border:1px solid var(--acc);color:var(--ink);font-size:14px;line-height:1.4;box-shadow:0 8px 28px #000a;pointer-events:none}
 #tip b{color:var(--acc)}#tip[hidden]{display:none}
 abbr.g-t{text-decoration:underline dotted var(--acc);text-underline-offset:3px;cursor:help;outline-offset:2px}
@@ -105,3 +103,13 @@ abbr.g-t:focus-visible{outline:2px solid var(--acc);border-radius:3px}
 .why{margin:0;padding:0;list-style:none;display:grid;gap:6px;max-width:70ch}
 .why li{position:relative;padding-left:22px;color:var(--mute);font-size:clamp(15px,3.8vw,18px)}
 .why li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--acc)}
+
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{font:inherit;font-size:14px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 16px;cursor:pointer}
+.tab.on{color:var(--ink);border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#arch{max-width:1400px}
+#arch .dg img.v{max-height:none;width:100%;max-width:1280px}
+.note{border-left:3px solid var(--warn);padding-left:12px}
+.line a{color:var(--acc)}
+.foot{padding:18px 24px 90px;text-align:center;color:var(--mute);font-size:13px}.foot a{color:var(--acc)}
