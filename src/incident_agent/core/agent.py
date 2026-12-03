@@ -13,6 +13,7 @@ from typing import Any
 
 from incident_agent.core.prompts import ALERTS, BRIEF, SYSTEM
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC, IncidentReport, validate_agent_fields
+from incident_agent.report.steps import Step
 from incident_agent.safety.guardrails import Guard
 from incident_agent.safety.policy import Policy
 from incident_agent.sim.data import CULPRIT
@@ -50,11 +51,21 @@ class Agent:
         self.submitted: dict[str, Any] | None = None
         self.forced_page_reason = ""
         self.steps = 0
+        self.step_log: list[Step] = []
 
     # ---- output helpers -------------------------------------------------
-    def _say(self, step: int, label: str, text: str) -> None:
-        """Say."""
-        self.out(f"[step {step:02d}] {label}: {text}")
+    @staticmethod
+    def _cat(name: str) -> str:
+        """Category of a call: only the harness decides it, from the tool name."""
+        return "guarded_action" if name in MUTATING or name == "page_oncall" else "read"
+
+    def _say(
+        self, step: int, type_: str, category: str, text: str, tool: str | None = None, final: bool = False
+    ) -> None:
+        """Record one typed step once: to the log and to the list the report keeps."""
+        s = Step(step, type_, category, text, tool, final)
+        self.step_log.append(s)
+        self.out(s.line())
 
     def _event(self, text: str) -> None:
         """Event."""
@@ -68,6 +79,8 @@ class Agent:
         for step in range(1, self.policy.max_steps + 1):
             self.steps = step
             last_chance = step >= self.policy.max_steps - 1
+            if step == self.policy.max_steps - 1:
+                self._say(step, "guard_decision", "failsafe", "step budget: only submit_report or page_oncall")
             resp = self.llm.generate(
                 SYSTEM, history, self.decls, ["submit_report", "page_oncall"] if last_chance else None
             )
@@ -75,9 +88,10 @@ class Agent:
                 self.tokens[k] += resp.usage.get(k, 0)
             parts = resp.content.get("parts", [])
             calls = [p["functionCall"] for p in parts if "functionCall" in p]
+            cat = self._cat(calls[0]["name"]) if calls else "read"
             for p in parts:
                 if p.get("text", "").strip():
-                    self._say(step, "THOUGHT", p["text"].strip())
+                    self._say(step, "reasoning", cat, p["text"].strip())
             if not calls:
                 history.append({"role": "user", "parts": [{"text": "Use a tool or call submit_report."}]})
                 continue
@@ -92,7 +106,9 @@ class Agent:
         """Handle call."""
         if name == "submit_report":
             errs = validate_agent_fields(args)
-            self._say(step, "DECISION", "submit_report" + (f" (rejected: {errs})" if errs else ""))
+            self._say(step, "action", "read", "submit_report", "submit_report")
+            if errs:
+                self._say(step, "observation", "read", f"rejected: {errs}", "submit_report")
             if not errs:
                 self.submitted = args
             result: dict[str, Any] = {"ok": not errs, "errors": errs}
@@ -103,38 +119,47 @@ class Agent:
     # ---- tool execution -------------------------------------------------
     def _execute(self, step: int, name: str, args: dict[str, Any]) -> dict[str, Any]:
         """Execute."""
-        self._say(step, "REASONING", str(args.pop("rationale", "(none given)")))
-        self._say(step, "DECISION", f"{name}({json.dumps(args)})")
+        cat = self._cat(name)
+        self._say(step, "reasoning", cat, str(args.pop("rationale", "(none given)")))
         self.guard.step = step
         denial = self.guard.check(name, args)
         if denial is None and name in self.policy.approval_required and not self.approver(name, args):
             denial = "human approver declined"
         if denial:
             self.denials.append(f"{name}: {denial}")
-            self._say(step, "GUARDRAIL", f"DENIED - {denial}")
+            self._say(step, "guard_decision", cat, f"denied {name}: {denial}", name)
             self._event(f"guardrail denied {name}: {denial}")
             return {"ok": False, "error": f"GUARDRAIL_DENIED: {denial}"}
+        if cat == "guarded_action":
+            self._say(step, "guard_decision", cat, f"allowed {name} ({self.guard.allowed_because(name)})", name)
+        self._say(step, "action", cat, f"{name}({json.dumps(args)})", name)
         self.guard.note_attempt(name, args)
         try:
             result = self._call(step, name, args)
         except ToolError as e:
             self.tool_errors += 1
-            self._say(step, "RESULT", f"ERROR {e}")
+            self._say(step, "observation", cat, f"ERROR {e}", name)
             if name in MUTATING:
                 self._record_action(name, args, f"failed: {e}", None)
             else:
                 self._event(f"{name} failed: {e}")
             return {"ok": False, "error": str(e)}
         except TypeError as e:
-            self._say(step, "RESULT", f"BAD ARGUMENTS {e}")
+            self._say(step, "observation", cat, f"BAD ARGUMENTS {e}", name)
             return {"ok": False, "error": f"bad arguments: {e}"}
-        self._say(step, "RESULT", json.dumps(result)[:400])
+        self._say(step, "observation", cat, json.dumps(result)[:400], name)
         reply: dict[str, Any] = {"ok": True, "result": result}
         if name in MUTATING:
             verification = self._verify()
             reply["post_action_verification"] = verification
             self._record_action(name, args, "success", verification["healthy"])
-            self._say(step, "VERIFY", f"healthy={verification['healthy']} {json.dumps(verification['symptoms'])}")
+            self._say(
+                step,
+                "observation",
+                cat,
+                f"verify healthy={verification['healthy']} {json.dumps(verification['symptoms'])}",
+                name,
+            )
         elif name == "page_oncall":
             self._record_action(name, args, f"paged as {self.world.pages[-1]['page_id']}", None)
         else:
@@ -147,7 +172,7 @@ class Agent:
         try:
             return TOOLS[name](self.world, **args)
         except ToolTimeout as e:
-            self._say(step, "RETRY", f"{e}; retrying once")
+            self._say(step, "observation", self._cat(name), f"retry, {e}", name)
             return TOOLS[name](self.world, **args)
 
     def _verify(self) -> dict[str, Any]:
@@ -183,6 +208,8 @@ class Agent:
             "tokens": self.tokens,
             "final_health_check": healthy,
             "status_overridden": bool(a) and a.get("agent_believes_resolved") != (status == "RESOLVED"),
+            "schema_version": 2,
+            "steps_source": "recorded",
         }
         page = self.world.pages[0] if paged else {}
         follow = list(a.get("follow_ups", []))
@@ -215,6 +242,7 @@ class Agent:
                 "reason": self.forced_page_reason or "agent decision",
             },
             meta=meta,
+            steps=[s.to_dict() for s in self.step_log],
         )
 
     def _force_page(self, healthy: bool, conf: float, has_report: bool) -> None:
@@ -233,4 +261,11 @@ class Agent:
         self._record_action(
             "page_oncall", {"team": "platform-oncall", "severity": "high"}, f"paged as {page['page_id']} (forced)", None
         )
-        self.out(f"[final] GUARDRAIL: {self.forced_page_reason} -> paged platform-oncall")
+        self._say(
+            self.steps,
+            "action",
+            "failsafe",
+            f"{self.forced_page_reason} -> paged platform-oncall",
+            "page_oncall",
+            final=True,
+        )

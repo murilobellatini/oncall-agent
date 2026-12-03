@@ -59,13 +59,16 @@ body[data-view=drill] #main,body[data-view=drill] .dots{display:none}
 .mini{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}.look{font-size:16px}
 @media(max-width:820px){.nd{padding:12px 14px}.nd .i{width:28px;height:28px}.nd b{font-size:19px}.nd span{font-size:14.5px}}
 /* step colours: one per category, from the legend data (tool category, guard denied, harness override) */
-:root{--c-read:#5ab0ff;--c-action:#4cd08a;--c-page:#e3b341;--c-denied:#ff7b72;--c-report:#b392f0;--c-override:#f78fb3}
-.read{--c:var(--c-read)}.action{--c:var(--c-action)}.page{--c:var(--c-page)}.denied{--c:var(--c-denied)}.report{--c:var(--c-report)}.override{--c:var(--c-override)}
+:root{--t-reasoning:#5ab0ff;--t-action:#b392f0;--t-observation:#9db5d4;--t-guard_decision:#e3b341}
+.t-reasoning{--c:var(--t-reasoning)}.t-action{--c:var(--t-action)}.t-observation{--c:var(--t-observation)}.t-guard_decision{--c:var(--t-guard_decision)}
+/* category = left border: read thin grey, guarded action solid, failsafe dashed red */
+.log .s.c-read{border-left:2px solid #4a6585}.log .s.c-guarded_action{border-left:3px solid var(--ink)}.log .s.c-failsafe{border-left:3px dashed var(--bad)}
+.lg.cat u{border-radius:0;height:0;width:18px;background:none;border-top:2px solid #4a6585}.lg.cat.c-guarded_action u{border-top:3px solid var(--ink)}.lg.cat.c-failsafe u{border-top:3px dashed var(--bad)}
+.log .f{color:var(--bad);font-weight:700}
 .mini s{width:9px;height:9px;border-radius:50%;background:var(--c);display:block}
 .st u,.sh u,.lg u{text-decoration:none;display:grid;place-items:center;border-radius:50%;background:var(--c);color:#04152b;font-weight:700}
 .st u{position:relative;z-index:1;width:28px;height:28px;font-size:12px}
 .st.ring u,.s.ring .sh u{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--bad)}
-.lg.read{--c:var(--c-read)}.lg.action{--c:var(--c-action)}.lg.page{--c:var(--c-page)}.lg.denied{--c:var(--c-denied)}.lg.report{--c:var(--c-report)}.lg.override{--c:var(--c-override)}
 .dnav{display:flex;flex-wrap:wrap;gap:8px}
 .dnav .chip.pv svg{transform:scaleX(-1)}
 .origin{margin-left:6px;font-size:11px;letter-spacing:.08em;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mute)}
@@ -80,7 +83,7 @@ body[data-view=drill] #main,body[data-view=drill] .dots{display:none}
 .lg.none{opacity:.5}.lg.none em{color:var(--mute)}
 .legend .note{grid-column:1/-1;margin:2px 0 0;font-size:13px;color:var(--mute)}
 .legend .note a{color:var(--acc)}
-.rg{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c-read);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--bad);margin:0 6px 0 3px;vertical-align:-2px}
+.rg{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--t-reasoning);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--bad);margin:0 6px 0 3px;vertical-align:-2px}
 .twin .log{font:13px/1.5 'Segoe UI',system-ui,sans-serif;padding:12px;max-height:none;overflow:visible;color:var(--ink)}
 .log .s div{margin-bottom:0}
 .log .s{margin:0 0 12px;padding:8px 10px 8px 12px;border-left:3px solid var(--c);background:#ffffff06;border-radius:0 10px 10px 0;overflow-wrap:anywhere}
@@ -95,7 +98,6 @@ body[data-view=drill] #main,body[data-view=drill] .dots{display:none}
 .log .c{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--ink);background:#04101fcc;border:1px solid var(--c);border-radius:8px;padding:4px 8px}
 .log .c em{font-family:'Segoe UI',system-ui,sans-serif;font-weight:400;color:var(--c)}
 .log .o{color:#8fa8c8}.log .g{color:var(--bad)}.log .f{color:var(--warn)}.log .v{color:var(--ok)}
-.log .s.page .g{color:var(--c-page)}
 #tip{position:fixed;z-index:50;max-width:min(320px,calc(100vw - 16px));padding:9px 12px;border-radius:10px;background:#0b1e3d;border:1px solid var(--acc);color:var(--ink);font-size:14px;line-height:1.4;box-shadow:0 8px 28px #000a;pointer-events:none}
 #tip b{color:var(--acc)}#tip[hidden]{display:none}
 abbr.g-t{text-decoration:underline dotted var(--acc);text-underline-offset:3px;cursor:help;outline-offset:2px}

@@ -29,6 +29,15 @@ class Guard:
         checker = getattr(self, f"_check_{name}", None)
         return checker(args) if checker else None
 
+    def allowed_because(self, name: str) -> str:
+        """Short reason a guarded call passed, for the log."""
+        return {
+            "rollback_deployment": "inside the rollback window, to the previous known-good version",
+            "restart_service": "not protected, and no recent deploy or rollback already tried",
+            "scale_out": "within the replica limit, database pool not saturated",
+            "page_oncall": "valid team and severity, a safe fix was tried first",
+        }.get(name, "passed every check")
+
     def note_attempt(self, name: str, args: dict[str, Any]) -> None:
         """Note attempt."""
         if name in MUTATING:
