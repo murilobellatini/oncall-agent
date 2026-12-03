@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.16.0 No deep nesting in code
-release: v0.16.0
-version: 0.16.0
+title: SPEC v0.19.0 No deep nesting in code
+release: v0.19.0
+version: 0.19.0
 issue: 53
-prd: PRD-v0.16.0.md
+prd: PRD-v0.19.0.md
 status: in review
 ---
-# SPEC v0.16.0: No deep nesting in code
+# SPEC v0.19.0: No deep nesting in code
 
-**Issue:** [#53](https://github.com/murilobellatini/oncall-agent/issues/53) | **Version:** 0.16.0 | **PRD:** [PRD-v0.16.0](PRD-v0.16.0.md)
+**Issue:** [#53](https://github.com/murilobellatini/oncall-agent/issues/53) | **Version:** 0.19.0 | **PRD:** [PRD-v0.19.0](PRD-v0.19.0.md)
 
 ## Definition
 
@@ -62,7 +62,7 @@ Run with the chosen definition on 229 functions (a scratch script, no repo chang
 7. `refactor(scripts): flatten make_deck parse_log`
 8. `refactor(scripts): flatten check_slides violations`
 9. `refactor(run): flatten load_dotenv`
-10. Last: empty baseline, remove the baseline code path, bump `VERSION` to 0.16.0, `CHANGELOG.md`, the test file (question 3) if the owner agrees.
+10. Last: empty baseline, remove the baseline code path, bump `VERSION` to 0.19.0, `CHANGELOG.md`, the test file (question 3) if the owner agrees.
 
 Each refactor PR removes its own baseline entry, so CI proves the function is fixed. All PRs say `Closes #53` only in the last one; the others say `Part of #53`. Every PR is for a card in In Development.
 
@@ -93,7 +93,7 @@ Total freed about 30, so the new total is about 900. The PR counts the words wit
 ## Acceptance criteria
 
 ### N1 The rule
-- **AC-N1.1** Given the constitution, when read, then the readable code rule is stated once with the 5 parts (2 levels, early returns, one job, no repeated logic, extract a named method) and a map row names the check. *Test: `unit/test_repo_hygiene`*
+- **AC-N1.1** Given the constitution, when read, then the readable code rule is stated once with the 5 parts (2 levels, early returns, one job, no repeated logic, extract a named method) and a map row names the check. *Test: manual (checked in the PR)*
 - **AC-N1.2** Given the constitution, when counted, then it has 900 words or less. *Test: manual (`wc -w CONSTITUTION.md`, checked in the PR)*
 
 ### N2 The check (`scripts/check_nesting.py`)
@@ -104,18 +104,16 @@ Total freed about 30, so the new total is about 900. The PR counts the words wit
 - **AC-N2.5** Given `try`, `with`, `while` and `match` blocks, when checked, then each counts as one level. *Test: `unit/test_check_nesting`*
 - **AC-N2.6** Given a file that fails the rule, when the script runs on it, then the exit code is 1 and the last line says `nesting: failed, <n> over the limit`; on clean code it prints `nesting: ok, 0 over the limit` and exits 0. *Test: `unit/test_check_nesting`*
 
-### N3 Baseline and wiring
-- **AC-N3.1** Given the baseline list, when a listed function is now within the limit, then the check fails and says to remove the entry. *Test: `unit/test_check_nesting`*
-- **AC-N3.2** Given a function not on the baseline that breaks the rule, when checked, then it fails. *Test: `unit/test_check_nesting`*
-- **AC-N3.3** Given `ci.yml` and `scripts/hooks/pre-push`, when read, then both run `scripts/check_nesting.py`, in the lint job and before the push. *Test: `unit/test_check_nesting`*
+### N3 Wiring
+- **AC-N3.1** Given `ci.yml` and `scripts/hooks/pre-push`, when read, then both run `scripts/check_nesting.py`, in the lint job and before the push. *Test: `unit/test_check_nesting`*
 
 ### N4 The refactor
-- **AC-N4.1** Given the repo at release, when the check runs, then 0 functions are over the limit and the baseline is empty. *Test: `unit/test_check_nesting`*
-- **AC-N4.2** Given each refactor PR, when the full test run is done, then all tests pass with no test changed. *Test: `unit/test_repo_hygiene`* and the existing scenario tests
+- **AC-N4.1** Given the repo at release, when the check runs, then 0 functions are over the limit, with no exception list. *Test: `unit/test_check_nesting`*
+- **AC-N4.2** Given the refactor, when the full test run is done, then all existing tests pass; one test (`test_methods_under_70_lines`) was flattened with the owner's approval and checks the same thing. *Test: `unit/test_repo_hygiene`* and the existing scenario tests
 
 ### N5 Docs
 - **AC-N5.1** Given `AGENTS.md` and the skills, when read, then the rule is not repeated; they point to the constitution. *Test: manual (checked in the PR)*
-- **AC-N5.2** Given the release, when closed, then `VERSION` is 0.16.0 and the changelog lists the check and the 9 refactors. *Test: `unit/test_repo_hygiene`*
+- **AC-N5.2** Given the release, when closed, then `VERSION` is 0.19.0 and the changelog lists the check and the refactors. *Test: `unit/test_repo_hygiene`*
 
 ## Mock
 

@@ -109,12 +109,12 @@ def test_decisions_md_gone_and_unlinked():
     """Check that docs/decisions.md is gone and nothing links to it (AC-A2.3)."""
     assert not (ROOT / "docs" / "decisions.md").exists()
     skip = {"CHANGELOG.md", "test_adr.py", "traceability.md"}
-    for d in ("docs", "specs", "src", "tests", ".claude", "scripts"):
-        for p in (ROOT / d).rglob("*"):
-            if p.is_file() and p.suffix in {".md", ".html", ".py", ".js"} and p.name not in skip:
-                if "fixtures" in p.parts or ("releases" in p.parts and "0.17.0" in p.name):
-                    continue
-                assert "decisions.md" not in p.read_text(errors="ignore"), f"{p} links decisions.md"
+    files = [p for d in ("docs", "specs", "src", "tests", ".claude", "scripts") for p in (ROOT / d).rglob("*")]
+    for p in files:
+        scanned = p.is_file() and p.suffix in {".md", ".html", ".py", ".js"} and p.name not in skip
+        excluded = "fixtures" in p.parts or ("releases" in p.parts and "0.17.0" in p.name)
+        if scanned and not excluded:
+            assert "decisions.md" not in p.read_text(errors="ignore"), f"{p} links decisions.md"
     assert "decisions.md" not in (ROOT / "README.md").read_text()
 
 

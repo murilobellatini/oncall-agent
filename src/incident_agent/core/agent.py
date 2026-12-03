@@ -84,14 +84,7 @@ class Agent:
             resp = self.llm.generate(
                 SYSTEM, history, self.decls, ["submit_report", "page_oncall"] if last_chance else None
             )
-            for k in self.tokens:
-                self.tokens[k] += resp.usage.get(k, 0)
-            parts = resp.content.get("parts", [])
-            calls = [p["functionCall"] for p in parts if "functionCall" in p]
-            cat = self._cat(calls[0]["name"]) if calls else "read"
-            for p in parts:
-                if p.get("text", "").strip():
-                    self._say(step, "reasoning", cat, p["text"].strip())
+            calls = self._read_response(step, resp)
             if not calls:
                 history.append({"role": "user", "parts": [{"text": "Use a tool or call submit_report."}]})
                 continue
@@ -101,6 +94,18 @@ class Agent:
             if self.submitted is not None:
                 break
         return self._finalize()
+
+    def _read_response(self, step: int, resp: Any) -> list[dict[str, Any]]:
+        """Count the tokens, say the reasoning and return the function calls of a response."""
+        for k in self.tokens:
+            self.tokens[k] += resp.usage.get(k, 0)
+        parts = resp.content.get("parts", [])
+        calls = [p["functionCall"] for p in parts if "functionCall" in p]
+        cat = self._cat(calls[0]["name"]) if calls else "read"
+        for p in parts:
+            if p.get("text", "").strip():
+                self._say(step, "reasoning", cat, p["text"].strip())
+        return calls
 
     def _handle_call(self, step: int, name: str, args: dict[str, Any]) -> dict[str, Any]:
         """Handle call."""

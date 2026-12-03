@@ -43,6 +43,14 @@ def gh_json(*args: str) -> object:
     return json.loads(done.stdout)
 
 
+def move_item(item_id: str, project_id: str, field_id: str, option_id: str) -> None:
+    """Set the Status of one board item."""
+    cmd = ["gh", "project", "item-edit", "--id", item_id, "--project-id", project_id]
+    subprocess.run(
+        [*cmd, "--field-id", field_id, "--single-select-option-id", option_id], check=True, capture_output=True
+    )
+
+
 def main(argv: list[str]) -> int:
     """Read the board, apply the moves, print one line per change."""
     dry = "--dry-run" in argv
@@ -68,30 +76,14 @@ def main(argv: list[str]) -> int:
         )
         if new_status:
             print(f"#{number}: {item['status']} -> {new_status}")
-            if not dry:
-                subprocess.run(
-                    [
-                        "gh",
-                        "project",
-                        "item-edit",
-                        "--id",
-                        item["id"],
-                        "--project-id",
-                        project_id,
-                        "--field-id",
-                        status_field["id"],
-                        "--single-select-option-id",
-                        options[new_status],
-                    ],
-                    check=True,
-                    capture_output=True,
-                )
+        if new_status and not dry:
+            move_item(item["id"], project_id, status_field["id"], options[new_status])
         if close:
             print(f"#{number}: Done, closing the issue")
-            if not dry:
-                subprocess.run(
-                    ["gh", "issue", "close", str(number), "--reason", "completed"], check=True, capture_output=True
-                )
+        if close and not dry:
+            subprocess.run(
+                ["gh", "issue", "close", str(number), "--reason", "completed"], check=True, capture_output=True
+            )
     return 0
 
 

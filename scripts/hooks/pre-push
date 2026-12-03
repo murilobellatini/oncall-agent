@@ -15,6 +15,7 @@ done
 .venv/bin/mypy >/dev/null || { echo "pre-push: mypy failed, push blocked"; exit 1; }
 CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 .venv/bin/python -m pytest -q || { echo "pre-push: tests failed, push blocked"; exit 1; }
 .venv/bin/python scripts/check_docstrings.py >/dev/null || { .venv/bin/python scripts/check_docstrings.py; echo "pre-push: missing docstrings, push blocked"; exit 1; }
+.venv/bin/python scripts/check_nesting.py >/dev/null || { .venv/bin/python scripts/check_nesting.py; echo "pre-push: nesting too deep, push blocked"; exit 1; }
 # Build gate and spec pair: only when gh is signed in and the branch already has a PR; skipped quietly otherwise.
 body="$(gh pr view --json body -q .body 2>/dev/null)" && [ -n "$body" ] && {
   draft="$(gh pr view --json isDraft -q 'if .isDraft then "--draft" else "" end' 2>/dev/null)"

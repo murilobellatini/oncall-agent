@@ -82,19 +82,24 @@ class GeminiClient:
         """Post."""
         last = ""
         for attempt in range(self.retries):
-            try:
-                r = requests.post(
-                    URL.format(model=model), json=body, timeout=self.timeout, headers={"x-goog-api-key": self.api_key}
-                )
-            except requests.RequestException as e:
-                last = type(e).__name__
-            else:
-                if r.status_code == 200:
-                    data: dict[str, Any] = r.json()
-                    return data
-                last = f"HTTP {r.status_code}: {r.text[:160]}"
-                if r.status_code not in RETRY_STATUS:
-                    break
+            data, last, retry = self._try_once(model, body)
+            if data is not None:
+                return data
+            if not retry:
+                break
             if attempt < self.retries - 1:
                 time.sleep(2**attempt)
         raise LLMError(last)
+
+    def _try_once(self, model: str, body: dict[str, Any]) -> tuple[dict[str, Any] | None, str, bool]:
+        """One request: return (data, error text, whether a retry makes sense)."""
+        try:
+            r = requests.post(
+                URL.format(model=model), json=body, timeout=self.timeout, headers={"x-goog-api-key": self.api_key}
+            )
+        except requests.RequestException as e:
+            return None, type(e).__name__, True
+        if r.status_code == 200:
+            data: dict[str, Any] = r.json()
+            return data, "", False
+        return None, f"HTTP {r.status_code}: {r.text[:160]}", r.status_code in RETRY_STATUS
