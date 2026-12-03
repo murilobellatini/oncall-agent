@@ -28,12 +28,12 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Tests first: `tests/unit/test_visual_report.py`
-- [ ] `report/palette.py`, one colour source reused by the deck
-- [ ] `metrics` field, set by the harness
-- [ ] HTML and Markdown renderers, step audit, page card
-- [ ] Save html and md next to the JSON in `run.py`
-- [ ] Bump `VERSION` to 0.30.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first: `tests/unit/test_visual_report.py`
+- [x] `report/palette.py`, one colour source reused by the deck
+- [x] `metrics` field, set by the harness
+- [x] HTML and Markdown renderers, step audit, page card
+- [x] Save html and md next to the JSON in `run.py`
+- [x] Bump `VERSION` to 0.30.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 

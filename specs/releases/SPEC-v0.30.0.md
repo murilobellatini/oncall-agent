@@ -48,7 +48,7 @@ The harness renders the finished report as HTML and Markdown. Format: `**AC-id**
 ### V6 Harness only
 - **AC-V6.1** Given `submit_report`, when its schema is read, then it has no HTML, style or colour field: the model writes none. *Test: `unit/test_visual_report`*
 - **AC-V6.2** Given the four scenarios, when each report is rendered, then every summary, culprit, step text and follow-up of the report is in the HTML (no value is lost or made up). *Test: `unit/test_visual_report`*
-- **AC-V6.3** Given `save_report`, when it runs, then it writes `.json`, `.html` and `.md` files with the same base name, and `run.py` uses it. *Test: `unit/test_visual_report`*
+- **AC-V6.3** Given `save_report`, when it runs, then it writes `.json`, `.html` and `.md` files with the same base name (the incident id, in a folder per run), the card's links resolve next to them, and `run.py` uses it. *Test: `unit/test_visual_report`*
 
 ### V7 Real metrics
 - **AC-V7.1** Given a run, when the report is made, then `metrics` has the four alert metrics with baseline and peak from the sim data, the SLO, and the value after the last action (for example payment-service p99 latency: 480, 2400, 600). *Test: `unit/test_visual_report`*
@@ -60,14 +60,14 @@ The harness renders the finished report as HTML and Markdown. Format: `**AC-id**
 
 ## Design
 
-- Files: `report/palette.py` (colours), `report/html.py`, `report/markdown.py`, `report/page.py` (card), `report/export.py` (`save_report`). The `Agent` sets `metrics` and the card; `run.py` saves the files.
+- Files: `report/palette.py` (colours), `report/view.py` (what a page says, so both views agree), `report/web.py`, `report/markdown.py`, `report/page.py` (card), `report/export.py` (`save_report`). The `Agent` sets `metrics` and the card; `run.py` saves the files.
 - Colour meanings follow #61: red failures, denied actions and ESCALATED; amber guard decisions; green success and RESOLVED; blue reasoning; grey observations; violet is the action circle already in the deck. Amber is not used for warnings.
 - Open for the owner: the deck tile for an escalated run is amber today (`docs/deck.css`); under the shared rule it turns red, done in #61.
 
 ## Tasks
 
-- [ ] Tests first: `tests/unit/test_visual_report.py`
-- [ ] `report/palette.py`, `report/html.py`, `report/markdown.py`, `report/page.py`, `report/export.py`
-- [ ] `metrics` in `IncidentReport`, set in `core/agent.py`; card on the page record
-- [ ] `run.py` saves html and md
-- [ ] Bump `VERSION` to 0.30.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first: `tests/unit/test_visual_report.py`
+- [x] `report/palette.py`, `view.py`, `web.py`, `markdown.py`, `page.py`, `export.py`
+- [x] `metrics` in `IncidentReport`, set in `core/agent.py`; card on the page record
+- [x] `run.py` saves html and md
+- [x] Bump `VERSION` to 0.30.0, `CHANGELOG.md`, ACs name their tests

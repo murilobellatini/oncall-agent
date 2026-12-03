@@ -21,10 +21,10 @@ summary{cursor:pointer;font-weight:700;padding:8px 0}
 <div class="sub">INC-20261202-0316 &middot; root cause <b>bad_deploy</b> &middot; confidence <b>0.90</b> &middot; paged <b>platform-oncall</b> (PD-4100)</div>
 <p class="lead">fraud-detection-service v2.3.1 leaks database sessions and exhausted the postgres pool. The rollback failed twice (deploy lock held by pipeline run #8841), a restart only bought time, so the harness paged platform-oncall.</p>
 <table><tr><th>Metric</th><th>Baseline</th><th>Peak</th><th>SLO</th><th>After action</th></tr>
-<tr><td>payment-service p99 latency ms</td><td>480</td><td>2400</td><td>600</td><td class="bad">1632.0</td></tr>
-<tr><td>checkout-service error rate %</td><td>0.1</td><td>4.2</td><td>0.5</td><td class="bad">2.56</td></tr>
-<tr><td>postgres-primary pool used %</td><td>45</td><td>100</td><td>70</td><td class="bad">78.0</td></tr>
-<tr><td>fraud-detection-service memory %</td><td>55</td><td>96</td><td>70</td><td class="bad">79.6</td></tr></table>
+<tr><td>payment-service p99_latency_ms</td><td>480</td><td>2400</td><td>600</td><td class="bad">1632.0</td></tr>
+<tr><td>checkout-service error_rate_pct</td><td>0.1</td><td>4.2</td><td>0.5</td><td class="bad">2.56</td></tr>
+<tr><td>postgres-primary connection_pool_used_pct</td><td>45</td><td>100</td><td>70</td><td class="bad">78.0</td></tr>
+<tr><td>fraud-detection-service memory_used_pct</td><td>55</td><td>96</td><td>70</td><td class="bad">79.6</td></tr></table>
 <section><h2>What happened</h2><ul>
 <li><b>Action taken:</b> rollback to v2.3.0 failed twice; restart_service succeeded but metrics stayed over the SLO.</li>
 <li><b>Verification:</b> healthy = no (4 of 4 alert metrics over the SLO).</li>
