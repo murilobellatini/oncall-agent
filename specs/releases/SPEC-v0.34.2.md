@@ -19,8 +19,8 @@ The default workflow token could not `git push` a tag, so the run stopped at the
 
 ## Acceptance criteria
 
-- **AC-RT7.1** `apply` creates a tag with `gh api git/refs` and never with `git push`, then starts `release.yml`. *Test: `tests/unit/test_release_tag.py::test_apply_creates_the_tag_through_the_rest_api_not_git_push`*.
-- **AC-RT7.2** A failing command raises with its error text. *Test: `tests/unit/test_release_tag.py::test_sh_error_shows_the_command_output`*.
+- **AC-RT7.1** `apply` creates a tag with `gh api git/refs` and never with `git push`, then starts `release.yml`. *Test: `unit/test_release_tag`*.
+- **AC-RT7.2** A failing command raises with its error text. *Test: `unit/test_release_tag`*.
 
 ## Tasks
 
