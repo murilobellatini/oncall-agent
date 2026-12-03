@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.26.0 Close only via Acceptance
-release: v0.26.0
-version: 0.26.0
+title: SPEC v0.27.0 Close only via Acceptance
+release: v0.27.0
+version: 0.27.0
 issue: 65
-prd: PRD-v0.26.0.md
+prd: PRD-v0.27.0.md
 status: in review
 ---
-# SPEC v0.26.0: Close only via Acceptance
+# SPEC v0.27.0: Close only via Acceptance
 
-**Issue:** [#65](https://github.com/murilobellatini/oncall-agent/issues/65) | **Version:** 0.26.0 | **PRD:** [PRD-v0.26.0](PRD-v0.26.0.md)
+**Issue:** [#65](https://github.com/murilobellatini/oncall-agent/issues/65) | **Version:** 0.27.0 | **PRD:** [PRD-v0.27.0](PRD-v0.27.0.md)
 
 Recommended model: Sonnet.
 
@@ -59,4 +59,4 @@ close gate: failed, 3 problems
 - [ ] Tests first: `tests/unit/test_close_gate.py`
 - [ ] `scripts/close_gate.py`, `scripts/check_close_gate.py`, `sync_board.py` moves
 - [ ] Constitution rule and map row within 900 words; skills `close` and `board`
-- [ ] Bump `VERSION` to 0.26.0, `CHANGELOG.md`, ACs name their tests
+- [ ] Bump `VERSION` to 0.27.0, `CHANGELOG.md`, ACs name their tests

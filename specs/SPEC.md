@@ -21,13 +21,12 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.14.0 | #21 | [PRD](releases/PRD-v0.14.0.md) | [SPEC](releases/SPEC-v0.14.0.md) | D1 |
 | v0.14.1 | #21 | [PRD](releases/PRD-v0.14.1.md) | [SPEC](releases/SPEC-v0.14.1.md) | D4 |
 | v0.15.0 | #47 | [PRD](releases/PRD-v0.15.0.md) | [SPEC](releases/SPEC-v0.15.0.md) | R1 to R8 |
-| v0.26.0 | #65 | [PRD](releases/PRD-v0.26.0.md) | [SPEC](releases/SPEC-v0.26.0.md) | G1 to G4 |
+| v0.27.0 | #65 | [PRD](releases/PRD-v0.27.0.md) | [SPEC](releases/SPEC-v0.27.0.md) | G1 to G4 |
 | v0.24.0 | #53 | [PRD](releases/PRD-v0.24.0.md) | [SPEC](releases/SPEC-v0.24.0.md) | L1 to L5 |
 | v0.23.0 | #70 | [PRD](releases/PRD-v0.23.0.md) | [SPEC](releases/SPEC-v0.23.0.md) | Q1 to Q5 |
 | v0.17.0 | #54 | [PRD](releases/PRD-v0.17.0.md) | [SPEC](releases/SPEC-v0.17.0.md) | A1 to A5 |
 | v0.18.0 | #55 | [PRD](releases/PRD-v0.18.0.md) | [SPEC](releases/SPEC-v0.18.0.md) | TS1 to TS5 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
-
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|

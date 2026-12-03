@@ -1,16 +1,16 @@
 ---
 type: PRD
-title: PRD v0.26.0 Close only via Acceptance
-release: v0.26.0
-version: 0.26.0
+title: PRD v0.27.0 Close only via Acceptance
+release: v0.27.0
+version: 0.27.0
 issue: 65
-spec: SPEC-v0.26.0.md
+spec: SPEC-v0.27.0.md
 status: draft
 backfilled: false
 ---
-# PRD v0.26.0: Close only via Acceptance
+# PRD v0.27.0: Close only via Acceptance
 
-**Issue:** [#65](https://github.com/murilobellatini/oncall-agent/issues/65) | **Version:** 0.26.0 | **SPEC:** [SPEC-v0.26.0](SPEC-v0.26.0.md)
+**Issue:** [#65](https://github.com/murilobellatini/oncall-agent/issues/65) | **Version:** 0.27.0 | **SPEC:** [SPEC-v0.27.0](SPEC-v0.27.0.md)
 
 **Problem:** an agent closed [#62](https://github.com/murilobellatini/oncall-agent/issues/62) as merged into [#47](https://github.com/murilobellatini/oncall-agent/issues/47) without Acceptance, so the owner never got gate 2.
 **Goal:** one constitution rule and a check: a closed issue whose card is not in Acceptance or Done is caught and moved to Acceptance; every close has a reason comment; the agent ticks what it verified before Acceptance.
@@ -30,11 +30,11 @@ backfilled: false
 - [ ] Tests first: `tests/unit/test_close_gate.py`
 - [ ] `scripts/close_gate.py`, `scripts/check_close_gate.py`, `sync_board.py` moves
 - [ ] Constitution rule and map row within 900 words; skills `close` and `board`
-- [ ] Bump `VERSION` to 0.26.0, `CHANGELOG.md`, ACs name their tests
+- [ ] Bump `VERSION` to 0.27.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-G1.1 to AC-G4.2 in [SPEC-v0.26.0](SPEC-v0.26.0.md).
+Criteria AC-G1.1 to AC-G4.2 in [SPEC-v0.27.0](SPEC-v0.27.0.md).
 
 ## Risks
 
