@@ -18,6 +18,10 @@ GO = "Go (Claude works)"
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)")
 
 
+class GhError(RuntimeError):
+    """The gh call failed; the message carries its exit code and stderr."""
+
+
 def closed_issues(body: str) -> list[int]:
     """Return the issue numbers a pull request body closes, without repeats."""
     return list(dict.fromkeys(int(n) for n in CLOSING.findall(body or "")))
@@ -36,8 +40,9 @@ def board_statuses() -> dict[int, str]:
         ["gh", "project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200"],
         capture_output=True,
         text=True,
-        check=True,
     )
+    if done.returncode != 0:
+        raise GhError(f"gh failed (exit {done.returncode}): {done.stderr.strip()}")
     items = json.loads(done.stdout)["items"]
     return {i["content"]["number"]: i.get("status", "") for i in items if i.get("content", {}).get("number")}
 
@@ -51,7 +56,12 @@ def main(argv: list[str]) -> int:
         issues = closed_issues(argv[argv.index("--text") + 1])
     else:
         issues = closed_issues(sys.stdin.read())
-    bad = violations(issues, board_statuses())
+    try:
+        statuses = board_statuses()
+    except GhError as error:
+        print(f"go gate: {error}")
+        return 1
+    bad = violations(issues, statuses)
     for message in bad:
         print(f"go gate: {message}")
     if not bad:

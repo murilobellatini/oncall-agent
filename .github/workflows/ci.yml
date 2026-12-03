@@ -137,17 +137,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
-      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+      BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
     steps:
       - name: "1. Check out the code"
         uses: actions/checkout@v4
       - name: "2. Say when the check is skipped"
-        if: env.PROJECT_TOKEN == ''
-        run: 'echo "::notice::Go gate skipped, add the secret PROJECT_TOKEN (read:project) to enable it."'
+        if: env.BOARD_TOKEN == ''
+        run: 'echo "::notice::Go gate skipped, add the secret BOARD_TOKEN (repo and project scopes) to enable it."'
       - name: "3. Check the card of the closed issue is in Go"
-        if: env.PROJECT_TOKEN != ''
+        if: env.BOARD_TOKEN != ''
         env:
-          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
           BODY: ${{ github.event.pull_request.body }}
         run: python3 scripts/check_go_gate.py --text "$BODY"
 
