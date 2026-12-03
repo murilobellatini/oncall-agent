@@ -21,41 +21,49 @@ The deck answers the brief, one short place per question, details behind a link.
 
 ## Acceptance criteria
 
-### D1 Slide one
-- **AC-D1.1** Given the first slide, when read, then it says what was asked and what was built, and links `src/incident_agent/core`, `tools` and `safety`. *Test: `unit/test_answer_deck`*
-- **AC-D1.2** Given every repo link in the deck, when checked, then each target exists. *Test: `unit/test_answer_deck`*
+### DR1 Slide one
+- **AC-DR1.1** Given the first slide, when read, then it says what was asked and what was built, and links `src/incident_agent/core`, `tools` and `safety`. *Test: `unit/test_answer_deck`*
+- **AC-DR1.2** Given every repo link in the deck, when checked, then each target exists. *Test: `unit/test_answer_deck`*
 
-### D2 One answer per question
-- **AC-D2.1** Given the deck, when read, then each of 5 questions (reasoning loop and why, assumptions, trade-offs and why, report and why, safety rules) has exactly one slide with a short answer and a link. *Test: `unit/test_answer_deck`*
-- **AC-D2.2** Given the safety slide, when read, then it names the rules `policy.py` enforces and links the file. *Test: `unit/test_answer_deck`*
-- **AC-D2.3** Given the assumptions slide, when read, then it names the assumptions on tools, alerts and the system. *Test: `unit/test_answer_deck`*
-- **AC-D2.4** Given every slide, when checked, then it is inside the budget. *Test: `unit/test_slides_digestible`*
+### DR2 One answer per question
+- **AC-DR2.1** Given the deck, when read, then each of 5 questions (reasoning loop and why, assumptions, trade-offs and why, report and why, safety rules) has exactly one slide with a short answer and a link. *Test: `unit/test_answer_deck`*
+- **AC-DR2.2** Given the safety slide, when read, then it names the rules `policy.py` enforces and links the file. *Test: `unit/test_answer_deck`*
+- **AC-DR2.3** Given the assumptions slide, when read, then it names the assumptions on tools, alerts and the system. *Test: `unit/test_answer_deck`*
+- **AC-DR2.4** Given every slide, when checked, then it is inside the budget. *Test: `unit/test_slides_digestible`*
 
-### D3 Tools and sim
-- **AC-D3.1** Given the tools diagram, when read, then it shows read tools, action tools and the sim endpoints, and which call which, each arrow labelled. *Test: `unit/test_answer_deck`*
-- **AC-D3.2** Given the diagram, when its links are checked, then `read_tools.py`, `action_tools.py` and `sim/world.py` are linked. *Test: `unit/test_answer_deck`*
+### DR3 Tools and sim
+- **AC-DR3.1** Given the tools diagram, when read, then it shows read tools, action tools and the sim endpoints, and which call which, each arrow labelled. *Test: `unit/test_answer_deck`*
+- **AC-DR3.2** Given the diagram, when its links are checked, then `read_tools.py`, `action_tools.py` and `sim/world.py` are linked. *Test: `unit/test_answer_deck`*
 
-### D4 C4 and the person paged
-- **AC-D4.1** Given the C4 diagram, when read, then every arrow has a label and every box names its resource. *Test: `unit/test_answer_deck`*
-- **AC-D4.2** Given the C4 diagram, when read, then it shows the person paged, who triggers the page (the code, not the report), and how the code checks it. *Test: `unit/test_answer_deck`*
-- **AC-D4.3** Given the architecture slide, when read, then, in a note right next to the diagram, it says the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and that 24/7 needs an alert trigger or a 30 minute scan. *Test: `unit/test_answer_deck`*
-- **AC-D4.4** Given the architecture slide, when read, then it also shows a C4 deployment diagram with a title that names the environment, nested deployment nodes, each container instance inside its node, and a legend for the shapes. *Test: `unit/test_answer_deck`*
-- **AC-D4.5** Given the deployment diagram, when its text is checked, then the nightly environment shows a GitHub Actions runner (`ubuntu-latest`, Python 3.12) running `run.py`, one instance per scenario, and the manual environment shows the dev machine running `run.py` with its `.env`. *Test: `unit/test_answer_deck`*
-- **AC-D4.6** Given the deployment diagram, when read, then Gemini API is an outside system, the on-call person is outside the nodes, and every arrow is labelled with what flows and over which protocol (HTTPS). *Test: `unit/test_answer_deck`*
-- **AC-D4.7** Given the deployment diagram, when compared with `.github/workflows/nightly-run.yml` and `run.py`, then every runner, secret name (`GEMINI_API_KEY`) and scenario named exists there. A name that is not there fails. *Test: `unit/test_answer_deck`*
-- **AC-D4.8** Given the person paged, when read, then the slide says the recipient is simulated (no real on-call person exists; `page_oncall` writes a record to the sim world) and that the page delivers the incident report to them. *Test: `unit/test_answer_deck`*
-- **AC-D4.9** Given the deployment diagram, when read, then its title says "example of today's setup", a note says that in reality the agent would run on a trigger, on events (alerts) or on a recurring scan, and a one-line note says arc42 is a free template for documenting software architecture, with a link to arc42 section 7. *Test: `unit/test_answer_deck`*
-- **AC-D4.10** Given a paged run, when its report is checked, then it holds what the recipient needs to act: `summary`, `status`, `root_cause`, `evidence`, `actions` (what the agent already did), `ruled_out`, `residual_risk`, `follow_ups` and `escalation` (why and to whom), none empty for the escalated scenarios. *Test: `unit/test_answer_deck`*
+### DR4 C4 and the person paged
+- **AC-DR4.1** Given the C4 diagram, when read, then every arrow has a label and every box names its resource. *Test: `unit/test_answer_deck`*
+- **AC-DR4.2** Given the C4 diagram, when read, then it shows the person paged, who triggers the page (the code, not the report), and how the code checks it. *Test: `unit/test_answer_deck`*
+- **AC-DR4.3** Given the architecture slide, when read, then, in a note right next to the diagram, it says the agent runs nightly at 03:14 UTC via GitHub Actions, not 24/7, and that 24/7 needs an alert trigger or a 30 minute scan. *Test: `unit/test_answer_deck`*
+- **AC-DR4.4** Given the architecture slide, when read, then it also shows a C4 deployment diagram with a title that names the environment, nested deployment nodes, each container instance inside its node, and a legend for the shapes. *Test: `unit/test_answer_deck`*
+- **AC-DR4.5** Given the deployment diagram, when its text is checked, then the nightly environment shows a GitHub Actions runner (`ubuntu-latest`, Python 3.12) running `run.py`, one instance per scenario, and the manual environment shows the dev machine running `run.py` with its `.env`. *Test: `unit/test_answer_deck`*
+- **AC-DR4.6** Given the deployment diagram, when read, then Gemini API is an outside system, the on-call person is outside the nodes, and every arrow is labelled with what flows and over which protocol (HTTPS). *Test: `unit/test_answer_deck`*
+- **AC-DR4.7** Given the deployment diagram, when compared with `.github/workflows/nightly-run.yml` and `run.py`, then every runner, secret name (`GEMINI_API_KEY`) and scenario named exists there. A name that is not there fails. *Test: `unit/test_answer_deck`*
+- **AC-DR4.8** Given the person paged, when read, then the slide says the recipient is simulated (no real on-call person exists; `page_oncall` writes a record to the sim world) and that the page delivers the incident report to them. *Test: `unit/test_answer_deck`*
+- **AC-DR4.9** Given the deployment diagram, when read, then its title says "example of today's setup", a note says that in reality the agent would run on a trigger, on events (alerts) or on a recurring scan, and a one-line note says arc42 is a free template for documenting software architecture, with a link to arc42 section 7. *Test: `unit/test_answer_deck`*
+- **AC-DR4.10** Given a paged run, when its report is checked, then it holds what the recipient needs to act: `summary`, `status`, `root_cause`, `evidence`, `actions` (what the agent already did), `ruled_out`, `residual_risk`, `follow_ups` and `escalation` (why and to whom), none empty for the escalated scenarios. *Test: `unit/test_answer_deck`*
 
-### D5 Run view legend
-- **AC-D5.1** Given the run view, when opened, then one legend shows the 4 step types and 3 categories with their colours, and nothing else. *Test: `unit/test_answer_deck`*
-- **AC-D5.4** Given the run view, when opened, then the legend is one single-line compact strip (a few coloured dots, one or two words each), placed inline and not as a block above the log, readable at normal size. *Test: `unit/test_answer_deck`*
-- **AC-D5.2** Given the legend, when its colours are compared with the data, then each comes from `type` or `category`, none from a tool name. Needs #55. *Test: `unit/test_answer_deck`*
-- **AC-D5.3** Given the old run view, when compared with the new one, then every piece of information is still reachable. *Test: `unit/test_answer_deck`*
+### DR5 Run view legend
+- **AC-DR5.1** Given the run view, when opened, then one legend shows the 4 step types and 3 categories with their colours, and nothing else. *Test: `unit/test_answer_deck`*
+- **AC-DR5.4** Given the run view, when opened, then the legend is one single-line compact strip (a few coloured dots, one or two words each), placed inline and not as a block above the log, readable at normal size. *Test: `unit/test_answer_deck`*
+- **AC-DR5.2** Given the legend, when its colours are compared with the data, then each comes from `type` or `category`, none from a tool name. Needs #55. *Test: `unit/test_answer_deck`*
+- **AC-DR5.3** Given the old run view, when compared with the new one, then every piece of information is still reachable. *Test: `unit/test_answer_deck`*
 
-### D6 Trade-offs
-- **AC-D6.1** Given the trade-offs slide, when read, then it names each choice with its cost and links its ADR. Needs #54. *Test: `unit/test_answer_deck`*
-- **AC-D6.2** Given the ADR links, when checked, then each file exists in `docs/adr/`. *Test: `unit/test_answer_deck`*
+### DR6 Trade-offs
+- **AC-DR6.1** Given the trade-offs slide, when read, then it names each choice with its cost and links its ADR. Needs #54. *Test: `unit/test_answer_deck`*
+- **AC-DR6.2** Given the ADR links, when checked, then each file exists in `docs/adr/`. *Test: `unit/test_answer_deck`*
+
+## Tasks
+
+- [ ] Tests first: new cases in `tests/unit/test_answer_deck.py`
+- [ ] Slide one, loop, assumptions, report and safety slides
+- [ ] Tools and sim diagram, C4 container diagram, C4 deployment diagram (`scripts/make_diagrams.py`)
+- [ ] Run view compact legend strip (needs #55), trade-offs ADR links (needs #54)
+- [ ] Bump `VERSION` to 0.20.0, `CHANGELOG.md`, ACs name their tests
 
 ## Design
 
@@ -94,7 +102,7 @@ See [mock1](../mocks/deck-round2/mock1.html): slide one, the C4 container sketch
 ### (c) Overlap, one owner per file
 
 - `deck.js` `kind()` and the legend: this release reads the fields #55 adds. It never infers from tool names.
-- `docs/adr/`: this release only links. If #54 is not merged, the slide links `decisions.md` and AC-D6 moves to a follow-up.
+- `docs/adr/`: this release only links. If #54 is not merged, the slide links `decisions.md` and AC-DR6 moves to a follow-up.
 - `make_diagrams.py`: only this release changes the C4 and adds the tools diagram.
 
 ## Open questions for you
@@ -103,9 +111,9 @@ Decided by the owner:
 
 1. Deployment view: draw today's setup only (nightly GitHub Actions run and manual run), labelled "example of today's setup", plus a note that in reality the agent would run on a trigger, on events (alerts) or on a recurring scan. No extra sketch.
 2. The person paged is a simulated recipient (no real on-call person exists). The page delivers the incident report to them.
-3. C4 only, with a one-line plain note and an arc42 link (see AC-D4.9).
+3. C4 only, with a one-line plain note and an arc42 link (see AC-DR4.9).
 
 4. Seven slides, Proof stays its own slide.
 5. Build only after #54 and #55 are merged.
-6. The nightly note sits right next to the architecture diagram (AC-D4.3).
-7. The run legend is one small compact strip (AC-D5.4).
+6. The nightly note sits right next to the architecture diagram (AC-DR4.3).
+7. The run legend is one small compact strip (AC-DR5.4).

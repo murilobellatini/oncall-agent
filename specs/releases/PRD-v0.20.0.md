@@ -40,14 +40,14 @@ backfilled: false
 - [ ] Tools and sim diagram (`scripts/make_diagrams.py`)
 - [ ] C4 container diagram: labelled arrows, person paged, nightly note
 - [ ] C4 deployment diagram (`scripts/make_diagrams.py`): nodes, container instances, legend, true to `nightly-run.yml` and `run.py`
-- [ ] Architecture slide shows both views, the deployment one small, with a note that the person paged is simulated; test that the report holds what the recipient needs (AC-D4.10)
+- [ ] Architecture slide shows both views, the deployment one small, with a note that the person paged is simulated; test that the report holds what the recipient needs (AC-DR4.10)
 - [ ] Run view: one compact legend strip from `type` and `category` (needs #55)
 - [ ] Trade-offs slide links the ADRs (needs #54)
 - [ ] Bump `VERSION` to 0.20.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-D1.1 to AC-D6.2 in [SPEC-v0.20.0](SPEC-v0.20.0.md). The mock is in [mock1](../mocks/deck-round2/mock1.html).
+Criteria AC-DR1.1 to AC-DR6.2 in [SPEC-v0.20.0](SPEC-v0.20.0.md). The mock is in [mock1](../mocks/deck-round2/mock1.html).
 
 ## Risks
 
