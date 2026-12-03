@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.34.2 - 2026-12-03
+
+The Tag workflow works again: it makes the tags through the GitHub API, so the missing tags and releases from v0.13.1 on are created from the CHANGELOG.
+
+**What changed**
+
+- `release_tag.py` creates each tag with `gh api git/refs` instead of `git push`, which the default token was refused.
+- A failing command now prints its error in the log.
+
 ## 0.34.1 - 2026-12-03
 
 The ways-of-working diagram now tells the truth: "Card moves itself" and "Issue closes itself" really run in CI. The merge queue workflow syncs the board on its 15 minute timer and on demand, not after every CI run, to spare the GraphQL limit.

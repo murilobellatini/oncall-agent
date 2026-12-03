@@ -65,7 +65,9 @@ def plan(
 
 def sh(*args: str) -> str:
     """Run a command in the repo and return its output; raise when it fails."""
-    done = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, check=True)
+    done = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
+    if done.returncode:
+        raise RuntimeError(f"{' '.join(args)} failed ({done.returncode}): {done.stderr.strip()}")
     return done.stdout.strip()
 
 
@@ -89,8 +91,8 @@ def release_names() -> set[str]:
 def apply(step: Step) -> None:
     """Create the tag when needed, then start release.yml for it."""
     if step.kind == "tag":
-        sh("git", "tag", step.tag, step.commit)
-        sh("git", "push", "origin", step.tag)
+        # The REST API takes the default token; `git push` of an old tag is refused there.
+        sh("gh", "api", "repos/{owner}/{repo}/git/refs", "-f", f"ref=refs/tags/{step.tag}", "-f", f"sha={step.commit}")
     sh(
         "gh",
         "workflow",
