@@ -52,14 +52,14 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Spec first | `scripts/check_spec_pair.py`, CI job `specs`, `tests/unit/test_check_spec_pair.py` |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
 | Gates 0 and 1 | `scripts/check_go_gate.py` (draft PR: before In Development; ready PR: In Development), CI job `gate`, pre-push |
-| Open items owned | `scripts/check_open_items.py`, CI `open-items.yml` |
+| Open items owned | `scripts/check_open_items.py`, CI `ci.yml` |
 | Gate 2, close only via Acceptance | `scripts/check_close_gate.py`, `sync_board.py`, `tests/unit/test_close_gate.py`; Written rule: mover unknowable (#9) |
 | No old board names | `scripts/check_legacy_names.py`, `tests/unit/test_check_legacy_names.py`, CI lint and pre-push |
 | Decisions as ADRs | `tests/unit/test_adr.py` |
 | Readable code | `scripts/check_nesting.py`, `tests/unit/test_check_nesting.py`, CI and pre-push |
 | Docstrings everywhere | `scripts/check_docstrings.py`, `tests/unit/test_check_docstrings.py`, CI and pre-push |
 | Clean up after merge | `scripts/hooks/post-merge`; GitHub deletes remote branches |
-| Versioned releases | `VERSION`, `CHANGELOG.md`; `tag.yml` tags and releases, `scripts/check_releases.py` in CI and pre-push |
+| Versioned releases | `VERSION`, `CHANGELOG.md`; CI tags and releases, `scripts/check_releases.py` in CI and pre-push |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |
 | Branching | `scripts/hooks/pre-push` (branch names, no direct push to main) |
@@ -71,5 +71,5 @@ Trunk-based: `main` is always releasable. Every change reaches `main` through a 
 - **Branches:** `feat/<topic>`, `fix/<topic>`, and `docs/`, `ci/`, `chore/`, `refactor/`, `test/`. Lowercase, dashes.
 - **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf. The squash commit takes the PR title.
 - **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. Pre-1.0, breaking bumps minor.
-- **Tags:** automatic. On `main`, `tag.yml` tags and releases every `CHANGELOG` version lacking one. Never tag by hand.
+- **Tags:** automatic. On `main`, CI tags and releases every `CHANGELOG` version lacking one. Never tag by hand.
 - **Hotfix:** a `fix/` branch from `main`, a patch tag.

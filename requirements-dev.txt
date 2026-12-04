@@ -3,3 +3,4 @@ ruff
 mypy
 pip-audit
 playwright>=1.48
+PyYAML

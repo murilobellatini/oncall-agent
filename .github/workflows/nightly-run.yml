@@ -1,20 +1,14 @@
 name: "Nightly: the agent handles four incidents for real"
-# Every night at 03:14 UTC (the time of the original incident), and on demand from the Actions tab.
-# One job per scenario; each result is compared with the outcome we expect, so this is a small nightly evaluation.
+# Paused until Dec 8 to save minutes: the cron is removed (restore `schedule: - cron: "14 3 * * *"`), on demand from the Actions tab.
+# One job loops the scenarios (one billed minute, not four); each result is compared with the outcome we expect.
 on:
-  schedule:
-    - cron: "14 3 * * *"
   workflow_dispatch:
 
 jobs:
   run:
-    name: "Scenario: ${{ matrix.scenario }}"
+    name: "Scenarios: clean, rollback_fails, injection, flaky_tools"
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        scenario: [clean, rollback_fails, injection, flaky_tools]
+    timeout-minutes: 20
     steps:
       - name: "1. Check out the code"
         uses: actions/checkout@v4
@@ -26,21 +20,23 @@ jobs:
       - name: "3. Install the runtime package (requests)"
         run: pip install -r requirements.txt
       - name: "4. Explain this run in the summary"
-        run: |
-          python scripts/ci_explain.py nightly
-          python scripts/ci_explain.py scenario:${{ matrix.scenario }}
-      - name: "5. Let the agent handle the incident (real Gemini)"
+        run: python scripts/ci_explain.py nightly
+      - name: "5. Let the agent handle each incident (real Gemini) and compare with the expected outcome"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: scripts/dev.sh run ${{ matrix.scenario }} | tee run-output.txt
-      - name: "6. Compare the result with the expected outcome"
-        if: always()
-        run: python scripts/check_run.py ${{ matrix.scenario }}
-      - name: "7. Keep the console output and the JSON report"
+        run: |
+          fail=0
+          for s in clean rollback_fails injection flaky_tools; do
+            python scripts/ci_explain.py "scenario:$s"
+            scripts/dev.sh run "$s" | tee "run-$s.txt" || fail=1
+            python scripts/check_run.py "$s" || fail=1
+          done
+          exit $fail
+      - name: "6. Keep the console output and the JSON reports"
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: run-${{ matrix.scenario }}
+          name: run-scenarios
           path: |
-            run-output.txt
+            run-*.txt
             runs/*.json

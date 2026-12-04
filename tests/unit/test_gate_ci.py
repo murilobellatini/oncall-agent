@@ -1,7 +1,6 @@
 """The close gate runs on pull requests and idle workflows end early (no network, no cost)."""
 
 import importlib.util
-import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -31,9 +30,9 @@ def test_gate_checks_only_the_issues_the_pr_closes() -> None:
     assert gate.scoped(cards, "No issue here") == []
 
 
-def test_close_gate_workflow_runs_on_pull_requests_with_the_board_token() -> None:
-    """AC-X1.2: the close gate is a CI check on pull requests, skipped with a notice when the token is missing."""
-    text = (FLOWS / "close-gate.yml").read_text()
+def test_close_gate_runs_on_pull_requests_inside_ci_with_the_board_token() -> None:
+    """AC-X1.2: the close gate is a step of ci.yml on pull requests, skipped with a notice when the token is missing."""
+    text = (FLOWS / "ci.yml").read_text()
     assert "pull_request:" in text and "scripts/check_close_gate.py --text" in text
     assert "secrets.BOARD_TOKEN" in text and "::notice::" in text
 
@@ -84,19 +83,20 @@ def test_a_failed_precheck_runs_the_job_anyway(monkeypatch, capsys) -> None:  # 
     assert capsys.readouterr().out.startswith("work: precheck failed")
 
 
-def test_queue_and_sync_end_right_after_the_cheap_check_and_the_timer_is_hourly() -> None:
-    """AC-X3.1: merge-queue.yml runs the precheck first, gates the later steps on it, and runs hourly."""
-    text = (FLOWS / "merge-queue.yml").read_text()
+def test_queue_runs_last_in_ci_and_has_no_timer() -> None:
+    """AC-X3.1: the queue is the last step of ci.yml on a ready PR; merge-queue.yml has no timer and no workflow_run."""
+    text = (FLOWS / "ci.yml").read_text()
+    assert text.index("scripts/check_close_gate.py") < text.index("scripts/merge_queue.py")
     assert (
-        text.index("scripts/precheck.py") < text.index("scripts/merge_queue.py") < text.index("scripts/sync_board.py")
+        text.rstrip().splitlines()[-1].strip()
+        == "run: python3 scripts/merge_queue.py --self ${{ github.event.pull_request.number }}"
     )
-    assert text.count("steps.pre.outputs.work != 'false'") == 2
-    cron = re.search(r'cron: "(\S+) (\S+) ', text)
-    assert cron and cron.group(2) == "*" and "*/15" not in text
+    queue = (FLOWS / "merge-queue.yml").read_text()
+    assert "cron" not in queue and "workflow_run" not in queue
 
 
-def test_ci_cancels_old_runs_and_skips_heavy_jobs_on_text_edits() -> None:
-    """AC-X3.2: ci.yml cancels superseded runs; tests, lint, types, scans and e2e skip description edits."""
+def test_ci_cancels_old_runs_and_skips_code_steps_on_text_edits() -> None:
+    """AC-X3.2: ci.yml cancels superseded runs; install, lint, types and tests skip description edits."""
     text = (FLOWS / "ci.yml").read_text()
     assert "cancel-in-progress: true" in text
-    assert text.count("github.event.action != 'edited'") == 7
+    assert "github.event.action != 'edited'" in text

@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.51.0 - 2026-12-04
+## 0.52.0 - 2026-12-04
 
 Every incident run now yields a chat message, a report, a follow-up issue and an email, rendered by code from the report fields (issue #76).
 
@@ -14,6 +14,18 @@ Every incident run now yields a chat message, a report, a follow-up issue and an
 - Report schema 3: `severity` (clamped by the harness), `do_now`, `why_human`, `next_update`, `blocker`, and a harness timestamp `at` on every step.
 - Writing limits live in `report/limits.py` and in the agent prompt; the model is asked again when a text is over its limit.
 - Sample runs regenerated offline with `scripts/regen_samples.py` (scripted text, free).
+
+## 0.51.0 - 2026-12-04
+
+CI now bills about 2 minutes per ready pull request instead of about 10: one `ci` job, nothing on drafts, heavy checks only on main.
+
+**What changed**
+
+- `ci.yml` is one job; open items, close gate, tag and the merge queue are steps of it. `close-gate.yml` and `tag.yml` are gone.
+- Browser tests, pip-audit and gitleaks run on main or by hand. The release no longer reruns the tests.
+- No hourly queue timer; the nightly real run and Dependabot are paused until Dec 8 (manual run kept).
+- `.github/ci-budget.json` and `scripts/ci_cost.py` print and guard the cost; `test_ci_cost` fails on a second job, a cron or an unexplained PR workflow.
+- The merge queue reads the newest run per check, so a cancelled run followed by a green one is green.
 
 ## 0.50.0 - 2026-12-04
 

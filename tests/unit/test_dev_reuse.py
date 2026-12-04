@@ -22,7 +22,7 @@ def test_workflows_call_dev_sh() -> None:
     ci, nightly = read(".github/workflows/ci.yml"), read(".github/workflows/nightly-run.yml")
     for needle in ("dev.sh test", "dev.sh check lint", "dev.sh check types", "dev.sh check trace"):
         assert needle in ci, needle
-    assert "dev.sh run ${{ matrix.scenario }}" in nightly
+    assert 'dev.sh run "$s"' in nightly
     for line in run_lines(ci) + run_lines(nightly):
         if "dev.sh" not in line and "tests/e2e" not in line:
             assert not RAW.search(line), line

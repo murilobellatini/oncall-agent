@@ -9,11 +9,11 @@ from incident_agent.journey.checks import case_problems
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_ci_job_renders_samples_and_scenarios():
-    """AC-JI1: the workflow has the job `journey`, running the command on samples and on fresh scenarios."""
+def test_ci_renders_samples_and_scenarios():
+    """AC-JI1: the CI job runs the command on the committed samples and on fresh scenarios; the browser test runs with the heavy checks."""
     ci = (ROOT / ".github" / "workflows" / "ci.yml").read_text()
-    job = ci.split("\n  journey:")[1].split("\n  e2e:")[0]
-    assert "scripts/dev.sh journey" in job and "--scripted" in job and "playwright install" in job
+    assert "scripts/dev.sh journey\n" in ci and "scripts/dev.sh journey --scripted" in ci
+    assert "playwright install" in ci and "scripts/dev.sh test" in ci
 
 
 def test_every_sample_and_scenario_passes_all_checks(tmp_path):

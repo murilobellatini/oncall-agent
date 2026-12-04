@@ -1,46 +1,46 @@
 ---
 type: PRD
-title: PRD v0.51.0 Incident report journey build
+title: PRD v0.51.0 Cut CI minutes
 release: v0.51.0
 version: 0.51.0
-issue: 76
+issue: 98
 spec: SPEC-v0.51.0.md
 status: draft
 backfilled: false
 ---
-# PRD v0.51.0: Incident report journey build
+# PRD v0.51.0: Cut CI minutes
 
-**Issue:** [#76](https://github.com/murilobellatini/oncall-agent/issues/76) | **Version:** 0.51.0 | **SPEC:** [SPEC-v0.51.0](SPEC-v0.51.0.md)
+**Issue:** [#98](https://github.com/murilobellatini/oncall-agent/issues/98) | **Version:** 0.51.0 | **SPEC:** [SPEC-v0.51.0](SPEC-v0.51.0.md)
 
-**Problem:** the page of [v0.34.0](PRD-v0.34.0.md) is one view of a run. The paged person needs a chat message, a 10-second report and a follow-up issue, linked to each other, for every case, with steps in provable order.
-**Goal:** one command turns every case (4 sample runs and every scenario in the code) into chat message, report, issue and email, 0 scenario-specific words in the templates, 9 of 9 assignment items checked in CI.
+**Problem:** the account is at about 1,800 of 2,000 free Actions minutes. A pull request run bills 9.6 minutes on average (10 jobs, each rounded up to 1 minute, for about 2.5 minutes of real work), and small workflows add 1 minute per event. The repo is private, so every minute counts until the interview on Dec 7.
+**Goal:** a pull request costs at most 5 billed minutes in total (target 2 per run, about 10 per PR including merge), draft PRs cost 0, and a script prints the expected minutes per workflow.
 
 ## Scope
 
-- Schema 3: severity, do-now line, next update, blocker, a harness timestamp on every step (a [contract proposal](SPEC-v0.51.0.md#contract-proposal) first)
-- Templates taken from the [approved mock](../../docs/site/mocks/journey/index.html) for chat, report, issue, email; resolved variant
-- `scripts/dev.sh journey`: all cases, new cases live, publish to the Pi, own `--help`, hint at the end
-- CI job that renders every case and checks assignment A1 to A9, writing limits, order and links
-- Hand-off of the deck slide to [#89](https://github.com/murilobellatini/oncall-agent/issues/89)
+- One CI job with steps instead of 10 jobs; lint, types, tests, trace and the text checks on a ready PR
+- Browser tests, pip-audit and gitleaks on push to main, nightly and by hand
+- No CI on draft PRs; the pre-push hook stays the gate
+- Open items, close gate, tag and merge queue become steps of that job or fire only on their exact event
+- Nightly real-model run and Dependabot paused until Dec 8, still runnable by hand
+- `scripts/ci_cost.py` and a test that report billed minutes and list workflows on pull requests
 
-**Out of scope:** real Slack, Teams, GitHub, PagerDuty or mail calls (stubs); a web app; the deck slide itself (#89); the ADR and mock ([PRD v0.38.0](https://github.com/murilobellatini/oncall-agent/blob/docs/adr-journey/specs/releases/PRD-v0.38.0.md), draft [PR #84](https://github.com/murilobellatini/oncall-agent/pull/84)).
+**Out of scope:** making the repo public (owner decision in the SPEC), branch protection ([#74](https://github.com/murilobellatini/oncall-agent/issues/74)), changing what the checks test.
 
 ## Tasks
 
-- [x] Wave 1, parallel: schema fields and harness timestamps; limits and writing rule in the prompt
-- [x] Wave 2, parallel: templates for chat, report, issue, email
-- [x] Wave 3, parallel: CLI and Pi publish; CI render-all job
-- [x] Wave 4: browser tests, deck hand-off to #89
-- [x] Bump `VERSION` to 0.51.0, `CHANGELOG.md`
+- [ ] Tests first in `tests/unit/test_ci_cost.py`
+- [ ] `.github/ci-budget.json` and `scripts/ci_cost.py`
+- [ ] Fold the workflows, pause nightly and Dependabot
+- [ ] Adapt the tests that name old jobs; `VERSION` 0.51.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-JS1 to AC-JD1 in [SPEC-v0.51.0](SPEC-v0.51.0.md), grouped by theme. The ids of the issue map one to one: AC-W1 is AC-JW1, A1 is AC-JA1, and so on.
+Criteria AC-K1.1 to AC-K4.2 in [SPEC-v0.51.0](SPEC-v0.51.0.md).
 
 ## Acceptance
 
-All criteria pass in the traceability report; the owner reads one report in 10 seconds and opens chat, report and issue from each other.
+A PR run bills under 5 minutes in the [CI runs](https://github.com/murilobellatini/oncall-agent/actions/workflows/ci.yml) and the month stays under 2,000 in the [billing usage](https://github.com/settings/billing/summary) (owner).
 
 ## Evidence
 
-Filled at release: tests, CI run, the Pi links printed by `dev.sh journey`.
+Filled at release: `scripts/ci_cost.py` output, CI run, billing screenshot.

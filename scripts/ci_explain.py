@@ -12,6 +12,15 @@ import sys
 from pathlib import Path
 
 TEXT: dict[str, tuple[str, str, list[str]]] = {
+    "ci": (
+        "CI: one job",
+        "One job runs every check, because GitHub bills each job as at least one minute. A draft pull request runs nothing; a ready one runs lint, types, tests, the traceability table and the text and board checks.",
+        [
+            "Edited description: only the text and board checks run.",
+            "Push to main or by hand: also browser tests, pip-audit and gitleaks, then the tag and the board sync.",
+            "Ready pull request: the last step merges the next green PR (our merge queue).",
+        ],
+    ),
     "tests": (
         "Tests and traceability",
         "This job proves the agent still behaves as specified. It runs every test with no network and no API key, so it costs nothing, then checks that each acceptance criterion in the specs is backed by a passing test.",
