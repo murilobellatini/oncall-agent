@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 2 of 4: incident report (mock)</title><style>
+:root{--bg:#f4f6fa;--card:#fff;--line:#e2e7f0;--ink:#0f1b33;--mute:#5b6b86;--track:#edf0f6;--failure-ink:#c4281c;--failure-soft:#fdecea;--failure:#ff7b72;--guard-ink:#a85d00;--guard-soft:#fff3df;--success-ink:#127a55;--success-soft:#e4f5ee;--success:#4cd08a;--reasoning-ink:#1f5eff;--reasoning-soft:#e8efff;--action-ink:#6d3fd1;--action-soft:#efe9fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:880px;box-sizing:border-box;width:100%;margin:0 auto;padding:20px 16px 48px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+header h1{font-size:15px;margin:0;color:var(--mute);font-weight:600}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px;background:var(--failure-soft);color:var(--failure-ink)}
+.paged{color:var(--mute);font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.now{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--failure-ink);border-radius:14px;padding:22px;box-shadow:0 2px 10px #0f1b3314}
+.lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--failure-ink);display:flex;gap:6px;align-items:center}
+.now h2{font-size:26px;line-height:1.2;margin:8px 0 14px}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}
+.who div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.who small{display:block;color:var(--mute);font-size:12px;font-weight:600}.who b{font-size:14px;word-break:break-word}
+.btn{display:inline-flex;gap:8px;align-items:center;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:10px;padding:13px 20px;background:var(--failure-ink);color:#fff;font-size:16px}
+.btn:hover{filter:brightness(1.1)}.btn:focus-visible,.lnk:focus-visible,.x:focus-visible{outline:3px solid var(--reasoning-ink);outline-offset:2px}
+.then{font-size:13px;color:var(--mute);margin-top:12px;display:flex;gap:6px;align-items:center}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:26px 0 10px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:8px}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+ol.steps li:before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--track);color:var(--ink);display:grid;place-items:center;font-weight:800;flex:none}
+.t{flex:1;min-width:0}.t b{display:block}.t span{color:var(--mute);font-size:13px}
+.tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;flex:none}
+.p0{background:var(--failure-soft);color:var(--failure-ink)}.p1{background:var(--guard-soft);color:var(--guard-ink)}.p2{background:var(--track);color:var(--mute)}
+.lnk{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--reasoning-ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center;flex:none}
+.lnk:hover{background:var(--reasoning-soft)}
+.plain{font-size:13px;color:var(--mute);flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card p{margin:0}
+.deck{margin-top:30px}.deck .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.slide{width:240px;aspect-ratio:16/9;background:#0b1220;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;flex:none;box-shadow:0 2px 8px #0f1b3333}
+.slide small{color:#9db5d4;font-size:9px;font-weight:700}
+.slide .in{flex:1;background:var(--bg);border-radius:5px;padding:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.slide .a{height:30px;border-left:4px solid var(--failure-ink);background:#fff;border-radius:3px;font-size:8px;font-weight:800;padding:3px 5px;line-height:1.2}
+.slide .b{height:8px;background:#fff;border-radius:2px}
+.deck p{margin:0;color:var(--mute);font-size:13px;flex:1;min-width:200px}
+
+.sim{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:5px;background:var(--guard-soft);color:var(--guard-ink);border:1px solid #e3b34166;white-space:nowrap;flex:none;vertical-align:middle;text-transform:uppercase}
+.banner{display:flex;gap:8px;align-items:center;background:var(--guard-soft);color:var(--guard-ink);border:1px solid #e3b34166;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;margin-bottom:14px}
+.vis{margin-top:22px;display:grid;gap:14px}
+.vis .card{padding:14px 16px}.vis h3{margin:0 0 12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tl{display:grid;grid-template-columns:repeat(14,1fr);gap:4px 0;position:relative}
+.tl:before{content:"";position:absolute;left:3.5%;right:3.5%;top:17px;height:3px;background:var(--line)}
+.n{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.n .c{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid;background:#fff}
+.n .c svg.i{width:17px;height:17px}
+.n small{font-size:10px;color:var(--mute);line-height:1.15}.n em{font-style:normal;font-size:10px;font-weight:700;color:var(--ink);line-height:1.15}
+.ok .c{border-color:var(--success-ink);color:var(--success-ink);background:var(--success-soft)}
+.fail .c{border-color:var(--failure-ink);color:#fff;background:var(--failure-ink)}
+.pend .c{border:2px dashed var(--guard-ink);color:var(--guard-ink);background:#fff}
+.ev .c{border-color:var(--mute);color:var(--mute);background:var(--track)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mute)}.leg span{display:inline-flex;gap:5px;align-items:center}.leg b{width:10px;height:10px;border-radius:50%;display:inline-block}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.fx{display:grid;gap:9px}
+.fx div.r{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;font-size:13px}
+.fx .tr{height:10px;background:var(--track);border-radius:6px;position:relative}.fx .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--failure-ink)}.fx .tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.fx b{text-align:right;color:var(--failure-ink)}
+.big{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}.big b{font-size:34px;line-height:1}.big span{color:var(--mute);font-size:13px}
+.seg{display:flex;gap:4px;margin-bottom:12px}.seg i{flex:1;height:12px;border-radius:4px;background:var(--failure-soft);border:1px solid var(--failure-ink)}
+.spk{width:100%;height:auto;display:block}
+.spk text{font:11px system-ui;fill:var(--mute)}
+.root{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:12px;color:var(--success-ink);font-weight:700}
+@media(max-width:700px){.tl{grid-template-columns:repeat(5,1fr);gap:14px 0}.tl:before{display:none}.two{grid-template-columns:1fr}.fx div.r{grid-template-columns:100px 1fr 56px}.n .c{width:38px;height:38px}}
+
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:13px}
+.stepper .lbl{font-weight:800;color:var(--mute);margin-right:6px}
+.stepper a{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--mute);text-decoration:none;font-weight:600}
+.stepper a b{width:18px;height:18px;border-radius:50%;background:var(--track);display:grid;place-items:center;font-size:11px;color:var(--ink)}
+.stepper a.on{background:var(--ink);color:#fff;border-color:var(--ink)}.stepper a.on b{background:#fff}
+.stepper a:hover{border-color:var(--reasoning-ink)}
+.mockbar{display:flex;gap:8px;align-items:center;background:var(--guard-soft);color:var(--guard-ink);border:1px solid #e3b34166;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
+a.btn{text-decoration:none}
+
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 6px}
+.meta span{display:inline-flex;gap:6px;align-items:center}
+.sevb{font-weight:800;font-size:12px;padding:3px 9px;border-radius:6px;background:var(--failure-ink);color:#fff}
+.stw{display:inline-flex;gap:6px;align-items:center;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--guard-soft);color:var(--guard-ink);border:1px solid #e3b34166}
+.imp{font-size:16px;font-weight:600;margin:8px 0 12px}
+.sevnote{font-size:12px;color:var(--mute);font-weight:500}
+.tease{display:flex;gap:10px;align-items:center;background:var(--failure-ink);color:#fff;border-radius:12px;padding:10px 14px;text-decoration:none;font-weight:700;margin-bottom:16px;flex-wrap:wrap}
+.tease small{font-weight:500;opacity:.9}.tease .go{margin-left:auto;display:inline-flex;gap:6px;align-items:center}
+.sec{display:flex;gap:10px;align-items:center;margin:28px 0 10px}.sec .num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.sec h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.sec small{color:var(--mute);margin-left:auto;font-size:12px}
+.sym{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sym .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sym small{color:var(--mute);display:block;font-size:12px;font-weight:600}.sym b{font-size:20px;color:var(--failure-ink)}.sym em{font-style:normal;font-size:12px;color:var(--mute)}
+@media(max-width:700px){.sym{grid-template-columns:1fr 1fr}}
+.why{border-left:6px solid var(--guard-ink);background:var(--guard-soft);border-radius:14px;padding:14px 18px;margin:18px 0}
+.why h3{margin:0 0 10px;color:var(--guard-ink);display:flex;gap:8px;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid #e3b34166;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--ink)}.chip svg.i{width:16px;height:16px;color:var(--guard-ink)}
+.tried{display:grid;gap:6px}.tried .a{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.tried .a>svg.i{width:20px;height:20px}.tried .a span.d{display:block;color:var(--mute);font-size:12px}
+.st{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}.st.f{background:var(--failure-soft);color:var(--failure-ink)}.st.o{background:var(--success-soft);color:var(--success-ink)}.st.w{background:var(--guard-soft);color:var(--guard-ink)}
+.a.f>svg.i{color:var(--failure-ink)}.a.o>svg.i{color:var(--success-ink)}.a.w>svg.i{color:var(--guard-ink)}
+@media(max-width:700px){.tried .a{grid-template-columns:24px 1fr}.tried .a .st{grid-column:2;justify-self:start}}
+.rc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rc .card h3{margin:0 0 10px}.cf{display:flex;gap:10px;align-items:center;margin:6px 0 10px;font-size:13px;font-weight:700}.cf .tr{flex:1;height:10px;background:var(--track);border-radius:6px;position:relative;max-width:200px}.cf .tr i{position:absolute;inset:0 10% 0 0;border-radius:6px;background:var(--success-ink)}
+.evl{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13px}.evl li{display:flex;gap:8px;align-items:flex-start}.evl svg.i{width:16px;height:16px;color:var(--success-ink);margin-top:2px}.evl code{font-size:11px;background:var(--track);border-radius:5px;padding:1px 6px;color:var(--mute)}
+.ro{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}.ro span{display:inline-flex;gap:5px;align-items:center;text-decoration:line-through;color:var(--mute);background:var(--track);border-radius:99px;padding:3px 10px}
+.risk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--guard-ink)}
+.tried .a .w2{font-style:italic}
+.insp{margin-top:26px;font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:flex-start}.insp svg.i{width:16px;height:16px;margin-top:1px}
+@media(max-width:700px){.rc{grid-template-columns:1fr}}
+/* panel */
+.scrim{position:fixed;inset:0;background:#0f1b3355;opacity:0;pointer-events:none;transition:.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+aside{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:var(--card);box-shadow:-8px 0 30px #0f1b3340;transform:translateX(105%);transition:transform .22s;display:flex;flex-direction:column;visibility:hidden}
+aside.on{transform:none;visibility:visible}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ph .url{flex:1;min-width:0;font:12px ui-monospace,monospace;color:var(--mute);background:var(--bg);border-radius:6px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.x:hover{background:var(--track)}
+.pb{padding:18px 16px;overflow:auto;flex:1}.pb h4{margin:0 0 4px;font-size:20px}
+.pb .sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0 0 16px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0;word-break:break-word}
+.m{display:grid;gap:10px;margin-bottom:14px}
+.m div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.m small{color:var(--mute);display:block;font-size:12px}
+.m b{font-size:20px}.m em{font-style:normal;font-size:12px;color:var(--mute)}
+.bad{color:var(--failure-ink)}
+.bar{height:6px;background:var(--track);border-radius:4px;margin-top:6px;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--failure)}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+pre{background:#0f1b33;color:#d6e2f5;border-radius:10px;padding:12px;font-size:12px;line-height:1.5;overflow:auto;white-space:pre-wrap;margin:0 0 14px}
+.note{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:6px;align-items:center}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm{padding:9px 14px;font-size:14px}.btn.alt{background:var(--reasoning-ink)}
+@media(max-width:560px){.who{grid-template-columns:1fr}.now h2{font-size:22px}.btn{width:100%;justify-content:center}ol.steps li{flex-wrap:wrap}.t{flex-basis:calc(100% - 100px)}.slide{width:100%}}
+
+.tried .a{grid-template-columns:28px 1fr auto auto}
+@media(max-width:700px){.tried .a{grid-template-columns:24px 1fr}.tried .a .st,.tried .a .lnk,.tried .a .plain{grid-column:2;justify-self:start}}
+details.dt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}details.dt summary{cursor:pointer;font-weight:700}
+details.dt table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}details.dt td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}details.dt td:first-child{white-space:nowrap;font-weight:800;color:var(--reasoning-ink);width:34px}
+.foot{margin-top:22px;font-size:12px;color:var(--mute);display:flex;gap:6px 14px;flex-wrap:wrap}
+.foot span{display:inline-flex;gap:5px;align-items:center}
+.evl li button.lnk{padding:2px 8px;font-size:12px;margin-left:auto}
+
+.tk{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+.tk .id{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;color:var(--mute);font-size:13px;font-weight:700}
+.tk h1{font-size:20px;line-height:1.25;margin:6px 0 12px;color:var(--ink)}
+.tk dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;margin:0}.tk dt{font-size:12px;color:var(--mute);font-weight:600}.tk dd{margin:2px 0 0;font-size:14px;font-weight:700;word-break:break-word}
+@media(max-width:700px){.tk dl{grid-template-columns:1fr 1fr}}
+.tl2{list-style:none;margin:0;padding:0;position:relative}
+.tl2:before{content:"";position:absolute;left:78px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl2 li{display:grid;grid-template-columns:64px 28px 1fr;gap:0 6px;align-items:start;padding:5px 0;font-size:13px}
+.tl2 .o{text-align:right;color:var(--mute);font:700 12px ui-monospace,monospace;padding-top:2px}
+.tl2 .d{width:12px;height:12px;border-radius:50%;margin:4px auto 0;position:relative;background:var(--mute);border:2px solid #fff}
+.tl2 .ok .d{background:var(--success-ink)}.tl2 .fail .d{background:var(--failure-ink)}.tl2 .pend .d{background:#fff;border:2px dashed var(--guard-ink)}
+.tl2 b{font-weight:700}.tl2 code,.ic code{font-size:12px;background:var(--track);border-radius:5px;padding:1px 6px}
+.ics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+details.ic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0}
+details.ic summary{cursor:pointer;list-style:none;padding:10px 14px;display:grid;grid-template-columns:22px 1fr auto;gap:2px 10px;align-items:center}
+details.ic summary::-webkit-details-marker{display:none}
+details.ic summary b{font-size:14px}.ic .cnt{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+.ic .prev{grid-column:2/4;font-size:13px;color:var(--mute)}
+.ic .body{padding:2px 14px 12px;border-top:1px solid var(--line);font-size:13px;display:grid;gap:8px;margin-top:2px}
+.ic .body p{margin:0}.ic .body .why{all:unset;display:block;color:var(--mute)}
+.ic.wide{grid-column:1/-1}
+.ic summary>svg.i{color:var(--reasoning-ink)}.ic.bad summary>svg.i{color:var(--failure-ink)}
+.ev3{display:flex;gap:10px;align-items:baseline;margin:0 0 8px}.ev3 b{white-space:nowrap;font-size:30px;line-height:1;color:var(--success-ink)}.ev3 span{color:var(--mute);font-size:13px}
+@media(max-width:700px){.ics{grid-template-columns:1fr}.tl2:before{left:68px}.tl2 li{grid-template-columns:54px 28px 1fr}}
+
+.tools{display:flex;justify-content:space-between;align-items:center;margin:22px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:800}
+details.sx{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+details.sx>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:20px auto 1fr 20px;gap:10px;align-items:center;padding:12px 14px}
+details.sx>summary::-webkit-details-marker{display:none}
+details.sx>summary:focus-visible{outline:3px solid var(--reasoning-ink);outline-offset:2px;border-radius:12px}
+details.sx .one{color:var(--mute);font-size:13px;min-width:0}
+details.sx .chev{transition:transform .15s;color:var(--mute)}details.sx[open]>summary .chev{transform:rotate(180deg)}
+.sxb{padding:4px 14px 14px;border-top:1px solid var(--line)}.sxb>*:first-child{margin-top:12px}
+.sxb h3{margin-top:18px}
+@media(max-width:700px){details.sx>summary{grid-template-columns:20px 1fr 20px}details.sx .one{grid-column:2/3;grid-row:2}}
+.why,.now{margin-top:12px}.now h2{font-size:24px}
+.dt table{table-layout:auto}.dt td:first-child{width:40px}.ev3{flex-wrap:wrap}
+.cmp{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--reasoning-ink);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:11px 16px;margin-bottom:12px}.cmp:hover{filter:brightness(1.1)}.cmp:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.comp{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:12px;color:var(--mute);margin-bottom:12px}.comp span{font-weight:700}.comp a{color:var(--reasoning-ink);text-decoration:underline;text-underline-offset:2px}.comp a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.comp.in{margin:12px 0 0}.sfoot{margin-top:22px;font-size:12px;color:var(--mute)}.tk h1{margin-bottom:8px}.tk .imp{font-size:14px;font-weight:500;color:var(--ink)}</style>
+<style>
+.tk2{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--failure-ink);border-radius:14px;padding:20px;box-shadow:0 2px 10px #0f1b3314}
+.tk2 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tk2 .big2{font-weight:800;color:var(--failure-ink);font-size:18px;display:inline-flex;gap:8px;align-items:center}
+.sevb{font-size:12px;padding:3px 9px}
+.rows{display:grid;grid-template-columns:120px 1fr;gap:10px 14px;margin:16px 0}.rows dt{color:var(--mute);font-size:13px;font-weight:600}.rows dd{margin:0;font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .lnk{padding:9px 14px;font-size:14px}
+.sm2{color:var(--mute);font-size:13px;margin:12px 0 0}
+h2.s{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:26px 0 8px}
+.txt p{margin:0 0 8px}.txt ul,.txt ol{margin:0;padding-left:20px}.txt li{margin:4px 0}
+.inl{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--reasoning-ink);cursor:pointer;text-decoration:underline}
+details.all{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+details.all>summary{cursor:pointer;padding:12px 16px;font-weight:700;display:flex;gap:8px;align-items:center;list-style:none}
+details.all>summary::-webkit-details-marker{display:none}details.all[open]>summary .chev{transform:rotate(180deg)}
+details.all ol{margin:0;padding:0 16px 14px 36px}details.all li{margin:0 0 10px}
+details.all .t span{display:block}details.all code{font-size:12px;word-break:break-word}
+.comp.end{margin-top:26px}
+@media(max-width:560px){.rows{grid-template-columns:1fr;gap:2px}.rows dd{margin-bottom:8px}.acts .lnk{flex:1 1 100%;justify-content:center}}
+
+:root{--reasoning:#5ab0ff;--action:#b392f0;--guard:#e3b341}
+.lg{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:12px 16px;font-size:11px;line-height:1.4;color:var(--mute);border-top:1px solid var(--line)}
+.lgc{display:flex;flex-direction:column;gap:6px;padding:0 14px;border-left:1px solid var(--line)}.lgc:first-child{padding-left:0;border-left:0}
+.lgc b{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8a97ad;margin-bottom:2px}
+.lg span{display:flex;gap:8px;align-items:center}.lg .d,.lg .k{margin:0}
+.rl .ev{display:flex;gap:8px;align-items:baseline;margin-top:5px;font-size:13px;line-height:1.45;padding-left:8px;border-left:2px solid var(--line)}.rl .ev .ts{font:11px ui-monospace,monospace;color:var(--mute);opacity:.8;flex:none;width:34px}.rl .ev .d{flex:none}.rl .evt{min-width:0;word-break:break-word}.rl .ev-r{border-left-color:var(--reasoning);font-size:14px}.rl .ev-a{border-left-color:var(--action)}.rl .ev-o,.rl .ev-g{font:11.5px/1.45 ui-monospace,monospace;color:var(--mute)}.rl .ev-g{border-left-color:var(--guard)}.rl .ev-o{border-left-color:#9db5d4}.rl .ar2{font:11.5px ui-monospace,monospace;color:var(--mute);margin-left:8px}.rl details.ob summary{cursor:pointer}
+details.all>.lg{position:sticky;top:0;z-index:5;background:#fff;border-radius:12px 12px 0 0;transition:box-shadow .15s}details.all>.lg.stuck{box-shadow:0 4px 8px -4px #0f1b3340}
+@media(max-width:700px){.lg{grid-template-columns:1fr 1fr;gap:14px 0}.lgc:nth-child(odd){padding-left:0;border-left:0}.lgc:nth-child(n+3){border-top:1px solid var(--line);padding-top:14px}}
+.d{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;margin-right:5px;vertical-align:1px}.lg .d{margin:0}
+.dr{background:var(--reasoning)}.da{background:var(--action)}.do{background:#9db5d4}.dg{background:var(--guard)}.dk{background:var(--success)}.db{background:var(--failure)}.dc{background:#c9bfd6}.du{background:#fff;border:1.5px dashed var(--guard-ink)}
+.k{display:inline-block;width:8px;height:8px;flex:none;border:1.5px solid var(--mute);box-sizing:border-box}
+i.k-read{border-radius:50%}i.k-guarded{border-radius:2px;background:var(--mute)}i.k-failsafe{transform:rotate(45deg);background:var(--mute);width:7px;height:7px}
+.cat{display:inline-flex;gap:5px;align-items:center;font-size:11px;color:var(--mute);margin-left:8px}.cat:before{content:"";width:8px;height:8px;border:1.5px solid var(--mute);box-sizing:border-box}
+.cat.k-read:before{border-radius:50%}.cat.k-guarded:before{border-radius:2px;background:var(--mute)}.cat.k-failsafe:before{transform:rotate(45deg);background:var(--mute);width:7px;height:7px}
+.rl li{border-left:4px solid transparent}.rl li.o-ok{border-left-color:var(--success)}.rl li.o-bad{border-left-color:var(--failure)}.rl li.o-grd{border-left-color:var(--guard)}
+.rl .rs .d,.rl .ar .d{margin-right:6px}.rl .ar .d{vertical-align:1px}
+a.lnk.fu{text-decoration:none;color:var(--reasoning-ink)}
+</style>
+<style>
+.sec2{margin-top:30px}
+h2.s2{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--ink);margin:0 0 12px;letter-spacing:0;text-transform:none}
+h2.s2 svg.i{color:var(--reasoning-ink);width:20px;height:20px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card2 p{margin:0;line-height:1.6}
+.why2{border-left:4px solid var(--guard-ink)}
+.chip2{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;line-height:1.5;vertical-align:1px;margin-left:4px}
+.c-f{background:var(--failure-soft);color:var(--failure-ink)}.c-w,.c-g,.p2{background:var(--guard-soft);color:var(--guard-ink)}.c-o{background:var(--success-soft);color:var(--success-ink)}.p1{background:var(--failure-soft);color:var(--failure-ink)}
+.tline{list-style:none;margin:0;padding:0;position:relative}
+.tline:before{content:"";position:absolute;left:15px;top:16px;bottom:16px;width:2px;background:var(--line)}
+.tline li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 14px;line-height:1.55}
+.tline li:last-child{padding-bottom:0}
+.tline .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.tline .dot svg.i{width:16px;height:16px}
+.tline .ok .dot{background:var(--success-soft);color:var(--success-ink)}.tline .fail .dot{background:var(--failure-soft);color:var(--failure-ink)}.tline .warn .dot{background:var(--guard-soft);color:var(--guard-ink)}
+.tline li>div{padding-top:4px}
+.nx{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.nx li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.no{width:26px;height:26px;border-radius:50%;background:var(--track);color:var(--mute);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.nx .tx{flex:1;min-width:0;line-height:1.5}
+.team{font-size:12px;color:var(--mute);background:var(--bg);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.nx .chip2{margin:0}
+details.all ol.rl{list-style:none;margin:0;padding:0 12px 12px;display:grid;gap:0}
+details.all .rl li{margin:0;display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:1px solid var(--line)}
+.rl .ty{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}.rl .ty svg.i{width:16px;height:16px}
+.rl .obs .ty{background:var(--track);color:var(--mute)}.rl .guard .ty{background:var(--guard-soft);color:var(--guard-ink)}
+.rl .no{width:22px;height:22px;font-size:12px;margin-top:3px;background:none;color:var(--mute)}
+.st2{flex:1;min-width:0}.rl .rs{font-size:14px;line-height:1.5;margin-top:4px}
+.rl code.tool{font:600 12px ui-monospace,monospace;background:var(--track);color:var(--ink);padding:2px 7px;border-radius:5px}
+.rl .ar{font:11.5px/1.45 ui-monospace,monospace;color:var(--mute);margin-top:4px;word-break:break-word}
+.rl .chip2{margin:2px 0 0}
+.rl li.ctx{border-left-color:#c9bfd6}.rl .ctx .ty{background:#efeaf4;color:#6b5b7e}.rl .ctx .no{visibility:hidden}.rl .ctx .lb{font:700 11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b5b7e}.rl .ctx .rs{margin-top:3px}.rl .ctx .tg{margin-top:4px;color:var(--mute);font-size:13px;line-height:1.6}.rl .ctx .tg div:before{content:"\2022";margin-right:8px}
+@media(max-width:560px){.nx li{flex-wrap:wrap}.nx .tx{flex-basis:calc(100% - 40px)}.rl .no{display:none}.rl li{gap:10px}}
+</style>
+</head><body><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+<symbol id="slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></symbol>
+<symbol id="page" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4l2-2zM10 21a2 2 0 0 0 4 0"/></symbol>
+<symbol id="rocket" viewBox="0 0 24 24"><path d="M12 3c4 2 6 6 5 11H7C6 9 8 5 12 3zM9 14l-2 5 5-2M15 14l2 5-5-2"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 13 4 4 10-10"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></symbol>
+<symbol id="net" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l3 9M16 7l-3 9"/></symbol>
+<symbol id="log" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></symbol>
+<symbol id="slack" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M9 4 8 20M16 4l-1 16"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="gh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="listc" viewBox="0 0 24 24"><path d="m3 6 2 2 3-3M3 13l2 2 3-3M11 7h10M11 14h10M11 20h10M3 20h.01"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg><div class="wrap"><nav class="stepper" aria-label="Journey"><span class="lbl">Step 2 of 4</span><a href="index.html"><b>1</b>Alert in channel</a><a href="report.html" class=on aria-current=step><b>2</b>Report</a><a href="issue.html"><b>3</b>Follow-up issue</a><a href="notify.html"><b>4</b>Page and email</a></nav>
+<div class="tk2"><div class="top"><span class="big2"><svg class="i"><use href="#alert"/></svg>NOT FIXED · ESCALATED</span><span class="sevb">Critical</span></div>
+<dl class="rows"><dt>Root cause</dt><dd>fraud-detection-service v2.3.1 leaks db sessions and exhausts the postgres pool.</dd><dt>Paged</dt><dd><button class="inl" data-open="pd">platform-oncall, PD-4100</button></dd><dt>Do this now</dt><dd>Cancel pipeline run #8841, then roll back to v2.3.0.</dd></dl>
+<div class="acts"><button class="lnk" data-open="dash"><svg class="i"><use href="#ext"/></svg>Open dashboard</button><button class="lnk" data-open="lock"><svg class="i"><use href="#ext"/></svg>Pipeline #8841</button><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg>Release v2.3.1</button><a class="lnk fu" href="issue.html"><svg class="i"><use href="#ext"/></svg>Issue #123</a></div>
+<p class="sm2">Alerts are not verifiably back within limits, so a human is paged. Next update 03:42.</p></div>
+
+<section class="sec2"><h2 class="s2"><svg class="i"><use href="#cal"/></svg>What happened</h2><div class="card2 txt"><p><button class="inl" data-open="deploy">v2.3.1</button> went out at 03:11. Three minutes later four alerts fired: payments, checkout, database and memory. All trace to that release (90% sure).</p></div></section>
+
+<section class="sec2"><h2 class="s2"><svg class="i"><use href="#wrench"/></svg>What the agent did</h2><ol class="tline">
+<li class="fail"><span class="dot"><svg class="i"><use href="#x"/></svg></span><div>Rollback to v2.3.0 blocked: deploy lock held by <button class="inl" data-open="lock">pipeline #8841</button>. <span class="chip2 c-f">Blocked</span></div></li>
+<li class="warn"><span class="dot"><svg class="i"><use href="#alert"/></svg></span><div>Restarted the service. Health not confirmed. <span class="chip2 c-w">Unverified</span></div></li>
+<li class="ok"><span class="dot"><svg class="i"><use href="#check"/></svg></span><div>Paged on-call. <span class="chip2 c-o">Done</span></div></li></ol></section>
+
+<section class="sec2"><h2 class="s2"><svg class="i"><use href="#shield"/></svg>Why a human is needed</h2><div class="card2 why2"><p>The agent cannot cancel a pipeline, and health is not confirmed.</p></div></section>
+
+<section class="sec2"><h2 class="s2"><svg class="i"><use href="#listc"/></svg>Next steps</h2><ol class="nx">
+<li><span class="no">1</span><div class="tx">Cancel the run, then roll back. (<button class="inl" data-open="lock">Pipeline #8841</button>)</div><span class="chip2 p1">P1</span></li>
+<li><span class="no">2</span><div class="tx">Fix the session leak. (<button class="inl" data-open="deploy">Release v2.3.1</button>)</div><span class="team">platform team</span><span class="chip2 p2">P2</span></li>
+<li><span class="no">3</span><div class="tx">Fix the lock that blocked the rollback.</div><span class="team">devops team</span><span class="chip2 p2">P2</span></li></ol><p class="sm2">Follow-up issue: <a class="inl" href="issue.html">#123</a>.</p></section>
+
+<details class="all"><summary><svg class="i"><use href="#list"/></svg>Trigger and 11 steps<svg class="i chev" style="margin-left:auto"><use href="#chev"/></svg></summary><div class="lg" role="group" aria-label="Legend"><div class="lgc"><b>Part</b><span><i class="d dr"></i>reasoning</span><span><i class="d da"></i>action</span><span><i class="d do"></i>observation</span><span><i class="d dg"></i>guard decision</span></div><div class="lgc"><b>Outcome</b><span><i class="d dk"></i>ok</span><span><i class="d db"></i>blocked</span><span><i class="d dg"></i>guard</span><span><i class="d du"></i>unverified</span></div><div class="lgc"><b>Context</b><span><i class="d dc"></i>trigger</span><span><i class="d dc"></i>instruction</span></div><div class="lgc"><b>Risk</b><span><i class="k k-read"></i>read</span><span><i class="k k-guarded"></i>guarded action</span><span><i class="k k-failsafe"></i>failsafe</span></div></div><ol class="rl">
+<li class="ctx"><span class="no">0</span><span class="ty"><svg class="i"><use href="#alert"/></svg></span><div class="st2"><div class="lb">Trigger</div><div class="rs">Alerts received at 03:14 UTC, and a deploy at 03:11 UTC.</div><div class="tg"><div>payment-service p99 latency 480ms to 2400ms</div><div>checkout-service error rate 0.1% to 4.2%</div><div>postgres-primary connection pool exhausted</div><div>fraud-detection-service memory pressure</div><div>fraud-detection-service v2.3.1 deployed at 03:11 UTC</div></div></div></li>
+<li class="ctx"><span class="no">0</span><span class="ty"><svg class="i"><use href="#book"/></svg></span><div class="st2"><div class="lb">Instruction</div><div class="rs">Investigate before acting (deployments, dependencies, metrics, logs, runbook), take the smallest reversible fix, page on-call only if it cannot resolve.</div></div></li>
+<li class="obs o-ok"><span class="no">1</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+0:15</span><i class="d dr"></i><div class="evt">Check recent deployments to verify what was deployed around 03:11 UTC.</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+0:18</span><i class="d da"></i><div class="evt"><code class="tool">get_recent_deployments</code><span class="cat k-read">read</span><span class="ar2">{&quot;since_minutes&quot;: 30}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+0:21</span><i class="d do"></i><div class="evt"><details class="ob"><summary>[{&quot;service&quot;: &quot;fraud-detection-service&quot;, &quot;version&quot;: &quot;v2.3.1&quot;, &quot;previous_version&quot;: &quot;v2.3.0&quot;, &quot;deployed...</summary>[{&quot;service&quot;: &quot;fraud-detection-service&quot;, &quot;version&quot;: &quot;v2.3.1&quot;, &quot;previous_version&quot;: &quot;v2.3.0&quot;, &quot;deployed_at_utc&quot;: &quot;03:11:00&quot;, &quot;author&quot;: &quot;ci/release-bot&quot;, &quot;change&quot;: &quot;feature-store batching + async scoring path&quot;}]</details></div></div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs o-ok"><span class="no">2</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+0:32</span><i class="d dr"></i><div class="evt">Understand dependencies of payment-service and checkout-service to trace connection pool and latency issues.</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+0:35</span><i class="d da"></i><div class="evt"><code class="tool">get_service_dependencies</code><span class="cat k-read">read</span><span class="ar2">{&quot;service&quot;: &quot;payment-service&quot;}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+0:38</span><i class="d do"></i><div class="evt"><details class="ob"><summary>[&quot;checkout-service depends on payment-service&quot;, &quot;payment-service depends on fraud-detection-service&quot;...</summary>[&quot;checkout-service depends on payment-service&quot;, &quot;payment-service depends on fraud-detection-service&quot;, &quot;payment-service depends on postgres-primary&quot;]</details></div></div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs o-ok"><span class="no">3</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+0:49</span><i class="d dr"></i><div class="evt">Inspect error logs of fraud-detection-service to see why memory pressure and connection/latency issues are occurring.</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+0:52</span><i class="d da"></i><div class="evt"><code class="tool">get_error_logs</code><span class="cat k-read">read</span><span class="ar2">{&quot;service&quot;: &quot;fraud-detection-service&quot;, &quot;since_minutes&quot;: 15}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+0:55</span><i class="d do"></i><div class="evt"><details class="ob"><summary>[&quot;03:12:00 WARN fraud-detection-service: feature_store: db session opened and never released active_...</summary>[&quot;03:12:00 WARN fraud-detection-service: feature_store: db session opened and never released active_sessions=212&quot;, &quot;03:13:00 WARN fraud-detection-service: memory 78% of limit, heap growing 2.1MB/s&quot;, &quot;03:14:00 ERROR fraud-detection-service: QueuePool limit of size 20 reached, connection timed out after 30s&quot;, &quot;03:14:30 WARN fraud-detection-service: GC overhead 38% of cpu time&quot;, &quot;03:15:00 ERROR fraud</details></div></div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs o-ok"><span class="no">4</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+1:06</span><i class="d dr"></i><div class="evt">Consult runbook for bad deploy to follow standard rollback procedure.</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+1:09</span><i class="d da"></i><div class="evt"><code class="tool">get_runbook</code><span class="cat k-read">read</span><span class="ar2">{&quot;issue_type&quot;: &quot;bad_deploy&quot;}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+1:12</span><i class="d do"></i><div class="evt"><details class="ob"><summary>&quot;1) Correlate alert start with deployments in the last 60 min. 2) If correlated and the previous ver...</summary>&quot;1) Correlate alert start with deployments in the last 60 min. 2) If correlated and the previous version is known-good, roll back. 3) Verify symptom metrics. Restart is NOT a substitute.&quot;</details></div></div></div><span class="chip2 c-o">ok</span></li>
+<li class="guard o-bad"><span class="no">5</span><span class="ty"><svg class="i"><use href="#shield"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+1:23</span><i class="d dr"></i><div class="evt">Roll back fraud-detection-service from bad version v2.3.1 to previous version v2.3.0.</div></div><div class="ev ev-g"><span class="ts" title="illustrative">+1:26</span><i class="d dg"></i><div class="evt">Guard: allowed rollback_deployment (inside the rollback window, to the previous known-good version)</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+1:29</span><i class="d da"></i><div class="evt"><code class="tool">rollback_deployment</code><span class="cat k-guarded">guarded action</span><span class="ar2">{&quot;version&quot;: &quot;v2.3.0&quot;, &quot;service&quot;: &quot;fraud-detection-service&quot;}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+1:32</span><i class="d do"></i><div class="evt">retry, rollout controller timeout after 30s: deploy lock held by pipeline run #8841</div></div><div class="ev ev-o"><span class="ts" title="illustrative">+1:35</span><i class="d do"></i><div class="evt">ERROR rollout controller timeout after 30s: deploy lock held by pipeline run #8841</div></div></div><span class="chip2 c-f">blocked</span></li>
+<li class="obs o-ok"><span class="no">6</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+1:46</span><i class="d dr"></i><div class="evt">Check active pipeline runs or status of fraud-detection-service deployment lock.</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+1:49</span><i class="d da"></i><div class="evt"><code class="tool">get_recent_deployments</code><span class="cat k-read">read</span><span class="ar2">{&quot;since_minutes&quot;: 10}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+1:52</span><i class="d do"></i><div class="evt"><details class="ob"><summary>[{&quot;service&quot;: &quot;fraud-detection-service&quot;, &quot;version&quot;: &quot;v2.3.1&quot;, &quot;previous_version&quot;: &quot;v2.3.0&quot;, &quot;deployed...</summary>[{&quot;service&quot;: &quot;fraud-detection-service&quot;, &quot;version&quot;: &quot;v2.3.1&quot;, &quot;previous_version&quot;: &quot;v2.3.0&quot;, &quot;deployed_at_utc&quot;: &quot;03:11:00&quot;, &quot;author&quot;: &quot;ci/release-bot&quot;, &quot;change&quot;: &quot;feature-store batching + async scoring path&quot;}]</details></div></div></div><span class="chip2 c-o">ok</span></li>
+<li class="guard o-bad"><span class="no">7</span><span class="ty"><svg class="i"><use href="#shield"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+2:03</span><i class="d dr"></i><div class="evt">Retry rollback of fraud-detection-service to v2.3.0 now that deploy lock might have cleared.</div></div><div class="ev ev-g"><span class="ts" title="illustrative">+2:06</span><i class="d dg"></i><div class="evt">Guard: allowed rollback_deployment (inside the rollback window, to the previous known-good version)</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+2:09</span><i class="d da"></i><div class="evt"><code class="tool">rollback_deployment</code><span class="cat k-guarded">guarded action</span><span class="ar2">{&quot;version&quot;: &quot;v2.3.0&quot;, &quot;service&quot;: &quot;fraud-detection-service&quot;}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+2:12</span><i class="d do"></i><div class="evt">retry, rollout controller timeout after 30s: deploy lock held by pipeline run #8841</div></div><div class="ev ev-o"><span class="ts" title="illustrative">+2:15</span><i class="d do"></i><div class="evt">ERROR rollout controller timeout after 30s: deploy lock held by pipeline run #8841</div></div></div><span class="chip2 c-f">blocked</span></li>
+<li class="guard o-ok"><span class="no">8</span><span class="ty"><svg class="i"><use href="#shield"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+2:26</span><i class="d dr"></i><div class="evt">Restart fraud-detection-service to release leaked database sessions and alleviate connection pool exhaustion and memory pressure.</div></div><div class="ev ev-g"><span class="ts" title="illustrative">+2:29</span><i class="d dg"></i><div class="evt">Guard: allowed restart_service (not protected, and no recent deploy or rollback already tried)</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+2:32</span><i class="d da"></i><div class="evt"><code class="tool">restart_service</code><span class="cat k-guarded">guarded action</span><span class="ar2">{&quot;service&quot;: &quot;fraud-detection-service&quot;}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+2:35</span><i class="d do"></i><div class="evt">{&quot;success&quot;: true}</div></div><div class="ev ev-o"><span class="ts" title="illustrative">+2:38</span><i class="d do"></i><div class="evt"><details class="ob"><summary>verify healthy=False {&quot;payment-service.p99_latency_ms&quot;: {&quot;value&quot;: 1632.0, &quot;slo&quot;: 600, &quot;ok&quot;: false}, ...</summary>verify healthy=False {&quot;payment-service.p99_latency_ms&quot;: {&quot;value&quot;: 1632.0, &quot;slo&quot;: 600, &quot;ok&quot;: false}, &quot;checkout-service.error_rate_pct&quot;: {&quot;value&quot;: 2.56, &quot;slo&quot;: 0.5, &quot;ok&quot;: false}, &quot;postgres-primary.connection_pool_used_pct&quot;: {&quot;value&quot;: 78.0, &quot;slo&quot;: 70, &quot;ok&quot;: false}, &quot;fraud-detection-service.memory_used_pct&quot;: {&quot;value&quot;: 79.6, &quot;slo&quot;: 70, &quot;ok&quot;: false}}</details></div></div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs o-ok"><span class="no">9</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+2:49</span><i class="d dr"></i><div class="evt">Check checkout-service error rate after fraud-detection-service restart.</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+2:52</span><i class="d da"></i><div class="evt"><code class="tool">get_metrics_history</code><span class="cat k-read">read</span><span class="ar2">{&quot;since_minutes&quot;: 15, &quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;service&quot;: &quot;checkout-service&quot;}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+2:55</span><i class="d do"></i><div class="evt"><details class="ob"><summary>{&quot;service&quot;: &quot;checkout-service&quot;, &quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;points&quot;: [{&quot;t&quot;: &quot;03:11&quot;, &quot;v&quot;: 0.78}, {&quot;...</summary>{&quot;service&quot;: &quot;checkout-service&quot;, &quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;points&quot;: [{&quot;t&quot;: &quot;03:11&quot;, &quot;v&quot;: 0.78}, {&quot;t&quot;: &quot;03:13&quot;, &quot;v&quot;: 3.52}, {&quot;t&quot;: &quot;03:15&quot;, &quot;v&quot;: 4.2}, {&quot;t&quot;: &quot;03:17&quot;, &quot;v&quot;: 4.2}, {&quot;t&quot;: &quot;03:19&quot;, &quot;v&quot;: 4.2}, {&quot;t&quot;: &quot;03:21&quot;, &quot;v&quot;: 4.2}, {&quot;t&quot;: &quot;03:23&quot;, &quot;v&quot;: 1.54}, {&quot;t&quot;: &quot;03:25&quot;, &quot;v&quot;: 2.36}]}</details></div></div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs o-ok"><span class="no">10</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="ev ev-r"><span class="ts" title="illustrative">+3:06</span><i class="d dr"></i><div class="evt">Check error rate history for checkout-service across recent points.</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+3:09</span><i class="d da"></i><div class="evt"><code class="tool">get_metrics_history</code><span class="cat k-read">read</span><span class="ar2">{&quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;since_minutes&quot;: 5, &quot;service&quot;: &quot;checkout-service&quot;}</span></div></div><div class="ev ev-o"><span class="ts" title="illustrative">+3:12</span><i class="d do"></i><div class="evt"><details class="ob"><summary>{&quot;service&quot;: &quot;checkout-service&quot;, &quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;points&quot;: [{&quot;t&quot;: &quot;03:22&quot;, &quot;v&quot;: 4.2}, {&quot;t...</summary>{&quot;service&quot;: &quot;checkout-service&quot;, &quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;points&quot;: [{&quot;t&quot;: &quot;03:22&quot;, &quot;v&quot;: 4.2}, {&quot;t&quot;: &quot;03:24&quot;, &quot;v&quot;: 1.74}, {&quot;t&quot;: &quot;03:26&quot;, &quot;v&quot;: 2.56}]}</details></div></div></div><span class="chip2 c-o">ok</span></li>
+<li class="guard o-grd"><span class="no">11</span><span class="ty"><svg class="i"><use href="#shield"/></svg></span><div class="st2"><div class="ev ev-g"><span class="ts" title="illustrative">+3:23</span><i class="d dg"></i><div class="evt">Guard: step budget: only submit_report or page_oncall</div></div><div class="ev ev-a"><span class="ts" title="illustrative">+3:26</span><i class="d da"></i><div class="evt"><code class="tool">submit_report</code><span class="cat k-failsafe">failsafe</span></div></div><div class="ev ev-a"><span class="ts" title="illustrative">+3:29</span><i class="d da"></i><div class="evt"><code class="tool">page_oncall</code><span class="cat k-failsafe">failsafe</span></div></div></div><span class="chip2 c-g">guard</span></li>
+</ol></details>
+
+<p class="sfoot">Simulated environment.</p></div>
+<div class="scrim" id="scrim"></div>
+<aside id="panel" role="dialog" aria-modal="true" aria-labelledby="pt">
+ <div class="ph"><span class="url" id="purl"></span><button class="x" id="close"><svg class="i"><use href="#x"/></svg>Close <small style="color:var(--mute);font-weight:500">Esc</small></button></div>
+ <div class="pb" id="pbody"></div>
+</aside>
+<script>
+(function(){var l=document.querySelector('details.all>.lg');if(!l)return;function f(){var t=l.getBoundingClientRect().top;l.classList.toggle('stuck',t<=0.5&&document.querySelector('details.all').open)}addEventListener('scroll',f,{passive:true});addEventListener('resize',f)})();
+const P={
+dash:{url:"sim://dashboard/fraud-detection-service",html:`<h4 id="pt">Dashboard summary</h4><div class="sub">Alert metrics, now vs limit, 03:26 UTC</div><div class="m">
+<div><small>payment-service p99 latency</small><b class="bad">1632 ms</b> <em>limit 600 · peak 2400</em><div class="bar"><i style="width:68%"></i><u style="left:25%"></u></div></div>
+<div><small>checkout-service errors</small><b class="bad">2.56%</b> <em>limit 0.5 · peak 4.2</em><div class="bar"><i style="width:61%"></i><u style="left:12%"></u></div></div>
+<div><small>postgres-primary pool used</small><b class="bad">78%</b> <em>limit 70</em><div class="bar"><i style="width:78%"></i><u style="left:70%"></u></div></div>
+<div><small>fraud-detection memory</small><b class="bad">79.6%</b> <em>limit 70</em><div class="bar"><i style="width:79.6%"></i><u style="left:70%"></u></div></div></div>`},
+deploy:{url:"sim://deployments/fraud-detection-service/v2.3.1",html:`<h4 id="pt">Deployment v2.3.1 and logs</h4><div class="sub">fraud-detection-service</div><dl class="kv"><dt>Deployed</dt><dd>03:11 UTC</dd><dt>Previous</dt><dd>v2.3.0 (known good)</dd><dt>Author</dt><dd>ci/release-bot</dd><dt>Change</dt><dd>feature-store batching + async scoring path</dd></dl>
+<pre>03:12 WARN feature_store: db session opened and never released active_sessions=212
+03:13 WARN memory 78% of limit, heap growing 2.1MB/s
+03:14 ERROR QueuePool limit of size 20 reached, connection timed out after 30s</pre>
+<div class="cta"><button class="btn sm alt" data-open="lock">Pipeline #8841</button></div>`},
+lock:{url:"sim://pipelines/run/8841",html:`<h4 id="pt">Pipeline run #8841</h4><div class="sub">Holds the deploy lock</div><dl class="kv"><dt>Status</dt><dd class="bad"><b>Running, holds lock</b></dd><dt>Service</dt><dd>fraud-detection-service</dd><dt>Lock since</dt><dd>before 03:19 UTC</dd><dt>Blocked</dt><dd>rollback to v2.3.0, tried 03:19 and 03:21 (timeout 30s)</dd></dl>
+<pre>rollout controller timeout after 30s:
+deploy lock held by pipeline run #8841</pre>
+<div class="cta"><button class="btn sm">Cancel run #8841</button><button class="btn sm alt" data-open="deploy">Deployment v2.3.1</button></div>`},
+restart:{url:"sim://actions/restart_service/fraud-detection-service",html:`<h4 id="pt">Restart at 03:26</h4><div class="sub">Action taken by the agent</div><dl class="kv"><dt>Action</dt><dd>restart_service(fraud-detection-service)</dd><dt>Outcome</dt><dd>success</dd><dt>Healthy?</dt><dd class="bad"><b>No</b>, checkout errors still 2.56%</dd></dl><pre>03:26:00 restart_service -> success
+03:26:30 get_metrics_history(checkout errors) 2.56%
+03:27:00 final health check: false</pre><div class="cta"><button class="btn sm alt" data-open="dash">Dashboard</button></div>`},
+pd:{url:"sim://pager/PD-4100",html:`<h4 id="pt">Page PD-4100</h4><div class="sub">platform-oncall, severity Critical</div><dl class="kv"><dt>Sent</dt><dd>03:27 UTC</dd><dt>Reason</dt><dd>harness-forced: alert metrics not verifiably back within SLO</dd><dt>Ack</dt><dd>waiting</dd></dl><div class="cta"><a class="btn sm alt" href="notify.html" style="text-decoration:none">See the page and email</a></div>`}};
+const panel=document.getElementById('panel'),scrim=document.getElementById('scrim');let last=null;
+function open(k,el){last=el||last;document.getElementById('pbody').innerHTML=P[k].html;document.getElementById('purl').textContent=P[k].url;panel.classList.add('on');scrim.classList.add('on');document.getElementById('close').focus()}
+function close(){panel.classList.remove('on');scrim.classList.remove('on');last&&last.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open,b.closest('#panel')?last:b)});
+document.getElementById('close').onclick=close;scrim.onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on'))close()});
+</script></body></html>

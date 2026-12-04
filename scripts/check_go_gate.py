@@ -19,7 +19,7 @@ from board_names import IN_DEVELOPMENT, SPEC_REVIEW, SPECIFICATION  # noqa: E402
 
 OWNER = "murilobellatini"
 PROJECT = 1
-CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)")
+CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)")
 
 
 class GhError(RuntimeError):

@@ -1,4 +1,4 @@
-"""`.env.example` matches the env variables the code reads (SPEC-v0.45.0 E1)."""
+"""`.env.example` matches the env variables the code reads (SPEC-v0.46.0 E1)."""
 
 import re
 from pathlib import Path
