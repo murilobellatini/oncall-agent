@@ -53,3 +53,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.44.0](PRD-v0.44.0.md) | Readable shell scripts | [SPEC](SPEC-v0.44.0.md) | n/a |
 | [v0.45.0](PRD-v0.45.0.md) | Incident report journey | [SPEC](SPEC-v0.45.0.md) | n/a |
 | [v0.46.0](PRD-v0.46.0.md) | Add .env.example | [SPEC](SPEC-v0.46.0.md) | n/a |
+| [v0.47.0](PRD-v0.47.0.md) | Owner checks carry links | [SPEC](SPEC-v0.47.0.md) | n/a |
