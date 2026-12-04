@@ -58,3 +58,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.50.0](PRD-v0.50.0.md) | Owner checks carry links | [SPEC](SPEC-v0.50.0.md) | n/a |
 | [v0.51.0](PRD-v0.51.0.md) | Cut CI minutes | [SPEC](SPEC-v0.51.0.md) | n/a |
 | [v0.52.0](PRD-v0.52.0.md) | Incident report journey build | [SPEC](SPEC-v0.52.0.md) | n/a |
+| [v0.55.0](PRD-v0.55.0.md) | Clean merged worktrees | [SPEC](SPEC-v0.55.0.md) | n/a |
