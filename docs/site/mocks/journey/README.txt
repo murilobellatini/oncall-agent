@@ -9,7 +9,7 @@ MOCKED (not real in this demo):
 - The Slack messages, channel, sidebar, live feed timing and Replay.
 - The follow-up GitHub issue page (no issue is created; in the real product the agent creates it for traceability).
 - The page (PD-4100) and the email (nothing is sent).
-- The panels behind report links (sim:// pages); pipeline run #8841 status and lock time (inferred); impact line, SEV-2 label, status word, last/next update times, detection source.
+- The panels behind report links (sim:// pages); pipeline run #8841 status and lock time (inferred); impact line, severity word (Critical), status word, last/next update times, detection source.
 - Per-step durations come from timeline gaps; the restart duration is not in the data.
 - Pending next steps on the timeline; the deck slide thumbnail.
 

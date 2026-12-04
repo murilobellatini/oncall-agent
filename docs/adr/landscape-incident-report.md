@@ -28,6 +28,10 @@ Practice and standards:
 - Atlassian status words Investigating, Identified, Monitoring, Resolved: known second-hand, not opened here.
 - [NIST SP 800-61 r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final): the process only, no page layout.
 
+Our choice: a four-word severity scale shown as a word, not a numbered level. Low is a visual issue; Medium is broken with a workaround; High is broken without a workaround; Critical is several things broken without a workaround, or data loss or mismatch. Escalation is High or Critical.
+
+Our report shape is minimal: top card, What happened, What the agent did, Why a human is needed, Next steps, and the steps with reasoning collapsed. No extra sections.
+
 No standard fixes the layout of a live incident page. None of the products above show a confidence percentage.
 
 ## Options

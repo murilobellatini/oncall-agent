@@ -11,6 +11,8 @@ The report must read in 10 seconds and meet the home assignment A1 to A9 ([sourc
 
 ## Decision
 One journey on every run, same report in the deck: chat message (Slack or Teams) with the next action first, then the report page, then a follow-up GitHub issue for traceability. Links open closed-able info panels with simulated data; all of it is labelled SIMULATED. The clickable mock lives at `docs/site/mocks/journey/`, published by `scripts/publish_pi.sh` under the deck URL, not in Claude.
+Severity scale, shown as a word (never a numbered level): Low, a visual issue; Medium, broken with a workaround; High, broken without a workaround; Critical, several things broken without a workaround, or data loss or mismatch. Escalation (a human is paged) is High or Critical.
+Report shape, minimal: a top card (status, severity word, root cause, who was paged, what to do now, quick links, next update), then What happened, What the agent did, Why a human is needed, Next steps, and the steps with reasoning collapsed by default. Footer: Simulated environment.
 Rejected: static HTML only (no action surface, no traceability); full web app (cost far above a take-home, no gain for the reader).
 
 ## Consequences

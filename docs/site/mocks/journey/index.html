@@ -158,14 +158,14 @@ body{background:#e9edf4}
     </ul><div class="thread">11 steps in thread</div></div></div>
    <div class="msg" id="m3"><div class="av ag"><svg class="i"><use href="#flag"/></svg></div><div style="min-width:0"><div class="who2">Incident Agent<span class="app-tag">APP</span><small>03:27</small></div>
     <div class="oc">
-     <div class="top"><span class="big2">NOT FIXED · ESCALATED</span><span class="sev">SEV-2</span></div>
+     <div class="top"><span class="big2">NOT FIXED · ESCALATED</span><span class="sev">Critical</span></div>
      <dl class="fieldrow"><dt>Root cause</dt><dd>fraud-detection-service v2.3.1 leaks db sessions and exhausts the postgres pool.</dd><dt>Paged</dt><dd><a href="notify.html">platform-oncall, PD-4100</a></dd><dt>Do this now</dt><dd><b>Cancel pipeline run #8841</b>, then roll back to v2.3.0</dd></dl>
      <div class="acts"><a class="btn" href="report.html"><svg class="i"><use href="#ext"/></svg>Open report</a><a class="btn ghost" href="issue.html"><svg class="i"><use href="#gh"/></svg>View issue</a><a class="btn ghost" href="notify.html"><svg class="i"><use href="#page"/></svg>Page details</a></div>
-     <div style="margin-top:8px"><small style="color:var(--mute)">Alerts not verifiably back within SLO, so a human is paged. Next update 03:42.</small></div>
+     <div style="margin-top:8px"><small style="color:var(--mute)">Alerts are not verifiably back within limits, so a human is paged. Next update 03:42.</small></div>
     </div></div></div>
   </div></div></div>
 <div class="insp"><svg class="i"><use href="#info"/></svg><span>Inspired by: Datadog Bits AI in Slack (initial findings, conclusion, buttons) and incident.io AI SRE (investigation complete card). </span></div>
-<p class="sfoot">Simulated environment. Invented for the demo: Slack layout, pipeline run #8841 status, SEV-2.</p></div>
+<p class="sfoot">Simulated environment. Invented for the demo: Slack layout, pipeline run #8841 status.</p></div>
 <script>
 const $=id=>document.getElementById(id),m=[$('m1'),$('m2'),$('m3')],lis=[...document.querySelectorAll('#m2 .chk li')],th=document.querySelector('#m2 .thread'),ed=$('ed');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let T=[];
