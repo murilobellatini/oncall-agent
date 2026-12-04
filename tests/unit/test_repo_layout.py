@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDERS = {"src", "tests", "specs", "docs", "scripts", ".github"}
-ALLOWED_TOP = FOLDERS | {".claude", ".cursor", ".gitignore"} | {
+ALLOWED_TOP = FOLDERS | {".claude", ".cursor", ".gitignore", ".env.example"} | {
     "README.md", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "CONSTITUTION.md", "CONTRIBUTING.md", "SECURITY.md",
     "CHANGELOG.md", "VERSION", "LICENSE", "NOTICE", "run.py", "setup.sh", "mypy.ini", "pytest.ini", "ruff.toml",
     "requirements.txt", "requirements-dev.txt",

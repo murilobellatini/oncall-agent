@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.43.0 - 2026-12-04
+
+New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.
+
+**What changed**
+
+- `.env.example` names `GEMINI_API_KEY` (empty) and `GEMINI_MODEL`; the guide and `dev.sh` help point to it.
+- `test_env_example` keeps it in step with the code and rejects key-like values.
+
 ## 0.42.0 - 2026-12-04
 
 The root `README.md` is the landing page again: GitHub showed the short `.github` index instead.

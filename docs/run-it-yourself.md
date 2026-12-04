@@ -21,7 +21,7 @@ Run one incident with the scripted fake model, no key and no cost (scenarios: cl
 scripts/dev.sh run clean --offline
 ```
 
-Run the same incident with the real model (needs `GEMINI_API_KEY` in `.env`, a free key works).
+Run the same incident with the real model (needs `GEMINI_API_KEY` in `.env`, a free key works; copy `.env.example` to start).
 
 ```bash
 scripts/dev.sh run rollback_fails

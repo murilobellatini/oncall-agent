@@ -12,7 +12,7 @@ go() { if [ "${DEV_DRY:-0}" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 usage() {
   cat <<'USAGE'
 Usage: scripts/dev.sh <command> [args]
-  setup [envfile] [--dev]   venv, packages, key into .env
+  setup [envfile] [--dev]   venv, packages, key into .env (see .env.example)
   run <scenario> [--offline]   one incident; --offline needs no key
   test                      all tests, no network, no cost
   check [lint|types|trace]  lint, types and the criterion-to-test report (all three by default)
