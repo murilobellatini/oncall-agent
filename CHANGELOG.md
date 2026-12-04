@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.54.0 - 2026-12-04
+
+Deck slide 5 now shows the report in three views and why it holds what it holds (issue #89).
+
+**What changed**
+
+- Slide 5: chat, report and issue link their live pages; one why line per part; competitors, ADR 0014, landscape note and schema doc linked.
+- Case links and the `scripts/dev.sh journey` hint come from `deck-data.js` (made by `make_deck.py`), so a new case shows up.
+- Slide 1: the Report step opens the journey chat. The deck keeps 7 slides inside the budget.
+
 ## 0.52.0 - 2026-12-04
 
 Every incident run now yields a chat message, a report, a follow-up issue and an email, rendered by code from the report fields (issue #76).
