@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.48.0 - 2026-12-04
+
+The board sync no longer undoes an owner move: a card sent back to In Development ignores pull requests merged before the move.
+
+**What changed**
+
+- `scripts/sync_board.py` counts only pull requests merged after the card's last move into In Development.
+- A closed issue the owner moved after the close is not moved to Acceptance.
+
 ## 0.46.0 - 2026-12-04
 
 New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.

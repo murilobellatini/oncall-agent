@@ -62,3 +62,29 @@ def test_unticked_agent_items_block_acceptance() -> None:
     """AC-G3.2: a card with unticked agent items does not move to Acceptance."""
     assert sync_board.next_move(IN_DEVELOPMENT, True, ["MERGED"], agent_open=1) == (None, False)
     assert sync_board.next_move("Backlog", False, [], agent_open=2) == (None, False)
+
+
+def test_old_merged_pr_does_not_count_for_a_card_sent_back() -> None:
+    """AC-SB1.1, AC-SB1.2: an old merged PR is ignored, a newer one counts."""
+    old = {"state": "MERGED", "mergedAt": "2026-12-04T10:00:00Z"}
+    new = {"state": "MERGED", "mergedAt": "2026-12-04T14:00:00Z"}
+    moved = "2026-12-04T12:00:00Z"
+    assert sync_board.current_round_states([old], moved) == []
+    assert sync_board.next_move(IN_DEVELOPMENT, True, sync_board.current_round_states([old], moved)) == (None, False)
+    assert sync_board.next_move(IN_DEVELOPMENT, True, sync_board.current_round_states([old, new], moved)) == (
+        ACCEPTANCE,
+        False,
+    )
+
+
+def test_card_with_no_earlier_round_is_unchanged() -> None:
+    """AC-SB1.3: a PR merged after the card entered In Development, or no move time, counts as before."""
+    pr = {"state": "MERGED", "mergedAt": "2026-12-04T14:00:00Z"}
+    assert sync_board.current_round_states([pr], "2026-12-04T12:00:00Z") == ["MERGED"]
+    assert sync_board.current_round_states([pr], "") == ["MERGED"]
+
+
+def test_closed_issue_the_owner_moved_after_closing_stays() -> None:
+    """AC-SB1.4: a closed issue outside Acceptance and Done stays when the owner moved the card after the close."""
+    assert sync_board.next_move(IN_DEVELOPMENT, False, [], owner_moved_after_close=True) == (None, False)
+    assert sync_board.next_move(IN_DEVELOPMENT, False, []) == (ACCEPTANCE, False)
