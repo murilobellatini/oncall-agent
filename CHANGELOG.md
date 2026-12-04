@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.50.0 - 2026-12-04
+## 0.51.0 - 2026-12-04
 
 Every incident run now yields a chat message, a report, a follow-up issue and an email, rendered by code from the report fields (issue #76).
 
@@ -15,6 +15,14 @@ Every incident run now yields a chat message, a report, a follow-up issue and an
 - Writing limits live in `report/limits.py` and in the agent prompt; the model is asked again when a text is over its limit.
 - Sample runs regenerated offline with `scripts/regen_samples.py` (scripted text, free).
 
+## 0.50.0 - 2026-12-04
+
+Every owner check now ends with a clickable link to what to check, then `(owner)`.
+
+**What changed**
+
+- Skills `write-short`, `issue`, `close` and both templates state the rule.
+- Open Acceptance cards had their checklists revised to match.
 
 ## 0.49.0 - 2026-12-04
 
