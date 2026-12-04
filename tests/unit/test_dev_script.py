@@ -39,7 +39,7 @@ def test_dry_run_prints_each_command_and_runs_none() -> None:
         (("setup",), "pip install"),
     ):
         got = dev(*args, DEV_DRY="1")
-        assert got.returncode == 0 and needle in got.stdout and got.stdout.startswith("+"), args
+        assert got.returncode == 0 and needle in got.stdout and "\n+ " in "\n" + got.stdout, args
 
 
 def test_run_without_key_says_how_to_get_one() -> None:
@@ -79,3 +79,43 @@ def test_bundle_prints_the_file_path(tmp_path: Path) -> None:
     version = (ROOT / "VERSION").read_text().strip()
     assert got.returncode == 0 and f"oncall-agent-solution-v{version}.txt" in got.stdout
     assert (tmp_path / f"oncall-agent-solution-v{version}.txt").exists()
+
+
+def test_dry_commands_are_the_same_as_before() -> None:
+    """AC-UI2.5: the commands a dry check prints are exactly the ones main ran."""
+    got = dev("check", DEV_DRY="1")
+    cmds = [ln for ln in got.stdout.splitlines() if ln.startswith("+ ")]
+    tail = ["-m ruff check .", "-m ruff format --check .", "scripts/check_docstrings.py", "scripts/check_nesting.py"]
+    tail += ["scripts/check_legacy_names.py", "-m mypy", "scripts/trace_report.py"]
+    assert len(cmds) == 7 and all(c.endswith(t) for c, t in zip(cmds, tail, strict=True))
+
+
+def test_scenarios_lists_the_code_scenarios() -> None:
+    """AC-UI3.1: one line per scenario of scenarios(), name and description."""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from incident_agent.sim.scenarios import scenarios
+
+    got = dev("scenarios")
+    assert got.returncode == 0
+    for name, sc in scenarios().items():
+        assert any(ln.split()[0] == name and sc.description in ln for ln in got.stdout.splitlines()), name
+
+
+def test_scenarios_new_explains_how_to_add_one() -> None:
+    """AC-UI3.2: names the file, the fields and the run command."""
+    got = dev("scenarios", "--new")
+    assert got.returncode == 0 and "src/incident_agent/sim/scenarios.py" in got.stdout
+    assert "rollback_fails" in got.stdout and "injection" in got.stdout and "fail_tools" in got.stdout
+    assert "scripts/dev.sh run <name> --offline" in got.stdout
+
+
+def test_help_and_guide_list_the_scenarios_command() -> None:
+    """AC-UI3.3: help and the run guide name `scenarios` and every scenario."""
+    help_text = dev().stderr
+    guide = (ROOT / "docs" / "run-it-yourself.md").read_text()
+    for text in (help_text, guide):
+        assert "scenarios" in text
+        for name in ("clean", "rollback_fails", "injection", "flaky_tools"):
+            assert name in text, name
