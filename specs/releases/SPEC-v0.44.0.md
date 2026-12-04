@@ -29,6 +29,9 @@ Unit tests run each script's `DEV_DRY=1` or `--dry-run` path through `subprocess
 - **AC-UI2.2** Given a step that fails, when the script ends, then its line says `failed`, the summary counts it and the exit code is not 0. *Test: `unit/test_shell_ui`*
 - **AC-UI2.3** Given output that is not a terminal, when printed, then it holds no escape codes. *Test: `unit/test_shell_ui`*
 - **AC-UI2.4** Given a terminal, when `NO_COLOR` is set, then it holds no escape codes; unset, then ok, warn, fail and step titles each have a colour. *Test: `unit/test_shell_ui`*
+- **AC-UI2.6** Given `publish_pi.sh`, when read and run, then it never calls `sudo`: it copies with `rsync -rt --delete` and `chmod a+rX` into `/var/www/html/downloads/oncall-agent/`. *Test: `unit/test_shell_ui`*
+- **AC-UI2.7** Given a target folder that is not writable, when the script runs, then it stops with `failed`, a clear message and the exact command `sudo chown -R $USER /var/www/html/downloads/oncall-agent`. *Test: `unit/test_shell_ui`*
+- **AC-UI2.8** Given `--dry-run`, when run without sudo or write access, then it stages in a temp folder, ends `ok` and exits 0. *Test: `unit/test_shell_ui`*
 - **AC-UI2.5** Given the three scripts, when compared with `main`, then the commands they run in dry mode are the same, apart from the new `scenarios`. *Test: `unit/test_dev_script`*
 
 ### UI3 Scenarios command
@@ -65,7 +68,13 @@ $ scripts/publish_pi.sh --dry-run
   [green]ok[/]      copy site files
   [green]ok[/]      copy diagrams and banners
   [green]ok[/]      fix image paths
-  [red]failed[/]  deploy (sudo not available)
+  [green]ok[/]      stage in a temp folder, nothing published (dry run)
+3 steps: 3 ok, 0 failed
+
+$ scripts/publish_pi.sh    (folder not writable)
+[blue]== publish to the Pi site[/]
+  [red]failed[/]  /var/www/html/downloads/oncall-agent is not writable
+          one-time setup: sudo chown -R $USER /var/www/html/downloads/oncall-agent
 1 failed. Nothing published.
 
 $ scripts/dev.sh scenarios
@@ -89,5 +98,6 @@ To add a scenario:
 - [ ] Tests first
 - [ ] `scripts/lib/ui.sh` (`step`, `ok`, `warn`, `fail`, `summary`; colour only on a terminal without `NO_COLOR`)
 - [ ] Use it in `dev.sh`, `clean_branches.sh`, `publish_pi.sh` without changing what they run
-- [ ] `dev.sh scenarios` and `--new` (read from `scenarios()`), help and `docs/run-it-yourself.md`
+- [ ] `publish_pi.sh` without sudo: rsync into the folder, clear message and setup command when not writable (stays compatible with `pi-web-deploy` for other projects)
+- [ ] `dev.sh scenarios` and `--new` (read from `scenarios()`), help and `docs/run-it-yourself.md` (incl. the one-time `chown` setup)
 - [ ] `VERSION` 0.44.0, `CHANGELOG.md`, ACs name their tests

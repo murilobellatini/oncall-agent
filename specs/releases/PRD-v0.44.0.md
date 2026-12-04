@@ -20,9 +20,10 @@ backfilled: false
 - Shared helper `scripts/lib/ui.sh` (about 30 lines, plain shell, standard colour codes) with `step`, `ok`, `warn`, `fail`, `summary`; sourced by `dev.sh`, `clean_branches.sh`, `publish_pi.sh`
 - Verbose by default, colours off when output is not a terminal or `NO_COLOR` is set
 - `dev.sh scenarios` lists the scenarios from the code, `dev.sh scenarios --new` explains how to add one; both in the `dev.sh` help and the run guide
+- `publish_pi.sh` works always without sudo: one-time `sudo chown -R $USER /var/www/html/downloads/oncall-agent` (in the run guide), then it copies straight in; not writable means a clear stop with that command; `--dry-run` never needs sudo. Compatible with `pi-web-deploy` for other projects.
 - Decision: no `gum`, no change to `requirements.txt`
 
-**Out of scope:** what the scripts do (no behaviour change besides `scenarios`), other scripts, new scenarios.
+**Out of scope:** what the scripts do (no behaviour change besides `scenarios` and no sudo in `publish_pi.sh`), other scripts, new scenarios.
 
 ## Mock
 
