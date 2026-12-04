@@ -1,0 +1,15 @@
+{
+  "limit_pr_minutes": 5,
+  "allow_schedule": [],
+  "workflows": {
+    "ci": {
+      "jobs": {"ci": 2},
+      "main_minutes": 4,
+      "pull_request": "the one check job: ready PRs only, about 100 seconds bills 2 minutes"
+    },
+    "merge-queue": {"jobs": {"queue": 1}},
+    "nightly-run": {"jobs": {"run": 1}},
+    "open-items": {"jobs": {"open-items": 1}},
+    "release": {"jobs": {"release": 1}}
+  }
+}

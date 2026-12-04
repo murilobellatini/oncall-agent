@@ -1,10 +1,13 @@
 version: 2
+# Paused until Dec 8 to save CI minutes (limit 0); then set the limit back to 5 and the interval to monthly.
 updates:
   - package-ecosystem: pip
     directory: /
+    open-pull-requests-limit: 0
     schedule:
-      interval: weekly
+      interval: monthly
   - package-ecosystem: github-actions
     directory: /
+    open-pull-requests-limit: 0
     schedule:
-      interval: weekly
+      interval: monthly

@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.51.0 - 2026-12-04
+
+CI now bills about 2 minutes per ready pull request instead of about 10: one `ci` job, nothing on drafts, heavy checks only on main.
+
+**What changed**
+
+- `ci.yml` is one job; open items, close gate, tag and the merge queue are steps of it. `close-gate.yml` and `tag.yml` are gone.
+- Browser tests, pip-audit and gitleaks run on main or by hand. The release no longer reruns the tests.
+- No hourly queue timer; the nightly real run and Dependabot are paused until Dec 8 (manual run kept).
+- `.github/ci-budget.json` and `scripts/ci_cost.py` print and guard the cost; `test_ci_cost` fails on a second job, a cron or an unexplained PR workflow.
+- The merge queue reads the newest run per check, so a cancelled run followed by a green one is green.
+
 ## 0.50.0 - 2026-12-04
 
 Every owner check now ends with a clickable link to what to check, then `(owner)`.

@@ -72,8 +72,10 @@ def test_main_reads_issues_over_rest_and_exits_one(monkeypatch, capsys) -> None:
 
 def test_wiring_ci_hook_and_docs() -> None:
     """AC-O3.1: CI and pre-push run it, the rule is in the constitution and templates."""
-    ci = (ROOT / ".github/workflows/open-items.yml").read_text()
-    assert "pull_request" in ci and "issues:" in ci and "check_open_items.py" in ci
+    ci = (ROOT / ".github/workflows/ci.yml").read_text()
+    assert "pull_request:" in ci and "check_open_items.py --text" in ci
+    issues = (ROOT / ".github/workflows/open-items.yml").read_text()
+    assert "issues:" in issues and "check_open_items.py --issue" in issues
     assert "check_open_items.py" in (ROOT / "scripts/hooks/pre-push").read_text()
     assert "check_open_items.py" in (ROOT / "CONSTITUTION.md").read_text()
     for path in (".github/pull_request_template.md", ".github/ISSUE_TEMPLATE/backlog-request.yml"):

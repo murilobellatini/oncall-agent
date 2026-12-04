@@ -2,7 +2,7 @@
 """Tag and release every CHANGELOG version that lacks one, on the merge commit or at the commit that set it.
 
 Usage: python scripts/release_tag.py [--apply]   (default: print the plan, change nothing)
-Rule: constitution, Versioned releases. Run by .github/workflows/tag.yml on every push to main.
+Rule: constitution, Versioned releases. Run by .github/workflows/ci.yml (step on main) on every push to main.
 """
 
 from __future__ import annotations
@@ -103,7 +103,7 @@ def apply(step: Step) -> None:
         "-f",
         f"latest={str(step.latest).lower()}",
         "-f",
-        f"tests={str(step.tests).lower()}",
+        "tests=false",  # main already ran the tests; run release.yml by hand with tests=true to repeat them
     )
 
 

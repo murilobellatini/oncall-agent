@@ -1,213 +1,138 @@
-name: "CI: tests, quality and security gates"
-# Runs on every push to main and on every pull request. Five independent jobs, each explained at the top of its run summary.
+name: "CI: one job for tests, gates, tag and queue"
+# One job, because GitHub bills every job as at least one minute (SPEC-v0.51.0).
+# Pull request: ready PRs only, nothing on drafts. Edited text runs only the text checks.
+# Push to main or by hand: also the heavy checks (browser tests, pip-audit, gitleaks), the tag and the board sync.
 on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  workflow_dispatch:
 
-# Spare the runner: a new push cancels the run of the older one, and editing the description or marking a PR draft
-# reruns only the cheap description checks (commits, gate, specs, releases), not tests, lint, types, scans or e2e.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}-${{ (github.event.action == 'edited' || github.event.action == 'converted_to_draft') && 'text' || 'code' }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
   pull-requests: read
   issues: read
 
 jobs:
-  test:
-    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
-    name: "Tests and traceability (no network, no key)"
+  ci:
+    name: ci
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+      CODE: ${{ github.event.action != 'edited' }}
+      HEAVY: ${{ github.event_name != 'pull_request' }}
     steps:
-      - name: "1. Check out the code"
-        uses: actions/checkout@v4
-      - name: "2. Install Python 3.12 and cache packages"
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: "3. Install runtime and test packages"
-        run: pip install -r requirements.txt
-      - name: "4. Explain this job in the run summary"
-        run: python scripts/ci_explain.py tests
-      - name: "5. Run all tests"
-        run: scripts/dev.sh test
-      - name: "6. Check each acceptance criterion against its test"
-        run: |
-          scripts/dev.sh check trace
-          cat docs/traceability.md >> "$GITHUB_STEP_SUMMARY"
-
-  lint:
-    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
-    name: "Lint and format (ruff)"
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: "1. Check out the code"
-        uses: actions/checkout@v4
-      - name: "2. Install Python 3.12 and cache packages"
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: "3. Install the quality tools"
-        run: pip install -r requirements-dev.txt
-      - name: "4. Explain this job in the run summary"
-        run: python scripts/ci_explain.py lint
-      - name: "5. Look for bugs, style, missing docstrings, deep nesting and old names"
-        run: scripts/dev.sh check lint
-
-  types:
-    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
-    name: "Types (mypy strict)"
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: "1. Check out the code"
-        uses: actions/checkout@v4
-      - name: "2. Install Python 3.12 and cache packages"
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: "3. Install the quality tools"
-        run: pip install -r requirements-dev.txt
-      - name: "4. Explain this job in the run summary"
-        run: python scripts/ci_explain.py types
-      - name: "5. Check every function for correct types"
-        run: scripts/dev.sh check types
-
-  secrets:
-    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
-    name: "Secret scan (gitleaks)"
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: "1. Check out the code and its full history"
+      - name: "Check out the code, history and tags"
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: "2. Explain this job in the run summary"
-        run: python3 scripts/ci_explain.py secrets
-      - name: "3. Scan every commit for passwords, tokens and keys"
-        run: |
-          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
-          ./gitleaks detect --source . --redact --no-banner --exit-code 1
-
-  audit:
-    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
-    name: "Dependency audit (pip-audit)"
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: "1. Check out the code"
-        uses: actions/checkout@v4
-      - name: "2. Install Python 3.12 and cache packages"
+      - name: "Install Python 3.12 and the packages"
+        if: env.CODE == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - name: "3. Install the quality tools"
+      - name: "Install runtime and quality tools"
+        if: env.CODE == 'true'
         run: pip install -r requirements-dev.txt
-      - name: "4. Explain this job in the run summary"
-        run: python scripts/ci_explain.py audit
-      - name: "5. Check dependencies for known vulnerabilities"
+      - name: "Explain this job in the run summary"
+        run: python3 scripts/ci_explain.py ci
+      - name: "Lint and format (ruff)"
+        if: env.CODE == 'true'
+        run: scripts/dev.sh check lint
+      - name: "Types (mypy strict)"
+        if: env.CODE == 'true'
+        run: scripts/dev.sh check types
+      - name: "Tests, no network, no key"
+        if: env.CODE == 'true' && env.HEAVY != 'true'
+        run: scripts/dev.sh test --ignore=tests/e2e
+      - name: "Install a Chromium browser"
+        if: env.HEAVY == 'true'
+        run: playwright install --with-deps chromium
+      - name: "Tests and browser end-to-end tests"
+        if: env.HEAVY == 'true'
+        run: scripts/dev.sh test
+      - name: "Check each acceptance criterion against its test"
+        if: env.CODE == 'true'
+        run: |
+          scripts/dev.sh check trace
+          cat docs/traceability.md >> "$GITHUB_STEP_SUMMARY"
+      - name: "Dependency audit (pip-audit)"
+        if: env.HEAVY == 'true'
         run: pip-audit -r requirements.txt
-
-  commits:
-    name: "Readable history (pull request title)"
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: "1. Check out the code"
-        uses: actions/checkout@v4
-      - name: "2. Explain this job in the run summary"
-        run: python3 scripts/ci_explain.py commits
-      - name: "3. Check the title reads at a glance"
+      - name: "Secret scan (gitleaks)"
+        if: env.HEAVY == 'true'
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --no-banner --exit-code 1
+      - name: "Title reads at a glance"
+        if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: python3 scripts/check_commit_msg.py --text "$TITLE"
-      - name: "4. Check the links in the description work"
+      - name: "Links in the description work"
+        if: github.event_name == 'pull_request'
         env:
           BODY: ${{ github.event.pull_request.body }}
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/check_links.py --text "$BODY"
-
-  gate:
-    name: "Build gate (card must be in In Development; a draft PR may be in Specification or Spec Review)"
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    env:
-      BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
-    steps:
-      - name: "1. Check out the code"
-        uses: actions/checkout@v4
-      - name: "2. Say when the check is skipped"
-        if: env.BOARD_TOKEN == ''
-        run: 'echo "::notice::Build gate skipped, add the secret BOARD_TOKEN (repo and project scopes) to enable it."'
-      - name: "3. Check the card of the closed issue is in the right column"
-        if: env.BOARD_TOKEN != ''
+      - name: "Build gate (card in In Development; a draft may be in Specification or Spec Review)"
+        if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
           BODY: ${{ github.event.pull_request.body }}
           DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}
         run: python3 scripts/check_go_gate.py $DRAFT --text "$BODY"
-
-  specs:
-    name: "Spec pair (one PRD and one SPEC for the closed issue)"
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: "1. Check out the code"
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: "2. Check the PRD and SPEC agree on issue and version"
+      - name: "Spec pair (one PRD and one SPEC for the closed issue)"
+        if: github.event_name == 'pull_request'
         env:
           BODY: ${{ github.event.pull_request.body }}
           READY: ${{ github.event.pull_request.draft && '' || '--ready' }}
           BASE: ${{ github.event.pull_request.base.ref }}
         run: python3 scripts/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
-
-  releases:
-    name: "Releases consistent (PRD, SPEC, indexes, CHANGELOG, VERSION bump)"
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: "1. Check out the code and its tags"
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: "2. Check every version has its files, index rows and a free tag"
+      - name: "Releases consistent (PRD, SPEC, indexes, CHANGELOG, VERSION bump)"
+        if: github.event_name == 'pull_request'
         run: python3 scripts/check_releases.py --base "origin/${{ github.event.pull_request.base.ref }}"
-
-  e2e:
-    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
-    name: "Browser end-to-end tests (Playwright)"
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: "1. Check out the code"
-        uses: actions/checkout@v4
-      - name: "2. Install Python 3.12 and cache packages"
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-          cache: pip
-      - name: "3. Install the test tools and a Chromium browser"
-        run: |
-          pip install -r requirements-dev.txt
-          playwright install --with-deps chromium
-      - name: "4. Explain this job in the run summary"
-        run: python scripts/ci_explain.py e2e
-      - name: "5. Drive the slides like a visitor (phone size)"
-        run: python -m pytest tests/e2e -q
+      - name: "Open items (ticked, or (owner) with a link)"
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/check_open_items.py --text "$BODY"
+      - name: "Close gate (closed issues sit in Acceptance or Done, with a reason and ticks)"
+        if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/check_close_gate.py --text "$BODY"
+      - name: "Say when a board check is skipped"
+        if: env.BOARD_TOKEN == ''
+        run: 'echo "::notice::Build gate, close gate, merge queue and board sync skipped, add the secret BOARD_TOKEN (repo and project scopes)."'
+      - name: "Tag and release what is missing (main)"
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/release_tag.py --apply
+      - name: "PRD, SPEC, indexes, tags and releases agree (main or by hand)"
+        if: env.HEAVY == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/check_releases.py --remote
+      - name: "Sync the board (main)"
+        if: github.event_name == 'push' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: python3 scripts/sync_board.py
+      - name: "Merge queue: merge the next green PR"
+        if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: python3 scripts/merge_queue.py --self ${{ github.event.pull_request.number }}
