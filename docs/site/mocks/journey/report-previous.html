@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Previous version: incident report (mock)</title><style>
+:root{--bg:#f4f6fa;--card:#fff;--line:#e2e7f0;--ink:#0f1b33;--mute:#5b6b86;--track:#edf0f6;--failure-ink:#c4281c;--failure-soft:#fdecea;--failure:#ff7b72;--guard-ink:#a85d00;--guard-soft:#fff3df;--success-ink:#127a55;--success-soft:#e4f5ee;--success:#4cd08a;--reasoning-ink:#1f5eff;--reasoning-soft:#e8efff;--action-ink:#6d3fd1;--action-soft:#efe9fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
+header h1{font-size:15px;margin:0;color:var(--mute);font-weight:600}
+.pill{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:99px;font-weight:700;font-size:12px;background:var(--failure-soft);color:var(--failure-ink)}
+.paged{color:var(--mute);font-size:13px;display:inline-flex;gap:6px;align-items:center}
+.now{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--failure-ink);border-radius:14px;padding:22px;box-shadow:0 2px 10px #0f1b3314}
+.lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--failure-ink);display:flex;gap:6px;align-items:center}
+.now h2{font-size:26px;line-height:1.2;margin:8px 0 14px}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}
+.who div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.who small{display:block;color:var(--mute);font-size:12px;font-weight:600}.who b{font-size:14px;word-break:break-word}
+.btn{display:inline-flex;gap:8px;align-items:center;border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:10px;padding:13px 20px;background:var(--failure-ink);color:#fff;font-size:16px}
+.btn:hover{filter:brightness(1.1)}.btn:focus-visible,.lnk:focus-visible,.x:focus-visible{outline:3px solid var(--reasoning-ink);outline-offset:2px}
+.then{font-size:13px;color:var(--mute);margin-top:12px;display:flex;gap:6px;align-items:center}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:26px 0 10px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:8px}
+ol.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+ol.steps li:before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--track);color:var(--ink);display:grid;place-items:center;font-weight:800;flex:none}
+.t{flex:1;min-width:0}.t b{display:block}.t span{color:var(--mute);font-size:13px}
+.tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;flex:none}
+.p0{background:var(--failure-soft);color:var(--failure-ink)}.p1{background:var(--guard-soft);color:var(--guard-ink)}.p2{background:var(--track);color:var(--mute)}
+.lnk{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--reasoning-ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center;flex:none}
+.lnk:hover{background:var(--reasoning-soft)}
+.plain{font-size:13px;color:var(--mute);flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card p{margin:0}
+.deck{margin-top:30px}.deck .row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.slide{width:240px;aspect-ratio:16/9;background:#0b1220;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;flex:none;box-shadow:0 2px 8px #0f1b3333}
+.slide small{color:#9db5d4;font-size:9px;font-weight:700}
+.slide .in{flex:1;background:var(--bg);border-radius:5px;padding:6px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.slide .a{height:30px;border-left:4px solid var(--failure-ink);background:#fff;border-radius:3px;font-size:8px;font-weight:800;padding:3px 5px;line-height:1.2}
+.slide .b{height:8px;background:#fff;border-radius:2px}
+.deck p{margin:0;color:var(--mute);font-size:13px;flex:1;min-width:200px}
+
+.sim{display:inline-flex;align-items:center;font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:5px;background:var(--guard-soft);color:var(--guard-ink);border:1px solid #e3b34166;white-space:nowrap;flex:none;vertical-align:middle;text-transform:uppercase}
+.banner{display:flex;gap:8px;align-items:center;background:var(--guard-soft);color:var(--guard-ink);border:1px solid #e3b34166;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;margin-bottom:14px}
+.vis{margin-top:22px;display:grid;gap:14px}
+.vis .card{padding:14px 16px}.vis h3{margin:0 0 12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tl{display:grid;grid-template-columns:repeat(14,1fr);gap:4px 0;position:relative}
+.tl:before{content:"";position:absolute;left:3.5%;right:3.5%;top:17px;height:3px;background:var(--line)}
+.n{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.n .c{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:2px solid;background:#fff}
+.n .c svg.i{width:17px;height:17px}
+.n small{font-size:10px;color:var(--mute);line-height:1.15}.n em{font-style:normal;font-size:10px;font-weight:700;color:var(--ink);line-height:1.15}
+.ok .c{border-color:var(--success-ink);color:var(--success-ink);background:var(--success-soft)}
+.fail .c{border-color:var(--failure-ink);color:#fff;background:var(--failure-ink)}
+.pend .c{border:2px dashed var(--guard-ink);color:var(--guard-ink);background:#fff}
+.ev .c{border-color:var(--mute);color:var(--mute);background:var(--track)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mute)}.leg span{display:inline-flex;gap:5px;align-items:center}.leg b{width:10px;height:10px;border-radius:50%;display:inline-block}
+.two{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.fx{display:grid;gap:9px}
+.fx div.r{display:grid;grid-template-columns:130px 1fr 64px;gap:10px;align-items:center;font-size:13px}
+.fx .tr{height:10px;background:var(--track);border-radius:6px;position:relative}.fx .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--failure-ink)}.fx .tr u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.fx b{text-align:right;color:var(--failure-ink)}
+.big{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}.big b{font-size:34px;line-height:1}.big span{color:var(--mute);font-size:13px}
+.seg{display:flex;gap:4px;margin-bottom:12px}.seg i{flex:1;height:12px;border-radius:4px;background:var(--failure-soft);border:1px solid var(--failure-ink)}
+.spk{width:100%;height:auto;display:block}
+.spk text{font:11px system-ui;fill:var(--mute)}
+.root{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:12px;color:var(--success-ink);font-weight:700}
+@media(max-width:700px){.tl{grid-template-columns:repeat(5,1fr);gap:14px 0}.tl:before{display:none}.two{grid-template-columns:1fr}.fx div.r{grid-template-columns:100px 1fr 56px}.n .c{width:38px;height:38px}}
+
+.stepper{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 14px;font-size:13px}
+.stepper .lbl{font-weight:800;color:var(--mute);margin-right:6px}
+.stepper a{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--mute);text-decoration:none;font-weight:600}
+.stepper a b{width:18px;height:18px;border-radius:50%;background:var(--track);display:grid;place-items:center;font-size:11px;color:var(--ink)}
+.stepper a.on{background:var(--ink);color:#fff;border-color:var(--ink)}.stepper a.on b{background:#fff}
+.stepper a:hover{border-color:var(--reasoning-ink)}
+.mockbar{display:flex;gap:8px;align-items:center;background:var(--guard-soft);color:var(--guard-ink);border:1px solid #e3b34166;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
+a.btn{text-decoration:none}
+
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 6px}
+.meta span{display:inline-flex;gap:6px;align-items:center}
+.sevb{font-weight:800;font-size:12px;padding:3px 9px;border-radius:6px;background:var(--failure-ink);color:#fff}
+.stw{display:inline-flex;gap:6px;align-items:center;font-weight:800;font-size:12px;padding:3px 10px;border-radius:99px;background:var(--guard-soft);color:var(--guard-ink);border:1px solid #e3b34166}
+.imp{font-size:16px;font-weight:600;margin:8px 0 12px}
+.sevnote{font-size:12px;color:var(--mute);font-weight:500}
+.tease{display:flex;gap:10px;align-items:center;background:var(--failure-ink);color:#fff;border-radius:12px;padding:10px 14px;text-decoration:none;font-weight:700;margin-bottom:16px;flex-wrap:wrap}
+.tease small{font-weight:500;opacity:.9}.tease .go{margin-left:auto;display:inline-flex;gap:6px;align-items:center}
+.sec{display:flex;gap:10px;align-items:center;margin:28px 0 10px}.sec .num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.sec h2{margin:0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.sec small{color:var(--mute);margin-left:auto;font-size:12px}
+.sym{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sym .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.sym small{color:var(--mute);display:block;font-size:12px;font-weight:600}.sym b{font-size:20px;color:var(--failure-ink)}.sym em{font-style:normal;font-size:12px;color:var(--mute)}
+@media(max-width:700px){.sym{grid-template-columns:1fr 1fr}}
+.why{border-left:6px solid var(--guard-ink);background:var(--guard-soft);border-radius:14px;padding:14px 18px;margin:18px 0}
+.why h3{margin:0 0 10px;color:var(--guard-ink);display:flex;gap:8px;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid #e3b34166;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--ink)}.chip svg.i{width:16px;height:16px;color:var(--guard-ink)}
+.tried{display:grid;gap:6px}.tried .a{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.tried .a>svg.i{width:20px;height:20px}.tried .a span.d{display:block;color:var(--mute);font-size:12px}
+.st{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}.st.f{background:var(--failure-soft);color:var(--failure-ink)}.st.o{background:var(--success-soft);color:var(--success-ink)}.st.w{background:var(--guard-soft);color:var(--guard-ink)}
+.a.f>svg.i{color:var(--failure-ink)}.a.o>svg.i{color:var(--success-ink)}.a.w>svg.i{color:var(--guard-ink)}
+@media(max-width:700px){.tried .a{grid-template-columns:24px 1fr}.tried .a .st{grid-column:2;justify-self:start}}
+.rc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.rc .card h3{margin:0 0 10px}.cf{display:flex;gap:10px;align-items:center;margin:6px 0 10px;font-size:13px;font-weight:700}.cf .tr{flex:1;height:10px;background:var(--track);border-radius:6px;position:relative;max-width:200px}.cf .tr i{position:absolute;inset:0 10% 0 0;border-radius:6px;background:var(--success-ink)}
+.evl{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:13px}.evl li{display:flex;gap:8px;align-items:flex-start}.evl svg.i{width:16px;height:16px;color:var(--success-ink);margin-top:2px}.evl code{font-size:11px;background:var(--track);border-radius:5px;padding:1px 6px;color:var(--mute)}
+.ro{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}.ro span{display:inline-flex;gap:5px;align-items:center;text-decoration:line-through;color:var(--mute);background:var(--track);border-radius:99px;padding:3px 10px}
+.risk{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--guard-ink)}
+.tried .a .w2{font-style:italic}
+.insp{margin-top:26px;font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:flex-start}.insp svg.i{width:16px;height:16px;margin-top:1px}
+@media(max-width:700px){.rc{grid-template-columns:1fr}}
+/* panel */
+.scrim{position:fixed;inset:0;background:#0f1b3355;opacity:0;pointer-events:none;transition:.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+aside{position:fixed;top:0;right:0;height:100%;width:min(460px,100%);background:var(--card);box-shadow:-8px 0 30px #0f1b3340;transform:translateX(105%);transition:transform .22s;display:flex;flex-direction:column;visibility:hidden}
+aside.on{transform:none;visibility:visible}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.ph .url{flex:1;min-width:0;font:12px ui-monospace,monospace;color:var(--mute);background:var(--bg);border-radius:6px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.x:hover{background:var(--track)}
+.pb{padding:18px 16px;overflow:auto;flex:1}.pb h4{margin:0 0 4px;font-size:20px}
+.pb .sub{color:var(--mute);font-size:13px;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:0 0 16px;font-size:14px}.kv dt{color:var(--mute)}.kv dd{margin:0;word-break:break-word}
+.m{display:grid;gap:10px;margin-bottom:14px}
+.m div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.m small{color:var(--mute);display:block;font-size:12px}
+.m b{font-size:20px}.m em{font-style:normal;font-size:12px;color:var(--mute)}
+.bad{color:var(--failure-ink)}
+.bar{height:6px;background:var(--track);border-radius:4px;margin-top:6px;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--failure)}.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+pre{background:#0f1b33;color:#d6e2f5;border-radius:10px;padding:12px;font-size:12px;line-height:1.5;overflow:auto;white-space:pre-wrap;margin:0 0 14px}
+.note{font-size:12px;color:var(--mute);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:6px;align-items:center}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm{padding:9px 14px;font-size:14px}.btn.alt{background:var(--reasoning-ink)}
+@media(max-width:560px){.who{grid-template-columns:1fr}.now h2{font-size:22px}.btn{width:100%;justify-content:center}ol.steps li{flex-wrap:wrap}.t{flex-basis:calc(100% - 100px)}.slide{width:100%}}
+
+.tried .a{grid-template-columns:28px 1fr auto auto}
+@media(max-width:700px){.tried .a{grid-template-columns:24px 1fr}.tried .a .st,.tried .a .lnk,.tried .a .plain{grid-column:2;justify-self:start}}
+details.dt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}details.dt summary{cursor:pointer;font-weight:700}
+details.dt table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}details.dt td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}details.dt td:first-child{white-space:nowrap;font-weight:800;color:var(--reasoning-ink);width:34px}
+.foot{margin-top:22px;font-size:12px;color:var(--mute);display:flex;gap:6px 14px;flex-wrap:wrap}
+.foot span{display:inline-flex;gap:5px;align-items:center}
+.evl li button.lnk{padding:2px 8px;font-size:12px;margin-left:auto}
+</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></symbol>
+<symbol id="slides" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 1 2-2h13"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></symbol>
+<symbol id="page" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4l2-2zM10 21a2 2 0 0 0 4 0"/></symbol>
+<symbol id="rocket" viewBox="0 0 24 24"><path d="M12 3c4 2 6 6 5 11H7C6 9 8 5 12 3zM9 14l-2 5 5-2M15 14l2 5-5-2"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 13 4 4 10-10"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h13l-3 4 3 4H5"/></symbol>
+<symbol id="net" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l3 9M16 7l-3 9"/></symbol>
+<symbol id="log" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></symbol>
+<symbol id="slack" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M9 4 8 20M16 4l-1 16"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+<symbol id="gh" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</defs></svg><div class="wrap"><nav class="stepper" aria-label="Journey"><span class="lbl">Step 2 of 4</span><a href="index.html"><b>1</b>Alert in channel</a><a href="report-previous.html" class=on aria-current=step><b>2</b>Report</a><a href="issue.html"><b>3</b>Follow-up issue</a><a href="notify.html"><b>4</b>Page and email</a></nav>
+<div class="banner" style="justify-content:space-between;flex-wrap:wrap"><a class="lnk" href="report.html" style="text-decoration:none">Back to new version</a></div><div class="banner"><svg class="i"><use href="#info"/></svg>Simulated environment: tools are stubs and the data comes from the sim. The model calls are real.</div>
+<header><h1>INC-20261202-0316</h1><span class="pill"><svg class="i"><use href="#alert"/></svg>NOT FIXED · ESCALATED</span><span class="sevb">SEV-2</span><span class="stw"><svg class="i"><use href="#eye"/></svg>Identified</span><span class="paged"><svg class="i"><use href="#user"/></svg>platform-oncall paged, PD-4100</span></header>
+<div class="imp">Customers see failed and slow payments: checkout errors 2.56% (limit 0.5%), payment p99 1632 ms. <span class="sim">Simulated: impact inferred from metrics</span></div>
+<div class="meta">
+ <span><svg class="i"><use href="#clock"/></svg>Last updated 03:27 UTC</span><span><svg class="i"><use href="#arrow"/></svg>Next update 03:42 UTC</span>
+ <span><svg class="i"><use href="#bolt"/></svg>Detected by Alertmanager, 4 alerts at 03:14 <span class="sim">Simulated</span></span>
+ <span class="sevnote">SEV rule: if unsure between SEV-2 and SEV-3, pick the higher one.</span>
+</div>
+<a class="tease" href="#act"><svg class="i"><use href="#bolt"/></svg><span>Do this now: cancel pipeline run #8841 <small>then roll back to v2.3.0</small></span><span class="go">Jump to action<svg class="i"><use href="#arrow"/></svg></span></a>
+
+<div class="sec"><span class="num">1</span><h2>Symptom: what the alert said</h2><small>03:14 UTC, 3 min after deploy v2.3.1 at 03:11</small></div>
+<div class="sym"><div class="c"><small>payment-service p99</small><b>2400 ms</b> <em>limit 600</em></div><div class="c"><small>checkout-service errors</small><b>4.2%</b> <em>limit 0.5</em></div><div class="c"><small>postgres-primary pool</small><b>exhausted</b></div><div class="c"><small>fraud-detection memory</small><b>79.6%</b> <em>limit 70</em></div></div>
+<div class="vis">
+ <div class="two">
+  <div class="card"><h3>Fixed vs not</h3>
+   <div class="big"><b class="bad">0 of 4</b><span>alert metrics back in limit</span></div>
+   <div class="seg"><i></i><i></i><i></i><i></i></div>
+   <div class="fx"><div class="r"><span>Checkout errors</span><div class="tr"><i style="width:61%"></i><u style="left:12%"></u></div><b>2.56%</b></div><div class="r"><span>Payment p99</span><div class="tr"><i style="width:68%"></i><u style="left:25%"></u></div><b>1632 ms</b></div><div class="r"><span>DB pool used</span><div class="tr"><i style="width:78%"></i><u style="left:70%"></u></div><b>78%</b></div><div class="r"><span>Memory</span><div class="tr"><i style="width:80%"></i><u style="left:70%"></u></div><b>79.6%</b></div></div>
+   <div style="margin-top:10px"><button class="lnk" data-open="dash"><svg class="i"><use href="#ext"/></svg>Dashboard summary</button></div></div>
+  <div class="card"><h3>Checkout errors, %</h3><svg class="spk" viewBox="0 -16 300 126" role="img" aria-label="Checkout error rate from 0.78 percent to a peak of 4.2 and 2.56 now, limit 0.5"><line x1="14" x2="286" y1="77.6" y2="77.6" stroke="#0f1b33" stroke-dasharray="4 3"/><text x="286" y="73.6" text-anchor="end">limit 0.5%</text><polyline points="14.0,72.8 48.0,26.6 82.0,15.1 116.0,15.1 150.0,15.1 184.0,15.1 218.0,60.0 252.0,46.1 286.0,42.8" fill="none" stroke="#c4281c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="82.0" cy="15.1" r="3.5" fill="#c4281c"/><text x="88.0" y="5.1">peak 4.2</text><circle cx="286.0" cy="42.8" r="4.5" fill="#fff" stroke="#c4281c" stroke-width="2.5"/><text x="278.0" y="33.8" text-anchor="end">now 2.56</text><text x="14" y="106">03:11</text><text x="286" y="106" text-anchor="end">03:26</text></svg></div>
+ </div>
+</div>
+
+<div class="sec"><span class="num">2</span><h2>What the AI tried</h2><small>11 of 12 steps · started 03:16 · 13 min</small></div>
+<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 12px">Alert to now, 03:11 to 03:27</h3>
+ <div class="tl"><div class="n ev"><div class="c"><svg class="i"><use href="#rocket"/></svg></div><em>Deploy v2.3.1</em><small>03:11</small></div><div class="n fail"><div class="c"><svg class="i"><use href="#alert"/></svg></div><em>Alerts</em><small>03:14</small></div><div class="n ok"><div class="c"><svg class="i"><use href="#search"/></svg></div><em>Deploys</em><small>03:16</small></div><div class="n ok"><div class="c"><svg class="i"><use href="#net"/></svg></div><em>Deps</em><small>03:17</small></div><div class="n ok"><div class="c"><svg class="i"><use href="#log"/></svg></div><em>Logs</em><small>03:17</small></div><div class="n ok"><div class="c"><svg class="i"><use href="#book"/></svg></div><em>Runbook</em><small>03:18</small></div><div class="n fail"><div class="c"><svg class="i"><use href="#undo"/></svg></div><em>Rollback</em><small>03:19</small></div><div class="n ok"><div class="c"><svg class="i"><use href="#search"/></svg></div><em>Deploys</em><small>03:20</small></div><div class="n fail"><div class="c"><svg class="i"><use href="#undo"/></svg></div><em>Rollback</em><small>03:21</small></div><div class="n fail"><div class="c"><svg class="i"><use href="#restart"/></svg></div><em>Restart</em><small>03:26</small></div><div class="n ok"><div class="c"><svg class="i"><use href="#chart"/></svg></div><em>Metrics</em><small>03:27</small></div><div class="n ok"><div class="c"><svg class="i"><use href="#page"/></svg></div><em>Paged</em><small>03:27</small></div><div class="n pend"><div class="c"><svg class="i"><use href="#stop"/></svg></div><em>Cancel run</em><small>next</small></div><div class="n pend"><div class="c"><svg class="i"><use href="#undo"/></svg></div><em>Rollback</em><small>then</small></div></div>
+ <div class="leg"><span><b style="background:var(--success-ink)"></b>ok</span><span><b style="background:var(--failure-ink)"></b>failed</span><span><b style="border:2px dashed var(--guard-ink)"></b>pending</span><span class="sim">Simulated: pending steps</span></div></div>
+<div class="tried">
+<div class="a o"><svg class="i"><use href="#search"/></svg><div>Read deploys, dependencies, logs, runbook<span class="d">Why: correlate the alerts with the deploy. Found the session leak.</span><span class="d">03:16 to 03:18 · 2m · 4 read tools</span></div><span class="st o">DONE</span><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg>Data</button></div>
+<div class="a f"><svg class="i"><use href="#undo"/></svg><div>Rollback to v2.3.0<span class="d">Why: the runbook says roll back a correlated deploy. Blocked by the deploy lock, run #8841.</span><span class="d">03:19 · 30s timeout</span></div><span class="st f">FAILED</span><button class="lnk" data-open="lock"><svg class="i"><use href="#ext"/></svg>Data</button></div>
+<div class="a f"><svg class="i"><use href="#undo"/></svg><div>Rollback retry<span class="d">Why: the lock might have cleared. It had not.</span><span class="d">03:21 · 30s timeout</span></div><span class="st f">FAILED</span><button class="lnk" data-open="lock"><svg class="i"><use href="#ext"/></svg>Data</button></div>
+<div class="a w"><svg class="i"><use href="#restart"/></svg><div>Restart fraud-detection-service<span class="d">Why: free the leaked sessions. Restart ok, health still red.</span><span class="d">03:26 · ok, not verified</span></div><span class="st w">NOT VERIFIED</span><button class="lnk" data-open="restart"><svg class="i"><use href="#ext"/></svg>Data</button></div>
+<div class="a o"><svg class="i"><use href="#chart"/></svg><div>Checked metrics after the restart<span class="d">Why: verify the fix. Checkout errors 2.56%, still over limit.</span><span class="d">03:26 to 03:27 · 2 reads</span></div><span class="st o">DONE</span><button class="lnk" data-open="dash"><svg class="i"><use href="#ext"/></svg>Data</button></div>
+<div class="a o"><svg class="i"><use href="#page"/></svg><div>Paged platform-oncall<span class="d">Why: step budget hit and health not verified. Forced by the guard.</span><span class="d">03:27 · PD-4100</span></div><span class="st o">DONE</span><button class="lnk" data-open="pd"><svg class="i"><use href="#ext"/></svg>Data</button></div>
+</div>
+
+<div class="sec"><span class="num">3</span><h2>Root cause, with evidence</h2><small>every claim cites the tool that saw it</small></div>
+<div class="rc">
+ <div class="card"><div class="chips"><span class="chip"><svg class="i"><use href="#rocket"/></svg>bad_deploy</span><span class="chip"><svg class="i"><use href="#net"/></svg>fraud-detection-service</span><span class="chip"><svg class="i"><use href="#flag"/></svg>v2.3.1</span></div>
+  <div class="cf">Confidence 0.9<div class="tr"><i></i></div></div>
+  <p style="font-size:15px;font-weight:600">v2.3.1 leaks db sessions, which exhausts the postgres pool and slows payment and checkout.</p></div>
+ <div class="card"><ul class="evl"><li><svg class="i"><use href="#check"/></svg><span>Deploy 03:11 matches alert onset <code>get_recent_deployments</code></span><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg></button></li><li><svg class="i"><use href="#check"/></svg><span>Sessions opened, never released <code>get_error_logs</code></span><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg></button></li><li><svg class="i"><use href="#check"/></svg><span>Memory and pool grow together <code>get_metrics_history</code></span><button class="lnk" data-open="dash"><svg class="i"><use href="#ext"/></svg></button></li></ul></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="ro"><small style="color:var(--mute);font-weight:700;align-self:center">RULED OUT</small><span>Capacity exhaustion</span><span>Database failure</span></div>
+ <div class="risk"><svg class="i"><use href="#alert"/></svg>Residual risk: the leak stays until v2.3.1 is patched or rolled back.</div></div>
+
+<div class="sec" id="act"><span class="num">4</span><h2>Human action: what to do</h2></div>
+<section class="why"><h3><svg class="i"><use href="#stop"/></svg>Why a human is needed</h3>
+ <div class="chips"><span class="chip"><svg class="i"><use href="#stop"/></svg>Step budget 11 of 12 reached</span><span class="chip"><svg class="i"><use href="#restart"/></svg>Health not verified</span><span class="chip"><svg class="i"><use href="#net"/></svg>Agent cannot cancel pipeline runs</span><span class="chip"><svg class="i"><use href="#page"/></svg>Forced page</span></div></section>
+<section class="now">
+ <div class="lab"><svg class="i"><use href="#bolt"/></svg>Do this now</div>
+ <h2>Cancel pipeline run #8841 to free the deploy lock</h2>
+ <div class="who"><div><small>Who</small><b>platform-oncall</b></div><div><small>What</small><b>Cancel run, then roll back to v2.3.0</b></div><div><small>Where</small><b>fraud-detection-service</b></div></div>
+ <button class="btn" data-open="lock"><svg class="i"><use href="#ext"/></svg>Open pipeline #8841</button> <span class="sim">Simulated: lock status inferred</span>
+ <div class="then"><svg class="i"><use href="#arrow"/></svg>Then step 2. Rollback failed twice on this lock.</div>
+</section>
+<h3>Next steps</h3>
+<ol class="steps">
+ <li><div class="t"><b>Cancel pipeline run #8841</b><span>holds the deploy lock</span></div><span class="tag p0">NOW</span><button class="lnk" data-open="lock">Run #8841<svg class="i"><use href="#ext"/></svg></button></li>
+ <li><div class="t"><b>Roll back fraud-detection-service to v2.3.0</b><span>v2.3.1 leaks db sessions</span></div><span class="tag p0">NOW</span><button class="lnk" data-open="deploy">v2.3.1<svg class="i"><use href="#ext"/></svg></button></li>
+ <li><div class="t"><b>Confirm checkout errors are below 0.5%</b><span>2.56% at 03:26</span></div><span class="tag p0">NOW</span><button class="lnk" data-open="dash">Dashboard<svg class="i"><use href="#ext"/></svg></button></li>
+ <li><div class="t"><b>Fix the db session leak in the async scoring path</b><span>platform-team</span></div><span class="tag p1">P1</span><a class="lnk" href="issue.html" style="text-decoration:none">Issue<svg class="i"><use href="#ext"/></svg></a></li>
+ <li><div class="t"><b>Fix deploy lock contention during rollbacks</b><span>devops-team</span></div><span class="tag p2">P2</span><span class="plain">no data, no link</span></li>
+</ol>
+
+<h3>Assignment check and schema</h3>
+<details class="dt"><summary>Why this report holds what it holds (A1 to A9)</summary><table>
+<tr><td>A1</td><td>This is the final IncidentReport, printed at the end of every run.</td></tr>
+<tr><td>A2</td><td>Most likely root cause: service, version, category, confidence (section 3).</td></tr>
+<tr><td>A3</td><td>Every action and its result (section 2: rollback x2, restart, page).</td></tr>
+<tr><td>A4</td><td>Escalates only when unresolved, and says why (Why a human is needed).</td></tr>
+<tr><td>A5</td><td>Reasoning and decision at each step (the "Why:" line of each step).</td></tr>
+<tr><td>A6</td><td>Our schema: symptom, work, cause, evidence, actions, escalation. Each section answers one on-call question, in that order.</td></tr>
+<tr><td>A7</td><td>Example scenario: fraud-detection-service v2.3.1 at 03:11, alerts at 03:14.</td></tr>
+<tr><td>A8</td><td>Simulated data is labelled SIMULATED, and the banner says tools are stubs.</td></tr>
+<tr><td>A9</td><td>Every run produces it. The offline demo needs no key.</td></tr></table></details>
+<details class="dt"><summary>Audit: all 11 steps and the raw report</summary><div style="margin-top:8px;font-size:13px;color:var(--mute)">Expands in the real report to the typed steps (reasoning, action, observation) and the IncidentReport JSON. Not mocked here.</div></details>
+
+<div class="foot"><span><svg class="i"><use href="#info"/></svg>Mode: offline demo, no key needed</span><span>Model: gemini-3.5-flash-lite (calls real)</span><span>Steps 11 of 12 · tokens 25881 in, 1007 out</span><span>Schema v2</span></div>
+<section class="deck"><h3>Same report in the deck</h3><div class="row"><div class="slide"><small>SLIDE 5 · LIVE RUN</small><div class="in"><div class="a">Do this now: cancel pipeline #8841</div><div class="b" style="width:80%"></div><div class="b" style="width:60%"></div></div></div><p>The slide embeds this exact report, not a copy. Links and panels work there too.</p></div></section>
+<p style="margin-top:18px"><a class="btn sm alt" href="issue.html" style="text-decoration:none;color:#fff"><svg class="i"><use href="#gh"/></svg>View follow-up issue</a> <a class="lnk" href="index.html" style="text-decoration:none">Back to channel</a></p>
+<div class="insp"><svg class="i"><use href="#info"/></svg><span>Inspired by: Atlassian Statuspage incident pages (status word, last and next update), incident.io AI SRE (investigation, root cause with citations), Datadog incident overview (SEV, impact, detection method), AWS DevOps Agent (symptom first, timed work), PagerDuty timeline, Google SRE postmortem (summary, impact, timeline, root cause, actions with owners).</span></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<aside id="panel" role="dialog" aria-modal="true" aria-labelledby="pt">
+ <div class="ph"><span class="sim">Simulated</span><span class="url" id="purl"></span><button class="x" id="close"><svg class="i"><use href="#x"/></svg>Close <small style="color:var(--mute);font-weight:500">Esc</small></button></div>
+ <div class="pb" id="pbody"></div>
+ <div class="note"><span class="sim">Simulated</span>Page made by the sim. No real system.</div>
+</aside>
+<script>
+const P={
+dash:{url:"sim://dashboard/fraud-detection-service",html:`<h4 id="pt">Dashboard summary</h4><div class="sub">Alert metrics, now vs limit, 03:26 UTC</div><div class="m">
+<div><small>payment-service p99 latency</small><b class="bad">1632 ms</b> <em>limit 600 · peak 2400</em><div class="bar"><i style="width:68%"></i><u style="left:25%"></u></div></div>
+<div><small>checkout-service errors</small><b class="bad">2.56%</b> <em>limit 0.5 · peak 4.2</em><div class="bar"><i style="width:61%"></i><u style="left:12%"></u></div></div>
+<div><small>postgres-primary pool used</small><b class="bad">78%</b> <em>limit 70</em><div class="bar"><i style="width:78%"></i><u style="left:70%"></u></div></div>
+<div><small>fraud-detection memory</small><b class="bad">79.6%</b> <em>limit 70</em><div class="bar"><i style="width:79.6%"></i><u style="left:70%"></u></div></div></div>`},
+deploy:{url:"sim://deployments/fraud-detection-service/v2.3.1",html:`<h4 id="pt">Deployment v2.3.1 and logs</h4><div class="sub">fraud-detection-service</div><dl class="kv"><dt>Deployed</dt><dd>03:11 UTC</dd><dt>Previous</dt><dd>v2.3.0 (known good)</dd><dt>Author</dt><dd>ci/release-bot</dd><dt>Change</dt><dd>feature-store batching + async scoring path</dd></dl>
+<pre>03:12 WARN feature_store: db session opened and never released active_sessions=212
+03:13 WARN memory 78% of limit, heap growing 2.1MB/s
+03:14 ERROR QueuePool limit of size 20 reached, connection timed out after 30s</pre>
+<div class="cta"><button class="btn sm alt" data-open="lock">Pipeline #8841</button></div>`},
+lock:{url:"sim://pipelines/run/8841",html:`<h4 id="pt">Pipeline run #8841</h4><div class="sub">Holds the deploy lock <span class="sim">Simulated: inferred</span></div><dl class="kv"><dt>Status</dt><dd class="bad"><b>Running, holds lock</b> <span class="sim">Inferred</span></dd><dt>Service</dt><dd>fraud-detection-service</dd><dt>Lock since</dt><dd>before 03:19 UTC <span class="sim">Inferred</span></dd><dt>Blocked</dt><dd>rollback to v2.3.0, tried 03:19 and 03:21 (timeout 30s)</dd></dl>
+<pre>rollout controller timeout after 30s:
+deploy lock held by pipeline run #8841</pre>
+<div class="cta"><button class="btn sm">Cancel run #8841</button><button class="btn sm alt" data-open="deploy">Deployment v2.3.1</button></div>`},
+restart:{url:"sim://actions/restart_service/fraud-detection-service",html:`<h4 id="pt">Restart at 03:26</h4><div class="sub">Action taken by the agent</div><dl class="kv"><dt>Action</dt><dd>restart_service(fraud-detection-service)</dd><dt>Outcome</dt><dd>success</dd><dt>Healthy?</dt><dd class="bad"><b>No</b>, checkout errors still 2.56%</dd></dl><pre>03:26:00 restart_service -> success
+03:26:30 get_metrics_history(checkout errors) 2.56%
+03:27:00 final health check: false</pre><div class="cta"><button class="btn sm alt" data-open="dash">Dashboard</button></div>`},
+pd:{url:"sim://pager/PD-4100",html:`<h4 id="pt">Page PD-4100</h4><div class="sub">platform-oncall, severity high</div><dl class="kv"><dt>Sent</dt><dd>03:27 UTC</dd><dt>Reason</dt><dd>harness-forced: alert metrics not verifiably back within SLO</dd><dt>Ack</dt><dd>waiting</dd></dl><div class="cta"><a class="btn sm alt" href="notify.html" style="text-decoration:none">See the page and email</a></div>`}};
+const panel=document.getElementById('panel'),scrim=document.getElementById('scrim');let last=null;
+function open(k,el){last=el||last;document.getElementById('pbody').innerHTML=P[k].html;document.getElementById('purl').textContent=P[k].url;panel.classList.add('on');scrim.classList.add('on');document.getElementById('close').focus()}
+function close(){panel.classList.remove('on');scrim.classList.remove('on');last&&last.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(b.dataset.open,b.closest('#panel')?last:b)});
+document.getElementById('close').onclick=close;scrim.onclick=close;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on'))close()});
+</script></body></html>

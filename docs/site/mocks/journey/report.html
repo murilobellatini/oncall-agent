@@ -174,7 +174,7 @@ details.sx .chev{transition:transform .15s;color:var(--mute)}details.sx[open]>su
 @media(max-width:700px){details.sx>summary{grid-template-columns:20px 1fr 20px}details.sx .one{grid-column:2/3;grid-row:2}}
 .why,.now{margin-top:12px}.now h2{font-size:24px}
 .dt table{table-layout:auto}.dt td:first-child{width:40px}.ev3{flex-wrap:wrap}
-</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
+.cmp{display:flex;gap:10px;align-items:center;justify-content:center;background:var(--reasoning-ink);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:11px 16px;margin-bottom:12px}.cmp:hover{filter:brightness(1.1)}.cmp:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.sfoot{margin-top:22px;font-size:12px;color:var(--mute)}.tk h1{margin-bottom:8px}.tk .imp{font-size:14px;font-weight:500;color:var(--ink)}</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
 <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
 <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
@@ -204,25 +204,21 @@ details.sx .chev{transition:transform .15s;color:var(--mute)}details.sx[open]>su
 <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg><div class="wrap"><nav class="stepper" aria-label="Journey"><span class="lbl">Step 2 of 4</span><a href="index.html"><b>1</b>Alert in channel</a><a href="report.html" class=on aria-current=step><b>2</b>Report</a><a href="issue.html"><b>3</b>Follow-up issue</a><a href="notify.html"><b>4</b>Page and email</a></nav>
-<div class="banner"><svg class="i"><use href="#info"/></svg>Simulated environment: tools are stubs and the data comes from the sim. The model calls are real.</div>
+<a class="cmp" href="report-previous.html"><svg class="i"><use href="#eye"/></svg>Compare with previous version<svg class="i"><use href="#arrow"/></svg></a>
 <div class="tk">
- <div class="id"><span>INC-20261202-0316</span><span class="pill"><svg class="i"><use href="#alert"/></svg>NOT FIXED · ESCALATED</span><span class="sevb">SEV-2</span><span class="stw"><svg class="i"><use href="#eye"/></svg>Identified</span></div>
- <h1>fraud-detection-service v2.3.1 leaks db sessions: payments slow, checkout failing</h1>
- <dl><div><dt>Service</dt><dd>fraud-detection-service</dd></div><div><dt>Paged</dt><dd>platform-oncall, PD-4100</dd></div><div><dt>Detected</dt><dd>03:14 UTC <span class="sim">Simulated</span></dd></div></dl>
- <div class="imp" style="margin:10px 0 0">Checkout errors 2.56% (limit 0.5%), payment p99 1632 ms. <span class="sim">Simulated: impact inferred</span></div>
+ <div class="id"><span>INC-20261202-0316 · SEV-2 · detected 03:14 UTC</span><span class="pill"><svg class="i"><use href="#alert"/></svg>NOT FIXED · ESCALATED</span></div>
+ <h1>fraud-detection-service v2.3.1 leaks db sessions</h1>
+ <p class="imp" style="margin:0">Checkout errors 2.56%, limit 0.5%. A human is needed: step budget reached, health not verified.</p>
 </div>
-<section class="why"><h3><svg class="i"><use href="#stop"/></svg>Why a human is needed</h3>
- <div class="chips"><span class="chip"><svg class="i"><use href="#stop"/></svg>Step budget 11 of 12 reached</span><span class="chip"><svg class="i"><use href="#restart"/></svg>Health not verified</span><span class="chip"><svg class="i"><use href="#net"/></svg>Agent cannot cancel pipeline runs</span><span class="chip"><svg class="i"><use href="#page"/></svg>Forced page</span></div></section>
 <section class="now">
  <div class="lab"><svg class="i"><use href="#bolt"/></svg>Do this now</div>
- <h2>Cancel pipeline run #8841 to free the deploy lock</h2>
- <div class="who"><div><small>Who</small><b>platform-oncall</b></div><div><small>What</small><b>Cancel run, then roll back to v2.3.0</b></div><div><small>Where</small><b>fraud-detection-service</b></div></div>
- <button class="btn" data-open="lock"><svg class="i"><use href="#ext"/></svg>Open pipeline #8841</button> <span class="sim">Simulated: lock status inferred</span>
- <div class="then"><svg class="i"><use href="#arrow"/></svg>Then step 2. Rollback failed twice on this lock.</div>
+ <h2>Cancel pipeline run #8841, then roll back to v2.3.0</h2>
+ <p style="margin:0 0 14px;color:var(--mute)">platform-oncall (paged, PD-4100). The run holds the deploy lock.</p>
+ <button class="btn" data-open="lock"><svg class="i"><use href="#ext"/></svg>Open pipeline #8841</button>
 </section>
 
 <div class="tools"><span>Details</span><button class="lnk" id="xall" aria-pressed="false">Expand all</button></div>
-<details class="sx"><summary><svg class="i"><use href="#alert"/></svg><b>Symptom</b><span class="one">4 alerts at 03:14, 0 of 4 back in limit</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="card" style="margin-bottom:12px"><b>+0m00s · 03:14 UTC · 4 alerts fired, 3 min after deploy v2.3.1 (03:11)</b>
+<details class="sx"><summary><svg class="i"><use href="#alert"/></svg><b>Symptom</b><span class="one">4 alerts, none back in limit</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="card" style="margin-bottom:12px"><b>+0m00s · 03:14 UTC · 4 alerts fired, 3 min after deploy v2.3.1 (03:11)</b>
 <p style="color:var(--mute);font-size:13px;margin-top:4px">payment-service p99 and checkout-service errors rose, postgres-primary pool exhausted, fraud-detection-service memory pressure.</p></div>
 <div class="sym"><div class="c"><small>payment-service p99</small><b>2400 ms</b> <em>limit 600</em></div><div class="c"><small>checkout-service errors</small><b>4.2%</b> <em>limit 0.5</em></div><div class="c"><small>postgres-primary pool</small><b>exhausted</b></div><div class="c"><small>fraud-detection memory</small><b>79.6%</b> <em>limit 70</em></div></div>
 <div class="vis">
@@ -237,7 +233,7 @@ details.sx .chev{transition:transform .15s;color:var(--mute)}details.sx[open]>su
 </div>
 
 </div></details>
-<details class="sx"><summary><svg class="i"><use href="#clock"/></svg><b>Timeline</b><span class="one">+0m to +13m, 11 steps</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="card" style="margin-bottom:12px">
+<details class="sx"><summary><svg class="i"><use href="#clock"/></svg><b>Timeline</b><span class="one">11 steps</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="card" style="margin-bottom:12px">
 <ol class="tl2">
 <li class="ev"><span class="o">-3m00s</span><span class="d"></span><span><b>Deploy</b> fraud-detection-service v2.3.1 (03:11)</span></li>
 <li class="fail"><span class="o">+0m00s</span><span class="d"></span><span><b>Symptom</b> 4 alerts (03:14)</span></li>
@@ -249,10 +245,10 @@ details.sx .chev{transition:transform .15s;color:var(--mute)}details.sx[open]>su
 <li class="fail"><span class="o">+12m00s</span><span class="d"></span><span><b>Restart</b> ok, health still red</span></li>
 <li class="ok"><span class="o">+12m30s</span><span class="d"></span><span>Read metrics, checkout errors 2.56% <code>2 reads, to +13m00s</code></span></li>
 <li class="ok"><span class="o">+13m00s</span><span class="d"></span><span><b>Paged</b> platform-oncall, PD-4100 (guard forced)</span></li>
-<li class="pend"><span class="o">next</span><span class="d"></span><span>Cancel run #8841, then roll back <span class="sim">Simulated: pending</span></span></li>
+<li class="pend"><span class="o">next</span><span class="d"></span><span>Cancel run #8841, then roll back</span></li>
 </ol></div>
 </div></details>
-<details class="sx"><summary><svg class="i"><use href="#search"/></svg><b>Investigation by area</b><span class="one">6 areas, 4 actions, 2 failed</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="ics">
+<details class="sx"><summary><svg class="i"><use href="#search"/></svg><b>Investigation by area</b><span class="one">4 actions, 2 failed</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="ics">
 <details class="ic"><summary><svg class="i"><use href="#log"/></svg><b>Logs</b><span class="cnt">1 call · +3m30s</span><span class="prev">Sessions opened, never released: active_sessions=212; QueuePool limit 20 reached.</span></summary><div class="body"><p class="why">Why: see why memory and connections grow.</p><p>03:12 db session opened and never released · 03:13 memory 78%, heap +2.1MB/s · 03:14 QueuePool limit of size 20 reached.</p><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg>Data</button></div></details>
 <details class="ic"><summary><svg class="i"><use href="#chart"/></svg><b>Metrics</b><span class="cnt">2 calls · +12m30s to +13m00s</span><span class="prev">Checkout errors peaked 4.2%, back to 2.56% after restart. Still over 0.5%.</span></summary><div class="body"><p class="why">Why: verify the fix after the restart.</p><p>Points 03:11 0.78, 03:15 4.2, 03:23 1.54, 03:26 2.56.</p><button class="lnk" data-open="dash"><svg class="i"><use href="#ext"/></svg>Data</button></div></details>
 <details class="ic"><summary><svg class="i"><use href="#rocket"/></svg><b>Deployments</b><span class="cnt">2 calls · +2m30s, +6m00s</span><span class="prev">v2.3.1 deployed 03:11 by ci/release-bot, previous v2.3.0.</span></summary><div class="body"><p class="why">Why: correlate the alerts with a change. Second read looked for the lock holder, found nothing new.</p><p>Change: feature-store batching + async scoring path.</p><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg>Data</button></div></details>
@@ -267,9 +263,8 @@ details.sx .chev{transition:transform .15s;color:var(--mute)}details.sx[open]>su
 </div>
 
 </div></details>
-<details class="sx"><summary><svg class="i"><use href="#flag"/></svg><b>Root cause and evidence</b><span class="one">4 of 4 alerts trace to v2.3.1, 2 ruled out</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="rc">
- <div class="card"><div class="chips"><span class="chip"><svg class="i"><use href="#rocket"/></svg>bad_deploy</span><span class="chip"><svg class="i"><use href="#net"/></svg>fraud-detection-service</span><span class="chip"><svg class="i"><use href="#flag"/></svg>v2.3.1</span></div>
-  <div class="ev3" style="margin-top:12px"><b>4 of 4</b><span>alerts trace to v2.3.1 through the dependency chain</span></div>
+<details class="sx"><summary><svg class="i"><use href="#flag"/></svg><b>Root cause and evidence</b><span class="one">v2.3.1, confidence 0.9</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="rc">
+ <div class="card"><div class="ev3"><b>4 of 4</b><span>alerts trace to v2.3.1 through the dependency chain</span></div>
   <p style="font-size:15px;font-weight:600">v2.3.1 leaks db sessions, which exhausts the postgres pool and slows payment and checkout.</p>
   <div class="cf">Model confidence 0.9 (secondary)<div class="tr"><i></i></div></div></div>
  <div class="card"><ul class="evl"><li><svg class="i"><use href="#check"/></svg><span>Deploy 03:11 matches alert onset 03:14 <code>get_recent_deployments</code></span><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg></button></li><li><svg class="i"><use href="#check"/></svg><span>Sessions opened, never released; pool exhausted <code>get_error_logs</code></span><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg></button></li><li><svg class="i"><use href="#check"/></svg><span>Restart cleared leaked connections, memory and latency eased but stayed over limit <code>restart_service</code></span><button class="lnk" data-open="restart"><svg class="i"><use href="#ext"/></svg></button></li></ul></div>
@@ -278,34 +273,34 @@ details.sx .chev{transition:transform .15s;color:var(--mute)}details.sx[open]>su
  <div class="risk"><svg class="i"><use href="#alert"/></svg>Residual risk: the leak stays until v2.3.1 is patched or rolled back.</div></div>
 
 </div></details>
-<details class="sx"><summary><svg class="i"><use href="#list"/></svg><b>Next steps</b><span class="one">cancel run #8841, then roll back</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><ol class="steps">
- <li><div class="t"><b>Cancel pipeline run #8841</b><span>holds the deploy lock</span></div><span class="tag p0">NOW</span><button class="lnk" data-open="lock">Run #8841<svg class="i"><use href="#ext"/></svg></button></li>
- <li><div class="t"><b>Roll back fraud-detection-service to v2.3.0</b><span>v2.3.1 leaks db sessions</span></div><span class="tag p0">NOW</span><button class="lnk" data-open="deploy">v2.3.1<svg class="i"><use href="#ext"/></svg></button></li>
- <li><div class="t"><b>Confirm checkout errors are below 0.5%</b><span>2.56% at 03:26</span></div><span class="tag p0">NOW</span><button class="lnk" data-open="dash">Dashboard<svg class="i"><use href="#ext"/></svg></button></li>
- <li><div class="t"><b>Fix the db session leak in the async scoring path</b><span>platform-team</span></div><span class="tag p1">P1</span><a class="lnk" href="issue.html" style="text-decoration:none">Issue<svg class="i"><use href="#ext"/></svg></a></li>
- <li><div class="t"><b>Fix deploy lock contention during rollbacks</b><span>devops-team</span></div><span class="tag p2">P2</span><span class="plain">no data, no link</span></li>
+<details class="sx"><summary><svg class="i"><use href="#list"/></svg><b>Next steps</b><span class="one">5 steps</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><ol class="steps">
+ <li><div class="t"><b>Cancel pipeline run #8841</b><span>holds the deploy lock</span></div><button class="lnk" data-open="lock">Run #8841<svg class="i"><use href="#ext"/></svg></button></li>
+ <li><div class="t"><b>Roll back fraud-detection-service to v2.3.0</b><span>v2.3.1 leaks db sessions</span></div><button class="lnk" data-open="deploy">v2.3.1<svg class="i"><use href="#ext"/></svg></button></li>
+ <li><div class="t"><b>Confirm checkout errors are below 0.5%</b><span>2.56% at 03:26</span></div><button class="lnk" data-open="dash">Dashboard<svg class="i"><use href="#ext"/></svg></button></li>
+ <li><div class="t"><b>Fix the db session leak in the async scoring path</b><span>platform-team</span></div><a class="lnk" href="issue.html" style="text-decoration:none">Issue<svg class="i"><use href="#ext"/></svg></a></li>
+ <li><div class="t"><b>Fix deploy lock contention during rollbacks</b><span>devops-team</span></div></li>
 </ol>
 
 </div></details>
-<details class="sx"><summary><svg class="i"><use href="#book"/></svg><b>Assignment map A1 to A9</b><span class="one">where each requirement lives</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="dt" style="border:0;padding:0"><table>
+<details class="sx"><summary><svg class="i"><use href="#book"/></svg><b>Assignment map</b><span class="one">A1 to A9</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="dt" style="border:0;padding:0"><table>
 <tr><td>A1</td><td>This is the final IncidentReport, printed at the end of every run (whole page; ticket header is its summary).</td></tr>
 <tr><td>A2</td><td>Most likely root cause: service, version, category, confidence (section 3).</td></tr>
-<tr><td>A3</td><td>Every action and its result (section 2, Actions and results: rollback x2, restart, page).</td></tr>
-<tr><td>A4</td><td>Escalates only when unresolved, and says why (section 4, Why a human is needed).</td></tr>
+<tr><td>A3</td><td>Every action and its result (Investigation, Actions and results: rollback x2, restart, page).</td></tr>
+<tr><td>A4</td><td>Escalates only when unresolved, and says why (top card, one line).</td></tr>
 <tr><td>A5</td><td>Reasoning and decision at each step (section 2: timeline, area cards, the "Why:" lines).</td></tr>
 <tr><td>A6</td><td>Our schema: ticket header, symptom, investigation, cause with evidence, human action. Each section answers one on-call question, in that order.</td></tr>
 <tr><td>A7</td><td>Example scenario: fraud-detection-service v2.3.1 at 03:11, alerts at 03:14 (sections 1 and 3).</td></tr>
-<tr><td>A8</td><td>Simulated data is labelled SIMULATED or Inferred, and the banner says tools are stubs.</td></tr>
+<tr><td>A8</td><td>Simulated data is stated once in the page footer; only invented values are listed there.</td></tr>
 <tr><td>A9</td><td>Every run produces it. The offline demo needs no key.</td></tr></table></div></div></details>
-<details class="sx"><summary><svg class="i"><use href="#log"/></svg><b>Audit</b><span class="one">11 steps and raw report</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div style="margin-top:8px;font-size:13px;color:var(--mute)">Expands in the real report to the typed steps (reasoning, action, observation) and the IncidentReport JSON. Not mocked here.</div></div></details>
-<details class="sx"><summary><svg class="i"><use href="#info"/></svg><b>Inspired by</b><span class="one">AWS DevOps Agent, incident.io AI SRE, Datadog Bits AI SRE</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="insp" style="margin:0"><span>AWS DevOps Agent (symptom first, timeline with offsets from detection, investigation cards per area with call counts, root cause with evidence counts, ticket-style header), incident.io AI SRE (investigation, root cause with citations, fix in the channel), Datadog Bits AI SRE (visible steps, short cited root cause). Also Atlassian Statuspage (status word, last and next update), PagerDuty timeline, Google SRE postmortem. Not their branding; layout and data are our own.</span></div></div></details>
+<details class="sx"><summary><svg class="i"><use href="#log"/></svg><b>Audit</b><span class="one">raw report</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div style="margin-top:8px;font-size:13px;color:var(--mute)">Expands in the real report to the typed steps (reasoning, action, observation) and the IncidentReport JSON. Not mocked here.</div></div></details>
+<details class="sx"><summary><svg class="i"><use href="#info"/></svg><b>Inspired by</b><span class="one">sources</span><svg class="i chev"><use href="#chev"/></svg></summary><div class="sxb"><div class="insp" style="margin:0"><span>AWS DevOps Agent (symptom first, timeline with offsets from detection, investigation cards per area with call counts, root cause with evidence counts, ticket-style header), incident.io AI SRE (investigation, root cause with citations, fix in the channel), Datadog Bits AI SRE (visible steps, short cited root cause). Also Atlassian Statuspage (status word, last and next update), PagerDuty timeline, Google SRE postmortem. Not their branding; layout and data are our own.</span></div></div></details>
 <p style="margin-top:18px"><a class="btn sm alt" href="issue.html" style="text-decoration:none;color:#fff"><svg class="i"><use href="#gh"/></svg>View follow-up issue</a> <a class="lnk" href="index.html" style="text-decoration:none">Back to channel</a></p>
-</div>
+<p class="sfoot">Simulated environment. Invented for the demo: pipeline run #8841 status and lock time, SEV-2.</p></div>
 <div class="scrim" id="scrim"></div>
 <aside id="panel" role="dialog" aria-modal="true" aria-labelledby="pt">
- <div class="ph"><span class="sim">Simulated</span><span class="url" id="purl"></span><button class="x" id="close"><svg class="i"><use href="#x"/></svg>Close <small style="color:var(--mute);font-weight:500">Esc</small></button></div>
+ <div class="ph"><span class="url" id="purl"></span><button class="x" id="close"><svg class="i"><use href="#x"/></svg>Close <small style="color:var(--mute);font-weight:500">Esc</small></button></div>
  <div class="pb" id="pbody"></div>
- <div class="note"><span class="sim">Simulated</span>Page made by the sim. No real system.</div>
+ 
 </aside>
 <script>
 const P={
@@ -319,7 +314,7 @@ deploy:{url:"sim://deployments/fraud-detection-service/v2.3.1",html:`<h4 id="pt"
 03:13 WARN memory 78% of limit, heap growing 2.1MB/s
 03:14 ERROR QueuePool limit of size 20 reached, connection timed out after 30s</pre>
 <div class="cta"><button class="btn sm alt" data-open="lock">Pipeline #8841</button></div>`},
-lock:{url:"sim://pipelines/run/8841",html:`<h4 id="pt">Pipeline run #8841</h4><div class="sub">Holds the deploy lock <span class="sim">Simulated: inferred</span></div><dl class="kv"><dt>Status</dt><dd class="bad"><b>Running, holds lock</b> <span class="sim">Inferred</span></dd><dt>Service</dt><dd>fraud-detection-service</dd><dt>Lock since</dt><dd>before 03:19 UTC <span class="sim">Inferred</span></dd><dt>Blocked</dt><dd>rollback to v2.3.0, tried 03:19 and 03:21 (timeout 30s)</dd></dl>
+lock:{url:"sim://pipelines/run/8841",html:`<h4 id="pt">Pipeline run #8841</h4><div class="sub">Holds the deploy lock</div><dl class="kv"><dt>Status</dt><dd class="bad"><b>Running, holds lock</b></dd><dt>Service</dt><dd>fraud-detection-service</dd><dt>Lock since</dt><dd>before 03:19 UTC</dd><dt>Blocked</dt><dd>rollback to v2.3.0, tried 03:19 and 03:21 (timeout 30s)</dd></dl>
 <pre>rollout controller timeout after 30s:
 deploy lock held by pipeline run #8841</pre>
 <div class="cta"><button class="btn sm">Cancel run #8841</button><button class="btn sm alt" data-open="deploy">Deployment v2.3.1</button></div>`},

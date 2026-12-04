@@ -82,7 +82,7 @@ a.btn{text-decoration:none}
 .mail .mh{padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}.mail .mh small{color:var(--mute);display:block}
 .mail .mb{padding:16px;font-size:15px}.mail .mb p{margin:0 0 10px}
 @media(max-width:760px){.ng{grid-template-columns:1fr}}
-</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
+.sfoot{margin-top:22px;font-size:12px;color:var(--mute)}</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
 <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
 <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
@@ -111,7 +111,6 @@ a.btn{text-decoration:none}
 <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg><div class="wrap"><nav class="stepper" aria-label="Journey"><span class="lbl">Step 4 of 4</span><a href="index.html"><b>1</b>Alert in channel</a><a href="report.html"><b>2</b>Report</a><a href="issue.html"><b>3</b>Follow-up issue</a><a href="notify.html" class=on aria-current=step><b>4</b>Page and email</a></nav>
-<div class="mockbar"><svg class="i"><use href="#info"/></svg>MOCK: no page or email is sent in this demo. SIMULATED.</div>
 <div class="ng">
  <div class="ph2"><div class="scr"><div style="font-size:12px;color:var(--mute);margin-bottom:8px">Lock screen · 03:27</div>
   <div class="push"><b style="color:var(--failure-ink)">PD-4100 · SEV-2 · platform-oncall</b>NOT FIXED: fraud-detection-service v2.3.1 leaks db sessions. Do this now: cancel pipeline run #8841.</div>
@@ -120,7 +119,7 @@ a.btn{text-decoration:none}
   <div class="mb"><p>Rollback to v2.3.0 failed twice on a deploy lock. The restart did not bring checkout errors back in limit (2.56%, limit 0.5%).</p>
   <p><b>Please cancel pipeline run #8841, then roll back to v2.3.0.</b> Next update 03:42.</p>
   <p><a href="report.html">Open the report</a> · <a href="issue.html">View the follow-up issue</a></p>
-  <p style="color:var(--mute);font-size:13px">SIMULATED data. Root cause: v2.3.1 session leak, confidence 0.9.</p></div></div>
+  <p style="color:var(--mute);font-size:13px">Root cause: v2.3.1 session leak, confidence 0.9.</p></div></div>
 </div>
 <p style="margin-top:16px"><a class="lnk" href="index.html" style="text-decoration:none">Back to step 1</a></p>
-<div class="insp"><svg class="i"><use href="#info"/></svg><span>Inspired by: PagerDuty mobile push and incident notification email.</span></div></div></body></html>
+<div class="insp"><svg class="i"><use href="#info"/></svg><span>Inspired by: PagerDuty mobile push and incident notification email.</span></div><p class="sfoot">Simulated environment. Nothing is sent.</p></div></body></html>

@@ -76,9 +76,6 @@ a.btn{text-decoration:none}
 
 body{background:#e9edf4}
 .app{max-width:980px;margin:0 auto;padding:16px}
-.tog{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin-left:auto}
-.tog button{border:0;background:#fff;font:inherit;font-weight:700;padding:6px 14px;cursor:pointer;color:var(--mute)}
-.tog button.on{background:var(--ink);color:#fff}
 .bar2{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .chat{display:grid;grid-template-columns:200px 1fr;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #0f1b3314}
 .side{background:#3b1f4a;color:#e9dcef;padding:14px 12px;font-size:14px}
@@ -107,16 +104,10 @@ body{background:#e9edf4}
 .acts .btn{font-size:14px;padding:9px 14px}.acts .btn.ghost{background:#fff;color:var(--ink);border:1px solid #c9d2e3}
 .acts .btn.go{background:#007a5a}
 .replay{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.msg.hid{display:none}
-/* Teams variant */
-.teams .side{background:#464775}.teams .side div.on{background:#5b5fc7}
-.teams .av.ag{background:#5b5fc7}.teams .chh{background:#f5f5fb}
-.teams .oc{border-radius:6px;box-shadow:0 1px 4px #0f1b3322;border-left-width:4px}
-.teams .acts .btn{border-radius:4px}.teams .acts .btn:not(.ghost){background:#5b5fc7}.teams .acts .btn.go{background:#5b5fc7}
-.teams .att{border-radius:4px}
+.msg.hid,.chk li.hid,.thread.hid{display:none}.ed{font-size:12px;color:var(--mute);margin-left:6px;font-weight:500}.sfoot{margin-top:14px;font-size:12px;color:var(--mute)}.msg.in{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}.chk li.in{animation:pop .25s ease-out}@media(prefers-reduced-motion:reduce){.msg.in,.chk li.in{animation:none}}
 .thread{font-size:12px;color:var(--reasoning-ink);font-weight:700;margin-top:6px}
 @media(max-width:700px){.chat{grid-template-columns:1fr}.side{display:none}.app{padding:10px}}
-</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
+.insp{margin-top:12px;font-size:12px;color:var(--mute);display:flex;gap:8px;align-items:flex-start}.insp svg.i{width:16px;height:16px}</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
 <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
 <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
@@ -145,8 +136,7 @@ body{background:#e9edf4}
 <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg><div class="app"><nav class="stepper" aria-label="Journey"><span class="lbl">Step 1 of 4</span><a href="index.html" class=on aria-current=step><b>1</b>Alert in channel</a><a href="report.html"><b>2</b>Report</a><a href="issue.html"><b>3</b>Follow-up issue</a><a href="notify.html"><b>4</b>Page and email</a></nav>
-<div class="mockbar"><svg class="i"><use href="#info"/></svg>MOCK of the user journey. SIMULATED incident INC-20261202-0316 (sample run rollback_fails). Click through the 4 steps.</div>
-<div class="bar2"><b>Where the team gets the bot message</b><div class="tog" role="group" aria-label="Chat app"><button class="on" data-app="slack">Slack</button><button data-app="teams">Teams</button></div><button class="replay" id="replay"><svg class="i"><use href="#restart"/></svg>Replay</button></div>
+<div class="bar2"><b>Where the team gets the bot message</b><button class="replay" id="replay" style="margin-left:auto"><svg class="i"><use href="#restart"/></svg>Replay</button></div>
 <div class="chat" id="chat">
  <div class="side"><b>Acme Payments</b><div>#general</div><div class="on"># oncall-alerts</div><div>#deploys</div><div>#platform</div></div>
  <div class="ch">
@@ -154,9 +144,9 @@ body{background:#e9edf4}
   <div class="msgs">
    <div class="msg" id="m1"><div class="av al"><svg class="i"><use href="#alert"/></svg></div><div><div class="who2">Alertmanager<span class="app-tag">APP</span><small>03:14</small></div>
     <div class="att"><h4>FIRING (4) payment-service p99 latency, checkout-service errors, postgres-primary pool, fraud-detection-service memory</h4>
-    payment-service p99 <b>2400 ms</b> (limit 600) · checkout errors <b>4.2%</b> (limit 0.5) · pool exhausted<br><span style="color:var(--mute)">Deploy fraud-detection-service v2.3.1 at 03:11</span> <span class="sim">Simulated</span></div></div></div>
-   <div class="msg" id="m2"><div class="av ag"><svg class="i"><use href="#search"/></svg></div><div><div class="who2">Incident Agent<span class="app-tag">APP</span><small>03:16 · updated 03:27</small></div>
-    <div style="margin-top:2px"><b>Investigating INC-20261202-0316</b> <span class="sim">Simulated</span></div>
+    payment-service p99 <b>2400 ms</b> (limit 600) · checkout errors <b>4.2%</b> (limit 0.5) · pool exhausted<br><span style="color:var(--mute)">Deploy fraud-detection-service v2.3.1 at 03:11</span></div></div></div>
+   <div class="msg" id="m2"><div class="av ag"><svg class="i"><use href="#search"/></svg></div><div><div class="who2">Incident Agent<span class="app-tag">APP</span><small>03:16</small><small class="ed" id="ed" hidden>(edited 03:27)</small></div>
+    <div style="margin-top:2px"><b>Investigating INC-20261202-0316</b></div>
     <ul class="chk">
      <li class="ok"><svg class="i"><use href="#check"/></svg><span class="tx">Checked recent deploys: v2.3.1 at 03:11</span><span class="tm">03:16 · 30s</span></li>
      <li class="ok"><svg class="i"><use href="#check"/></svg><span class="tx">Checked dependencies and error logs: session leak</span><span class="tm">03:17 · 1m</span></li>
@@ -168,16 +158,24 @@ body{background:#e9edf4}
     </ul><div class="thread">11 steps in thread</div></div></div>
    <div class="msg" id="m3"><div class="av ag"><svg class="i"><use href="#flag"/></svg></div><div style="min-width:0"><div class="who2">Incident Agent<span class="app-tag">APP</span><small>03:27</small></div>
     <div class="oc">
-     <div class="top"><span class="big2">NOT FIXED · ESCALATED</span><span class="sev">SEV-2</span><span class="pill" style="background:var(--guard-soft);color:var(--guard-ink)">Identified</span></div>
+     <div class="top"><span class="big2">NOT FIXED · ESCALATED</span><span class="sev">SEV-2</span></div>
      <dl class="fieldrow"><dt>Root cause</dt><dd>fraud-detection-service v2.3.1 leaks db sessions and exhausts the postgres pool.</dd><dt>Paged</dt><dd><a href="notify.html">platform-oncall, PD-4100</a></dd><dt>Do this now</dt><dd><b>Cancel pipeline run #8841</b>, then roll back to v2.3.0</dd></dl>
      <div class="acts"><a class="btn" href="report.html"><svg class="i"><use href="#ext"/></svg>Open report</a><a class="btn ghost" href="issue.html"><svg class="i"><use href="#gh"/></svg>View issue</a><a class="btn ghost" href="notify.html"><svg class="i"><use href="#page"/></svg>Page details</a></div>
-     <div style="margin-top:8px"><span class="sim">Simulated</span> <small style="color:var(--mute)">Alerts not verifiably back within SLO, so a human is paged. Next update 03:42.</small></div>
+     <div style="margin-top:8px"><small style="color:var(--mute)">Alerts not verifiably back within SLO, so a human is paged. Next update 03:42.</small></div>
     </div></div></div>
   </div></div></div>
-<div class="insp"><svg class="i"><use href="#info"/></svg><span>Inspired by: Datadog Bits AI in Slack (initial findings, conclusion, buttons) and incident.io AI SRE (investigation complete card). Teams variant shown for the same bot message.</span></div>
-</div>
+<div class="insp"><svg class="i"><use href="#info"/></svg><span>Inspired by: Datadog Bits AI in Slack (initial findings, conclusion, buttons) and incident.io AI SRE (investigation complete card). </span></div>
+<p class="sfoot">Simulated environment. Invented for the demo: Slack layout, pipeline run #8841 status, SEV-2.</p></div>
 <script>
-const chat=document.getElementById('chat');
-document.querySelectorAll('.tog button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tog button').forEach(x=>x.classList.toggle('on',x===b));chat.classList.toggle('teams',b.dataset.app==='teams');document.getElementById('chname').textContent=b.dataset.app==='teams'?'oncall-alerts (Teams channel)':'# oncall-alerts';document.querySelector('.side').firstElementChild.textContent=b.dataset.app==='teams'?'Acme Payments (Teams)':'Acme Payments'});
-document.getElementById('replay').onclick=()=>{const ids=['m1','m2','m3'];ids.forEach(i=>document.getElementById(i).classList.add('hid'));ids.forEach((i,k)=>setTimeout(()=>document.getElementById(i).classList.remove('hid'),700*(k+1)))};
+const $=id=>document.getElementById(id),m=[$('m1'),$('m2'),$('m3')],lis=[...document.querySelectorAll('#m2 .chk li')],th=document.querySelector('#m2 .thread'),ed=$('ed');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let T=[];
+function show(e){e.classList.remove('hid');e.classList.add('in')}
+function reset(){T.forEach(clearTimeout);T=[];m.forEach(e=>{e.classList.add('hid');e.classList.remove('in')});lis.forEach(e=>{e.classList.add('hid');e.classList.remove('in')});th.classList.add('hid');ed.hidden=true}
+function final(){m.forEach(e=>e.classList.remove('hid'));lis.forEach(e=>e.classList.remove('hid'));th.classList.remove('hid');ed.hidden=false}
+function play(){reset();if(still){final();return}
+ const at=(ms,f)=>T.push(setTimeout(f,ms));
+ at(300,()=>show(m[0]));at(2300,()=>show(m[1]));
+ lis.forEach((li,k)=>at(2900+k*650,()=>{show(li);ed.hidden=k===0}));
+ const e=2900+lis.length*650;at(e,()=>th.classList.remove('hid'));at(e+1500,()=>show(m[2]))}
+$('replay').onclick=play;play();
 </script></body></html>
