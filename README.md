@@ -46,7 +46,7 @@ Every release: [CHANGELOG](CHANGELOG.md).
 | [`specs/`](specs/README.md) | What and why: PRD, SPEC, releases, mocks |
 | [`docs/`](docs/README.md) | Explain: pages, `site/` (slides, deck), `assets/` (generated images) |
 | [`scripts/`](scripts/README.md) | Tooling: checks, generators, hooks, publish |
-| [`.github/`](.github/README.md) | CI, release, merge queue, templates |
+| [`.github/`](.github/INDEX.md) | CI, release, merge queue, templates |
 
 ## Where to go
 

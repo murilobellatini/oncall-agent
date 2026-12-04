@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.42.0 - 2026-12-04
+
+The root `README.md` is the landing page again: GitHub showed the short `.github` index instead.
+
+**What changed**
+
+- `.github/README.md` is now `.github/INDEX.md`, same content; the `README.md` folder table links it.
+- Tests in `test_repo_layout` guard it: no `README*.md` in `.github`, the index rule accepts `INDEX.md`, no old link.
+
 ## 0.40.0 - 2026-12-04
 
 The README no longer carries a release table that went stale; it links to this changelog, the one place kept fresh.
