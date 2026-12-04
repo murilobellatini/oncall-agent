@@ -73,6 +73,8 @@ RULED OUT:
 RESIDUAL RISK:
   - v2.3.1 must not be redeployed until the leak is fixed
 FOLLOW-UPS:
-  - [P1] Fix session leak, add pool-usage canary gate (owner: fraud-team)
+  - [P1] Cancel the run, then roll back. (owner: platform-oncall)
+  - [P2] Fix the session leak. (owner: platform team)
+  - [P2] Fix the lock that blocked the rollback. (owner: devops team)
 ESCALATION: paged=True team=fraud-oncall reason=agent decision
 META: {'model': 'offline-script', 'steps': 11, 'max_steps': 12, 'tool_errors': 2, 'guardrail_denials': [], 'injection_flags': [], 'tokens': {'prompt': 11000, 'output': 550}, 'final_health_check': False, 'status_overridden': False, 'schema_version': 3, 'steps_source': 'recorded', 'detected_at': '03:14:00'}

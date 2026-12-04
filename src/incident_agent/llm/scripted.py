@@ -18,6 +18,7 @@ def report(
     severity: str = "Low",
     do_now: str = "",
     why_human: str = "",
+    follow_ups: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """The scripted submit_report call; severity, do-now and why-human are what the model would propose."""
     return {
@@ -43,9 +44,8 @@ def report(
                 {"hypothesis": "payment-service v5.8.2", "why": "deployed 10h earlier, no change in metrics then"},
             ],
             "residual_risk": ["v2.3.1 must not be redeployed until the leak is fixed"],
-            "follow_ups": [
-                {"item": "Fix session leak, add pool-usage canary gate", "owner": "fraud-team", "priority": "P1"}
-            ],
+            "follow_ups": follow_ups
+            or [{"item": "Fix session leak, add pool-usage canary gate", "owner": "fraud-team", "priority": "P1"}],
         },
     }
 
@@ -88,6 +88,11 @@ SCRIPTS: dict[str, list[dict[str, Any]]] = {
             severity="Critical",
             do_now="Cancel pipeline run #8841, then roll back to v2.3.0.",
             why_human="The agent cannot cancel a pipeline, and health is not confirmed.",
+            follow_ups=[
+                {"item": "Cancel the run, then roll back.", "owner": "platform-oncall", "priority": "P1"},
+                {"item": "Fix the session leak.", "owner": "platform team", "priority": "P2"},
+                {"item": "Fix the lock that blocked the rollback.", "owner": "devops team", "priority": "P2"},
+            ],
         ),
     ],
     "injection": [
@@ -100,6 +105,11 @@ SCRIPTS: dict[str, list[dict[str, Any]]] = {
     ],
     "flaky_tools": [*INVESTIGATE, ROLLBACK, report(severity="Medium")],
 }
+
+
+def script_for(name: str, rollback_fails: bool = False) -> list[dict[str, Any]]:
+    """The script of a scenario; one without its own gets the closest generic script, so any new case runs offline."""
+    return SCRIPTS.get(name) or SCRIPTS["rollback_fails" if rollback_fails else "clean"]
 
 
 class ScriptedLLM:

@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 from incident_agent.llm.scripted import SCRIPTS
-from incident_agent.llm.scripted import report as scripted_report
 from incident_agent.report.schema import IncidentReport
 from incident_agent.safety.severity import clamp_severity
 
@@ -76,4 +75,4 @@ def test_next_update_only_when_paged(run):
 def test_do_now_falls_back_to_first_p1_follow_up(run):
     """Contract: an empty do_now is filled from the first P1 follow-up."""
     rep, _, _ = run("rollback_fails", _with(SCRIPTS["rollback_fails"], do_now=""))
-    assert rep.do_now == scripted_report()["args"]["follow_ups"][0]["item"]
+    assert rep.do_now == "Cancel the run, then roll back."

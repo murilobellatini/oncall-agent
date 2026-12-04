@@ -131,9 +131,19 @@
   ],
   "follow_ups": [
     {
-      "item": "Fix session leak, add pool-usage canary gate",
-      "owner": "fraud-team",
+      "item": "Cancel the run, then roll back.",
+      "owner": "platform-oncall",
       "priority": "P1"
+    },
+    {
+      "item": "Fix the session leak.",
+      "owner": "platform team",
+      "priority": "P2"
+    },
+    {
+      "item": "Fix the lock that blocked the rollback.",
+      "owner": "devops team",
+      "priority": "P2"
     }
   ],
   "escalation": {

@@ -10,6 +10,8 @@ select = ["E", "F", "I", "B", "S", "UP", "SIM", "C4"]
 [lint.per-file-ignores]
 # Long literal lines: the LLM prompt (wrapping would change its text) and doc/SVG generators (inline data tables).
 "src/incident_agent/core/prompts.py" = ["E501"]
+"src/incident_agent/journey/*.py" = ["E501"]  # HTML templates of the mock, one tag per line is not readable
+"tests/unit/*journey*.py" = ["E501"]
 "scripts/make_*.py" = ["E501"]
 "scripts/trace_report.py" = ["E501"]
 "scripts/ci_explain.py" = ["E501"]

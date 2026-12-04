@@ -117,11 +117,11 @@ Waves run in order; inside a wave the items are independent (own worktree each).
 - [x] Wave 1: tests first, in parallel
   - [x] Schema fields, `schema_version` 3, clamp rules, harness timestamps on steps (JS, JO1)
   - [x] `report/limits.py` and the writing rule in the prompt (JW1, JW4)
-- [ ] Wave 2: templates, in parallel (each from the mock)
-  - [ ] Report page and Markdown, resolved variant, panels (JG, JR, JO2 to JO4, JL)
-  - [ ] Chat message and `FakeSlack` (JC)
-  - [ ] Issue and `FakeGitHub` (JR3, JR4, JW2, JW5)
-  - [ ] Email and `FakeMail` (JW3)
+- [x] Wave 2: templates, in parallel (each from the mock)
+  - [x] Report page and Markdown, resolved variant, panels (JG, JR, JO2 to JO4, JL)
+  - [x] Chat message and `FakeSlack` (JC)
+  - [x] Issue and `FakeGitHub` (JR3, JR4, JW2, JW5)
+  - [x] Email and `FakeMail` (JW3)
 - [ ] Wave 3: in parallel
   - [ ] `dev.sh journey` and `--help`, `--live`, `--publish` (JK; uses sudo-free `publish_pi.sh` of #91)
   - [ ] CI job `journey` and the shared case checks (JI, JA)

@@ -1,0 +1,7 @@
+.tk2.ok{border-left-color:var(--success-ink)}.tk2.ok .big2{color:var(--success-ink)}
+.sevb.sv-low{background:var(--success-ink)}.sevb.sv-medium{background:var(--guard-ink)}
+.oc.ok{border-left-color:var(--success-ink)}.oc.ok .big2{color:var(--success-ink)}
+.sev.sv-low{background:var(--success-soft);color:var(--success-ink)}.sev.sv-medium{background:var(--guard-soft);color:var(--guard-ink)}
+.state.closed{background:#8250df}
+.att.ok{border-left-color:var(--success-ink)}
+.cm .bd details{margin-top:10px;font-size:13px}.cm .bd details ol{margin:6px 0 0;padding-left:0;list-style:none}.cm .bd .ts{font:11px ui-monospace,monospace;color:#57606a;margin-right:6px}

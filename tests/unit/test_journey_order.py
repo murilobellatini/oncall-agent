@@ -53,3 +53,32 @@ def _rep(steps):  # noqa: ANN001, ANN202
     from incident_agent.report.schema import IncidentReport
 
     return IncidentReport("I", "ESCALATED", "s", {}, [], [], [], [], [], [], {}, steps=steps)
+
+
+def test_page_sorts_steps_by_time_and_keeps_the_order_inside_a_step():
+    """AC-JO2: steps by `at`; inside a step reasoning, then action, then observation."""
+    from incident_agent.journey.facts import event_rows
+
+    from .journey_cases import all_reports
+
+    rank = {"reasoning": 0, "action": 2, "observation": 3}
+    for name, rep in all_reports().items():
+        rep.steps = list(reversed(rep.steps))
+        rows = event_rows(rep)
+        firsts = [r["events"][0]["at"] for r in rows]
+        assert firsts == sorted(firsts), name
+        for row in rows:
+            order = [rank[e["type"]] for e in row["events"] if e["type"] in rank]
+            assert order == sorted(order), (name, row["n"])
+
+
+def test_report_and_issue_show_the_same_order_and_offsets():
+    """AC-JO4: the offsets in the report page equal the offsets in the issue, in the same order."""
+    from incident_agent.journey.build import build_case
+
+    from .journey_cases import all_reports
+
+    ts = re.compile(r'class="ts"[^>]*>([^<]*)<')
+    for name, rep in all_reports().items():
+        files = build_case(rep).files
+        assert ts.findall(files["report.html"]) == ts.findall(files["issue.html"]) != [], name

@@ -28,7 +28,7 @@ backfilled: false
 ## Tasks
 
 - [x] Wave 1, parallel: schema fields and harness timestamps; limits and writing rule in the prompt
-- [ ] Wave 2, parallel: templates for chat, report, issue, email
+- [x] Wave 2, parallel: templates for chat, report, issue, email
 - [ ] Wave 3, parallel: CLI and Pi publish; CI render-all job
 - [ ] Wave 4: browser tests, deck hand-off to #89
 - [x] Bump `VERSION` to 0.47.0, `CHANGELOG.md`
