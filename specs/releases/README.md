@@ -47,3 +47,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.30.0](PRD-v0.30.0.md) | Visual incident report | [SPEC](SPEC-v0.30.0.md) | planned |
 | [v0.36.0](PRD-v0.36.0.md) | Tidy repo structure | [SPEC](SPEC-v0.36.0.md) | n/a |
 | [v0.37.0](PRD-v0.37.0.md) | Open items need an owner | [SPEC](SPEC-v0.37.0.md) | n/a |
+| [v0.38.0](PRD-v0.38.0.md) | Incident report journey | [SPEC](SPEC-v0.38.0.md) | n/a |

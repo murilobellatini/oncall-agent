@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)")
+CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)")
 FILE = re.compile(r"specs/releases/(PRD|SPEC)-v(\d+\.\d+\.\d+)\.md$")
 AC_LINE = re.compile(r"^- \*\*(AC[A-Z-]*[\d.]+)\*\*(.*)$", re.M)
 

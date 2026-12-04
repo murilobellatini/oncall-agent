@@ -5,6 +5,17 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.38.0 - 2026-12-04
+
+ADR 0014 proposes the incident report journey: chat message, report page, follow-up GitHub issue, every run, with a clickable mock on the Pi. No behaviour change.
+
+**What changed**
+
+- `docs/adr/0014-incident-report-journey.md` and a landscape note with the sources.
+- `scripts/publish_pi.sh` also publishes `docs/site/mocks/`.
+- `scripts/check_spec_pair.py` accepts `Refs #n`, for work that does not close its issue yet.
+- PRD and SPEC v0.38.0 for #76.
+
 ## 0.37.0 - 2026-12-04
 
 A check fails any open item under `Check before closing` that is neither ticked nor marked `(owner)` with a link, so cards like #61 stop getting stuck.

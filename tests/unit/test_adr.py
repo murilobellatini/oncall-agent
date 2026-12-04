@@ -149,3 +149,13 @@ def test_constitution_has_adr_rule():
     """Check that the constitution makes every decision an ADR and maps its check (AC-A4.2)."""
     text = (ROOT / "CONSTITUTION.md").read_text()
     assert "every decision is an ADR" in text and "tests/unit/test_adr.py" in text
+
+
+def test_journey_adr_and_mock():
+    """Check ADR 0014, its landscape note, the Pi-hosted mock and the publish step (AC-J1.1, AC-J2.1, AC-J2.2)."""
+    assert (ADR_DIR / "0014-incident-report-journey.md").exists()
+    assert (ADR_DIR / "landscape-incident-report.md").exists()
+    assert "Interview_Assignment.pdf" in (ADR_DIR / "0014-incident-report-journey.md").read_text()
+    mock = ROOT / "docs" / "site" / "mocks" / "journey"
+    assert all((mock / n).exists() for n in ("index.html", "report.html", "issue.html"))
+    assert "docs/site/mocks" in (ROOT / "scripts" / "publish_pi.sh").read_text()
