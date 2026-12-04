@@ -167,6 +167,15 @@ def test_readme_has_map_picture_and_one_line_per_audience() -> None:
         assert re.search(rf"\| \*\*{audience}\*\* \|", text), audience
 
 
+def test_readme_links_changelog_instead_of_a_table() -> None:
+    """AC-RN1.1: the README has one link to CHANGELOG.md and no What's new release table."""
+    text = (ROOT / "README.md").read_text()
+    assert "(CHANGELOG.md)" in text
+    assert "What's new" not in text
+    assert "| Release |" not in text
+    assert "releases/tag/v" not in text
+
+
 def missing_named(rel: str, base: Path) -> list[tuple[str, str]]:
     """Paths in backticks and relative links of one file that do not exist."""
     text = (ROOT / rel).read_text()

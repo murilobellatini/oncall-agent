@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.40.0 - 2026-12-04
+
+The README no longer carries a release table that went stale; it links to this changelog, the one place kept fresh.
+
+**What changed**
+
+- `README.md`: the table is one link to `CHANGELOG.md`. Nothing synced the table, so no script, hook or doc changed.
+- Test `test_readme_links_changelog_instead_of_a_table` guards it.
+
 ## 0.37.0 - 2026-12-04
 
 A check fails any open item under `Check before closing` that is neither ticked nor marked `(owner)` with a link, so cards like #61 stop getting stuck.

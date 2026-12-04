@@ -25,15 +25,7 @@ You decide at three gates and the agent does the rest. See [how we work](docs/sd
 
 <div align="center"><img src="docs/assets/diagrams/ways-of-working.svg" alt="Six board columns, your three gates, the agent's steps and the check behind each" width="900"></div>
 
-## What's new
-
-| Release | In one line |
-|---|---|
-| [v0.13.0](https://github.com/murilobellatini/oncall-agent/releases/tag/v0.13.0) | No epics: PRD, spec and tasks; GitHub issues as the backlog |
-| [v0.12.0](https://github.com/murilobellatini/oncall-agent/releases/tag/v0.12.0) | Leaner slides: solution, architecture and delivery pipeline first |
-| [v0.11.0](https://github.com/murilobellatini/oncall-agent/releases/tag/v0.11.0) | A short README, animated transparent diagrams, browser end-to-end tests |
-
-All releases: [CHANGELOG](CHANGELOG.md).
+Every release: [CHANGELOG](CHANGELOG.md).
 
 ## Quick start
 
