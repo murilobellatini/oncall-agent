@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.39.0 Close gate in CI and a sparing runner
-release: v0.39.0
-version: 0.39.0
+title: SPEC v0.41.0 Close gate in CI and a sparing runner
+release: v0.41.0
+version: 0.41.0
 issue: 65
-prd: PRD-v0.39.0.md
+prd: PRD-v0.41.0.md
 status: in review
 ---
-# SPEC v0.39.0: Close gate in CI and a sparing runner
+# SPEC v0.41.0: Close gate in CI and a sparing runner
 
-**Issue:** [#65](https://github.com/murilobellatini/oncall-agent/issues/65) | **Version:** 0.39.0 | **PRD:** [PRD-v0.39.0](PRD-v0.39.0.md)
+**Issue:** [#65](https://github.com/murilobellatini/oncall-agent/issues/65) | **Version:** 0.41.0 | **PRD:** [PRD-v0.41.0](PRD-v0.41.0.md)
 
 Recommended model: Sonnet. Extends [SPEC-v0.27.0](SPEC-v0.27.0.md) and [SPEC-v0.23.0](SPEC-v0.23.0.md).
 
@@ -49,4 +49,4 @@ idle: no ready PR
 - [x] Tests first: `tests/unit/test_gate_ci.py`
 - [x] `close-gate.yml`, `precheck.py`, `--text` on the gate, merge-queue and CI changes
 - [x] `scripts/README.md`, ways diagram (Close gate), traceability
-- [x] Bump `VERSION` to 0.39.0, `CHANGELOG.md`, ACs name their tests
+- [x] Bump `VERSION` to 0.41.0, `CHANGELOG.md`, ACs name their tests
