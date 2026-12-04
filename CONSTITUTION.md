@@ -5,7 +5,7 @@ description: Principles for every human and AI contribution, with the check that
 ---
 # Coding Constitution
 
-These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/` and `docs/`. Each rule lives here once, with its check; a rule without a check is only a wish. Skills hold the steps.
+These rules apply to every human and AI contribution. Each rule lives here once, with its check; a rule without a check is only a wish. Skills hold the steps.
 
 ## Code
 
@@ -30,14 +30,14 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 ## Work flow
 
 - **Backlog first:** every ask becomes an issue on the board "OnCall Agent Delivery Tracker" with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
-- **Columns and gates:** Backlog, Specification, Spec Review, In Development, Acceptance, Done. The owner acts in Backlog, Spec Review, Acceptance; the agent in Specification, In Development.
+- **Columns and gates:** Backlog, Specification, Spec Review, In Development, Acceptance, Done.
 - **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR. A ready PR for a card not in In Development is not merged.
 - **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge (`scripts/sync_board.py`).
 - **Small isolated PRs:** one concern per PR, built in its own worktree.
 - **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
 - **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, the owner moves it to Done. Every close has a reason comment. The agent ticks verified `Check before closing` items with proof; open ones end `(owner)` with a link.
 - **Pushback:** the owner moves the card from Acceptance back to In Development with remarks.
-- **Sub-agents by default:** the main chat plans; waiting and independent tasks go to a sub-agent.
+- **Sub-agents by default:** the main chat plans; waiting and independent tasks go to a sub-agent, on the model `pick-model` chooses; an Opus agent gets at most 3 loops, then hands its plan to a smaller model.
 - **Clean up after merge:** delete the branch and remove the worktree.
 
 ## Enforcement map
@@ -62,6 +62,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Versioned releases | `VERSION`, `CHANGELOG.md`; CI tags and releases, `scripts/check_releases.py` in CI and pre-push |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |
+| Model fit | `.claude/skills/pick-model`, `tests/unit/test_model_fit.py` |
 | Branching | `scripts/hooks/pre-push` (branch names, no direct push to main) |
 
 ## Branching, commits, versions
@@ -72,4 +73,3 @@ Trunk-based: `main` is always releasable. Every change reaches `main` through a 
 - **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf. The squash commit takes the PR title.
 - **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. Pre-1.0, breaking bumps minor.
 - **Tags:** automatic. On `main`, CI tags and releases every `CHANGELOG` version lacking one. Never tag by hand.
-- **Hotfix:** a `fix/` branch from `main`, a patch tag.
