@@ -7,6 +7,10 @@ import stat
 import subprocess
 from pathlib import Path
 
+# A hook run by git exports GIT_DIR and friends; they would point the temp repo at the real one.
+for _k in [k for k in os.environ if k.startswith("GIT_")]:
+    del os.environ[_k]
+
 ROOT = Path(__file__).resolve().parents[2]
 HOOKS = ROOT / "scripts" / "hooks"
 ESC = "\x1b["
