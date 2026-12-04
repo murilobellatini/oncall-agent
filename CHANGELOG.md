@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.43.0 - 2026-12-04
+## 0.45.0 - 2026-12-04
 
 New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.
 
@@ -13,6 +13,17 @@ New `.env.example` lists the variables the code reads, so a fresh clone knows wh
 
 - `.env.example` names `GEMINI_API_KEY` (empty) and `GEMINI_MODEL`; the guide and `dev.sh` help point to it.
 - `test_env_example` keeps it in step with the code and rejects key-like values.
+
+## 0.44.0 - 2026-12-04
+
+The shell scripts print one readable line per step, and publishing the Pi site no longer needs sudo.
+
+**What changed**
+
+- `scripts/lib/ui.sh` (plain shell) gives `step`, `ok`, `warn`, `fail`, `summary`; colour only on a terminal and never with `NO_COLOR`.
+- `dev.sh check` and `dev.sh test`, `clean_branches.sh` and `publish_pi.sh` print `ok`, `warn` or `failed` per step and a summary line; the commands they run are unchanged.
+- `publish_pi.sh` copies with `rsync -rt --delete` and `chmod a+rX` into `/var/www/html/downloads/oncall-agent/`; if it is not writable it stops and prints `sudo chown -R $USER ...` once. `--dry-run` needs no write access.
+- `dev.sh scenarios` lists the scenarios from the code; `--new` says how to add one. Help and the run guide list them.
 
 ## 0.42.0 - 2026-12-04
 

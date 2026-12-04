@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.43.0 Add .env.example
-release: v0.43.0
-version: 0.43.0
+title: SPEC v0.45.0 Add .env.example
+release: v0.45.0
+version: 0.45.0
 issue: 90
-prd: PRD-v0.43.0.md
+prd: PRD-v0.45.0.md
 status: draft
 ---
-# SPEC v0.43.0: Add .env.example
+# SPEC v0.45.0: Add .env.example
 
-**Issue:** [#90](https://github.com/murilobellatini/oncall-agent/issues/90) | **Version:** 0.43.0 | **PRD:** [PRD-v0.43.0](PRD-v0.43.0.md)
+**Issue:** [#90](https://github.com/murilobellatini/oncall-agent/issues/90) | **Version:** 0.45.0 | **PRD:** [PRD-v0.45.0](PRD-v0.45.0.md)
 
 Recommended model: Sonnet (small file, one test).
 
@@ -29,4 +29,4 @@ Unit tests on plain files, no network, no cost: `tests/unit/test_env_example.py`
 
 - [x] Tests first
 - [x] `.env.example`, guide and `scripts/dev.sh` pointers
-- [x] `VERSION` 0.43.0, `CHANGELOG.md`, ACs name their tests
+- [x] `VERSION` 0.45.0, `CHANGELOG.md`, ACs name their tests

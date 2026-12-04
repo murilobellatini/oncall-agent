@@ -7,6 +7,8 @@ PY="${PYTHON:-}"
 [ -n "$PY" ] || { [ -x .venv/bin/python ] && PY=.venv/bin/python || PY=python3; }
 ENV_FILE="${DEV_ENV_FILE:-.env}"
 
+. scripts/lib/ui.sh
+
 go() { if [ "${DEV_DRY:-0}" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 
 usage() {
@@ -18,7 +20,36 @@ Usage: scripts/dev.sh <command> [args]
   check [lint|types|trace]  lint, types and the criterion-to-test report (all three by default)
   report [scenario]         incident report of the last saved run
   bundle [outdir]           docs and source in one .txt file outside the repo, for NotebookLM
+  scenarios [--new]         list the scenarios (name, description); --new says how to add one
 USAGE
+  echo "Scenarios: $(scenario_names)"
+}
+
+scenario_names() { PYTHONPATH=src "$PY" -c 'from incident_agent.sim.scenarios import scenarios; print(*sorted(scenarios()))'; }
+
+# sr <name> <command...>: one step, one line. A dry run prints the command; a failure shows the output.
+sr() {
+  local name=$1 out; shift
+  if [ "${DEV_DRY:-0}" = 1 ]; then echo "+ $*"; ok "$name"; return; fi
+  if out=$("$@" 2>&1); then ok "$name${SR_LAST:+: $(tail -n1 <<<"$out")}"; else fail "$name"; sed 's/^/          /' <<<"$out" | tail -n 30; fi
+}
+
+scenarios() {
+  if [ "${1:-}" = --new ]; then
+    cat <<'NEW'
+To add a scenario:
+  1. Open src/incident_agent/sim/scenarios.py.
+  2. Add an entry to scenarios(): Scenario(name, description) plus the fields you need
+     (rollback_fails, injection, fail_tools).
+  3. Run it: scripts/dev.sh run <name> --offline
+  4. Add a test in tests/scenarios/ and the name shows up in the list by itself.
+NEW
+    return
+  fi
+  PYTHONPATH=src "$PY" -c 'from incident_agent.sim.scenarios import scenarios
+for n, s in sorted(scenarios().items()):
+    print(f"{n:<16} {s.description}")'
+  echo "New one: scripts/dev.sh scenarios --new"
 }
 
 setup() {
@@ -44,7 +75,7 @@ key_into_env() {
 
 run() {
   local scenario="${1:-clean}" names
-  names="$(PYTHONPATH=src "$PY" -c 'from incident_agent.sim.scenarios import scenarios; print(*sorted(scenarios()))')"
+  names="$(scenario_names)"
   case " $names " in *" $scenario "*) ;; *) echo "unknown scenario '$scenario'. Valid: $names" >&2; exit 2 ;; esac
   shift || true
   case " $* " in
@@ -59,15 +90,23 @@ run() {
 
 check() {
   local what="${1:-all}"
+  step check
   if [ "$what" = all ] || [ "$what" = lint ]; then
-    go "$PY" -m ruff check .
-    go "$PY" -m ruff format --check .
-    go "$PY" scripts/check_docstrings.py
-    go "$PY" scripts/check_nesting.py
-    go "$PY" scripts/check_legacy_names.py
+    sr "ruff check" "$PY" -m ruff check .
+    sr "ruff format" "$PY" -m ruff format --check .
+    sr docstrings "$PY" scripts/check_docstrings.py
+    sr nesting "$PY" scripts/check_nesting.py
+    sr "legacy names" "$PY" scripts/check_legacy_names.py
   fi
-  if [ "$what" = all ] || [ "$what" = types ]; then go "$PY" -m mypy; fi
-  if [ "$what" = all ] || [ "$what" = trace ]; then go "$PY" scripts/trace_report.py; fi
+  if [ "$what" = all ] || [ "$what" = types ]; then sr mypy "$PY" -m mypy; fi
+  if [ "$what" = all ] || [ "$what" = trace ]; then sr "trace report" "$PY" scripts/trace_report.py; fi
+  summary
+}
+
+test_all() {
+  step test
+  SR_LAST=1 sr pytest "$PY" -m pytest -q "$@"
+  summary
 }
 
 cmd="${1:-}"
@@ -75,9 +114,10 @@ cmd="${1:-}"
 case "$cmd" in
   setup) setup "$@" ;;
   run) run "$@" ;;
-  test) go "$PY" -m pytest -q "$@" ;;
+  test) test_all "$@" ;;
   check) check "$@" ;;
   report) go "$PY" scripts/show_report.py "$@" ;;
   bundle) go "$PY" scripts/bundle_docs.py "$@" ;;
+  scenarios) scenarios "$@" ;;
   *) usage >&2; exit 2 ;;
 esac
