@@ -66,3 +66,36 @@ def test_guide_explains_the_journey_command() -> None:
         assert word in text, word
     usage = (ROOT / "scripts" / "dev.sh").read_text()
     assert "  journey)" in usage
+
+
+def test_guide_has_create_your_own_case() -> None:
+    """AC-CC1: the section walks define, list, run scripted and live, journey, publish; its commands exist."""
+    text = GUIDE.read_text()
+    section = text.split("## Create your own case")[1].split("\n## ")[0]
+    for part in (
+        "scenarios.py",
+        "scripts/dev.sh scenarios\n",
+        "run slow_leak --offline",
+        "run slow_leak --live",
+        "journey slow_leak\n",
+        "journey slow_leak --publish",
+        "build/journey/slow_leak/",
+        "CI",
+    ):
+        assert part in section, part
+    usage = (ROOT / "scripts" / "dev.sh").read_text()
+    for cmd in re.findall(r"scripts/dev\.sh (\w+)", section):
+        assert f"  {cmd})" in usage, cmd
+
+
+def test_new_scenario_runs_offline_with_a_borrowed_script() -> None:
+    """AC-CC2: a scenario with no script of its own gets the closest one and the agent finishes."""
+    import sys
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from incident_agent.llm.scripted import SCRIPTS, script_for
+
+    assert "made_up_case" not in SCRIPTS
+    assert script_for("made_up_case") is SCRIPTS["clean"]
+    assert script_for("made_up_case", rollback_fails=True) is SCRIPTS["rollback_fails"]
+    assert "SCRIPTS[a.scenario]" not in (ROOT / "run.py").read_text()
