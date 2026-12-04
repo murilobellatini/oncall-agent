@@ -99,4 +99,4 @@ def test_ci_cancels_old_runs_and_skips_heavy_jobs_on_text_edits() -> None:
     """AC-X3.2: ci.yml cancels superseded runs; tests, lint, types, scans and e2e skip description edits."""
     text = (FLOWS / "ci.yml").read_text()
     assert "cancel-in-progress: true" in text
-    assert text.count("github.event.action != 'edited'") == 6
+    assert text.count("github.event.action != 'edited'") == 7

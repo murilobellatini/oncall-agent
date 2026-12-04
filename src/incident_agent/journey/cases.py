@@ -45,10 +45,12 @@ def run_live(name: str, key: str) -> IncidentReport:
     return Agent(World(scenarios()[name]), GeminiClient(), out=lambda s: None).run()
 
 
-def report_for(name: str, live: bool = False, key: str = "") -> IncidentReport:
-    """The report of a case: a live run when asked, else the committed sample, else an offline scripted run."""
+def report_for(name: str, live: bool = False, key: str = "", scripted: bool = False) -> IncidentReport:
+    """The report of a case: a live run when asked, a fresh scripted run when `scripted`, else the committed sample."""
     if live:
         return run_live(name, key)
+    if scripted and name in scenarios():
+        return run_scripted(name)
     return sample(name) or run_scripted(name)
 
 

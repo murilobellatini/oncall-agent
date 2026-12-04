@@ -190,6 +190,32 @@ jobs:
       - name: "2. Check every version has its files, index rows and a free tag"
         run: python3 scripts/check_releases.py --base "origin/${{ github.event.pull_request.base.ref }}"
 
+  journey:
+    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
+    name: "Incident journey: every case rendered and checked (Playwright)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: "1. Check out the code"
+        uses: actions/checkout@v4
+      - name: "2. Install Python 3.12 and cache packages"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: "3. Install the test tools and a Chromium browser"
+        run: |
+          pip install -r requirements-dev.txt
+          playwright install --with-deps chromium
+      - name: "4. Explain this job in the run summary"
+        run: python scripts/ci_explain.py journey
+      - name: "5. Render every committed sample and every scenario, and check each one"
+        run: |
+          scripts/dev.sh journey
+          scripts/dev.sh journey --scripted
+      - name: "6. Check the layout in a browser (sticky legend, one column)"
+        run: python -m pytest tests/unit/test_journey_browser.py -q
+
   e2e:
     if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
     name: "Browser end-to-end tests (Playwright)"

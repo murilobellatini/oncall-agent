@@ -24,6 +24,8 @@ With no case it renders every case: the committed sample runs and every scenario
 
   <case>        a scenario name (see: scripts/dev.sh scenarios)
   --live        run the real model for the named case(s); needs GEMINI_API_KEY (free key: {cases.FREE_KEY})
+  --scripted    run every scenario fresh with its script, not from the committed sample (what CI adds)
+  --offline     the default, spelled out: no key, no cost (only --live calls the real model)
   --publish     copy build/journey/ to the Pi site with scripts/publish_pi.sh (no sudo) and print each report link
   --dry-run     with --publish: stage and print the links, publish nothing
   --out DIR     write somewhere else (default build/journey)
@@ -98,7 +100,7 @@ def main(
     out("== journey")
     failed = 0
     for name in names or cases.case_names():
-        report = live(name, key) if "--live" in flags else cases.report_for(name)
+        report = live(name, key) if "--live" in flags else cases.report_for(name, scripted="--scripted" in flags)
         j = build_case(report)
         problems = case_problems(report, j)
         _write(j, report, folder / name)

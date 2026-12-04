@@ -68,6 +68,15 @@ TEXT: dict[str, tuple[str, str, list[str]]] = {
             "The guard allows a safe rollback and denies an invented action.",
         ],
     ),
+    "journey": (
+        "Incident journey",
+        "This job renders chat message, report, issue and email for every committed sample run and every scenario in the code, then checks each one, so a broken scenario or template is caught before a release.",
+        [
+            "The nine assignment items, the writing limits, the order of steps and every link are checked per case.",
+            "A failing case names the criterion id (for example AC-JO3).",
+            "A browser checks the sticky legend and the one-column layout.",
+        ],
+    ),
     "commits": (
         "Readable history",
         "This job checks the pull request title, because the squash commit on main takes it. A product owner or architect should understand what happened in three seconds.",
