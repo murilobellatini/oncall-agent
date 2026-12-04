@@ -19,13 +19,14 @@ Names, owners and gates: `CONSTITUTION.md` (Work flow). Yours to act on:
 - `Priority`: 1 Critical, 2 High, 3 Medium, 4 Low.
 - `Package`: Interview Dec 7, Delivery, Open source, Future ideas.
 - `PRD`: link to the PRD in `specs/releases/`, set when the PRD is written.
+- `Spec model`, `Build model`: Haiku, Sonnet or Opus, from skill `pick-model`; `python scripts/set_models.py` fills them from the `Models:` line of each issue.
 - `Waiting on`: why a stuck card waits, whatever its column.
 
 ## Routine
 
 1. **Sync.** At session start, after every merge and every ~30 minutes in a long session (`/loop 30m`), run `python scripts/sync_board.py`. Then run `python scripts/check_close_gate.py`: it lists closed issues outside Acceptance, closes without a reason and unticked checks.
 2. **List.** `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Specification or In Development, by `Priority`.
-3. **Build.** One sub-agent and one worktree per card. Write the PRD and SPEC items (skill `spec`), build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field.
+3. **Build.** One sub-agent and one worktree per card, started with the card's `Build model` as the `model` parameter (`Spec model` for the spec); an Opus agent gets at most 3 loops (`pick-model`). Write the PRD and SPEC items (skill `spec`), build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field.
 4. **Queue.** A green PR is queued (`merge_queue.py --enqueue <n>`, skill `close`) and the agent stops; the merge queue (workflow `merge-queue.yml`, or run `python scripts/merge_queue.py`) merges one at a time. Never force push. At the end of a batch run `python scripts/merge_queue.py --needs-fix`: start one background sub-agent per PR labelled `needs-fix`, in its own worktree, to merge `main`, fix, run the tests, push and `--enqueue` again; the queue retries it.
 5. **Tag.** Automatic (constitution, Tags). Check `gh release list` shows the new version.
 6. **Move cards** with `gh project item-edit`. Write every issue body and comment with `write-short`, with working links.

@@ -181,6 +181,12 @@ Run the merge queue: squash-merge the queued green pull requests, one at a time 
 python scripts/merge_queue.py
 ```
 
+Set the model on every card: creates the board fields `Spec model` and `Build model` if missing, then copies each open issue's `Models: spec X, build Y` line into them (add `--dry-run` to only look).
+
+```bash
+python scripts/set_models.py
+```
+
 Publish the slides and the deck to the Pi site (only the owner, after a deck merge). It needs no sudo. If the folder is not writable it stops and prints the one-time setup, run it once:
 
 ```bash
