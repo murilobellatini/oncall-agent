@@ -6,6 +6,12 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, edited]
 
+# Spare the runner: a new push cancels the run of the older one, and editing the description or marking a PR draft
+# reruns only the cheap description checks (commits, gate, specs, releases), not tests, lint, types, scans or e2e.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}-${{ (github.event.action == 'edited' || github.event.action == 'converted_to_draft') && 'text' || 'code' }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
   pull-requests: read
@@ -13,6 +19,7 @@ permissions:
 
 jobs:
   test:
+    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
     name: "Tests and traceability (no network, no key)"
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -36,6 +43,7 @@ jobs:
           cat docs/traceability.md >> "$GITHUB_STEP_SUMMARY"
 
   lint:
+    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
     name: "Lint and format (ruff)"
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -55,6 +63,7 @@ jobs:
         run: scripts/dev.sh check lint
 
   types:
+    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
     name: "Types (mypy strict)"
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -74,6 +83,7 @@ jobs:
         run: scripts/dev.sh check types
 
   secrets:
+    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
     name: "Secret scan (gitleaks)"
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -90,6 +100,7 @@ jobs:
           ./gitleaks detect --source . --redact --no-banner --exit-code 1
 
   audit:
+    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
     name: "Dependency audit (pip-audit)"
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -180,6 +191,7 @@ jobs:
         run: python3 scripts/check_releases.py --base "origin/${{ github.event.pull_request.base.ref }}"
 
   e2e:
+    if: github.event.action != 'edited' && github.event.action != 'converted_to_draft'
     name: "Browser end-to-end tests (Playwright)"
     runs-on: ubuntu-latest
     timeout-minutes: 15

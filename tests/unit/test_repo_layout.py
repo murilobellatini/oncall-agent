@@ -47,10 +47,16 @@ def test_top_level_entries_are_allowed() -> None:
     assert top >= FOLDERS
 
 
+def index_name(folder: str) -> str:
+    """The index file of a top-level folder: INDEX.md for .github (so the root README wins), README.md elsewhere."""
+    return "INDEX.md" if folder == ".github" else "README.md"
+
+
 def test_each_folder_readme_names_its_one_job() -> None:
-    """AC-TD1.2: each top-level folder has a README whose first line says its job."""
+    """AC-TD1.2, AC-LP1.2: each top-level folder has an index whose first line says its job; root README exists."""
+    assert (ROOT / "README.md").exists()
     for folder in sorted(FOLDERS):
-        readme = ROOT / folder / "README.md"
+        readme = ROOT / folder / index_name(folder)
         assert readme.exists(), folder
         assert re.match(r"# [\w.]+: \S.{8,}", job_line(readme)), (folder, job_line(readme))
 
@@ -167,6 +173,15 @@ def test_readme_has_map_picture_and_one_line_per_audience() -> None:
         assert re.search(rf"\| \*\*{audience}\*\* \|", text), audience
 
 
+def test_readme_links_changelog_instead_of_a_table() -> None:
+    """AC-RN1.1: the README has one link to CHANGELOG.md and no What's new release table."""
+    text = (ROOT / "README.md").read_text()
+    assert "(CHANGELOG.md)" in text
+    assert "What's new" not in text
+    assert "| Release |" not in text
+    assert "releases/tag/v" not in text
+
+
 def missing_named(rel: str, base: Path) -> list[tuple[str, str]]:
     """Paths in backticks and relative links of one file that do not exist."""
     text = (ROOT / rel).read_text()
@@ -218,3 +233,17 @@ def test_nothing_is_left_at_the_old_paths() -> None:
     old = ["index.html", "deck.html", "deck.js", "slides.css", "og.png", "banners/hero.svg", "diagrams/loop.svg"]
     old += ["INTERVIEW_PLAYBOOK.md", "market-benchmark.md", "industry-ai-fit.md"]
     assert [o for o in old if (ROOT / "docs" / o).exists()] == []
+
+
+def test_github_folder_has_no_readme_so_the_root_readme_is_the_landing_page() -> None:
+    """AC-LP1.1: .github holds no README*.md, which GitHub would show before the root README.md."""
+    names = [p.split("/")[-1] for p in tracked() if p.startswith(".github/")]
+    assert [n for n in names if re.fullmatch(r"README[^/]*\.md", n, re.I)] == []
+    assert (ROOT / ".github" / "INDEX.md").exists()
+
+
+def test_no_doc_links_the_old_github_readme_and_the_index_is_linked() -> None:
+    """AC-LP1.3: README.md, AGENTS.md and docs/README.md avoid .github/README.md and link .github/INDEX.md."""
+    texts = {f: (ROOT / f).read_text() for f in ("README.md", "AGENTS.md", "docs/README.md")}
+    assert [f for f, t in texts.items() if ".github/README.md" in t] == []
+    assert ".github/INDEX.md" in texts["README.md"]

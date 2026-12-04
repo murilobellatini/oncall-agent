@@ -123,7 +123,9 @@ body{background:#fff}
 <span class="state"><svg class="i"><use href="#gh"/></svg>Open</span> <span style="color:#57606a;font-size:14px;margin-left:6px"><b>incident-agent</b> opened this issue at 03:28 UTC · 0 comments</span></div>
 <div class="gcols"><div>
  <div class="cm"><div class="ch2"><b style="color:#1f2328">incident-agent</b><span style="background:#ddf4ff;color:#0969da;border-radius:99px;padding:0 7px;font-size:12px">bot</span> commented at 03:28 UTC</div><div class="bd">
-  <p style="margin:0">v2.3.1 leaks db sessions and exhausts the postgres pool. Two rollbacks hit the deploy lock, so platform-oncall is paged (PD-4100). Details in the <a href="report.html">report</a>.</p>
+  <p style="margin:0">Roll back v2.3.1 and fix its session leak. Platform-oncall is paged (PD-4100). Details in the <a href="report.html">report</a>.</p>
+  <h2>What happened</h2>
+  <p style="margin:0">v2.3.1 went out at 03:11. Three minutes later four alerts fired. All trace to that release (90% sure). Two rollbacks hit the deploy lock.</p>
   <h2>Next steps</h2>
   <label class="task"><input type="checkbox"><span>Cancel <a href="report.html">pipeline run #8841</a> <small>now · platform-oncall</small></span></label>
   <label class="task"><input type="checkbox"><span>Roll back to v2.3.0 (<a href="report.html">release v2.3.1</a>) <small>now · platform-oncall</small></span></label>

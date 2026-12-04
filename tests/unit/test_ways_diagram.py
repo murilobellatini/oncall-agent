@@ -16,7 +16,7 @@ md = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(md)
 
 CI = (
-    (ROOT / ".github" / "workflows" / "ci.yml").read_text()
+    "".join(f.read_text() for f in sorted((ROOT / ".github" / "workflows").glob("*.yml")))
     + (ROOT / "scripts" / "dev.sh").read_text()
     + (ROOT / "scripts" / "hooks" / "pre-push").read_text()
 )

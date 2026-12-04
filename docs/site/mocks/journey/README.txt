@@ -18,3 +18,5 @@ REAL (from the sample run rollback_fails.json and palette.py):
 - Colours from src/incident_agent/report/palette.py.
 
 Assignment A1-A9 are mapped in report.html (details: Why this report holds what it holds).
+
+ILLUSTRATIVE: the small +m:ss offsets on each step event (reasoning, guard decision, action, observation) are invented to show the order. The sample JSON has no timestamps; the build adds real harness timestamps (AC-EV1).

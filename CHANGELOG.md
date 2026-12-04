@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.38.0 - 2026-12-04
+## 0.45.0 - 2026-12-04
 
 ADR 0014 proposes the incident report journey: chat message, report page, follow-up GitHub issue, every run, with a clickable mock on the Pi. No behaviour change.
 
@@ -14,7 +14,35 @@ ADR 0014 proposes the incident report journey: chat message, report page, follow
 - `docs/adr/0014-incident-report-journey.md` and a landscape note with the sources.
 - `scripts/publish_pi.sh` also publishes `docs/site/mocks/`.
 - `scripts/check_spec_pair.py` and `check_go_gate.py` accept `Refs #n`, for work that does not close its issue yet.
-- PRD and SPEC v0.38.0 for #76.
+- PRD and SPEC v0.45.0 for #76.
+## 0.42.0 - 2026-12-04
+
+The root `README.md` is the landing page again: GitHub showed the short `.github` index instead.
+
+**What changed**
+
+- `.github/README.md` is now `.github/INDEX.md`, same content; the `README.md` folder table links it.
+- Tests in `test_repo_layout` guard it: no `README*.md` in `.github`, the index rule accepts `INDEX.md`, no old link.
+
+## 0.40.0 - 2026-12-04
+
+The README no longer carries a release table that went stale; it links to this changelog, the one place kept fresh.
+
+**What changed**
+
+- `README.md`: the table is one link to `CHANGELOG.md`. Nothing synced the table, so no script, hook or doc changed.
+- Test `test_readme_links_changelog_instead_of_a_table` guards it.
+
+## 0.41.0 - 2026-12-04
+
+The close gate is a CI check on pull requests, and workflows run only when there is something to do.
+
+**What changed**
+
+- `close-gate.yml` runs `check_close_gate.py --text` on the issues a PR closes.
+- `scripts/precheck.py` ends the merge queue and the board sync right after a few REST calls when no PR is ready and no card is pending.
+- The merge queue timer runs hourly instead of every 15 minutes; CI completion still starts it at once.
+- CI cancels superseded runs and skips tests, lint, types, scans and e2e on description edits.
 
 ## 0.37.0 - 2026-12-04
 
