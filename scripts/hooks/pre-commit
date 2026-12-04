@@ -1,15 +1,25 @@
 #!/usr/bin/env bash
 # Fast gate on staged python (lint, format) and staged secrets. No tests here.
+. "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
 cd "$(git rev-parse --show-toplevel)" || exit 1
+stop() { fail "$1"; summary; exit 1; }
+step pre-commit
 files=$(git diff --cached --name-only --diff-filter=ACM -- '*.py')
 if [ -n "$files" ]; then
   # shellcheck disable=SC2086
-  .venv/bin/ruff check --force-exclude -q $files && .venv/bin/ruff format --force-exclude --check -q $files \
-    || { echo "pre-commit: ruff failed (fix: .venv/bin/ruff check --fix . && .venv/bin/ruff format .)"; exit 1; }
+  .venv/bin/ruff check --force-exclude -q $files || stop "ruff check (fix: .venv/bin/ruff check --fix . && .venv/bin/ruff format .)"
+  ok "ruff check"
+  # shellcheck disable=SC2086
+  .venv/bin/ruff format --force-exclude --check -q $files || stop "ruff format (fix: .venv/bin/ruff format .)"
+  ok "ruff format"
+else
+  ok "ruff: no staged python"
 fi
 gl=$(command -v gitleaks || ls "$HOME/.local/bin/gitleaks" 2>/dev/null)
 if [ -n "$gl" ]; then
-  "$gl" protect --staged --no-banner -l warn || { echo "pre-commit: gitleaks found a secret"; exit 1; }
+  "$gl" protect --staged --no-banner -l warn || stop "gitleaks found a secret"
+  ok "gitleaks: no secret staged"
 else
-  echo "pre-commit: warning, gitleaks not installed, secret scan skipped"
+  warn "gitleaks not installed, secret scan skipped"
 fi
+summary

@@ -27,9 +27,10 @@ OUT = ROOT / "docs" / "sample-runs"
 def main() -> None:
     """Run every scenario with its script and write `<name>.json` and `<name>.txt`."""
     for name in sorted(scenarios()):
-        lines = [f"scenario={name} llm=OFFLINE-SCRIPT", ""]
-        rep = Agent(World(scenarios()[name]), ScriptedLLM(SCRIPTS[name]), out=lines.append).run()
-        lines += ["", render(rep), ""]
+        agent = Agent(World(scenarios()[name]), ScriptedLLM(SCRIPTS[name]), out=lambda s: None)
+        rep = agent.run()
+        # the step lines without the wall-clock prefix the live log carries: a sample must not depend on the day it ran
+        lines = [f"scenario={name} llm=OFFLINE-SCRIPT", "", *(s.line() for s in agent.step_log), "", render(rep), ""]
         (OUT / f"{name}.json").write_text(json.dumps(rep.to_dict(), indent=2) + "\n")
         (OUT / f"{name}.txt").write_text("\n".join(lines))
         print(f"{name}: {rep.status} {rep.severity}")

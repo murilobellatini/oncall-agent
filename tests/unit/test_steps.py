@@ -65,8 +65,8 @@ def test_model_cannot_set_type_or_category() -> None:
 def test_log_line_format(run):
     """AC-TS3.1: each line is [step NN] type, category: text; the forced page is [final]."""
     _, _, lines = run("rollback_fails")
-    assert all(re.match(r"\[(step \d\d|final)\] [a-z ]+, [a-z ]+: ", x) for x in lines)
-    assert any(x.startswith("[step 01] reasoning, read: ") for x in lines)
+    assert all(re.match(r"(\d\d:\d\d:\d\d )?\[(step \d\d|final)\] [a-z ]+, [a-z ]+: ", x) for x in lines)
+    assert any(x.split(" ", 1)[-1].startswith("[step 01] reasoning, read: ") for x in lines)
     rep = _run_script([call("get_runbook", issue_type="bad_deploy")] * 5)[0]
     assert rep.steps[-1]["category"] == "failsafe" and rep.steps[-1]["type"] == "action"
     assert any(", guarded action: allowed rollback_deployment" in x for x in lines)

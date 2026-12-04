@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.47.0 - 2026-12-04
+## 0.50.0 - 2026-12-04
 
 Every incident run now yields a chat message, a report, a follow-up issue and an email, rendered by code from the report fields (issue #76).
 
@@ -15,6 +15,28 @@ Every incident run now yields a chat message, a report, a follow-up issue and an
 - Writing limits live in `report/limits.py` and in the agent prompt; the model is asked again when a text is over its limit.
 - Sample runs regenerated offline with `scripts/regen_samples.py` (scripted text, free).
 
+
+## 0.49.0 - 2026-12-04
+
+The git hooks and `install-hooks.sh` print one readable line per step, like the other scripts.
+
+**What changed**
+
+- `pre-commit`, `commit-msg`, `pre-push`, `post-merge` and `install-hooks.sh` use `scripts/lib/ui.sh`: `ok`, `warn` or `failed` per check and a summary; checks and exit codes are unchanged.
+- Waiting on Gemini is visible: `calling <model> ...`, a live `waiting 12s` on a terminal, one line per retry or fallback, tool durations. Request timeout is 20 s (`GEMINI_TIMEOUT`); `gemini-3.5-flash` and the other answering models come first, `gemini-flash-latest` last.
+- Every printed line starts with the local time (`HH:MM:SS`): `ui.sh`, hooks, model client and the run's step lines (new `incident_agent/clock.py`; stored steps unchanged).
+- The run start line says where the model and timeout come from (shell, `.env`, default) and warns when the shell overrides `.env`.
+- The run log colours each step by type and outcome with the report palette (reasoning blue, action violet, observation grey, guard amber, ok green, blocked red, unverified dim) and starts with a legend; off without a terminal or with `NO_COLOR`.
+- The run guide shows a sample, `NO_COLOR` and `install-hooks.sh`.
+
+## 0.48.0 - 2026-12-04
+
+The board sync no longer undoes an owner move: a card sent back to In Development ignores pull requests merged before the move.
+
+**What changed**
+
+- `scripts/sync_board.py` counts only pull requests merged after the card's last move into In Development.
+- A closed issue the owner moved after the close is not moved to Acceptance.
 ## 0.46.0 - 2026-12-04
 
 New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.

@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.47.0 Incident report journey build
-release: v0.47.0
-version: 0.47.0
+title: SPEC v0.50.0 Incident report journey build
+release: v0.50.0
+version: 0.50.0
 issue: 76
-prd: PRD-v0.47.0.md
+prd: PRD-v0.50.0.md
 status: draft
 ---
-# SPEC v0.47.0: Incident report journey build
+# SPEC v0.50.0: Incident report journey build
 
-**Issue:** [#76](https://github.com/murilobellatini/oncall-agent/issues/76) | **Version:** 0.47.0 | **PRD:** [PRD-v0.47.0](PRD-v0.47.0.md)
+**Issue:** [#76](https://github.com/murilobellatini/oncall-agent/issues/76) | **Version:** 0.50.0 | **PRD:** [PRD-v0.50.0](PRD-v0.50.0.md)
 
 Recommended model: Sonnet for the build (templates and tests are mechanical once the contract is approved); Opus only if the severity rule or the browser tests fight back.
 
@@ -124,12 +124,12 @@ Waves run in order; inside a wave the items are independent (own worktree each).
   - [x] Email and `FakeMail` (JW3)
 - [x] Wave 3: in parallel
   - [x] `dev.sh journey` and `--help`, `--live`, `--publish` (JK; uses sudo-free `publish_pi.sh` of #91)
-  - [ ] CI job `journey` and the shared case checks (JI, JA)
-- [ ] Wave 4
-  - [ ] Browser tests in CI (JL)
-  - [ ] `docs/reference/report-schema.md`, comment on #89 with links (JA6, JD1)
+  - [x] CI job `journey` and the shared case checks (JI, JA)
+- [x] Wave 4
+  - [x] Browser tests in CI (JL)
+  - [x] `docs/reference/report-schema.md`, comment on #89 with links (JA6, JD1)
 - [x] Regenerate the sample runs to schema 3
-- [x] Bump `VERSION` to 0.47.0, `CHANGELOG.md`, AC names its test
+- [x] Bump `VERSION` to 0.50.0, `CHANGELOG.md`, AC names its test
 
 ## Risks
 

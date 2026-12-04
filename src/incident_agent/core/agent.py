@@ -8,15 +8,18 @@ decides the final status and pages a human when the incident is not verifiably h
 from __future__ import annotations
 
 import json
+import time
 from collections.abc import Callable
 from typing import Any
 
+from incident_agent.clock import stamped
 from incident_agent.core.fields import hhmm, metrics, root_cause, schema3
 from incident_agent.core.prompts import ALERTS, BRIEF, SYSTEM
 from incident_agent.report import limits
 from incident_agent.report.page import build_page
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC, IncidentReport, validate_agent_fields
 from incident_agent.report.steps import Step
+from incident_agent.report.term import paint
 from incident_agent.safety.guardrails import Guard
 from incident_agent.safety.policy import Policy
 from incident_agent.sim.data import DETECTION_MIN
@@ -35,13 +38,13 @@ class Agent:
         policy: Policy | None = None,
         approver: Callable[[str, dict[str, Any]], bool] | None = None,
         out: Callable[[str], None] = print,
+        progress: Callable[[str], None] | None = None,
     ) -> None:
         """Set up the instance."""
-        self.world, self.llm = world, llm
-        self.policy = policy or Policy()
+        self.world, self.llm, self.policy = world, llm, policy or Policy()
         self.guard = Guard(self.policy, world)
         self.approver = approver or (lambda name, args: True)
-        self.out = out
+        self.out, self.progress = out, progress or (lambda _: None)  # progress: tool durations
         self.decls = declarations([SUBMIT_REPORT_SPEC])
         self.timeline: list[dict[str, Any]] = [
             {"time": "03:11:00", "event": "fraud-detection-service v2.3.1 deployed"},
@@ -49,11 +52,10 @@ class Agent:
         ]
         self.actions: list[dict[str, Any]] = []
         self.denials: list[str] = []
-        self.tool_errors = 0
+        self.tool_errors, self.steps = 0, 0
         self.tokens = {"prompt": 0, "output": 0}
         self.submitted: dict[str, Any] | None = None
         self.forced_page_reason = ""
-        self.steps = 0
         self.step_log: list[Step] = []
 
     # ---- output helpers -------------------------------------------------
@@ -68,7 +70,7 @@ class Agent:
         """Record one typed step once: to the log and to the list the report keeps."""
         s = Step(step, type_, category, text, tool, final, at=self.world.stamp())
         self.step_log.append(s)
-        self.out(s.line())
+        self.out(stamped(paint(s, s.line())))
 
     def _event(self, text: str) -> None:
         """Event."""
@@ -179,11 +181,14 @@ class Agent:
     def _call(self, step: int, name: str, args: dict[str, Any]) -> Any:
         """Call."""
         self.world.advance(0.5)
+        t0 = time.monotonic()
         try:
             return TOOLS[name](self.world, **args)
         except ToolTimeout as e:
             self._say(step, "observation", self._cat(name), f"retry, {e}", name)
             return TOOLS[name](self.world, **args)
+        finally:
+            self.progress(stamped(f"  tool {name} took {time.monotonic() - t0:.2f}s"))
 
     def _verify(self) -> dict[str, Any]:
         """Post-action check by the harness itself: let metrics settle, then read the alert metrics."""
