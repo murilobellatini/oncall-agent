@@ -51,3 +51,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.41.0](PRD-v0.41.0.md) | Close gate in CI and a sparing runner | [SPEC](SPEC-v0.41.0.md) | n/a |
 | [v0.42.0](PRD-v0.42.0.md) | Root README on the landing page | [SPEC](SPEC-v0.42.0.md) | n/a |
 | [v0.44.0](PRD-v0.44.0.md) | Readable shell scripts | [SPEC](SPEC-v0.44.0.md) | n/a |
+| [v0.45.0](PRD-v0.45.0.md) | Incident report journey | [SPEC](SPEC-v0.45.0.md) | n/a |

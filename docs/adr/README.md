@@ -21,6 +21,7 @@ Each decision is one short file with status, context, decision and consequences.
 | 0011 | [Gemini Flash behind one generate()](0011-gemini-flash-behind-generate.md) | Accepted |
 | 0012 | [Build a small loop, do not adopt a product](0012-build-a-small-loop-do-not-adopt.md) | Accepted |
 | 0013 | [Own merge queue, not GitHub's](0013-own-merge-queue-not-githubs.md) | Accepted |
+| 0014 | [Incident report journey](0014-incident-report-journey.md) | Proposed |
 
 ## Assumptions
 
