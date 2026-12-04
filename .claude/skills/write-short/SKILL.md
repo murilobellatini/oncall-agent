@@ -12,8 +12,9 @@ Short, plain, easy to scan. The reader can always ask for more. Issues, pull req
 2. **Bullets only if needed.** Each one a short fact or step, no sub-bullets. Checklists (`- [ ]`) for steps to do.
 3. **Cut.** No filler, no jargon, no repeated context, no history of how you got there.
 4. **Links inside the text.** Issue, PR, PRD, spec, doc, file, run, release: each one a clickable link placed where it is mentioned, not in a separate list. Do this on create, in every comment and in the closing comment. Use full URLs (`https://github.com/murilobellatini/oncall-agent/blob/main/<path>`), and check every link before posting: `python scripts/check_links.py --text "<text>"`. A file that exists only on a branch is linked as `blob/<branch>/<path>` until merged; `blob/main` works only after the merge. CI runs the same check on every PR description.
-5. **Titles** under 6 words, plain. Commits and PR titles follow `CONSTITUTION.md` (`type(scope): words`, 60 characters).
-6. **Replies to the owner.** Bare minimum first, offer more in one line.
+5. **Owner checks.** Every open item the owner must check ends with a clickable link to exactly what to check (PR, file on main, report or deck URL, run, release) and then `(owner)`, like `- [ ] Read the diagram: [ways-of-working.svg](https://github.com/murilobellatini/oncall-agent/blob/main/docs/assets/diagrams/ways-of-working.svg) (owner)`. No link, no item.
+6. **Titles** under 6 words, plain. Commits and PR titles follow `CONSTITUTION.md` (`type(scope): words`, 60 characters).
+7. **Replies to the owner.** Bare minimum first, offer more in one line.
 
 ## Check before sending
 - Does it open with the point?

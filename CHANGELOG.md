@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.50.0 - 2026-12-04
+
+Every owner check now ends with a clickable link to what to check, then `(owner)`.
+
+**What changed**
+
+- Skills `write-short`, `issue`, `close` and both templates state the rule.
+- Open Acceptance cards had their checklists revised to match.
+
 ## 0.49.0 - 2026-12-04
 
 The git hooks and `install-hooks.sh` print one readable line per step, like the other scripts.

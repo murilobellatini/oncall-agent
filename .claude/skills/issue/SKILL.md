@@ -17,7 +17,7 @@ Every ask becomes an issue on the board. Rules: `CONSTITUTION.md` (Work flow). A
 | Dropped | closed as Not planned or Duplicate |
 
 ## Steps
-1. **Title and body.** Use the `backlog-request` template and the shape of the example in `write-short`: title under 6 words, lead paragraph, `**Requirements**`, `**Check before closing**` (smallest list; `close` ticks what it can; an open item ends `(owner)` with a link, else `scripts/check_open_items.py` fails), PRD line.
+1. **Title and body.** Use the `backlog-request` template and the shape of the example in `write-short`: title under 6 words, lead paragraph, `**Requirements**`, `**Check before closing**` (smallest list; `close` ticks what it can; an open item is a clickable link to what to check, then `(owner)` (see `write-short`), else `scripts/check_open_items.py` fails), PRD line.
 2. **Priority** (required): 1 Critical, 2 High, 3 Medium, 4 Low. Infer it from the ask, the deadline (Interview Dec 7) and other cards. Unsure? Ask in one line.
 3. **Package** (required): Interview Dec 7, Delivery, Open source or Future ideas. Infer, else ask.
 4. **Status.** Always Backlog; the owner moves it on.
