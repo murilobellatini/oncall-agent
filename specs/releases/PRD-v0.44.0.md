@@ -5,7 +5,7 @@ release: v0.44.0
 version: 0.44.0
 issue: 91
 spec: SPEC-v0.44.0.md
-status: draft
+status: done
 backfilled: false
 ---
 # PRD v0.44.0: Readable shell scripts
@@ -51,10 +51,10 @@ New one: scripts/dev.sh scenarios --new
 
 ## Tasks
 
-- [ ] Tests first (`tests/unit/test_shell_ui.py`, `tests/unit/test_dev_script.py`)
-- [ ] `scripts/lib/ui.sh`, then the three scripts use it
-- [ ] `dev.sh scenarios` and `--new`, help and run guide
-- [ ] `VERSION` 0.44.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first (`tests/unit/test_shell_ui.py`, `tests/unit/test_dev_script.py`)
+- [x] `scripts/lib/ui.sh`, then the three scripts use it
+- [x] `dev.sh scenarios` and `--new`, help and run guide
+- [x] `VERSION` 0.44.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 

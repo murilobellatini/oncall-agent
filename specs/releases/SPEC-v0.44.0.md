@@ -5,7 +5,7 @@ release: v0.44.0
 version: 0.44.0
 issue: 91
 prd: PRD-v0.44.0.md
-status: draft
+status: done
 ---
 # SPEC v0.44.0: Readable shell scripts
 
@@ -95,9 +95,9 @@ To add a scenario:
 
 ## Tasks
 
-- [ ] Tests first
-- [ ] `scripts/lib/ui.sh` (`step`, `ok`, `warn`, `fail`, `summary`; colour only on a terminal without `NO_COLOR`)
-- [ ] Use it in `dev.sh`, `clean_branches.sh`, `publish_pi.sh` without changing what they run
-- [ ] `publish_pi.sh` without sudo: rsync into the folder, clear message and setup command when not writable (stays compatible with `pi-web-deploy` for other projects)
-- [ ] `dev.sh scenarios` and `--new` (read from `scenarios()`), help and `docs/run-it-yourself.md` (incl. the one-time `chown` setup)
-- [ ] `VERSION` 0.44.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first
+- [x] `scripts/lib/ui.sh` (`step`, `ok`, `warn`, `fail`, `summary`; colour only on a terminal without `NO_COLOR`)
+- [x] Use it in `dev.sh`, `clean_branches.sh`, `publish_pi.sh` without changing what they run
+- [x] `publish_pi.sh` without sudo: rsync into the folder, clear message and setup command when not writable (stays compatible with `pi-web-deploy` for other projects)
+- [x] `dev.sh scenarios` and `--new` (read from `scenarios()`), help and `docs/run-it-yourself.md` (incl. the one-time `chown` setup)
+- [x] `VERSION` 0.44.0, `CHANGELOG.md`, ACs name their tests
