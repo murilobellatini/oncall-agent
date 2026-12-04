@@ -49,3 +49,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.37.0](PRD-v0.37.0.md) | Open items need an owner | [SPEC](SPEC-v0.37.0.md) | n/a |
 | [v0.40.0](PRD-v0.40.0.md) | README links the changelog | [SPEC](SPEC-v0.40.0.md) | n/a |
 | [v0.41.0](PRD-v0.41.0.md) | Close gate in CI and a sparing runner | [SPEC](SPEC-v0.41.0.md) | n/a |
+| [v0.42.0](PRD-v0.42.0.md) | Root README on the landing page | [SPEC](SPEC-v0.42.0.md) | n/a |
