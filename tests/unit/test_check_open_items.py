@@ -60,6 +60,7 @@ def test_main_reads_issues_over_rest_and_exits_one(monkeypatch, capsys) -> None:
     calls: list[str] = []
 
     def fake(number: int) -> str:
+        """Return a canned issue body and record the call."""
         calls.append(f"repos/issues/{number}")
         return body("[ ] Stuck item") if number == 61 else body("[x] fine")
 
