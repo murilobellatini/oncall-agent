@@ -1,7 +1,7 @@
 Clickable MOCK of the incident-agent user journey (issue #76). Open index.html.
 Sample: rollback_fails (INC-20261202-0316): NOT FIXED, ESCALATED. Static files, no network; small inline JS only.
 
-Steps: index.html (1 channel, Slack only, live feed with Replay) -> report.html (2, link to report-previous.html, the version before c9b99c0) -> issue.html (3) -> notify.html (4).
+Steps: index.html (1 channel, Slack only, live feed with Replay) -> report.html (2, calm Competitor reports link row, opens real competitor examples in a new tab) -> issue.html (3) -> notify.html (4).
 
 Every page carries one footer line: "Simulated environment". Only invented values are named there.
 
