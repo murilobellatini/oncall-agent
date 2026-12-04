@@ -1,4 +1,4 @@
-"""Owner checks carry a clickable link then (owner) (SPEC-v0.47.0 OL1)."""
+"""Owner checks carry a clickable link then (owner) (SPEC-v0.49.0 OL1)."""
 
 import sys
 from pathlib import Path

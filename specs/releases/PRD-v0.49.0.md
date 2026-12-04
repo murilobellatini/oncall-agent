@@ -1,16 +1,16 @@
 ---
 type: PRD
-title: PRD v0.47.0 Owner checks carry links
-release: v0.47.0
-version: 0.47.0
+title: PRD v0.49.0 Owner checks carry links
+release: v0.49.0
+version: 0.49.0
 issue: 30
-spec: SPEC-v0.47.0.md
+spec: SPEC-v0.49.0.md
 status: draft
 backfilled: false
 ---
-# PRD v0.47.0: Owner checks carry links
+# PRD v0.49.0: Owner checks carry links
 
-**Issue:** [#30](https://github.com/murilobellatini/oncall-agent/issues/30) | **Version:** 0.47.0 | **SPEC:** [SPEC-v0.47.0](SPEC-v0.47.0.md)
+**Issue:** [#30](https://github.com/murilobellatini/oncall-agent/issues/30) | **Version:** 0.49.0 | **SPEC:** [SPEC-v0.49.0](SPEC-v0.49.0.md)
 
 **Problem:** an owner check without a link makes you hunt for what to look at.
 **Goal:** 100% of open `(owner)` items on Acceptance cards link to exactly what to check.
@@ -26,11 +26,11 @@ backfilled: false
 
 - [x] Tests first in `tests/unit/test_owner_links.py`
 - [x] Skills and templates updated, Acceptance cards revised
-- [x] `VERSION` 0.47.0, `CHANGELOG.md`, ACs name their tests
+- [x] `VERSION` 0.49.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-OL1.1 to AC-OL1.3 in [SPEC-v0.47.0](SPEC-v0.47.0.md).
+Criteria AC-OL1.1 to AC-OL1.3 in [SPEC-v0.49.0](SPEC-v0.49.0.md).
 
 ## Acceptance
 

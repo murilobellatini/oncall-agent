@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.47.0 Owner checks carry links
-release: v0.47.0
-version: 0.47.0
+title: SPEC v0.49.0 Owner checks carry links
+release: v0.49.0
+version: 0.49.0
 issue: 30
-prd: PRD-v0.47.0.md
+prd: PRD-v0.49.0.md
 status: draft
 ---
-# SPEC v0.47.0: Owner checks carry links
+# SPEC v0.49.0: Owner checks carry links
 
-**Issue:** [#30](https://github.com/murilobellatini/oncall-agent/issues/30) | **Version:** 0.47.0 | **PRD:** [PRD-v0.47.0](PRD-v0.47.0.md)
+**Issue:** [#30](https://github.com/murilobellatini/oncall-agent/issues/30) | **Version:** 0.49.0 | **PRD:** [PRD-v0.49.0](PRD-v0.49.0.md)
 
 Recommended model: Sonnet (text rules, one test).
 
@@ -28,4 +28,4 @@ Unit tests on plain files, no network, no cost: `tests/unit/test_owner_links.py`
 
 - [x] Tests first
 - [x] Skills, templates and Acceptance cards
-- [x] `VERSION` 0.47.0, `CHANGELOG.md`, ACs name their tests
+- [x] `VERSION` 0.49.0, `CHANGELOG.md`, ACs name their tests

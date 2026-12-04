@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.47.0 - 2026-12-04
+## 0.49.0 - 2026-12-04
 
 Every owner check now ends with a clickable link to what to check, then `(owner)`.
 
@@ -13,6 +13,15 @@ Every owner check now ends with a clickable link to what to check, then `(owner)
 
 - Skills `write-short`, `issue`, `close` and both templates state the rule.
 - Open Acceptance cards had their checklists revised to match.
+
+## 0.48.0 - 2026-12-04
+
+The board sync no longer undoes an owner move: a card sent back to In Development ignores pull requests merged before the move.
+
+**What changed**
+
+- `scripts/sync_board.py` counts only pull requests merged after the card's last move into In Development.
+- A closed issue the owner moved after the close is not moved to Acceptance.
 
 ## 0.46.0 - 2026-12-04
 
