@@ -3,7 +3,7 @@
 <title>Step 2 of 4: incident report (mock)</title><style>
 :root{--bg:#f4f6fa;--card:#fff;--line:#e2e7f0;--ink:#0f1b33;--mute:#5b6b86;--track:#edf0f6;--failure-ink:#c4281c;--failure-soft:#fdecea;--failure:#ff7b72;--guard-ink:#a85d00;--guard-soft:#fff3df;--success-ink:#127a55;--success-soft:#e4f5ee;--success:#4cd08a;--reasoning-ink:#1f5eff;--reasoning-soft:#e8efff;--action-ink:#6d3fd1;--action-soft:#efe9fb}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+.wrap{max-width:880px;box-sizing:border-box;width:100%;margin:0 auto;padding:20px 16px 48px}
 svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:14px}
 header h1{font-size:15px;margin:0;color:var(--mute);font-weight:600}
@@ -198,7 +198,7 @@ details.all .t span{display:block}details.all code{font-size:12px;word-break:bre
 .lg{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;padding:8px 16px 4px;font-size:11px;color:var(--mute);border-top:1px solid var(--line)}
 .lg span{display:inline-flex;gap:5px;align-items:center}.lg .g{font-weight:700;color:var(--ink);margin-left:6px}.lg .g:first-child{margin-left:0}
 .d{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;margin-right:5px;vertical-align:1px}.lg .d{margin:0}
-.dr{background:var(--reasoning)}.da{background:var(--action)}.do{background:#9db5d4}.dg{background:var(--guard)}.dk{background:var(--success)}.db{background:var(--failure)}.du{background:#fff;border:1.5px dashed var(--guard-ink)}
+.dr{background:var(--reasoning)}.da{background:var(--action)}.do{background:#9db5d4}.dg{background:var(--guard)}.dk{background:var(--success)}.db{background:var(--failure)}.dc{background:#c9bfd6}.du{background:#fff;border:1.5px dashed var(--guard-ink)}
 .k{display:inline-block;width:8px;height:8px;flex:none;border:1.5px solid var(--mute);box-sizing:border-box}
 i.k-read{border-radius:50%}i.k-guarded{border-radius:2px;background:var(--mute)}i.k-failsafe{transform:rotate(45deg);background:var(--mute);width:7px;height:7px}
 .cat{display:inline-flex;gap:5px;align-items:center;font-size:11px;color:var(--mute);margin-left:8px}.cat:before{content:"";width:8px;height:8px;border:1.5px solid var(--mute);box-sizing:border-box}
@@ -211,20 +211,20 @@ a.lnk.fu{text-decoration:none;color:var(--reasoning-ink)}
 .sec2{margin-top:30px}
 h2.s2{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--ink);margin:0 0 12px;letter-spacing:0;text-transform:none}
 h2.s2 svg.i{color:var(--reasoning-ink);width:20px;height:20px}
-.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;max-width:68ch}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .card2 p{margin:0;line-height:1.6}
 .why2{border-left:4px solid var(--guard-ink)}
 .chip2{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;line-height:1.5;vertical-align:1px;margin-left:4px}
 .c-f{background:var(--failure-soft);color:var(--failure-ink)}.c-w,.c-g,.p2{background:var(--guard-soft);color:var(--guard-ink)}.c-o{background:var(--success-soft);color:var(--success-ink)}.p1{background:var(--failure-soft);color:var(--failure-ink)}
 .tline{list-style:none;margin:0;padding:0;position:relative}
 .tline:before{content:"";position:absolute;left:15px;top:16px;bottom:16px;width:2px;background:var(--line)}
-.tline li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 14px;line-height:1.55;max-width:68ch}
+.tline li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 14px;line-height:1.55}
 .tline li:last-child{padding-bottom:0}
 .tline .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
 .tline .dot svg.i{width:16px;height:16px}
 .tline .ok .dot{background:var(--success-soft);color:var(--success-ink)}.tline .fail .dot{background:var(--failure-soft);color:var(--failure-ink)}.tline .warn .dot{background:var(--guard-soft);color:var(--guard-ink)}
 .tline li>div{padding-top:4px}
-.nx{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:68ch}
+.nx{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .nx li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .no{width:26px;height:26px;border-radius:50%;background:var(--track);color:var(--mute);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
 .nx .tx{flex:1;min-width:0;line-height:1.5}
@@ -239,6 +239,7 @@ details.all .rl li{margin:0;display:flex;gap:12px;align-items:flex-start;padding
 .rl code.tool{font:600 12px ui-monospace,monospace;background:var(--track);color:var(--ink);padding:2px 7px;border-radius:5px}
 .rl .ar{font:11.5px/1.45 ui-monospace,monospace;color:var(--mute);margin-top:4px;word-break:break-word}
 .rl .chip2{margin:2px 0 0}
+.rl li.ctx{border-left-color:#c9bfd6}.rl .ctx .ty{background:#efeaf4;color:#6b5b7e}.rl .ctx .no{visibility:hidden}.rl .ctx .lb{font:700 11px ui-sans-serif,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b5b7e}.rl .ctx .rs{margin-top:3px}.rl .ctx .tg{margin-top:4px;color:var(--mute);font-size:13px;line-height:1.6}.rl .ctx .tg div:before{content:"\2022";margin-right:8px}
 @media(max-width:560px){.nx li{flex-wrap:wrap}.nx .tx{flex-basis:calc(100% - 40px)}.rl .no{display:none}.rl li{gap:10px}}
 </style>
 </head><body><svg width="0" height="0" style="position:absolute"><defs>
@@ -294,7 +295,9 @@ details.all .rl li{margin:0;display:flex;gap:12px;align-items:flex-start;padding
 <li><span class="no">2</span><div class="tx">Fix the leak in v2.3.1. (<button class="inl" data-open="deploy">Release v2.3.1</button>)</div><span class="team">platform team</span><span class="chip2 p2">P2</span></li>
 <li><span class="no">3</span><div class="tx">Remove the lock that blocked the rollback.</div><span class="team">devops team</span><span class="chip2 p2">P2</span></li></ol><p class="sm2">Follow-up issue created: <a class="inl" href="issue.html">#123</a>, always, solved or not.</p></section>
 
-<details class="all"><summary><svg class="i"><use href="#list"/></svg>Steps and reasoning (11)<svg class="i chev" style="margin-left:auto"><use href="#chev"/></svg></summary><div class="lg" aria-label="Legend"><span class="g">Part</span><span><i class="d dr"></i>reasoning</span><span><i class="d da"></i>action</span><span><i class="d do"></i>observation</span><span><i class="d dg"></i>guard decision</span><span class="g">Outcome</span><span><i class="d dk"></i>ok</span><span><i class="d db"></i>blocked</span><span><i class="d dg"></i>guard</span><span><i class="d du"></i>unverified</span><span class="g">Risk</span><span><i class="k k-read"></i>read</span><span><i class="k k-guarded"></i>guarded action</span><span><i class="k k-failsafe"></i>failsafe</span></div><ol class="rl">
+<details class="all"><summary><svg class="i"><use href="#list"/></svg>Trigger and 11 steps<svg class="i chev" style="margin-left:auto"><use href="#chev"/></svg></summary><div class="lg" aria-label="Legend"><span class="g">Part</span><span><i class="d dr"></i>reasoning</span><span><i class="d da"></i>action</span><span><i class="d do"></i>observation</span><span><i class="d dg"></i>guard decision</span><span class="g">Outcome</span><span><i class="d dk"></i>ok</span><span><i class="d db"></i>blocked</span><span><i class="d dg"></i>guard</span><span><i class="d du"></i>unverified</span><span class="g">Context</span><span><i class="d dc"></i>trigger, instruction</span><span class="g">Risk</span><span><i class="k k-read"></i>read</span><span><i class="k k-guarded"></i>guarded action</span><span><i class="k k-failsafe"></i>failsafe</span></div><ol class="rl">
+<li class="ctx"><span class="no">0</span><span class="ty"><svg class="i"><use href="#alert"/></svg></span><div class="st2"><div class="lb">Trigger</div><div class="rs">Alerts received at 03:14 UTC, and a deploy at 03:11 UTC.</div><div class="tg"><div>payment-service p99 latency 480ms to 2400ms</div><div>checkout-service error rate 0.1% to 4.2%</div><div>postgres-primary connection pool exhausted</div><div>fraud-detection-service memory pressure</div><div>fraud-detection-service v2.3.1 deployed at 03:11 UTC</div></div></div></li>
+<li class="ctx"><span class="no">0</span><span class="ty"><svg class="i"><use href="#book"/></svg></span><div class="st2"><div class="lb">Instruction</div><div class="rs">Investigate before acting (deployments, dependencies, metrics, logs, runbook), take the smallest reversible fix, page on-call only if it cannot resolve.</div></div></li>
 <li class="obs o-ok"><span class="no">1</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><i class="d da"></i><code class="tool">get_recent_deployments</code><span class="cat k-read">read</span></div><div class="rs"><i class="d dr"></i>Check recent deployments to verify what was deployed around 03:11 UTC.</div><div class="ar"><i class="d do"></i>{&quot;since_minutes&quot;: 30}</div></div><span class="chip2 c-o">ok</span></li>
 <li class="obs o-ok"><span class="no">2</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><i class="d da"></i><code class="tool">get_service_dependencies</code><span class="cat k-read">read</span></div><div class="rs"><i class="d dr"></i>Understand dependencies of payment-service and checkout-service to trace connection pool and latency issues.</div><div class="ar"><i class="d do"></i>{&quot;service&quot;: &quot;payment-service&quot;}</div></div><span class="chip2 c-o">ok</span></li>
 <li class="obs o-ok"><span class="no">3</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><i class="d da"></i><code class="tool">get_error_logs</code><span class="cat k-read">read</span></div><div class="rs"><i class="d dr"></i>Inspect error logs of fraud-detection-service to see why memory pressure and connection/latency issues are occurring.</div><div class="ar"><i class="d do"></i>{&quot;service&quot;: &quot;fraud-detection-service&quot;, &quot;since_minutes&quot;: 15}</div></div><span class="chip2 c-o">ok</span></li>
