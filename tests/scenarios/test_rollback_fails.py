@@ -24,4 +24,4 @@ def test_forced_page_is_a_failsafe_action():
     last = rep.steps[-1]
     assert (last["type"], last["category"], last["tool"]) == ("action", "failsafe", "page_oncall")
     assert "harness-forced" in last["text"]
-    assert lines[-1].startswith("[final] action, failsafe: harness-forced")
+    assert lines[-1].split(" ", 1)[1].startswith("[final] action, failsafe: harness-forced")

@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.48.0 - 2026-12-04
+## 0.51.0 - 2026-12-04
 
 CI now bills about 2 minutes per ready pull request instead of about 10: one `ci` job, nothing on drafts, heavy checks only on main.
 
@@ -17,6 +17,36 @@ CI now bills about 2 minutes per ready pull request instead of about 10: one `ci
 - `.github/ci-budget.json` and `scripts/ci_cost.py` print and guard the cost; `test_ci_cost` fails on a second job, a cron or an unexplained PR workflow.
 - The merge queue reads the newest run per check, so a cancelled run followed by a green one is green.
 
+## 0.50.0 - 2026-12-04
+
+Every owner check now ends with a clickable link to what to check, then `(owner)`.
+
+**What changed**
+
+- Skills `write-short`, `issue`, `close` and both templates state the rule.
+- Open Acceptance cards had their checklists revised to match.
+
+## 0.49.0 - 2026-12-04
+
+The git hooks and `install-hooks.sh` print one readable line per step, like the other scripts.
+
+**What changed**
+
+- `pre-commit`, `commit-msg`, `pre-push`, `post-merge` and `install-hooks.sh` use `scripts/lib/ui.sh`: `ok`, `warn` or `failed` per check and a summary; checks and exit codes are unchanged.
+- Waiting on Gemini is visible: `calling <model> ...`, a live `waiting 12s` on a terminal, one line per retry or fallback, tool durations. Request timeout is 20 s (`GEMINI_TIMEOUT`); `gemini-3.5-flash` and the other answering models come first, `gemini-flash-latest` last.
+- Every printed line starts with the local time (`HH:MM:SS`): `ui.sh`, hooks, model client and the run's step lines (new `incident_agent/clock.py`; stored steps unchanged).
+- The run start line says where the model and timeout come from (shell, `.env`, default) and warns when the shell overrides `.env`.
+- The run log colours each step by type and outcome with the report palette (reasoning blue, action violet, observation grey, guard amber, ok green, blocked red, unverified dim) and starts with a legend; off without a terminal or with `NO_COLOR`.
+- The run guide shows a sample, `NO_COLOR` and `install-hooks.sh`.
+
+## 0.48.0 - 2026-12-04
+
+The board sync no longer undoes an owner move: a card sent back to In Development ignores pull requests merged before the move.
+
+**What changed**
+
+- `scripts/sync_board.py` counts only pull requests merged after the card's last move into In Development.
+- A closed issue the owner moved after the close is not moved to Acceptance.
 ## 0.46.0 - 2026-12-04
 
 New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.

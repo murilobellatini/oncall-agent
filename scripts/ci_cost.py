@@ -4,7 +4,7 @@
 Usage: python scripts/ci_cost.py [--measure]
 Reads .github/workflows/*.yml and .github/ci-budget.json. GitHub bills every job as at least one minute, so the
 number of jobs matters more than their length. --measure counts the last 100 real runs per workflow through REST
-(by hand, never in CI). Rule: constitution, spare the runner (SPEC-v0.48.0).
+(by hand, never in CI). Rule: constitution, spare the runner (SPEC-v0.51.0).
 """
 
 from __future__ import annotations

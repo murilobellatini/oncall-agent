@@ -1,5 +1,5 @@
 name: "CI: one job for tests, gates, tag and queue"
-# One job, because GitHub bills every job as at least one minute (SPEC-v0.48.0).
+# One job, because GitHub bills every job as at least one minute (SPEC-v0.51.0).
 # Pull request: ready PRs only, nothing on drafts. Edited text runs only the text checks.
 # Push to main or by hand: also the heavy checks (browser tests, pip-audit, gitleaks), the tag and the board sync.
 on:

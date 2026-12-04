@@ -13,6 +13,14 @@ ESC = "\x1b["
 DEST = "/var/www/html/downloads/oncall-agent"
 
 
+STAMP = re.compile(r"^\d\d:\d\d:\d\d ")
+
+
+def plain(text: str) -> list[str]:
+    """Output lines without the time prefix."""
+    return [STAMP.sub("", ln) for ln in text.splitlines()]
+
+
 def sh(code: str, **env: str) -> subprocess.CompletedProcess[str]:
     """Source the helper and run the given shell code."""
     clean = {k: v for k, v in os.environ.items() if k not in ("NO_COLOR", "FORCE_COLOR")}
@@ -79,7 +87,7 @@ def test_dry_runs_print_one_line_per_step_and_a_summary(tmp_path: Path) -> None:
         run_script("publish_pi.sh", "--dry-run"),
     ]
     for got in outs:
-        lines = got.stdout.splitlines()
+        lines = plain(got.stdout)
         assert got.returncode == 0, got.stderr
         assert re.fullmatch(r"\d+ steps: \d+ ok, \d+ warn, 0 failed", lines[-1]), lines[-1]
         assert any(re.match(r"  ok +\S", ln) for ln in lines)
@@ -90,7 +98,7 @@ def test_a_failed_step_is_counted_and_exits_non_zero() -> None:
     """AC-UI2.2: failed line, counted in the summary, exit code 1."""
     got = sh("ok one; fail two; summary")
     assert got.returncode == 1
-    assert "  failed  two" in got.stdout and got.stdout.splitlines()[-1] == "2 steps: 1 ok, 0 warn, 1 failed"
+    assert "  failed  two" in got.stdout and plain(got.stdout)[-1] == "2 steps: 1 ok, 0 warn, 1 failed"
     assert sh("ok one; summary").returncode == 0
 
 
@@ -142,3 +150,14 @@ def test_publish_copies_into_a_writable_folder(tmp_path: Path) -> None:
     assert got.returncode == 0, got.stdout + got.stderr
     assert (dest / "index.html").exists() and not (dest / "stale.txt").exists()
     assert (dest / "index.html").stat().st_mode & stat.S_IROTH
+
+
+def test_every_shell_line_starts_with_the_time_and_never_goes_back() -> None:
+    """AC-UI6.1: step, ok, warn, fail and summary lines carry HH:MM:SS, in order, with or without colour."""
+    for env in ({}, {"FORCE_COLOR": "1"}):
+        out = sh("step t; ok a; warn b; fail c; summary", **env).stdout.splitlines()
+        assert len(out) == 5
+        times = [re.match(r"(?:\x1b\[\d+m)?(\d\d:\d\d:\d\d) ", ln) or ln for ln in out]
+        assert all(not isinstance(m, str) for m in times), out
+        stamps = [m.group(1) for m in times]
+        assert stamps == sorted(stamps)

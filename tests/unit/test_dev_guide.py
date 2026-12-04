@@ -11,7 +11,7 @@ OTHER_SCRIPTS = ("sync_board.py", "clean_branches.sh", "merge_queue.py", "publis
 
 def blocks() -> list[str]:
     """Return the fenced code blocks of the guide."""
-    return re.findall(r"```(?:bash)?\n(.*?)```", GUIDE.read_text(), re.S)
+    return re.findall(r"```(?:bash|text)?\n(.*?)```", GUIDE.read_text(), re.S)
 
 
 def test_one_block_per_dev_command_and_it_exists() -> None:

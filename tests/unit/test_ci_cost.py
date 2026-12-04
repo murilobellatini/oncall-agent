@@ -1,4 +1,4 @@
-"""CI costs few billed minutes: one job, nothing on drafts, no timers (SPEC-v0.48.0, no network, no cost)."""
+"""CI costs few billed minutes: one job, nothing on drafts, no timers (SPEC-v0.51.0, no network, no cost)."""
 
 import copy
 import importlib.util
