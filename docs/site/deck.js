@@ -12,6 +12,10 @@ Object.entries(D.deck_vars).forEach(([v,m])=>root.setProperty(v,D.colours[m]));
 Object.entries(D.colours).forEach(([m,v])=>root.setProperty('--'+m,v));
 document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=show(e.dataset.n)});
 document.querySelectorAll('[data-gh]').forEach(a=>{a.href=GH+a.dataset.gh;a.target='_blank';a.rel='noopener'});
+/* journey pages on the Pi: one link per step and per case, from the same data as dev.sh journey */
+document.querySelectorAll('[data-pi]').forEach(a=>{a.href=D.journey.base+'/'+a.dataset.pi;a.target='_blank';a.rel='noopener'});
+const cs=$('cases');if(cs)cs.innerHTML=D.journey.cases.map(c=>`<a href="${D.journey.base}/${c}/report.html" target="_blank" rel="noopener">${c.replace(/_/g,' ')}</a>`).join(' · ');
+const ht=$('hint');if(ht)ht.textContent=D.journey.hint;
 document.querySelectorAll('.tile[data-run]').forEach(t=>t.classList.add(D.runs[t.dataset.run].status==='RESOLVED'?'res':'esc'));
 /* drill-down: nav, step strip, colour legend, log and report, all built from the data */
 /* a step's look comes only from its type and category, both copied from the report: colour is the type, border the category */
