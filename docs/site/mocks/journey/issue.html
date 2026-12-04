@@ -119,21 +119,18 @@ body{background:#fff}
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg><div class="gh"><nav class="stepper" aria-label="Journey"><span class="lbl">Step 3 of 4</span><a href="index.html"><b>1</b>Alert in channel</a><a href="report.html"><b>2</b>Report</a><a href="issue.html" class=on aria-current=step><b>3</b>Follow-up issue</a><a href="notify.html"><b>4</b>Page and email</a></nav>
 <div class="mockbar" style="margin:0 0 12px"><svg class="i"><use href="#info"/></svg><span>Created for every incident, solved or not, and linked from the <a href="report.html">report</a>. A solved incident gets the same issue, closed with the result.</span></div><div class="ghh"><div style="color:#57606a;font-size:14px">acme-payments / fraud-detection-service</div>
-<h1>Follow-up INC-20261202-0316: roll back v2.3.1 and fix the db session leak <span>#123</span></h1>
+<h1>Roll back v2.3.1 <span>#123</span></h1>
 <span class="state"><svg class="i"><use href="#gh"/></svg>Open</span> <span style="color:#57606a;font-size:14px;margin-left:6px"><b>incident-agent</b> opened this issue at 03:28 UTC · 0 comments</span></div>
 <div class="gcols"><div>
  <div class="cm"><div class="ch2"><b style="color:#1f2328">incident-agent</b><span style="background:#ddf4ff;color:#0969da;border-radius:99px;padding:0 7px;font-size:12px">bot</span> commented at 03:28 UTC</div><div class="bd">
-  <h2>Summary</h2>
-  <p style="margin:0">NOT FIXED, ESCALATED. fraud-detection-service v2.3.1 leaks db sessions and exhausts the postgres pool. Two rollbacks failed on the deploy lock held by run #8841. platform-oncall is paged (PD-4100).</p>
+  <p style="margin:0">v2.3.1 leaks db sessions and exhausts the postgres pool. Two rollbacks hit the deploy lock, so platform-oncall is paged (PD-4100). Details in the <a href="report.html">report</a>.</p>
   <h2>Next steps</h2>
-  <label class="task"><input type="checkbox"><span><b>Cancel pipeline run #8841</b> to free the deploy lock <small>NOW · platform-oncall</small></span></label>
-  <label class="task"><input type="checkbox"><span><b>Roll back fraud-detection-service to v2.3.0</b> <small>NOW · platform-oncall</small></span></label>
-  <label class="task"><input type="checkbox"><span><b>Confirm checkout errors are below 0.5%</b> <small>NOW · dashboard</small></span></label>
-  <label class="task"><input type="checkbox"><span><b>Fix the db session leak in the async scoring path</b> <small>P1 · platform-team</small></span></label>
-  <label class="task"><input type="checkbox"><span><b>Fix deploy lock contention during rollbacks</b> <small>P2 · devops-team</small></span></label>
-  <h2>Links</h2>
-  <p style="margin:0"><a href="report.html">Full incident report</a> · <a href="index.html">Channel message</a> · <a href="notify.html">Page PD-4100</a></p>
-  <p style="margin:10px 0 0;color:#57606a;font-size:13px">Opened by the agent from the final IncidentReport. Root cause confidence 0.9.</p>
+  <label class="task"><input type="checkbox"><span>Cancel <a href="report.html">pipeline run #8841</a> <small>now · platform-oncall</small></span></label>
+  <label class="task"><input type="checkbox"><span>Roll back to v2.3.0 (<a href="report.html">release v2.3.1</a>) <small>now · platform-oncall</small></span></label>
+  <label class="task"><input type="checkbox"><span>Check checkout errors are under 0.5% <small>now · <a href="report.html">report</a></small></span></label>
+  <label class="task"><input type="checkbox"><span>Fix the session leak <small>P1 · platform-team</small></span></label>
+  <label class="task"><input type="checkbox"><span>Fix the lock that blocked the rollback <small>P2 · devops-team</small></span></label>
+  
  </div></div>
  <p style="margin-top:16px"><a class="btn sm alt" href="report.html" style="text-decoration:none;color:#fff"><svg class="i"><use href="#ext"/></svg>Back to report</a> <a class="lnk" href="notify.html" style="text-decoration:none">Next: page and email</a></p>
 </div>

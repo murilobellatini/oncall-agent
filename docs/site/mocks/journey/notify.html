@@ -113,13 +113,12 @@ a.btn{text-decoration:none}
 </defs></svg><div class="wrap"><nav class="stepper" aria-label="Journey"><span class="lbl">Step 4 of 4</span><a href="index.html"><b>1</b>Alert in channel</a><a href="report.html"><b>2</b>Report</a><a href="issue.html"><b>3</b>Follow-up issue</a><a href="notify.html" class=on aria-current=step><b>4</b>Page and email</a></nav>
 <div class="ng">
  <div class="ph2"><div class="scr"><div style="font-size:12px;color:var(--mute);margin-bottom:8px">Lock screen · 03:27</div>
-  <div class="push"><b style="color:var(--failure-ink)">PD-4100 · Critical · platform-oncall</b>NOT FIXED: fraud-detection-service v2.3.1 leaks db sessions. Do this now: cancel pipeline run #8841.</div>
+  <div class="push"><b style="color:var(--failure-ink)">PD-4100 · Critical · platform-oncall</b>Not fixed. Cancel pipeline run #8841, then roll back.</div>
   <div style="display:grid;gap:8px;margin-top:12px"><a class="btn sm" href="report.html" style="text-decoration:none;justify-content:center"><svg class="i"><use href="#ext"/></svg>Open report</a><a class="btn sm alt" href="issue.html" style="text-decoration:none;justify-content:center"><svg class="i"><use href="#gh"/></svg>View issue</a></div></div></div>
- <div class="mail"><div class="mh"><b>[Critical] INC-20261202-0316 not fixed: cancel pipeline run #8841</b><small>From: incident-agent · To: platform-oncall · 03:27 UTC</small></div>
-  <div class="mb"><p>Rollback to v2.3.0 failed twice on a deploy lock. The restart did not bring checkout errors back in limit (2.56%, limit 0.5%).</p>
-  <p><b>Please cancel pipeline run #8841, then roll back to v2.3.0.</b> Next update 03:42.</p>
-  <p><a href="report.html">Open the report</a> · <a href="issue.html">View the follow-up issue</a></p>
-  <p style="color:var(--mute);font-size:13px">Root cause: v2.3.1 session leak, confidence 0.9.</p></div></div>
+ <div class="mail"><div class="mh"><b>[Critical] Cancel run #8841 and roll back v2.3.1</b><small>From: incident-agent · To: platform-oncall · 03:27 UTC</small></div>
+  <div class="mb"><p>v2.3.1 leaks db sessions and the rollback is blocked by a deploy lock. Can you take it from here?</p>
+  <ul style="margin:0 0 12px;padding-left:20px"><li>Cancel pipeline run #8841.</li><li>Roll back to v2.3.0.</li><li>Next update 03:42.</li></ul>
+  <p style="margin:0"><a href="report.html">Open the report</a></p></div></div>
 </div>
 <p style="margin-top:16px"><a class="lnk" href="index.html" style="text-decoration:none">Back to step 1</a></p>
 <div class="insp"><svg class="i"><use href="#info"/></svg><span>Inspired by: PagerDuty mobile push and incident notification email.</span></div><p class="sfoot">Simulated environment. Nothing is sent.</p></div></body></html>
