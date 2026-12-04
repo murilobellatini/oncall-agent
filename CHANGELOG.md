@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.52.0 - 2026-12-04
+
+Every incident run now yields a chat message, a report, a follow-up issue and an email, rendered by code from the report fields (issue #76).
+
+**What changed**
+
+- Report schema 3: `severity` (clamped by the harness), `do_now`, `why_human`, `next_update`, `blocker`, and a harness timestamp `at` on every step.
+- Writing limits live in `report/limits.py` and in the agent prompt; the model is asked again when a text is over its limit.
+- Sample runs regenerated offline with `scripts/regen_samples.py` (scripted text, free).
+
 ## 0.51.0 - 2026-12-04
 
 CI now bills about 2 minutes per ready pull request instead of about 10: one `ci` job, nothing on drafts, heavy checks only on main.

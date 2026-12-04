@@ -69,6 +69,50 @@ Run lint, types and the criterion-to-test report (add `lint`, `types` or `trace`
 scripts/dev.sh check
 ```
 
+## The incident journey
+
+Every run gives four linked outputs, all rendered by code from the report fields: the chat message (what the team sees in the channel: the alert, one agent post edited step by step, then fixed or not, root cause, who is paged, do this now), the report (a top card with status, severity, root cause, who is paged, do this now and quick links, then what happened, what the agent did, why a human is needed, next steps, and the steps in order with their time from detection), the follow-up issue (short title, lead paragraph, checklist of next steps; created for solved runs too, then closed) and the email (short subject, lead, three bullets at most, report link last). A solved run says Resolved and pages nobody. Open one in `build/journey/<case>/`; each page links the other three.
+
+Render every case (the committed sample runs and every scenario in the code) into `build/journey/<case>/` and check each one, no key and no cost.
+
+```bash
+scripts/dev.sh journey
+```
+
+Sample output (a failing case would print its criterion id, for example AC-JO3).
+
+```text
+== journey
+  ok      clean            RESOLVED   Low       build/journey/clean/report.html
+  ok      rollback_fails   ESCALATED  Critical  build/journey/rollback_fails/report.html
+4 cases: 4 ok, 0 failed
+run another case: scripts/dev.sh journey <case> [--live]   (--help explains how to add one)
+```
+
+Render the reports and publish them to the Pi with the sudo-free script, which prints the final link of each report (add `--dry-run` to stage and print the links only).
+
+```bash
+scripts/dev.sh journey --publish
+```
+
+Run one case, or a new scenario you added in `src/incident_agent/sim/scenarios.py` (offline, scripted, no key).
+
+```bash
+scripts/dev.sh journey rollback_fails
+```
+
+Run a case with the real model (needs a key; without one it stops and prints the free-key link).
+
+```bash
+scripts/dev.sh journey rollback_fails --live
+```
+
+Read how to run other cases.
+
+```bash
+scripts/dev.sh journey --help
+```
+
 ## Docs and the board
 
 Put all docs and source in one `.txt` file outside the repo for NotebookLM; it is named with the version.

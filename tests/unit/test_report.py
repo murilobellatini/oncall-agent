@@ -27,9 +27,9 @@ def test_report_lists_every_step_in_order():
     lines: list[str] = []
     rep = Agent(World(scenarios()["clean"]), ScriptedLLM(SCRIPTS["clean"]), out=lines.append).run().to_dict()
     assert len(rep["steps"]) == len(lines)
-    assert all(set(s) == {"n", "type", "category", "text", "tool"} for s in rep["steps"])
+    assert all(set(s) == {"n", "type", "category", "text", "tool", "at"} for s in rep["steps"])
     assert [s["n"] for s in rep["steps"]] == sorted(s["n"] for s in rep["steps"])
-    assert rep["meta"]["schema_version"] == 2 and rep["meta"]["steps_source"] == "recorded"
+    assert rep["meta"]["schema_version"] == 3 and rep["meta"]["steps_source"] == "recorded"
 
 
 def test_old_report_without_steps_still_loads():
@@ -47,7 +47,15 @@ def test_old_report_without_steps_still_loads():
 def test_no_old_field_removed_or_renamed():
     """AC-TS2.3: the new report keeps every old field."""
     rep = Agent(World(scenarios()["clean"]), ScriptedLLM(SCRIPTS["clean"]), out=lambda s: None).run().to_dict()
-    assert set(OLD_FIELDS) <= set(rep) and set(rep) - set(OLD_FIELDS) == {"steps", "metrics"}
+    assert set(OLD_FIELDS) <= set(rep) and set(rep) - set(OLD_FIELDS) == {
+        "steps",
+        "metrics",
+        "severity",
+        "do_now",
+        "why_human",
+        "next_update",
+        "blocker",
+    }
     for k in [
         "model",
         "steps",

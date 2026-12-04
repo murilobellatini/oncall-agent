@@ -13,14 +13,16 @@ from collections.abc import Callable
 from typing import Any
 
 from incident_agent.clock import stamped
+from incident_agent.core.fields import hhmm, metrics, root_cause, schema3
 from incident_agent.core.prompts import ALERTS, BRIEF, SYSTEM
+from incident_agent.report import limits
 from incident_agent.report.page import build_page
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC, IncidentReport, validate_agent_fields
 from incident_agent.report.steps import Step
 from incident_agent.report.term import paint
 from incident_agent.safety.guardrails import Guard
 from incident_agent.safety.policy import Policy
-from incident_agent.sim.data import CULPRIT, SERIES, SLO
+from incident_agent.sim.data import DETECTION_MIN
 from incident_agent.sim.errors import ToolError, ToolTimeout
 from incident_agent.sim.world import World
 from incident_agent.tools.registry import MUTATING, TOOLS, declarations
@@ -66,7 +68,7 @@ class Agent:
         self, step: int, type_: str, category: str, text: str, tool: str | None = None, final: bool = False
     ) -> None:
         """Record one typed step once: to the log and to the list the report keeps."""
-        s = Step(step, type_, category, text, tool, final)
+        s = Step(step, type_, category, text, tool, final, at=self.world.stamp())
         self.step_log.append(s)
         self.out(stamped(paint(s, s.line())))
 
@@ -114,6 +116,8 @@ class Agent:
         """Handle call."""
         if name == "submit_report":
             errs = validate_agent_fields(args)
+            if not any(s.n == step and s.type == "reasoning" for s in self.step_log):
+                self._say(step, "reasoning", "read", "(none given)")
             self._say(step, "action", "read", "submit_report", "submit_report")
             if errs:
                 self._say(step, "observation", "read", f"rejected: {errs}", "submit_report")
@@ -219,11 +223,12 @@ class Agent:
             "tokens": self.tokens,
             "final_health_check": healthy,
             "status_overridden": bool(a) and a.get("agent_believes_resolved") != (status == "RESOLVED"),
-            "schema_version": 2,
+            "schema_version": 3,
             "steps_source": "recorded",
+            "detected_at": hhmm(DETECTION_MIN),
         }
         page = self.world.pages[0] if paged else {}
-        follow = list(a.get("follow_ups", []))
+        follow = list(a.get("follow_ups", []))[: limits.NEXT_STEPS_MAX - bool(self.world.injection_flags)]
         if self.world.injection_flags:
             follow.append(
                 {
@@ -236,10 +241,7 @@ class Agent:
             incident_id="INC-20261202-0316",
             status=status,
             summary=a.get("summary", "Agent did not produce a report; escalated."),
-            root_cause=a.get(
-                "root_cause",
-                {"description": "undetermined", "category": "unknown", "confidence": 0.0, "culprit_service": CULPRIT},
-            ),
+            root_cause=root_cause(a),
             evidence=a.get("evidence", []),
             timeline=self.timeline,
             actions=self.actions,
@@ -254,25 +256,12 @@ class Agent:
             },
             meta=meta,
             steps=[s.to_dict() for s in self.step_log],
-            metrics=self._metrics(),
+            metrics=metrics(self.world),
+            **schema3(a, status, paged, self.world, self.actions, bool(self.forced_page_reason)),
         )
         if paged:
             self.world.pages[0]["card"] = build_page(report)
         return report
-
-    def _metrics(self) -> list[dict[str, Any]]:
-        """The alert metrics from the sim: baseline, peak, SLO and the value now (after the last action)."""
-        return [
-            {
-                "service": svc,
-                "metric": metric,
-                "baseline": SERIES[(svc, metric)][0],
-                "peak": SERIES[(svc, metric)][1],
-                "slo": limit,
-                "after": self.world.value(svc, metric),
-            }
-            for (svc, metric), limit in SLO.items()
-        ]
 
     def _force_page(self, healthy: bool, conf: float, has_report: bool) -> None:
         """Force page."""

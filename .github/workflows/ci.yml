@@ -60,6 +60,11 @@ jobs:
       - name: "Tests and browser end-to-end tests"
         if: env.HEAVY == 'true'
         run: scripts/dev.sh test
+      - name: "Incident journey: render every sample and scenario, check each case"
+        if: env.CODE == 'true'
+        run: |
+          scripts/dev.sh journey
+          scripts/dev.sh journey --scripted
       - name: "Check each acceptance criterion against its test"
         if: env.CODE == 'true'
         run: |
