@@ -19,6 +19,7 @@ CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 scripts/dev.s
 body="$(gh pr view --json body -q .body 2>/dev/null)" && [ -n "$body" ] && {
   draft="$(gh pr view --json isDraft -q 'if .isDraft then "--draft" else "" end' 2>/dev/null)"
   .venv/bin/python scripts/check_go_gate.py $draft --text "$body" || { echo "pre-push: the card is in the wrong column, push blocked"; exit 1; }
+  .venv/bin/python scripts/check_open_items.py --text "$body" || { echo "pre-push: an open check has no owner, push blocked"; exit 1; }
   ready="--ready"; [ -n "$draft" ] && ready=""
   .venv/bin/python scripts/check_spec_pair.py $ready --text "$body" || { echo "pre-push: PRD and SPEC pair is not fine, push blocked"; exit 1; }
 }
