@@ -835,6 +835,7 @@ ENFORCEMENTS: list[tuple[str, str, str, str]] = [
     (IN_DEVELOPMENT, "Secrets", "scripts/ci_explain.py", "real"),
     (IN_DEVELOPMENT, "Audit", "scripts/ci_explain.py", "real"),
     (IN_DEVELOPMENT, "PR title", "scripts/check_commit_msg.py", "real"),
+    (IN_DEVELOPMENT, "Close gate", "scripts/check_close_gate.py", "real"),
     (ACCEPTANCE, "Card moves itself", "scripts/sync_board.py", "real"),
     (DONE, "Issue closes itself", "scripts/close_gate.py", "real"),
 ]

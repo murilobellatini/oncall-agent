@@ -1,0 +1,32 @@
+name: "Close gate: the issues a pull request closes follow the close rules"
+# Runs the close gate (scripts/check_close_gate.py) on the issues this PR closes. Needs the board, so BOARD_TOKEN.
+# Only pull request events that can change the answer: a new PR, a changed description, a PR made ready.
+on:
+  pull_request:
+    types: [opened, edited, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  close-gate:
+    name: "Close gate (closed issues sit in Acceptance or Done, with a reason and ticks)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}
+    steps:
+      - name: "1. Say when the check is skipped"
+        if: env.BOARD_TOKEN == ''
+        run: 'echo "::notice::Close gate skipped, add the secret BOARD_TOKEN (repo and project scopes) to enable it."'
+      - name: "2. Check out the scripts"
+        if: env.BOARD_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: "3. Check the cards of the issues this pull request closes"
+        if: env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: python3 scripts/check_close_gate.py --text "$BODY"

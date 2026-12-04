@@ -14,6 +14,17 @@ The README no longer carries a release table that went stale; it links to this c
 - `README.md`: the table is one link to `CHANGELOG.md`. Nothing synced the table, so no script, hook or doc changed.
 - Test `test_readme_links_changelog_instead_of_a_table` guards it.
 
+## 0.41.0 - 2026-12-04
+
+The close gate is a CI check on pull requests, and workflows run only when there is something to do.
+
+**What changed**
+
+- `close-gate.yml` runs `check_close_gate.py --text` on the issues a PR closes.
+- `scripts/precheck.py` ends the merge queue and the board sync right after a few REST calls when no PR is ready and no card is pending.
+- The merge queue timer runs hourly instead of every 15 minutes; CI completion still starts it at once.
+- CI cancels superseded runs and skips tests, lint, types, scans and e2e on description edits.
+
 ## 0.37.0 - 2026-12-04
 
 A check fails any open item under `Check before closing` that is neither ticked nor marked `(owner)` with a link, so cards like #61 stop getting stuck.
