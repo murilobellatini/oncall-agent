@@ -60,3 +60,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.52.0](PRD-v0.52.0.md) | Incident report journey build | [SPEC](SPEC-v0.52.0.md) | n/a |
 | [v0.54.0](PRD-v0.54.0.md) | Deck: report and why | [SPEC](SPEC-v0.54.0.md) | n/a |
 | [v0.56.0](PRD-v0.56.0.md) | Create your own case | [SPEC](SPEC-v0.56.0.md) | n/a |
+| [v0.58.0](PRD-v0.58.0.md) | Model fields on cards | [SPEC](SPEC-v0.58.0.md) | n/a |

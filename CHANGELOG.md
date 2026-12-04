@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.58.0 - 2026-12-04
+
+Every card carries the model for its spec and its build (issue #68).
+
+**What changed**
+
+- Board fields `Spec model` and `Build model` (Haiku, Sonnet, Opus); `scripts/set_models.py` creates them and fills them from the `Models:` line of each issue.
+- New skill `pick-model` picks the models; `issue` and `board` set the fields and start sub-agents with the `model` parameter.
+- Constitution: an Opus agent gets at most 3 loops, then hands its plan to a smaller model.
+
 ## 0.56.0 - 2026-12-04
 
 A step by step "Create your own case" guide, and `run <case> --offline` now works for a new scenario (issue #76).

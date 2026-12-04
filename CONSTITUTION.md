@@ -62,7 +62,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 | Versioned releases | `VERSION`, `CHANGELOG.md`; CI tags and releases, `scripts/check_releases.py` in CI and pre-push |
 | Digestible slides | `scripts/check_slides.py`, `tests/unit/test_slides_digestible.py` |
 | Readable history | `scripts/check_commit_msg.py` in the commit-msg hook and in CI |
-| Model fit | `.claude/skills/pick-model`, `tests/unit/test_model_fit.py` |
+| Model fit | `.claude/skills/pick-model`, `scripts/set_models.py`, `tests/unit/test_model_fit.py` |
 | Branching | `scripts/hooks/pre-push` (branch names, no direct push to main) |
 
 ## Branching, commits, versions
