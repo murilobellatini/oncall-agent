@@ -67,7 +67,11 @@ One PR: opened as draft, 2 pushes, 2 description edits, made ready, merged. Bill
 
 Budget: 200 minutes left this month is about 25 PRs. Usage resets on Jan 1.
 
-## Decision for the owner: make the repo public?
+## Decision: the repo goes public
+
+Owner's answer: public (standard runners are then free). The cheap design stays anyway, so it also holds if the repo goes private again. The options below are the original analysis.
+
+### Options
 
 | Option | For | Against |
 |---|---|---|
