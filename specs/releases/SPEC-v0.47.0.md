@@ -42,6 +42,11 @@ Each hook runs in a temp git repo with stub tools (`ruff`, `gitleaks`, `gh`, `de
 - **AC-UI7.1** Given a model set only in `.env`, when a run starts, then the line reads `model <name> (from .env)`, with no warning. *Test: `unit/test_run_progress`*
 - **AC-UI7.2** Given a model set in the shell and in `.env`, when a run starts, then the line reads `model <name> (from shell, overrides .env)`, a `warn` line names `.env`, and the shell value still wins. *Test: `unit/test_run_progress`*
 
+### UI8 Coloured run log
+- **AC-UI8.1** Given a step line in the run log, when printed in colour, then its colour comes from `report/palette.py`: reasoning blue, action violet, observation grey, guard decision amber, a healthy check green, a failure or denied action red, a harness-forced (unverified) step dim. *Test: `unit/test_term_colours`*
+- **AC-UI8.2** Given output that is not a terminal or `NO_COLOR` set, when printed, then there are no escape codes; the one-line legend at the start is plain too. *Test: `unit/test_term_colours`*
+- **AC-UI8.3** Given a run with colour forced, when it prints, then each line is the time, then the coloured step, and `run.py` prints the legend first. *Test: `unit/test_term_colours`*
+
 Tests use a fake slow model and a fake 503 model (mocked `requests.post`), no network. The request code path is otherwise unchanged.
 
 ## Tasks

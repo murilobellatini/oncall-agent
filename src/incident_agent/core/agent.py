@@ -17,6 +17,7 @@ from incident_agent.core.prompts import ALERTS, BRIEF, SYSTEM
 from incident_agent.report.page import build_page
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC, IncidentReport, validate_agent_fields
 from incident_agent.report.steps import Step
+from incident_agent.report.term import paint
 from incident_agent.safety.guardrails import Guard
 from incident_agent.safety.policy import Policy
 from incident_agent.sim.data import CULPRIT, SERIES, SLO
@@ -38,8 +39,7 @@ class Agent:
         progress: Callable[[str], None] | None = None,
     ) -> None:
         """Set up the instance."""
-        self.world, self.llm = world, llm
-        self.policy = policy or Policy()
+        self.world, self.llm, self.policy = world, llm, policy or Policy()
         self.guard = Guard(self.policy, world)
         self.approver = approver or (lambda name, args: True)
         self.out, self.progress = out, progress or (lambda _: None)  # progress: tool durations
@@ -68,7 +68,7 @@ class Agent:
         """Record one typed step once: to the log and to the list the report keeps."""
         s = Step(step, type_, category, text, tool, final)
         self.step_log.append(s)
-        self.out(stamped(s.line()))
+        self.out(stamped(paint(s, s.line())))
 
     def _event(self, text: str) -> None:
         """Event."""

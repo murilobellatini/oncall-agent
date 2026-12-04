@@ -18,6 +18,7 @@ from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
 from incident_agent.llm.scripted import SCRIPTS, ScriptedLLM  # noqa: E402
 from incident_agent.report.export import save_report  # noqa: E402
 from incident_agent.report.render import render  # noqa: E402
+from incident_agent.report.term import legend  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
 from incident_agent.settings import source_of  # noqa: E402
 from incident_agent.sim.scenarios import scenarios  # noqa: E402
@@ -70,7 +71,7 @@ def main() -> int:
     print(stamped(f"scenario={a.scenario} llm={'OFFLINE-SCRIPT' if a.offline else llm.model}"))
     if not a.offline:
         print("\n".join(stamped(ln) for ln in settings_lines(shell, dotenv, a.model, llm.model, llm.timeout)))
-    print()
+    print(stamped(legend()), end="\n\n")
     try:
         report = Agent(World(scenarios()[a.scenario]), llm, policy, approver, progress=print).run()
     except LLMError as e:

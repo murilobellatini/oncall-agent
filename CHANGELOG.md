@@ -15,6 +15,7 @@ The git hooks and `install-hooks.sh` print one readable line per step, like the 
 - Waiting on Gemini is visible: `calling <model> ...`, a live `waiting 12s` on a terminal, one line per retry or fallback, tool durations. Request timeout is 20 s (`GEMINI_TIMEOUT`); `gemini-3.5-flash` and the other answering models come first, `gemini-flash-latest` last.
 - Every printed line starts with the local time (`HH:MM:SS`): `ui.sh`, hooks, model client and the run's step lines (new `incident_agent/clock.py`; stored steps unchanged).
 - The run start line says where the model and timeout come from (shell, `.env`, default) and warns when the shell overrides `.env`.
+- The run log colours each step by type and outcome with the report palette (reasoning blue, action violet, observation grey, guard amber, ok green, blocked red, unverified dim) and starts with a legend; off without a terminal or with `NO_COLOR`.
 - The run guide shows a sample, `NO_COLOR` and `install-hooks.sh`.
 
 ## 0.46.0 - 2026-12-04

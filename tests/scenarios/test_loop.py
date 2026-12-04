@@ -55,7 +55,9 @@ def test_log_and_report_list_the_same_steps(run):
 
     for name in ("clean", "rollback_fails", "injection", "flaky_tools"):
         rep, _, lines = run(name)
-        parsed = [re.match(r"\[(?:step \d+|final)\] ([a-z ]+), ([a-z ]+): (.*)$", x, re.S) for x in lines]
+        parsed = [
+            re.match(r"(?:\d\d:\d\d:\d\d )?\[(?:step \d+|final)\] ([a-z ]+), ([a-z ]+): (.*)$", x, re.S) for x in lines
+        ]
         assert all(parsed), name
         words = [(m.group(1), m.group(2), m.group(3)) for m in parsed]
         from incident_agent.report.steps import CATEGORIES, TYPES
