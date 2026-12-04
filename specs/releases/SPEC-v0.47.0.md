@@ -26,9 +26,28 @@ Each hook runs in a temp git repo with stub tools (`ruff`, `gitleaks`, `gh`, `de
 - **AC-UI4.4** Given hook output, when piped or with `NO_COLOR`, then it has no escape codes; with `FORCE_COLOR` it has colours. *Test: `unit/test_hooks_verbose`*
 - **AC-UI4.5** Given the run guide, when read, then it mentions `install-hooks.sh`, `NO_COLOR`, one line per step, `scenarios` and the sudo-free publish `chown` setup. *Test: `unit/test_hooks_verbose`*
 
+### UI5 Waiting on the model is visible
+- **AC-UI5.1** Given a model call, when it runs, then `calling <model> ...` is printed, and on a terminal a live `waiting 12s` counter that is cleared after; off a terminal there is no counter. *Test: `unit/test_gemini`*
+- **AC-UI5.2** Given a 503 or a model that hangs, when the client retries or falls back, then one line says `Gemini busy (503), retry 2 of 3` or `no answer in 20s, trying <next model>`; a hanging model is not retried. *Test: `unit/test_gemini`*
+- **AC-UI5.3** Given no setting, when a request is sent, then its timeout is 20 s; `GEMINI_TIMEOUT` or `timeout=` changes it. *Test: `unit/test_gemini`*
+- **AC-UI5.4** Given `FALLBACK_MODELS`, when read, then `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` come first and `gemini-flash-latest` last. *Test: `unit/test_gemini`*
+- **AC-UI5.5** Given a tool call in `run.py`, when it ends, then a line gives its name and duration. *Test: `unit/test_run_progress`*
+
+### UI6 Every line has a time
+- **AC-UI6.1** Given `scripts/lib/ui.sh` (scripts, hooks) and the model client, when a line is printed, then it starts with `HH:MM:SS` local time, and times never go backwards. *Test: `unit/test_shell_ui`, `unit/test_hooks_verbose`, `unit/test_gemini`*
+- **AC-UI6.2** Given a run, when the agent prints a step line (reasoning, action, observation, guard) or a tool line, then it starts with `HH:MM:SS`, never backwards. The format comes from one helper, `incident_agent/clock.py` (new: none existed on main or in PR #95). *Test: `unit/test_run_progress`*
+- **AC-UI6.3** Given the stored step data, when the run ends, then the steps carry no time: it is added only when printing. The `at` field belongs to #76. *Test: `unit/test_run_progress`*
+
+### UI7 Settings say where they come from
+- **AC-UI7.1** Given a model set only in `.env`, when a run starts, then the line reads `model <name> (from .env)`, with no warning. *Test: `unit/test_run_progress`*
+- **AC-UI7.2** Given a model set in the shell and in `.env`, when a run starts, then the line reads `model <name> (from shell, overrides .env)`, a `warn` line names `.env`, and the shell value still wins. *Test: `unit/test_run_progress`*
+
+Tests use a fake slow model and a fake 503 model (mocked `requests.post`), no network. The request code path is otherwise unchanged.
+
 ## Tasks
 
 - [ ] Tests first
 - [ ] Hooks and `install-hooks.sh` use `scripts/lib/ui.sh`, same checks and exit codes
+- [ ] `gemini.py` and `run.py`: calling, waiting, retry and fallback lines, 20 s timeout, new model order, tool durations
 - [ ] Run guide: sample output, `NO_COLOR`, `install-hooks.sh`
 - [ ] `VERSION` 0.47.0, `CHANGELOG.md`, ACs name their tests

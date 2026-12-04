@@ -12,24 +12,39 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "src"))
 
+from incident_agent.clock import stamped  # noqa: E402
 from incident_agent.core.agent import Agent  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
 from incident_agent.llm.scripted import SCRIPTS, ScriptedLLM  # noqa: E402
 from incident_agent.report.export import save_report  # noqa: E402
 from incident_agent.report.render import render  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
+from incident_agent.settings import source_of  # noqa: E402
 from incident_agent.sim.scenarios import scenarios  # noqa: E402
 from incident_agent.sim.world import World  # noqa: E402
 
 
-def load_dotenv(path: Path) -> None:
-    """Tiny .env reader (KEY=VALUE); never overrides real env vars."""
+def load_dotenv(path: Path) -> dict[str, str]:
+    """Tiny .env reader (KEY=VALUE); never overrides real env vars. Returns what the file holds."""
+    found: dict[str, str] = {}
     if not path.exists():
-        return
+        return found
     for line in path.read_text().splitlines():
         if "=" in line and not line.lstrip().startswith("#"):
             k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip("'\""))
+            found[k.strip()] = v.strip().strip("'\"")
+            os.environ.setdefault(k.strip(), found[k.strip()])
+    return found
+
+
+def settings_lines(
+    shell: dict[str, str], dotenv: dict[str, str], flag: str | None, llm_model: str, timeout: float
+) -> list[str]:
+    """The start lines that say where the model and the timeout come from, plus a warning if the shell hides .env."""
+    value, origin, warning = source_of("GEMINI_MODEL", shell, dotenv, flag)
+    tvalue, torigin, twarning = source_of("GEMINI_TIMEOUT", shell, dotenv)
+    out = [f"  model {value or llm_model} ({origin if value else 'default'})", f"  timeout {timeout:g}s ({torigin})"]
+    return out + [f"  warn    {w}" for w in (warning, twarning) if w]
 
 
 def approver(name: str, args: dict) -> bool:
@@ -44,16 +59,20 @@ def main() -> int:
     ap.add_argument("--require-approval", nargs="*", default=[], help="tool names needing a human y/N")
     ap.add_argument("--model", default=None)
     a = ap.parse_args()
-    load_dotenv(ROOT / ".env")
+    shell = dict(os.environ)
+    dotenv = load_dotenv(ROOT / ".env")
     try:
         llm = ScriptedLLM(SCRIPTS[a.scenario]) if a.offline else GeminiClient(model=a.model)
     except LLMError as e:
         print(e, file=sys.stderr)
         return 2
     policy = Policy(max_steps=a.max_steps, approval_required=frozenset(a.require_approval))
-    print(f"scenario={a.scenario} llm={'OFFLINE-SCRIPT' if a.offline else llm.model}\n")
+    print(stamped(f"scenario={a.scenario} llm={'OFFLINE-SCRIPT' if a.offline else llm.model}"))
+    if not a.offline:
+        print("\n".join(stamped(ln) for ln in settings_lines(shell, dotenv, a.model, llm.model, llm.timeout)))
+    print()
     try:
-        report = Agent(World(scenarios()[a.scenario]), llm, policy, approver).run()
+        report = Agent(World(scenarios()[a.scenario]), llm, policy, approver, progress=print).run()
     except LLMError as e:
         print(f"LLM unavailable: {e}", file=sys.stderr)
         return 3

@@ -56,7 +56,7 @@ def run(hook: str, repo: Path, *args: str, stdin: str = "", **env: str) -> subpr
 
 def lines(got: subprocess.CompletedProcess[str]) -> list[str]:
     """Output lines of a run."""
-    return got.stdout.splitlines()
+    return [re.sub(r"^\d\d:\d\d:\d\d ", "", ln) for ln in got.stdout.splitlines()]
 
 
 def stage_py(repo: Path) -> None:

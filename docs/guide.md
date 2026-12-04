@@ -13,7 +13,7 @@ Every command to set up, run, test and check is in [Run it yourself](run-it-your
 
 The real-model runs also take `--require-approval rollback_deployment` (a human y/N before an action), via `.venv/bin/python run.py`.
 
-Key: `GEMINI_API_KEY` in env or a git-ignored `.env` (free AI Studio key works). Model: `GEMINI_MODEL`, default `gemini-flash-latest`, with fallback when Google returns 503.
+Key: `GEMINI_API_KEY` in env or a git-ignored `.env` (free AI Studio key works). Model: `GEMINI_MODEL`, default `gemini-3.5-flash`, with fallback to the next model on 503 or no answer in `GEMINI_TIMEOUT` seconds (default 20).
 
 ![incident](assets/banners/incident.svg)
 

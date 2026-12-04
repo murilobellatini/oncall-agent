@@ -9,14 +9,14 @@ Copy a block, paste it in a terminal at the repo root. The first seven go throug
 
 ## What the output looks like
 
-Every script and every git hook prints one line per step (`ok`, `warn` or `failed`) and a summary. Colours show in a terminal only; set `NO_COLOR=1` to turn them off (piped output has none).
+Every script and every git hook prints one line per step (`ok`, `warn` or `failed`), each starting with the time, and a summary. Colours show in a terminal only; set `NO_COLOR=1` to turn them off (piped output has none).
 
 ```text
-== pre-push
-  ok      branch name feat/x
-  ok      tests
-  warn    no pull request for this branch, PR gates skipped
-5 steps: 4 ok, 1 warn, 0 failed
+14:02:11 == pre-push
+14:02:11   ok      branch name feat/x
+14:02:58   ok      tests
+14:02:59   warn    no pull request for this branch, PR gates skipped
+14:02:59 5 steps: 4 ok, 1 warn, 0 failed
 ```
 
 Install the git hooks once after a clone (they run `pre-commit`, `commit-msg`, `pre-push` and `post-merge`):
