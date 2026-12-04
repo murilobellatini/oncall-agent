@@ -20,9 +20,9 @@ Unit tests on plain files, no network, no cost: `tests/unit/test_repo_layout.py`
 ## Acceptance criteria
 
 ### LP1 Root README wins
-- **AC-LP1.1** Given the tracked files, when listed, then `.github/` holds no `README*.md`, so GitHub falls back to the root `README.md`. *Test: `unit/test_repo_layout::test_github_folder_has_no_readme_so_the_root_readme_is_the_landing_page`*
-- **AC-LP1.2** Given each top-level folder, when checked, then it has an index that names its one job: `README.md`, or `INDEX.md` for `.github`. Root `README.md` exists. *Test: `unit/test_repo_layout::test_each_folder_readme_names_its_one_job`*
-- **AC-LP1.3** Given `README.md`, `AGENTS.md` and `docs/README.md`, when their links are checked, then none points to `.github/README.md`, and `.github/INDEX.md` is linked. *Test: `unit/test_repo_layout::test_no_doc_links_the_old_github_readme_and_the_index_is_linked`*
+- **AC-LP1.1** Given the tracked files, when listed, then `.github/` holds no `README*.md`, so GitHub falls back to the root `README.md`. *Test: `unit/test_repo_layout`*
+- **AC-LP1.2** Given each top-level folder, when checked, then it has an index that names its one job: `README.md`, or `INDEX.md` for `.github`. Root `README.md` exists. *Test: `unit/test_repo_layout`*
+- **AC-LP1.3** Given `README.md`, `AGENTS.md` and `docs/README.md`, when their links are checked, then none points to `.github/README.md`, and `.github/INDEX.md` is linked. *Test: `unit/test_repo_layout`*
 
 ## Tasks
 
