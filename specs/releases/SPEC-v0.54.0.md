@@ -26,15 +26,15 @@ Slide 5 of the [deck](../../docs/site/deck.html) presents the idea at a high lev
 ## Acceptance criteria
 
 ### RD Report slide
-- **AC-RD1** Given slide 5, when read, then it shows the three steps chat message, report, follow-up issue in order, each linking the matching page on the Pi. *Test: `tests/unit/test_deck_report.py`*
-- **AC-RD2** Given slide 5, when read, then one line each says why the report holds root cause, actions, escalation reason and reasoning per step, and it links `docs/reference/report-schema.md`. *Test: `tests/unit/test_deck_report.py`*
-- **AC-RD3** Given slide 5, when read, then it names the competitors drawn from (AWS DevOps Agent, incident.io, Datadog Bits AI SRE, PagerDuty) and links ADR 0014 and the landscape note; given a published report, then it names none of them. *Test: `tests/unit/test_deck_report.py`*
-- **AC-RD4** Given the case list (committed samples and `scenarios()`), when the deck is built, then every case has a link to its live report, filled from `deck-data.js`, and a case with no link fails. *Test: `tests/unit/test_deck_report.py`*
-- **AC-RD5** Given slide 5, when read, then it shows `scripts/dev.sh journey` and the hint to run other cases, equal to `HINT` in `journey/cli.py`, and says `--help` explains how. *Test: `tests/unit/test_deck_report.py`*
-- **AC-RD6** Given slide 1, when read, then its Report step links the journey (the chat page of the first case). *Test: `tests/unit/test_deck_report.py`*
+- **AC-RD1** Given slide 5, when read, then it shows the three steps chat message, report, follow-up issue in order, each linking the matching page on the Pi. *Test: `unit/test_deck_report`*
+- **AC-RD2** Given slide 5, when read, then one line each says why the report holds root cause, actions, escalation reason and reasoning per step, and it links `docs/reference/report-schema.md`. *Test: `unit/test_deck_report`*
+- **AC-RD3** Given slide 5, when read, then it names the competitors drawn from (AWS DevOps Agent, incident.io, Datadog Bits AI SRE, PagerDuty) and links ADR 0014 and the landscape note; given a published report, then it names none of them. *Test: `unit/test_deck_report`*
+- **AC-RD4** Given the case list (committed samples and `scenarios()`), when the deck is built, then every case has a link to its live report, filled from `deck-data.js`, and a case with no link fails. *Test: `unit/test_deck_report`*
+- **AC-RD5** Given slide 5, when read, then it shows `scripts/dev.sh journey` and the hint to run other cases, equal to `HINT` in `journey/cli.py`, and says `--help` explains how. *Test: `unit/test_deck_report`*
+- **AC-RD6** Given slide 1, when read, then its Report step links the journey (the chat page of the first case). *Test: `unit/test_deck_report`*
 
 ### RB Budget
-- **AC-RD7** Given the deck, when checked, then it still holds 7 slides, one per question, no personal data, every link resolves, and `python scripts/check_slides.py docs/site/deck.html` passes (55 words, 4 chips, 1 image, 8 headline words). *Test: `tests/unit/test_slides_digestible.py`, `tests/unit/test_answer_deck.py`*
+- **AC-RD7** Given the deck, when checked, then it still holds 7 slides, one per question, no personal data, every link resolves, and `python scripts/check_slides.py docs/site/deck.html` passes (55 words, 4 chips, 1 image, 8 headline words). *Test: `unit/test_slides_digestible`, `unit/test_answer_deck`*
 
 ## Mock
 
@@ -56,7 +56,7 @@ $ scripts/dev.sh journey      run another case: scripts/dev.sh journey <case> [-
 
 ## Tasks
 
-- [x] Tests first: `tests/unit/test_deck_report.py` for AC-RD1 to RD6, budget tests stay green
+- [x] Tests first: `unit/test_deck_report` for AC-RD1 to RD6, budget tests stay green
 - [x] Rebuild slide 5 in `docs/site/deck.html`; case links from `deck-data.js` through `deck.js`
 - [x] Slide 1: Report step links the journey
 - [x] Run `scripts/dev.sh test`, `scripts/dev.sh check`, `python scripts/check_slides.py docs/site/deck.html`
