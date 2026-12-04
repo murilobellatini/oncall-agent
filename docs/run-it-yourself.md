@@ -7,6 +7,24 @@ description: Every must-know command in one place, one copy-paste block each.
 
 Copy a block, paste it in a terminal at the repo root. The first seven go through `scripts/dev.sh`, the one script CI and the hooks also call. Python 3.12 and git are enough; no key is needed with `--offline`.
 
+## What the output looks like
+
+Every script and every git hook prints one line per step (`ok`, `warn` or `failed`) and a summary. Colours show in a terminal only; set `NO_COLOR=1` to turn them off (piped output has none).
+
+```text
+== pre-push
+  ok      branch name feat/x
+  ok      tests
+  warn    no pull request for this branch, PR gates skipped
+5 steps: 4 ok, 1 warn, 0 failed
+```
+
+Install the git hooks once after a clone (they run `pre-commit`, `commit-msg`, `pre-push` and `post-merge`):
+
+```bash
+scripts/install-hooks.sh
+```
+
 ## Run and check
 
 Create the virtual environment and install the packages (add `--dev` for the check tools).

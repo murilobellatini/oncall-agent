@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.47.0 - 2026-12-04
+
+The git hooks and `install-hooks.sh` print one readable line per step, like the other scripts.
+
+**What changed**
+
+- `pre-commit`, `commit-msg`, `pre-push`, `post-merge` and `install-hooks.sh` use `scripts/lib/ui.sh`: `ok`, `warn` or `failed` per check and a summary; checks and exit codes are unchanged.
+- The run guide shows a sample, `NO_COLOR` and `install-hooks.sh`.
+
 ## 0.46.0 - 2026-12-04
 
 New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.

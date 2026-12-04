@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 # After a pull on main, delete local branches whose pull request is merged or closed.
 [ "$(git branch --show-current)" = main ] || exit 0
-python3 scripts/sync_board.py >/dev/null 2>&1 || true
-scripts/clean_branches.sh || echo "post-merge: branch cleanup skipped"
+. "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
+step post-merge
+if python3 scripts/sync_board.py >/dev/null 2>&1; then ok "board synced"; else warn "board sync skipped"; fi
+if scripts/clean_branches.sh; then ok "branch cleanup"; else warn "branch cleanup skipped"; fi
+summary
+exit 0
