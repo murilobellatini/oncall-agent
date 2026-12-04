@@ -49,3 +49,20 @@ def test_guide_links_are_not_broken() -> None:
 def test_readme_links_the_guide() -> None:
     """AC-Y5.2: README.md links to the guide."""
     assert "docs/run-it-yourself.md" in (ROOT / "README.md").read_text()
+
+
+def test_guide_explains_the_journey_command() -> None:
+    """AC-JG6: the guide shows `dev.sh journey` (all, publish, one case, live, help), its output and the outputs."""
+    text = GUIDE.read_text()
+    for part in (
+        "scripts/dev.sh journey\n",
+        "journey --publish",
+        "journey rollback_fails\n",
+        "--live",
+        "journey --help",
+    ):
+        assert part in text, part
+    for word in ("chat message", "report", "follow-up issue", "email", "build/journey/<case>/", "run another case:"):
+        assert word in text, word
+    usage = (ROOT / "scripts" / "dev.sh").read_text()
+    assert "  journey)" in usage

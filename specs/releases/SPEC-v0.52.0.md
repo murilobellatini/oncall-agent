@@ -67,6 +67,8 @@ Breaking for the saved report (`schema_version` 2 to 3, minor bump, pre-1.0). Pr
 - **AC-JG4** Given an escalated run, when rendered, then the top card shows status, severity word, root cause, who is paged, do this now, quick links and next update. *Test: `unit/test_journey_templates`*
 - **AC-JG5** Given a new scenario added only in `scenarios.py`, when `dev.sh journey` runs, then it gets all four outputs with no template edit, and `dev.sh scenarios` explains how ([#91](https://github.com/murilobellatini/oncall-agent/issues/91)). *Test: `unit/test_journey_templates`*
 
+- **AC-JG6** Given `docs/run-it-yourself.md`, when read, then it shows `dev.sh journey` (all cases, `--publish`, one case or a new scenario, `--live`, `--help`), the sample output and what the chat message, report, issue and email look like. *Test: `unit/test_dev_guide`*
+
 ### JC Chat message
 - **AC-JC1** Given a run, when it starts, then one chat message is posted with the alert, and edited (never reposted) as each step finishes. *Test: `unit/test_journey_chat`*
 - **AC-JC2** Given the end of a run, when the message is final, then it shows fixed or not fixed, root cause, who is paged, do this now, and buttons for report, issue and page. *Test: `unit/test_journey_chat`*
