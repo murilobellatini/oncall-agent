@@ -2,18 +2,36 @@
 # Publish ONLY the slides and the answer deck (docs/site + diagrams + banners) to the Pi site. Never docs/reference.
 # Result: https://muriloapps.dpdns.org/downloads/oncall-agent/   (Pi-specific; run after changing docs/site or docs/assets)
 # The site pages name images as ../assets/..; the published folder is flat, so the prefix is dropped on the copy.
+# No root needed: the folder belongs to you after the one-time setup printed when it is not writable.
 # --dry-run: stage the files in a temp folder, list them, and publish nothing.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+. scripts/lib/ui.sh
 dry=0; [ "${1:-}" = "--dry-run" ] && dry=1
-dest="$HOME/projects/downloads/oncall-agent"
-[ "$dry" = 1 ] && dest="$(mktemp -d)"
-mkdir -p "$dest"
-cp docs/site/index.html docs/site/slides.css docs/site/app.js docs/site/sound.js docs/site/icons.js docs/site/playground-data.js docs/site/favicon.svg docs/site/deck.html docs/site/deck.css docs/site/deck.js docs/site/deck-data.js docs/site/og.png docs/site/apple-touch-icon.png "$dest/"
-cp -r docs/assets/diagrams docs/assets/banners "$dest/"
-[ -d docs/site/mocks ] && cp -r docs/site/mocks "$dest/"   # clickable mocks, e.g. mocks/journey/ (ADR 0014)
-sed -i 's#\.\./assets/##g' "$dest/index.html" "$dest/deck.html"
-if [ "$dry" = 1 ]; then echo "dry run, staged in $dest:"; (cd "$dest" && find . -type f | sort | head -20); exit 0; fi
-sudo -n pi-web-deploy downloads
+dest="${PUBLISH_DEST:-/var/www/html/downloads/oncall-agent}"
+stage="$(mktemp -d)"
+step publish to the Pi site
+cp docs/site/index.html docs/site/slides.css docs/site/app.js docs/site/sound.js docs/site/icons.js docs/site/playground-data.js docs/site/favicon.svg docs/site/deck.html docs/site/deck.css docs/site/deck.js docs/site/deck-data.js docs/site/og.png docs/site/apple-touch-icon.png "$stage/"
+ok "copy site files"
+cp -r docs/assets/diagrams docs/assets/banners "$stage/"
+ok "copy diagrams and banners"
+if [ -d docs/site/mocks ]; then cp -r docs/site/mocks "$stage/"; ok "copy mocks"; fi   # e.g. mocks/journey/ (ADR 0014)
+sed -i 's#\.\./assets/##g' "$stage/index.html" "$stage/deck.html"
+ok "fix image paths"
+if [ "$dry" = 1 ]; then
+  ok "stage in a temp folder, nothing published (dry run)"
+  echo "          staged in $stage:"
+  (cd "$stage" && find . -type f | sort | head -20 | sed 's/^/          /')
+  summary; exit
+fi
+[ -d "$dest" ] || mkdir -p "$dest" 2>/dev/null || true
+if [ ! -w "$dest" ]; then
+  fail "$dest is not writable"
+  echo "          one-time setup: sudo chown -R \$USER $dest"
+  echo "$UI_FAIL failed. Nothing published."
+  exit 1
+fi
+if rsync -rt --delete "$stage"/ "$dest"/ && chmod -R a+rX "$dest"; then ok "copy to $dest"; else fail "copy to $dest"; fi
+summary
 echo "https://muriloapps.dpdns.org/downloads/oncall-agent/"
 echo "https://muriloapps.dpdns.org/downloads/oncall-agent/deck.html"

@@ -15,6 +15,17 @@ ADR 0014 proposes the incident report journey: chat message, report page, follow
 - `scripts/publish_pi.sh` also publishes `docs/site/mocks/`.
 - `scripts/check_spec_pair.py` and `check_go_gate.py` accept `Refs #n`, for work that does not close its issue yet.
 - PRD and SPEC v0.45.0 for #76.
+## 0.44.0 - 2026-12-04
+
+The shell scripts print one readable line per step, and publishing the Pi site no longer needs sudo.
+
+**What changed**
+
+- `scripts/lib/ui.sh` (plain shell) gives `step`, `ok`, `warn`, `fail`, `summary`; colour only on a terminal and never with `NO_COLOR`.
+- `dev.sh check` and `dev.sh test`, `clean_branches.sh` and `publish_pi.sh` print `ok`, `warn` or `failed` per step and a summary line; the commands they run are unchanged.
+- `publish_pi.sh` copies with `rsync -rt --delete` and `chmod a+rX` into `/var/www/html/downloads/oncall-agent/`; if it is not writable it stops and prints `sudo chown -R $USER ...` once. `--dry-run` needs no write access.
+- `dev.sh scenarios` lists the scenarios from the code; `--new` says how to add one. Help and the run guide list them.
+
 ## 0.42.0 - 2026-12-04
 
 The root `README.md` is the landing page again: GitHub showed the short `.github` index instead.

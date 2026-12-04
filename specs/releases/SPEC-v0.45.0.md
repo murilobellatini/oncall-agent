@@ -31,13 +31,13 @@ Unit tests on files, no network, no cost: `tests/unit/test_adr.py`.
 
 ### JL1 and JL2 Report layout
 - **AC-JL1.1** Given the report mock, when the steps list is open and scrolled, then the legend is sticky with a solid background. *Test: `unit/test_journey_mock` (CSS); scroll check by hand, browser test in the build phase*
-- **AC-JL2.1** Given the report mock, when read, then its blocks share one column. *Test: browser test in the build phase*
+- **AC-JL2.1** Given the report mock, when read, then its blocks share one column. *Test: planned, browser test in the build phase*
 
 ### EV1 to EV4 Event order and timestamps
-- **AC-EV1.1** Given a run, when a step event is recorded, then the harness stamps it in UTC, shown as an offset from detection (+0:12), never written by the model. *Test: `unit/test_event_timestamps` (build phase)*
+- **AC-EV1.1** Given a run, when a step event is recorded, then the harness stamps it in UTC, shown as an offset from detection (+0:12), never written by the model. *Test: planned, `unit/test_event_timestamps` (build phase)*
 - **AC-EV2.1** Given a report, when rendered, then steps sort by timestamp and each step reads reasoning, action, observation. *Test: `unit/test_journey_mock` (mock) and `unit/test_event_timestamps` (build phase)*
-- **AC-EV3.1** Given any committed sample run or scenario, when checked, then timestamps never go backwards, every action has a reasoning before it and every observation an action before it. *Test: `unit/test_event_timestamps` (build phase)*
-- **AC-EV4.1** (issue #76 calls these AC-O1 to AC-O4; renamed, AC-O is taken) Given the mock and the follow-up issue, when read, then they show the same order and timestamps. *Test: `unit/test_event_timestamps` (build phase)*
+- **AC-EV3.1** Given any committed sample run or scenario, when checked, then timestamps never go backwards, every action has a reasoning before it and every observation an action before it. *Test: planned, `unit/test_event_timestamps` (build phase)*
+- **AC-EV4.1** (issue #76 calls these AC-O1 to AC-O4; renamed, AC-O is taken) Given the mock and the follow-up issue, when read, then they show the same order and timestamps. *Test: planned, `unit/test_event_timestamps` (build phase)*
 
 ## Tasks
 
