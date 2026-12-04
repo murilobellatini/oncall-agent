@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.46.0 - 2026-12-04
+
+Every incident run now yields a chat message, a report, a follow-up issue and an email, rendered by code from the report fields (issue #76).
+
+**What changed**
+
+- Report schema 3: `severity` (clamped by the harness), `do_now`, `why_human`, `next_update`, `blocker`, and a harness timestamp `at` on every step.
+- Writing limits live in `report/limits.py` and in the agent prompt; the model is asked again when a text is over its limit.
+- Sample runs regenerated offline with `scripts/regen_samples.py` (scripted text, free).
+
 ## 0.42.0 - 2026-12-04
 
 The root `README.md` is the landing page again: GitHub showed the short `.github` index instead.

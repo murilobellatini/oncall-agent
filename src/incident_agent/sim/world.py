@@ -22,6 +22,7 @@ class World:
         self.rollback_done = False
         self.pages: list[dict[str, Any]] = []
         self.injection_flags: list[str] = []
+        self._last_second = -1
 
     def advance(self, minutes: float) -> None:
         """Advance."""
@@ -31,6 +32,11 @@ class World:
         """Hhmm."""
         m = self.minute if minute is None else minute
         return (T0 + timedelta(minutes=m)).strftime("%H:%M:%S")
+
+    def stamp(self) -> str:
+        """The time of a recorded event, UTC to the second: the simulated clock, never going back, one second apart."""
+        self._last_second = max(round(self.minute * 60), self._last_second + 1)
+        return (T0 + timedelta(seconds=self._last_second)).strftime("%H:%M:%S")
 
     def check_service(self, service: str) -> None:
         """Check service."""

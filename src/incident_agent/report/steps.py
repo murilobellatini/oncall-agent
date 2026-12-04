@@ -25,6 +25,7 @@ class Step:
     text: str
     tool: str | None = None
     final: bool = False  # the harness acts after the loop: logged as [final], not saved in JSON
+    at: str = ""  # UTC HH:MM:SS from the simulated clock, written by the harness only (schema 3)
 
     def __post_init__(self) -> None:
         """Fail on purpose for a step without a valid type or category."""
@@ -33,7 +34,14 @@ class Step:
 
     def to_dict(self) -> dict[str, Any]:
         """The JSON form used in the report."""
-        return {"n": self.n, "type": self.type, "category": self.category, "tool": self.tool, "text": self.text}
+        return {
+            "n": self.n,
+            "type": self.type,
+            "category": self.category,
+            "tool": self.tool,
+            "text": self.text,
+            "at": self.at,
+        }
 
     def line(self) -> str:
         """The log line: [step NN] <type>, <category>: <text>."""

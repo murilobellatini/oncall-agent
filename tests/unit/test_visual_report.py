@@ -256,7 +256,7 @@ def test_old_fields_unchanged():
     rep = make("clean")[0].to_dict()
     old = ["incident_id", "status", "summary", "root_cause", "evidence", "timeline"]
     old += ["actions", "ruled_out", "residual_risk", "follow_ups", "escalation", "meta", "steps"]
-    assert set(rep) == set(old) | {"metrics"}
+    assert set(rep) == set(old) | {"metrics", "severity", "do_now", "why_human", "next_update", "blocker"}
 
 
 # ---- v0.34.0: visual-first page (#76) ----------------------------------------------------------------------------

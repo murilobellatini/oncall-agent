@@ -114,9 +114,9 @@ Breaking for the saved report (`schema_version` 2 to 3, minor bump, pre-1.0). Pr
 
 Waves run in order; inside a wave the items are independent (own worktree each).
 
-- [ ] Wave 1: tests first, in parallel
-  - [ ] Schema fields, `schema_version` 3, clamp rules, harness timestamps on steps (JS, JO1)
-  - [ ] `report/limits.py` and the writing rule in the prompt (JW1, JW4)
+- [x] Wave 1: tests first, in parallel
+  - [x] Schema fields, `schema_version` 3, clamp rules, harness timestamps on steps (JS, JO1)
+  - [x] `report/limits.py` and the writing rule in the prompt (JW1, JW4)
 - [ ] Wave 2: templates, in parallel (each from the mock)
   - [ ] Report page and Markdown, resolved variant, panels (JG, JR, JO2 to JO4, JL)
   - [ ] Chat message and `FakeSlack` (JC)
@@ -128,8 +128,8 @@ Waves run in order; inside a wave the items are independent (own worktree each).
 - [ ] Wave 4
   - [ ] Browser tests in CI (JL)
   - [ ] `docs/reference/report-schema.md`, comment on #89 with links (JA6, JD1)
-- [ ] Regenerate the sample runs to schema 3
-- [ ] Bump `VERSION` to 0.46.0, `CHANGELOG.md`, AC names its test
+- [x] Regenerate the sample runs to schema 3
+- [x] Bump `VERSION` to 0.46.0, `CHANGELOG.md`, AC names its test
 
 ## Risks
 

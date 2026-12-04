@@ -6,6 +6,9 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
+from incident_agent.report import limits
+from incident_agent.safety.severity import LEVELS as SEVERITIES
+
 CATEGORIES = ("bad_deploy", "resource_exhaustion", "dependency_failure", "capacity", "config_change", "unknown")
 _S, _N, _A, _O = "STRING", "NUMBER", "ARRAY", "OBJECT"
 
@@ -15,7 +18,7 @@ def _obj(**props: dict[str, Any]) -> dict[str, Any]:
     return {"type": _O, "properties": props, "required": list(props)}
 
 
-SUBMIT_REPORT_SPEC = {
+SUBMIT_REPORT_SPEC: dict[str, Any] = {
     "name": "submit_report",
     "description": "Finish the investigation. Call once, after verifying the outcome of any action you took.",
     "parameters": _obj(
@@ -35,6 +38,12 @@ SUBMIT_REPORT_SPEC = {
             "items": _obj(item={"type": _S}, owner={"type": _S}, priority={"type": _S, "description": "P1, P2 or P3"}),
         },
     ),
+}
+# proposed by the model, all optional: the harness clamps severity and fills the rest (schema 3)
+SUBMIT_REPORT_SPEC["parameters"]["properties"] |= {
+    "severity": {"type": _S, "description": "one of " + ", ".join(SEVERITIES)},
+    "do_now": {"type": _S, "description": f"one line, at most {limits.DO_NOW} characters"},
+    "why_human": {"type": _S, "description": f"why a human is needed, at most {limits.WHY_HUMAN} characters"},
 }
 
 
@@ -56,6 +65,11 @@ class IncidentReport:
     meta: dict[str, Any] = field(default_factory=dict)
     steps: list[dict[str, Any]] = field(default_factory=list)  # typed steps, set by the harness like timeline
     metrics: list[dict[str, Any]] = field(default_factory=list)  # alert metrics, set by the harness from the sim
+    severity: str = ""  # schema 3: the model proposes, the harness clamps
+    do_now: str = ""  # one line; the harness fills it from the first P1 follow-up when empty
+    why_human: str = ""  # shown only when paged
+    next_update: str = ""  # harness: detection plus 30 minutes when paged, empty when resolved
+    blocker: str = ""  # harness: tool and outcome of the last failed action, empty when none failed
 
     def to_dict(self) -> dict[str, Any]:
         """To dict."""
@@ -89,4 +103,21 @@ def validate_agent_fields(a: dict[str, Any]) -> list[str]:
     for key in ("ruled_out", "residual_risk", "follow_ups"):
         if not isinstance(a.get(key), list):
             errs.append(f"{key} must be a list (may be empty)")
+    return errs + _limit_errors(a)
+
+
+def _limit_errors(a: dict[str, Any]) -> list[str]:
+    """Problems with severity and the writing limits; the model reads them and writes again."""
+    errs = []
+    if a.get("severity") not in (None, "", *SEVERITIES):
+        errs.append(f"severity must be one of {SEVERITIES}")
+    for key, limit in (("summary", limits.WHAT_HAPPENED), ("why_human", limits.WHY_HUMAN), ("do_now", limits.DO_NOW)):
+        if len(str(a.get(key) or "")) > limit:
+            errs.append(f"{key} must be at most {limit} characters")
+    raw = a.get("follow_ups")
+    follow: list[Any] = raw if isinstance(raw, list) else []
+    if len(follow) > limits.NEXT_STEPS_MAX:
+        errs.append(f"follow_ups must have at most {limits.NEXT_STEPS_MAX} items")
+    if any(len(str(f.get("item", ""))) > limits.NEXT_STEP for f in follow if isinstance(f, dict)):
+        errs.append(f"each follow_ups item must be at most {limits.NEXT_STEP} characters")
     return errs

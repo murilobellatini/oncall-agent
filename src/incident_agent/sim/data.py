@@ -11,6 +11,7 @@ from typing import Any
 
 T0 = datetime(2026, 12, 2, 3, 0, tzinfo=UTC)  # minute 0 == 03:00 UTC
 DEPLOY_MIN = 11  # fraud-detection-service v2.3.1
+DETECTION_MIN = 14  # the alerts fire
 START_MIN = 16  # agent starts, 2 minutes after the alerts
 CULPRIT = "fraud-detection-service"
 
