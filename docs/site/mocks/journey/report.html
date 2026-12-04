@@ -194,6 +194,40 @@ details.all .t span{display:block}details.all code{font-size:12px;word-break:bre
 .comp.end{margin-top:26px}
 @media(max-width:560px){.rows{grid-template-columns:1fr;gap:2px}.rows dd{margin-bottom:8px}.acts .lnk{flex:1 1 100%;justify-content:center}}
 </style>
+<style>
+.sec2{margin-top:30px}
+h2.s2{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--ink);margin:0 0 12px;letter-spacing:0;text-transform:none}
+h2.s2 svg.i{color:var(--reasoning-ink);width:20px;height:20px}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;max-width:68ch}
+.card2 p{margin:0;line-height:1.6}
+.why2{border-left:4px solid var(--guard-ink)}
+.chip2{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;line-height:1.5;vertical-align:1px;margin-left:4px}
+.c-f{background:var(--failure-soft);color:var(--failure-ink)}.c-w,.c-g,.p2{background:var(--guard-soft);color:var(--guard-ink)}.c-o{background:var(--success-soft);color:var(--success-ink)}.p1{background:var(--failure-soft);color:var(--failure-ink)}
+.tline{list-style:none;margin:0;padding:0;position:relative}
+.tline:before{content:"";position:absolute;left:15px;top:16px;bottom:16px;width:2px;background:var(--line)}
+.tline li{position:relative;display:flex;gap:14px;align-items:flex-start;padding:0 0 14px;line-height:1.55;max-width:68ch}
+.tline li:last-child{padding-bottom:0}
+.tline .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.tline .dot svg.i{width:16px;height:16px}
+.tline .ok .dot{background:var(--success-soft);color:var(--success-ink)}.tline .fail .dot{background:var(--failure-soft);color:var(--failure-ink)}.tline .warn .dot{background:var(--guard-soft);color:var(--guard-ink)}
+.tline li>div{padding-top:4px}
+.nx{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:68ch}
+.nx li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.no{width:26px;height:26px;border-radius:50%;background:var(--track);color:var(--mute);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.nx .tx{flex:1;min-width:0;line-height:1.5}
+.team{font-size:12px;color:var(--mute);background:var(--bg);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.nx .chip2{margin:0}
+details.all ol.rl{list-style:none;margin:0;padding:0 12px 12px;display:grid;gap:0}
+details.all .rl li{margin:0;display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:1px solid var(--line)}
+.rl .ty{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}.rl .ty svg.i{width:16px;height:16px}
+.rl .obs .ty{background:var(--track);color:var(--mute)}.rl .guard .ty{background:var(--guard-soft);color:var(--guard-ink)}
+.rl .no{width:22px;height:22px;font-size:12px;margin-top:3px;background:none;color:var(--mute)}
+.st2{flex:1;min-width:0}.rl .rs{font-size:14px;line-height:1.5;margin-top:4px}
+.rl code.tool{font:600 12px ui-monospace,monospace;background:var(--track);color:var(--ink);padding:2px 7px;border-radius:5px}
+.rl .ar{font:11.5px/1.45 ui-monospace,monospace;color:var(--mute);margin-top:4px;word-break:break-word}
+.rl .chip2{margin:2px 0 0}
+@media(max-width:560px){.nx li{flex-wrap:wrap}.nx .tx{flex-basis:calc(100% - 40px)}.rl .no{display:none}.rl li{gap:10px}}
+</style>
 </head><body><svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
 <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
@@ -222,6 +256,10 @@ details.all .t span{display:block}details.all code{font-size:12px;word-break:bre
 <symbol id="phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
 <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
 <symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5 5L3 18l3 3 6.7-6.7a4 4 0 0 0 5-5l-2.5 2.5-2.4-.6-.6-2.4z"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="listc" viewBox="0 0 24 24"><path d="m3 6 2 2 3-3M3 13l2 2 3-3M11 7h10M11 14h10M11 20h10M3 20h.01"/></symbol>
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
 </defs></svg><div class="wrap"><nav class="stepper" aria-label="Journey"><span class="lbl">Step 2 of 4</span><a href="index.html"><b>1</b>Alert in channel</a><a href="report.html" class=on aria-current=step><b>2</b>Report</a><a href="issue.html"><b>3</b>Follow-up issue</a><a href="notify.html"><b>4</b>Page and email</a></nav>
 <div class="tk2"><div class="top"><span class="big2"><svg class="i"><use href="#alert"/></svg>NOT FIXED · ESCALATED</span><span class="sevb">Critical</span></div>
@@ -229,26 +267,32 @@ details.all .t span{display:block}details.all code{font-size:12px;word-break:bre
 <div class="acts"><button class="lnk" data-open="dash"><svg class="i"><use href="#ext"/></svg>Open dashboard</button><button class="lnk" data-open="lock"><svg class="i"><use href="#ext"/></svg>Pipeline #8841</button><button class="lnk" data-open="deploy"><svg class="i"><use href="#ext"/></svg>Release v2.3.1</button></div>
 <p class="sm2">Alerts are not verifiably back within limits, so a human is paged. Next update 03:42.</p></div>
 
-<h2 class="s">What happened</h2><div class="txt"><p>At 03:11 the team deployed <button class="inl" data-open="deploy">v2.3.1</button>. At 03:14 four alerts fired together: payment latency, checkout errors, database pool and memory. All trace back to that release (confidence 90%).</p></div>
+<section class="sec2"><h2 class="s2"><svg class="i"><use href="#cal"/></svg>What happened</h2><div class="card2 txt"><p>At 03:11 the team deployed <button class="inl" data-open="deploy">v2.3.1</button>. At 03:14 four alerts fired together: payment latency, checkout errors, database pool and memory. All trace back to that release (confidence 90%).</p></div></section>
 
-<h2 class="s">What the agent did</h2><div class="txt"><ul><li>Rolled back to v2.3.0: blocked by a deploy lock held by <button class="inl" data-open="lock">pipeline #8841</button>.</li><li>Restarted the service: done, health not confirmed.</li><li>Paged a human.</li></ul></div>
+<section class="sec2"><h2 class="s2"><svg class="i"><use href="#wrench"/></svg>What the agent did</h2><ol class="tline">
+<li class="fail"><span class="dot"><svg class="i"><use href="#x"/></svg></span><div>Rolled back to v2.3.0: blocked by a deploy lock held by <button class="inl" data-open="lock">pipeline #8841</button>. <span class="chip2 c-f">Blocked</span></div></li>
+<li class="warn"><span class="dot"><svg class="i"><use href="#alert"/></svg></span><div>Restarted the service: done, health not confirmed. <span class="chip2 c-w">Unverified</span></div></li>
+<li class="ok"><span class="dot"><svg class="i"><use href="#check"/></svg></span><div>Paged a human. <span class="chip2 c-o">Done</span></div></li></ol></section>
 
-<h2 class="s">Why a human is needed</h2><div class="txt"><p>The agent cannot cancel a pipeline, and it could not confirm health.</p></div>
+<section class="sec2"><h2 class="s2"><svg class="i"><use href="#shield"/></svg>Why a human is needed</h2><div class="card2 why2"><p>The agent cannot cancel a pipeline, and it could not confirm health.</p></div></section>
 
-<h2 class="s">Next steps</h2><div class="txt"><ol><li>Cancel the pipeline, then roll back. (<button class="inl" data-open="lock">Pipeline #8841</button>)</li><li>Fix the leak in v2.3.1 (platform team). (<button class="inl" data-open="deploy">Release v2.3.1</button>)</li><li>Remove the lock that blocked the rollback (devops team).</li></ol></div>
+<section class="sec2"><h2 class="s2"><svg class="i"><use href="#listc"/></svg>Next steps</h2><ol class="nx">
+<li><span class="no">1</span><div class="tx">Cancel the pipeline, then roll back. (<button class="inl" data-open="lock">Pipeline #8841</button>)</div><span class="chip2 p1">P1</span></li>
+<li><span class="no">2</span><div class="tx">Fix the leak in v2.3.1. (<button class="inl" data-open="deploy">Release v2.3.1</button>)</div><span class="team">platform team</span><span class="chip2 p2">P2</span></li>
+<li><span class="no">3</span><div class="tx">Remove the lock that blocked the rollback.</div><span class="team">devops team</span><span class="chip2 p2">P2</span></li></ol></section>
 
-<details class="all"><summary><svg class="i"><use href="#list"/></svg>Steps and reasoning (11)<svg class="i chev" style="margin-left:auto"><use href="#chev"/></svg></summary><ol>
-<li><div class="t">Check recent deployments to verify what was deployed around 03:11 UTC.<span><b>Decision:</b> <code>get_recent_deployments({&quot;since_minutes&quot;: 30})</code></span></div></li>
-<li><div class="t">Understand dependencies of payment-service and checkout-service to trace connection pool and latency issues.<span><b>Decision:</b> <code>get_service_dependencies({&quot;service&quot;: &quot;payment-service&quot;})</code></span></div></li>
-<li><div class="t">Inspect error logs of fraud-detection-service to see why memory pressure and connection/latency issues are occurring.<span><b>Decision:</b> <code>get_error_logs({&quot;service&quot;: &quot;fraud-detection-service&quot;, &quot;since_minutes&quot;: 15})</code></span></div></li>
-<li><div class="t">Consult runbook for bad deploy to follow standard rollback procedure.<span><b>Decision:</b> <code>get_runbook({&quot;issue_type&quot;: &quot;bad_deploy&quot;})</code></span></div></li>
-<li><div class="t">Roll back fraud-detection-service from bad version v2.3.1 to previous version v2.3.0.<span><b>Decision:</b> <code>allowed rollback_deployment (inside the rollback window, to the previous known-good version); rollback_deployment({&quot;version&quot;: &quot;v2.3.0&quot;, &quot;service&quot;: &quot;fraud-detection-service&quot;})</code></span></div></li>
-<li><div class="t">Check active pipeline runs or status of fraud-detection-service deployment lock.<span><b>Decision:</b> <code>get_recent_deployments({&quot;since_minutes&quot;: 10})</code></span></div></li>
-<li><div class="t">Retry rollback of fraud-detection-service to v2.3.0 now that deploy lock might have cleared.<span><b>Decision:</b> <code>allowed rollback_deployment (inside the rollback window, to the previous known-good version); rollback_deployment({&quot;version&quot;: &quot;v2.3.0&quot;, &quot;service&quot;: &quot;fraud-detection-service&quot;})</code></span></div></li>
-<li><div class="t">Restart fraud-detection-service to release leaked database sessions and alleviate connection pool exhaustion and memory pressure.<span><b>Decision:</b> <code>allowed restart_service (not protected, and no recent deploy or rollback already tried); restart_service({&quot;service&quot;: &quot;fraud-detection-service&quot;})</code></span></div></li>
-<li><div class="t">Check checkout-service error rate after fraud-detection-service restart.<span><b>Decision:</b> <code>get_metrics_history({&quot;since_minutes&quot;: 15, &quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;service&quot;: &quot;checkout-service&quot;})</code></span></div></li>
-<li><div class="t">Check error rate history for checkout-service across recent points.<span><b>Decision:</b> <code>get_metrics_history({&quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;since_minutes&quot;: 5, &quot;service&quot;: &quot;checkout-service&quot;})</code></span></div></li>
-<li><div class="t">Step budget reached: only report or page allowed.<span><b>Decision:</b> <code>submit_report; harness-forced: alert metrics not verifiably back within SLO -&gt; paged platform-oncall</code></span></div></li>
+<details class="all"><summary><svg class="i"><use href="#list"/></svg>Steps and reasoning (11)<svg class="i chev" style="margin-left:auto"><use href="#chev"/></svg></summary><ol class="rl">
+<li class="obs"><span class="no">1</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><code class="tool">get_recent_deployments</code></div><div class="rs">Check recent deployments to verify what was deployed around 03:11 UTC.</div><div class="ar">{&quot;since_minutes&quot;: 30}</div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs"><span class="no">2</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><code class="tool">get_service_dependencies</code></div><div class="rs">Understand dependencies of payment-service and checkout-service to trace connection pool and latency issues.</div><div class="ar">{&quot;service&quot;: &quot;payment-service&quot;}</div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs"><span class="no">3</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><code class="tool">get_error_logs</code></div><div class="rs">Inspect error logs of fraud-detection-service to see why memory pressure and connection/latency issues are occurring.</div><div class="ar">{&quot;service&quot;: &quot;fraud-detection-service&quot;, &quot;since_minutes&quot;: 15}</div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs"><span class="no">4</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><code class="tool">get_runbook</code></div><div class="rs">Consult runbook for bad deploy to follow standard rollback procedure.</div><div class="ar">{&quot;issue_type&quot;: &quot;bad_deploy&quot;}</div></div><span class="chip2 c-o">ok</span></li>
+<li class="guard"><span class="no">5</span><span class="ty"><svg class="i"><use href="#shield"/></svg></span><div class="st2"><div class="hl"><code class="tool">rollback_deployment</code></div><div class="rs">Roll back fraud-detection-service from bad version v2.3.1 to previous version v2.3.0.</div><div class="ar">allowed rollback_deployment (inside the rollback window, to the previous known-good version) {&quot;version&quot;: &quot;v2.3.0&quot;, &quot;service&quot;: &quot;fraud-detection-service&quot;}</div></div><span class="chip2 c-f">blocked</span></li>
+<li class="obs"><span class="no">6</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><code class="tool">get_recent_deployments</code></div><div class="rs">Check active pipeline runs or status of fraud-detection-service deployment lock.</div><div class="ar">{&quot;since_minutes&quot;: 10}</div></div><span class="chip2 c-o">ok</span></li>
+<li class="guard"><span class="no">7</span><span class="ty"><svg class="i"><use href="#shield"/></svg></span><div class="st2"><div class="hl"><code class="tool">rollback_deployment</code></div><div class="rs">Retry rollback of fraud-detection-service to v2.3.0 now that deploy lock might have cleared.</div><div class="ar">allowed rollback_deployment (inside the rollback window, to the previous known-good version) {&quot;version&quot;: &quot;v2.3.0&quot;, &quot;service&quot;: &quot;fraud-detection-service&quot;}</div></div><span class="chip2 c-f">blocked</span></li>
+<li class="guard"><span class="no">8</span><span class="ty"><svg class="i"><use href="#shield"/></svg></span><div class="st2"><div class="hl"><code class="tool">restart_service</code></div><div class="rs">Restart fraud-detection-service to release leaked database sessions and alleviate connection pool exhaustion and memory pressure.</div><div class="ar">allowed restart_service (not protected, and no recent deploy or rollback already tried) {&quot;service&quot;: &quot;fraud-detection-service&quot;}</div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs"><span class="no">9</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><code class="tool">get_metrics_history</code></div><div class="rs">Check checkout-service error rate after fraud-detection-service restart.</div><div class="ar">{&quot;since_minutes&quot;: 15, &quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;service&quot;: &quot;checkout-service&quot;}</div></div><span class="chip2 c-o">ok</span></li>
+<li class="obs"><span class="no">10</span><span class="ty"><svg class="i"><use href="#eye"/></svg></span><div class="st2"><div class="hl"><code class="tool">get_metrics_history</code></div><div class="rs">Check error rate history for checkout-service across recent points.</div><div class="ar">{&quot;metric&quot;: &quot;error_rate_pct&quot;, &quot;since_minutes&quot;: 5, &quot;service&quot;: &quot;checkout-service&quot;}</div></div><span class="chip2 c-o">ok</span></li>
+<li class="guard"><span class="no">11</span><span class="ty"><svg class="i"><use href="#shield"/></svg></span><div class="st2"><div class="hl"><code class="tool">submit_report</code></div><div class="rs">Step budget reached: only report or page allowed.</div><div class="ar">harness-forced: alert metrics not verifiably back within SLO -&gt; paged platform-oncall</div></div><span class="chip2 c-g">guard</span></li>
 </ol></details>
 
 <nav class="comp end" aria-label="Competitor reports"><span>Competitor reports</span><a href="https://aws.amazon.com/blogs/devops/how-property-finder-automated-incident-management-with-aws-devops-agent/" target="_blank" rel="noopener">AWS DevOps Agent report</a><a href="https://incident.io/ai-sre" target="_blank" rel="noopener">incident.io AI SRE</a><a href="https://www.datadoghq.com/blog/bits-ai-sre/" target="_blank" rel="noopener">Datadog Bits AI SRE</a><a href="https://docs.datadoghq.com/service_management/incident_management/incident_details/" target="_blank" rel="noopener">Datadog incident page</a><a href="https://docs.pagerduty.com/incident-management/incidents/overview" target="_blank" rel="noopener">PagerDuty incident</a></nav>
