@@ -1,16 +1,16 @@
 ---
 type: PRD
-title: PRD v0.47.0 Verbose hooks
-release: v0.47.0
-version: 0.47.0
+title: PRD v0.49.0 Verbose hooks
+release: v0.49.0
+version: 0.49.0
 issue: 91
-spec: SPEC-v0.47.0.md
+spec: SPEC-v0.49.0.md
 status: draft
 backfilled: false
 ---
-# PRD v0.47.0: Verbose hooks
+# PRD v0.49.0: Verbose hooks
 
-**Issue:** [#91](https://github.com/murilobellatini/oncall-agent/issues/91) | **Version:** 0.47.0 | **SPEC:** [SPEC-v0.47.0](SPEC-v0.47.0.md)
+**Issue:** [#91](https://github.com/murilobellatini/oncall-agent/issues/91) | **Version:** 0.49.0 | **SPEC:** [SPEC-v0.49.0](SPEC-v0.49.0.md)
 
 **Problem:** `install-hooks.sh` and the git hooks print little or raw tool output, unlike the other scripts (see [PRD-v0.44.0](PRD-v0.44.0.md)).
 **Goal:** 5 of 5 entry points print one line per step with ok, warn or failed and a summary; 0 change in what they do or their exit codes.
@@ -43,11 +43,11 @@ $ git push
 ## Tasks
 
 - [ ] Tests first in `tests/unit/test_hooks_verbose.py`
-- [ ] Hooks, run guide, `VERSION` 0.47.0, `CHANGELOG.md`, ACs name their tests
+- [ ] Hooks, run guide, `VERSION` 0.49.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-UI4.1 to AC-UI4.4 in [SPEC-v0.47.0](SPEC-v0.47.0.md).
+Criteria AC-UI4.1 to AC-UI4.4 in [SPEC-v0.49.0](SPEC-v0.49.0.md).
 
 ## Acceptance
 

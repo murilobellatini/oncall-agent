@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.47.0 - 2026-12-04
+## 0.49.0 - 2026-12-04
 
 The git hooks and `install-hooks.sh` print one readable line per step, like the other scripts.
 
@@ -18,6 +18,14 @@ The git hooks and `install-hooks.sh` print one readable line per step, like the 
 - The run log colours each step by type and outcome with the report palette (reasoning blue, action violet, observation grey, guard amber, ok green, blocked red, unverified dim) and starts with a legend; off without a terminal or with `NO_COLOR`.
 - The run guide shows a sample, `NO_COLOR` and `install-hooks.sh`.
 
+## 0.48.0 - 2026-12-04
+
+The board sync no longer undoes an owner move: a card sent back to In Development ignores pull requests merged before the move.
+
+**What changed**
+
+- `scripts/sync_board.py` counts only pull requests merged after the card's last move into In Development.
+- A closed issue the owner moved after the close is not moved to Acceptance.
 ## 0.46.0 - 2026-12-04
 
 New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.

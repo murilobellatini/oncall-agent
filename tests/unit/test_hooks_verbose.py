@@ -1,4 +1,4 @@
-"""Verbose git hooks and install-hooks.sh, same checks and exit codes (SPEC-v0.47.0 UI4)."""
+"""Verbose git hooks and install-hooks.sh, same checks and exit codes (SPEC-v0.49.0 UI4)."""
 
 import os
 import re

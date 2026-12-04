@@ -1,4 +1,4 @@
-"""Tool calls print their name and duration in the run output (SPEC-v0.47.0 UI5)."""
+"""Tool calls print their name and duration in the run output (SPEC-v0.49.0 UI5)."""
 
 import re
 import sys

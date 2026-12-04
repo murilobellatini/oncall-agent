@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.47.0 Verbose hooks
-release: v0.47.0
-version: 0.47.0
+title: SPEC v0.49.0 Verbose hooks
+release: v0.49.0
+version: 0.49.0
 issue: 91
-prd: PRD-v0.47.0.md
+prd: PRD-v0.49.0.md
 status: draft
 ---
-# SPEC v0.47.0: Verbose hooks
+# SPEC v0.49.0: Verbose hooks
 
-**Issue:** [#91](https://github.com/murilobellatini/oncall-agent/issues/91) | **Version:** 0.47.0 | **PRD:** [PRD-v0.47.0](PRD-v0.47.0.md)
+**Issue:** [#91](https://github.com/murilobellatini/oncall-agent/issues/91) | **Version:** 0.49.0 | **PRD:** [PRD-v0.49.0](PRD-v0.49.0.md)
 
 Recommended model: Sonnet.
 
@@ -55,4 +55,4 @@ Tests use a fake slow model and a fake 503 model (mocked `requests.post`), no ne
 - [ ] Hooks and `install-hooks.sh` use `scripts/lib/ui.sh`, same checks and exit codes
 - [ ] `gemini.py` and `run.py`: calling, waiting, retry and fallback lines, 20 s timeout, new model order, tool durations
 - [ ] Run guide: sample output, `NO_COLOR`, `install-hooks.sh`
-- [ ] `VERSION` 0.47.0, `CHANGELOG.md`, ACs name their tests
+- [ ] `VERSION` 0.49.0, `CHANGELOG.md`, ACs name their tests

@@ -1,4 +1,4 @@
-"""Run log colours come from the report palette, per step type and outcome (SPEC-v0.47.0 UI8)."""
+"""Run log colours come from the report palette, per step type and outcome (SPEC-v0.49.0 UI8)."""
 
 import re
 
