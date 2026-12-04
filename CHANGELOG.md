@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.46.0 - 2026-12-04
+
+New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.
+
+**What changed**
+
+- `.env.example` names `GEMINI_API_KEY` (empty) and `GEMINI_MODEL`; the guide and `dev.sh` help point to it.
+- `test_env_example` keeps it in step with the code and rejects key-like values.
+
 ## 0.45.0 - 2026-12-04
 
 ADR 0014 proposes the incident report journey: chat message, report page, follow-up GitHub issue, every run, with a clickable mock on the Pi. No behaviour change.
@@ -15,6 +24,7 @@ ADR 0014 proposes the incident report journey: chat message, report page, follow
 - `scripts/publish_pi.sh` also publishes `docs/site/mocks/`.
 - `scripts/check_spec_pair.py` and `check_go_gate.py` accept `Refs #n`, for work that does not close its issue yet.
 - PRD and SPEC v0.45.0 for #76.
+
 ## 0.44.0 - 2026-12-04
 
 The shell scripts print one readable line per step, and publishing the Pi site no longer needs sudo.

@@ -27,7 +27,7 @@ List the scenarios, read from the code (add `--new` to see how to write one).
 scripts/dev.sh scenarios
 ```
 
-Run the same incident with the real model (needs `GEMINI_API_KEY` in `.env`, a free key works).
+Run the same incident with the real model (needs `GEMINI_API_KEY` in `.env`, a free key works; copy `.env.example` to start).
 
 ```bash
 scripts/dev.sh run rollback_fails
