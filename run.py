@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from incident_agent.clock import stamped  # noqa: E402
 from incident_agent.core.agent import Agent  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
-from incident_agent.llm.scripted import SCRIPTS, ScriptedLLM  # noqa: E402
+from incident_agent.llm.scripted import ScriptedLLM, script_for  # noqa: E402
 from incident_agent.report.export import save_report  # noqa: E402
 from incident_agent.report.render import render  # noqa: E402
 from incident_agent.report.term import legend  # noqa: E402
@@ -63,7 +63,11 @@ def main() -> int:
     shell = dict(os.environ)
     dotenv = load_dotenv(ROOT / ".env")
     try:
-        llm = ScriptedLLM(SCRIPTS[a.scenario]) if a.offline else GeminiClient(model=a.model)
+        llm = (
+            ScriptedLLM(script_for(a.scenario, scenarios()[a.scenario].rollback_fails))
+            if a.offline
+            else GeminiClient(model=a.model)
+        )
     except LLMError as e:
         print(e, file=sys.stderr)
         return 2

@@ -113,6 +113,48 @@ Read how to run other cases.
 scripts/dev.sh journey --help
 ```
 
+## Create your own case
+
+Add a scenario, run it, render it, share it. The example is `slow_leak`: the same leak, but the rollback is blocked. No key is needed until step 4.
+
+1. Open `src/incident_agent/sim/scenarios.py` and add one line inside `scenarios()` (`scripts/dev.sh scenarios --new` prints these steps). Fields: `rollback_fails`, `injection`, `fail_tools`.
+
+```text
+"slow_leak": Scenario("slow_leak", "v2.3.1 leak, rollback is blocked", rollback_fails=True),
+```
+
+2. Check it shows up in the list.
+
+```bash
+scripts/dev.sh scenarios
+```
+
+3. Run it scripted: no key, no cost. A new case replays the closest built-in script (`rollback_fails` if it sets `rollback_fails`, else `clean`), so it runs at once. The run is saved in `runs/`.
+
+```bash
+scripts/dev.sh run slow_leak --offline
+```
+
+4. Run it with the real model (needs `GEMINI_API_KEY` in `.env`; without one it stops and prints the free-key link).
+
+```bash
+scripts/dev.sh run slow_leak --live
+```
+
+5. Render the journey (chat, report, issue, email), scripted. Add `--live` for the real model. Output lands in `build/journey/slow_leak/`; open `index.html` there.
+
+```bash
+scripts/dev.sh journey slow_leak
+```
+
+6. Publish it to the Pi and get the link (add `--dry-run` to only print the links).
+
+```bash
+scripts/dev.sh journey slow_leak --publish
+```
+
+7. Add a test in `tests/scenarios/`. CI renders every scenario in the code, scripted, and fails if a page misses an assignment item, breaks a writing limit, or has a broken link. Nothing else to register.
+
 ## Docs and the board
 
 Put all docs and source in one `.txt` file outside the repo for NotebookLM; it is named with the version.

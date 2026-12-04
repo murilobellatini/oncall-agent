@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.53.0 - 2026-12-04
+
+A step by step "Create your own case" guide, and `run <case> --offline` now works for a new scenario (issue #76).
+
+**What changed**
+
+- `docs/run-it-yourself.md`: define, run scripted and live, render, publish, where output lands, what CI checks, one example.
+- `run.py` used the script table directly and crashed on a new scenario; it now falls back like the journey does.
+
 ## 0.52.0 - 2026-12-04
 
 Every incident run now yields a chat message, a report, a follow-up issue and an email, rendered by code from the report fields (issue #76).
