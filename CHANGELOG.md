@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.46.0 - 2026-12-04
+## 0.47.0 - 2026-12-04
 
 Every incident run now yields a chat message, a report, a follow-up issue and an email, rendered by code from the report fields (issue #76).
 
@@ -14,6 +14,26 @@ Every incident run now yields a chat message, a report, a follow-up issue and an
 - Report schema 3: `severity` (clamped by the harness), `do_now`, `why_human`, `next_update`, `blocker`, and a harness timestamp `at` on every step.
 - Writing limits live in `report/limits.py` and in the agent prompt; the model is asked again when a text is over its limit.
 - Sample runs regenerated offline with `scripts/regen_samples.py` (scripted text, free).
+
+## 0.46.0 - 2026-12-04
+
+New `.env.example` lists the variables the code reads, so a fresh clone knows what to set.
+
+**What changed**
+
+- `.env.example` names `GEMINI_API_KEY` (empty) and `GEMINI_MODEL`; the guide and `dev.sh` help point to it.
+- `test_env_example` keeps it in step with the code and rejects key-like values.
+
+## 0.45.0 - 2026-12-04
+
+ADR 0014 proposes the incident report journey: chat message, report page, follow-up GitHub issue, every run, with a clickable mock on the Pi. No behaviour change.
+
+**What changed**
+
+- `docs/adr/0014-incident-report-journey.md` and a landscape note with the sources.
+- `scripts/publish_pi.sh` also publishes `docs/site/mocks/`.
+- `scripts/check_spec_pair.py` and `check_go_gate.py` accept `Refs #n`, for work that does not close its issue yet.
+- PRD and SPEC v0.45.0 for #76.
 
 ## 0.44.0 - 2026-12-04
 

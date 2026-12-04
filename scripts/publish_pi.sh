@@ -15,6 +15,7 @@ cp docs/site/index.html docs/site/slides.css docs/site/app.js docs/site/sound.js
 ok "copy site files"
 cp -r docs/assets/diagrams docs/assets/banners "$stage/"
 ok "copy diagrams and banners"
+if [ -d docs/site/mocks ]; then cp -r docs/site/mocks "$stage/"; ok "copy mocks"; fi   # e.g. mocks/journey/ (ADR 0014)
 sed -i 's#\.\./assets/##g' "$stage/index.html" "$stage/deck.html"
 ok "fix image paths"
 if [ "$dry" = 1 ]; then
