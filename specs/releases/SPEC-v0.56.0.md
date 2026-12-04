@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: SPEC v0.53.0 Create your own case
-release: v0.53.0
-version: 0.53.0
+title: SPEC v0.56.0 Create your own case
+release: v0.56.0
+version: 0.56.0
 issue: 76
-prd: PRD-v0.53.0.md
+prd: PRD-v0.56.0.md
 status: draft
 ---
-# SPEC v0.53.0: Create your own case
+# SPEC v0.56.0: Create your own case
 
-**Issue:** [#76](https://github.com/murilobellatini/oncall-agent/issues/76) | **Version:** 0.53.0 | **PRD:** [PRD-v0.53.0](PRD-v0.53.0.md)
+**Issue:** [#76](https://github.com/murilobellatini/oncall-agent/issues/76) | **Version:** 0.56.0 | **PRD:** [PRD-v0.56.0](PRD-v0.56.0.md)
 
 Recommended model: Sonnet (docs and one test).
 
@@ -27,4 +27,4 @@ Unit tests on plain files and the scripted model, no network, no cost: `tests/un
 
 - [x] Tests first
 - [x] Guide section and `run.py` fix
-- [x] `VERSION` 0.53.0, `CHANGELOG.md`, ACs name their tests
+- [x] `VERSION` 0.56.0, `CHANGELOG.md`, ACs name their tests

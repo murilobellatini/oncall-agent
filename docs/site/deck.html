@@ -30,7 +30,7 @@
     <a class="nd rv" data-gh="tree/main/src/incident_agent/core"><svg class="i"><use href="#i-target"/></svg><b>Identify</b><span>confidence <i data-n="clean.confidence"></i></span></a>
     <a class="nd rv" data-gh="tree/main/src/incident_agent/safety"><svg class="i"><use href="#i-undo"/></svg><b>Act</b><span>rollback, <i data-n="clean.actions_verified"></i></span></a>
     <a class="nd rv" data-gh="blob/main/src/incident_agent/safety/policy.py"><svg class="i"><use href="#i-user"/></svg><b>Escalate</b><span>paged: <i data-n="clean.paged"></i></span></a>
-    <a class="nd rv" data-gh="blob/main/src/incident_agent/report/schema.py"><svg class="i"><use href="#i-file"/></svg><b>Report</b><span><i data-n="clean.status"></i></span></a>
+    <a class="nd rv" data-pi="clean/index.html"><svg class="i"><use href="#i-file"/></svg><b>Report</b><span><i data-n="clean.status"></i></span></a>
   </div>
   <p class="line"><b>Built:</b> Python, real Gemini, stub tools, rules in code. <a data-gh="blob/main/docs/assets/diagrams/ways-of-working.svg">How changes ship</a>.</p>
   <div class="chips"><a class="chip" data-gh="blob/main/docs/run-it-yourself.md">Run it yourself</a><a class="chip" data-gh="blob/main/specs/SPEC.md">Spec</a><a class="chip" data-gh="blob/main/README.md">README</a></div>
@@ -74,10 +74,21 @@
 <section id="report" class="ch-e" data-title="IncidentReport">
   <div class="k"><svg class="i"><use href="#i-file"/></svg>5 · IncidentReport</div>
   <div class="q"><b>Architect</b> Why does the report hold what it holds?</div>
-  <h2>The model reasons. Code records.</h2>
-  <div class="dg rv"><img class="v" src="../assets/diagrams/dark/trust.svg" alt="The model writes the thinking, the harness writes the record"></div>
-  <p class="line">The model writes cause, evidence and what it ruled out. The harness writes timeline, actions and status, so the record stays true.</p>
-  <div class="chips"><a class="chip" data-gh="blob/main/src/incident_agent/report/schema.py">schema.py</a><a class="chip" data-gh="blob/main/src/incident_agent/report/render.py">render.py</a><a class="chip" data-gh="blob/main/docs/sample-runs/clean.json">Sample report</a></div>
+  <h2>One run, three views.</h2>
+  <div class="flow">
+    <a class="nd rv" data-pi="clean/index.html"><svg class="i"><use href="#i-list"/></svg><b>Chat</b></a>
+    <a class="nd rv" data-pi="clean/report.html"><svg class="i"><use href="#i-file"/></svg><b>Report</b></a>
+    <a class="nd rv" data-pi="clean/issue.html"><svg class="i"><use href="#i-user"/></svg><b>Issue</b></a>
+  </div>
+  <ul class="why">
+    <li>Root cause: act fast.</li>
+    <li>Actions: what was tried.</li>
+    <li>Escalation: why page.</li>
+    <li>Reasoning: checkable.</li>
+  </ul>
+  <p class="line">From AWS DevOps Agent, incident.io, Datadog, PagerDuty. Cases: <span id="cases"></span></p>
+  <p class="line"><code>scripts/dev.sh journey</code> <span id="hint"></span></p>
+  <div class="chips"><a class="chip" data-gh="blob/main/docs/adr/0014-incident-report-journey.md">ADR 0014</a><a class="chip" data-gh="blob/main/docs/adr/landscape-incident-report.md">Landscape</a><a class="chip" data-gh="blob/main/docs/reference/report-schema.md">Why: schema</a></div>
 </section>
 
 

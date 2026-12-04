@@ -1,16 +1,16 @@
 ---
 type: PRD
-title: PRD v0.53.0 Create your own case
-release: v0.53.0
-version: 0.53.0
+title: PRD v0.56.0 Create your own case
+release: v0.56.0
+version: 0.56.0
 issue: 76
-spec: SPEC-v0.53.0.md
+spec: SPEC-v0.56.0.md
 status: draft
 backfilled: false
 ---
-# PRD v0.53.0: Create your own case
+# PRD v0.56.0: Create your own case
 
-**Issue:** [#76](https://github.com/murilobellatini/oncall-agent/issues/76) | **Version:** 0.53.0 | **SPEC:** [SPEC-v0.53.0](SPEC-v0.53.0.md)
+**Issue:** [#76](https://github.com/murilobellatini/oncall-agent/issues/76) | **Version:** 0.56.0 | **SPEC:** [SPEC-v0.56.0](SPEC-v0.56.0.md)
 
 **Problem:** the owner asked how to add and run a case of their own; the steps were spread over three places, and `run <case> --offline` crashed for a new scenario.
 **Goal:** one short guide section where every command was tried and works.
@@ -26,11 +26,11 @@ backfilled: false
 
 - [x] Tests first in `tests/unit/test_dev_guide.py`
 - [x] Guide section and the `run.py` fix
-- [x] `VERSION` 0.53.0, `CHANGELOG.md`, ACs name their tests
+- [x] `VERSION` 0.56.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
-Criteria AC-CC1 and AC-CC2 in [SPEC-v0.53.0](SPEC-v0.53.0.md).
+Criteria AC-CC1 and AC-CC2 in [SPEC-v0.56.0](SPEC-v0.56.0.md).
 
 ## Acceptance
 

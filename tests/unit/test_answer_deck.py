@@ -213,7 +213,7 @@ def test_plain_wording_on_the_safety_slides() -> None:
     safety = html.split('<section id="safety"')[1].split("</section>")[0]
     assert "No page before a fix was tried" in safety and "policy.py" in safety
     report = html.split('<section id="report"')[1].split("</section>")[0]
-    for word in ("cause", "evidence", "ruled out", "timeline", "actions", "status"):
+    for word in ("Root cause", "Actions", "Escalation", "Reasoning"):  # AC-RD2 replaced the old wording
         assert word in report, word
     guard = (ROOT / "src" / "incident_agent" / "safety" / "guardrails.py").read_text()
     assert "attempt a safe fix first" in guard  # the rule the slide names is in the code
@@ -326,7 +326,7 @@ def test_each_question_has_exactly_one_slide_with_a_link() -> None:
         slide = _slide(slide_id)
         assert 'data-gh="blob/main/' in slide
         assert len(re.sub(r"<[^>]+>", " ", slide).split()) <= 55, slide_id
-    assert "why" in _slide("loop").lower() and "write" in _slide("report")
+    assert "why" in _slide("loop").lower() and "Reasoning" in _slide("report")
 
 
 def test_safety_slide_names_the_rules_policy_enforces() -> None:

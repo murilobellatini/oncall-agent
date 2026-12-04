@@ -5,7 +5,7 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.53.0 - 2026-12-04
+## 0.56.0 - 2026-12-04
 
 A step by step "Create your own case" guide, and `run <case> --offline` now works for a new scenario (issue #76).
 
@@ -13,6 +13,16 @@ A step by step "Create your own case" guide, and `run <case> --offline` now work
 
 - `docs/run-it-yourself.md`: define, run scripted and live, render, publish, where output lands, what CI checks, one example.
 - `run.py` used the script table directly and crashed on a new scenario; it now falls back like the journey does.
+
+## 0.54.0 - 2026-12-04
+
+Deck slide 5 now shows the report in three views and why it holds what it holds (issue #89).
+
+**What changed**
+
+- Slide 5: chat, report and issue link their live pages; one why line per part; competitors, ADR 0014, landscape note and schema doc linked.
+- Case links and the `scripts/dev.sh journey` hint come from `deck-data.js` (made by `make_deck.py`), so a new case shows up.
+- Slide 1: the Report step opens the journey chat. The deck keeps 7 slides inside the budget.
 
 ## 0.52.0 - 2026-12-04
 
