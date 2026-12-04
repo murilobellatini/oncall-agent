@@ -1,5 +1,5 @@
 name: "Release: build the GitHub release from a version tag"
-# Runs when a tag like v0.10.0 is pushed. It checks the tag matches VERSION, runs the tests,
+# Runs when a tag like v0.10.0 is pushed, or by hand. It checks the tag matches VERSION, runs the tests only when asked (tests=true),
 # then publishes the release with its leading paragraph, change list and traceability links.
 on:
   push:
@@ -13,8 +13,8 @@ on:
         description: "Mark the release as latest"
         default: "true"
       tests:
-        description: "Run the tests (false for a backfilled old version)"
-        default: "true"
+        description: "Run the tests again (main already ran them, so default false)"
+        default: "false"
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
 
@@ -44,10 +44,10 @@ jobs:
           test "v$(cat VERSION)" = "$TAG" || { echo "tag $TAG does not match VERSION $(cat VERSION)"; exit 1; }
           test -f "specs/releases/PRD-$TAG.md" || { echo "missing specs/releases/PRD-$TAG.md"; exit 1; }
       - name: "5. Run all tests"
-        if: inputs.tests != 'false'
+        if: inputs.tests == 'true'
         run: python -m pytest -q --ignore=tests/e2e
       - name: "5b. Install a browser and run the end-to-end tests"
-        if: inputs.tests != 'false'
+        if: inputs.tests == 'true'
         run: |
           pip install -r requirements-dev.txt
           playwright install --with-deps chromium

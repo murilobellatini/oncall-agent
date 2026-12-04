@@ -23,6 +23,8 @@ OWNER = "murilobellatini"
 PROJECT = 1
 FIELD = "Queue"
 FIX = "needs-fix"
+SELF_CHECK = "ci"  # the check that runs the queue step in ci.yml; it is still running, so it is not judged
+SELF: dict[str, int | None] = {"pr": None}
 MARKER = "<!-- merge-queue -->"
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)")
 GREEN_OK = {"SUCCESS", "NEUTRAL", "SKIPPED"}
@@ -39,10 +41,31 @@ def issue_of(pr: dict) -> int | None:
     return int(found[0]) if found else None
 
 
-def checks_state(rollup: list[dict]) -> str:
+def latest_checks(rollup: list[dict], ignore: str = "") -> list[dict]:
+    """Keep the newest entry per check name, so a cancelled run followed by a green one reads green (AC-K3.2).
+
+    `ignore` names the check that is running this very queue step (it is still in progress, so it cannot be judged).
+    """
+    newest: dict[str, dict] = {}
+    for i, c in enumerate(rollup):
+        name = str(c.get("name") or c.get("context") or i)
+        if name == ignore:
+            continue
+        old = newest.get(name)
+        if old is None or str(c.get("completedAt") or c.get("startedAt") or "") >= str(
+            old.get("completedAt") or old.get("startedAt") or ""
+        ):
+            newest[name] = c
+    return list(newest.values())
+
+
+def checks_state(rollup: list[dict], ignore: str = "") -> str:
     """Return green, red or pending from a PR's check rollup; no checks yet is pending."""
     if not rollup:
         return "pending"
+    rollup = latest_checks(rollup, ignore)
+    if not rollup:
+        return "green"  # only the running check was there, and its earlier steps passed
     values = [str(c.get("conclusion") or c.get("state") or "").upper() for c in rollup]
     if any(v in RED_BAD for v in values):
         return "red"
@@ -95,7 +118,9 @@ def hand_back(gh: object, pr: dict, cause: str, dry: bool) -> str:
 
 def step(gh: object, pr: dict, dry: bool) -> tuple[list[str], bool]:
     """Act on the first PR; return (lines, end the run?)."""
-    n, state, checks = pr["number"], pr["mergeStateStatus"], checks_state(pr["statusCheckRollup"])
+    n, state = pr["number"], pr["mergeStateStatus"]
+    own = SELF_CHECK if n == SELF["pr"] else ""
+    checks = checks_state(pr["statusCheckRollup"], own)
     if state == "DIRTY":
         return [hand_back(gh, pr, "conflict with main", dry)], False
     if checks == "red":
@@ -240,6 +265,7 @@ def main(argv: list[str]) -> int:
     if not have_gh_auth():
         print("queue: no GitHub token, set GH_TOKEN (BOARD_TOKEN in CI)")
         return 1
+    SELF["pr"] = int(argv[argv.index("--self") + 1]) if "--self" in argv else None
     try:
         gh = RealGh()
         if "--enqueue" in argv:

@@ -236,3 +236,22 @@ def test_checks_state_reads_runs_and_statuses() -> None:
     assert mq.checks_state(ok + RED) == "red"
     assert mq.checks_state(ok + PENDING) == "pending"
     assert mq.checks_state([]) == "pending"
+
+
+def test_cancelled_run_then_green_reads_green_and_own_check_is_ignored() -> None:
+    """AC-K3.2: the newest run per check counts; the check running the queue step is not judged."""
+    old = {"name": "ci", "conclusion": "CANCELLED", "completedAt": "2026-12-04T10:00:00Z"}
+    new = {"name": "ci", "conclusion": "SUCCESS", "completedAt": "2026-12-04T10:05:00Z"}
+    assert mq.checks_state([old, new]) == "green"
+    assert mq.checks_state([new, old]) == "green"
+    running = {"name": "ci", "status": "IN_PROGRESS", "conclusion": None}
+    assert mq.checks_state([running]) == "pending"
+    assert mq.checks_state([running], "ci") == "green"
+    assert mq.checks_state([running, {"name": "x", "conclusion": "FAILURE"}], "ci") == "red"
+
+
+def test_a_draft_with_no_checks_is_never_eligible() -> None:
+    """AC-K3.2: drafts have no checks and are skipped by the queue."""
+    cards = {5: (mq.IN_DEVELOPMENT, None)}
+    draft = {"number": 1, "isDraft": True, "body": "Closes #5", "labels": [], "statusCheckRollup": []}
+    assert mq.eligible([draft], cards) == []

@@ -124,8 +124,8 @@ PR path: 2 min (limit 5)   draft PR path: 0
 
 ## Tasks
 
-- [ ] Tests first
-- [ ] `.github/ci-budget.json`, `scripts/ci_cost.py`, PyYAML in `requirements-dev.txt`
-- [ ] Rewrite `ci.yml`; shrink `open-items.yml`, `merge-queue.yml`, `nightly-run.yml`, `tag.yml`, `release.yml`, `dependabot.yml`; delete `close-gate.yml`
-- [ ] Adapt `test_gate_ci`, `test_release_workflows`, `test_dev_reuse`, `test_check_nesting`, `ci_explain.py`
-- [ ] Bump `VERSION`, `CHANGELOG.md`
+- [x] Tests first
+- [x] `.github/ci-budget.json`, `scripts/ci_cost.py`, PyYAML in `requirements-dev.txt`
+- [x] Rewrite `ci.yml`; shrink `open-items.yml`, `merge-queue.yml`, `nightly-run.yml`, `tag.yml`, `release.yml`, `dependabot.yml`; delete `close-gate.yml`
+- [x] Adapt `test_gate_ci`, `test_release_workflows`, `test_dev_reuse`, `test_check_nesting`, `ci_explain.py`
+- [x] Bump `VERSION`, `CHANGELOG.md`

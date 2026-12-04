@@ -1,13 +1,7 @@
-name: "Merge queue: merge ready PRs one at a time"
+name: "Merge queue: merge ready PRs one at a time (by hand)"
 # Our own queue (GitHub's needs an organization, see specs/releases/SPEC-v0.23.0.md). One merge per run, first in first out.
-# Spare the runner: CI completion starts the queue; the hourly timer is only a backstop (stuck PRs, Done cards to close).
-# Step 1 asks REST whether there is anything to do and ends the job at once when not (scripts/precheck.py).
+# The queue runs as the last step of ci.yml on a ready PR. This workflow is only the manual backstop: no timer, no trigger by CI.
 on:
-  workflow_run:
-    workflows: ["CI: tests, quality and security gates"]
-    types: [completed]
-  schedule:
-    - cron: "7 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -32,13 +26,9 @@ jobs:
       - name: "2. Say when the queue is skipped"
         if: env.GH_TOKEN == ''
         run: 'echo "::notice::Merge queue skipped, add the secret BOARD_TOKEN (repo and project scopes)."'
-      - name: "3. Cheap check: end here when no PR is ready and no card is pending"
-        id: pre
-        if: env.GH_TOKEN != '' && github.event_name != 'workflow_dispatch'
-        run: python3 scripts/precheck.py ${{ github.event_name == 'schedule' && 'sync' || 'queue' }}
-      - name: "4. Run the queue"
-        if: env.GH_TOKEN != '' && steps.pre.outputs.work != 'false'
+      - name: "3. Run the queue"
+        if: env.GH_TOKEN != ''
         run: python3 scripts/merge_queue.py
-      - name: "5. Sync the board (cards move to Acceptance, Done issues close)"
-        if: env.GH_TOKEN != '' && github.event_name != 'workflow_run' && steps.pre.outputs.work != 'false'
+      - name: "4. Sync the board (cards move to Acceptance, Done issues close)"
+        if: env.GH_TOKEN != ''
         run: python3 scripts/sync_board.py
