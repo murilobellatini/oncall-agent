@@ -6,7 +6,6 @@ source: docs/reference/Interview_Assignment.pdf
 status: v0.15.0, one PRD and one SPEC per issue
 ---
 # Spec index
-
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report.
 **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards.
 **Success:** 4 alerts back inside their limits within about 10 simulated minutes, no human paged, a report an engineer can trust. **Out of scope:** real infrastructure, concurrent incidents, learning from past incidents, sub-agents.
@@ -46,6 +45,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.50.0 | #30 | [PRD](releases/PRD-v0.50.0.md) | [SPEC](releases/SPEC-v0.50.0.md) | OL1 |
 | v0.51.0 | #98 | [PRD](releases/PRD-v0.51.0.md) | [SPEC](releases/SPEC-v0.51.0.md) | K1 to K4 |
 | v0.52.0 | #76 | [PRD](releases/PRD-v0.52.0.md) | [SPEC](releases/SPEC-v0.52.0.md) | JS to JD |
+| v0.55.0 | #102 | [PRD](releases/PRD-v0.55.0.md) | [SPEC](releases/SPEC-v0.55.0.md) | CW1 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
