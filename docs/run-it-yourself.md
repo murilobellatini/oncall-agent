@@ -5,7 +5,7 @@ description: Every must-know command in one place, one copy-paste block each.
 ---
 # Run it yourself
 
-Copy a block, paste it in a terminal at the repo root. The first six go through `scripts/dev.sh`, the one script CI and the hooks also call. Python 3.12 and git are enough; no key is needed with `--offline`.
+Copy a block, paste it in a terminal at the repo root. The first seven go through `scripts/dev.sh`, the one script CI and the hooks also call. Python 3.12 and git are enough; no key is needed with `--offline`.
 
 ## Run and check
 
@@ -19,6 +19,12 @@ Run one incident with the scripted fake model, no key and no cost (scenarios: cl
 
 ```bash
 scripts/dev.sh run clean --offline
+```
+
+List the scenarios, read from the code (add `--new` to see how to write one).
+
+```bash
+scripts/dev.sh scenarios
 ```
 
 Run the same incident with the real model (needs `GEMINI_API_KEY` in `.env`, a free key works).
@@ -71,7 +77,13 @@ Run the merge queue: squash-merge the queued green pull requests, one at a time 
 python scripts/merge_queue.py
 ```
 
-Publish the slides and the deck to the Pi site (only the owner, after a deck merge).
+Publish the slides and the deck to the Pi site (only the owner, after a deck merge). It needs no sudo. If the folder is not writable it stops and prints the one-time setup, run it once:
+
+```bash
+sudo chown -R $USER /var/www/html/downloads/oncall-agent
+```
+
+Then publish (add `--dry-run` to only stage the files in a temp folder).
 
 ```bash
 scripts/publish_pi.sh

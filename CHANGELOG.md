@@ -15,6 +15,17 @@ Every incident run now yields a chat message, a report, a follow-up issue and an
 - Writing limits live in `report/limits.py` and in the agent prompt; the model is asked again when a text is over its limit.
 - Sample runs regenerated offline with `scripts/regen_samples.py` (scripted text, free).
 
+## 0.44.0 - 2026-12-04
+
+The shell scripts print one readable line per step, and publishing the Pi site no longer needs sudo.
+
+**What changed**
+
+- `scripts/lib/ui.sh` (plain shell) gives `step`, `ok`, `warn`, `fail`, `summary`; colour only on a terminal and never with `NO_COLOR`.
+- `dev.sh check` and `dev.sh test`, `clean_branches.sh` and `publish_pi.sh` print `ok`, `warn` or `failed` per step and a summary line; the commands they run are unchanged.
+- `publish_pi.sh` copies with `rsync -rt --delete` and `chmod a+rX` into `/var/www/html/downloads/oncall-agent/`; if it is not writable it stops and prints `sudo chown -R $USER ...` once. `--dry-run` needs no write access.
+- `dev.sh scenarios` lists the scenarios from the code; `--new` says how to add one. Help and the run guide list them.
+
 ## 0.42.0 - 2026-12-04
 
 The root `README.md` is the landing page again: GitHub showed the short `.github` index instead.
