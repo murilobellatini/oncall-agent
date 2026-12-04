@@ -21,6 +21,7 @@ Usage: scripts/dev.sh <command> [args]
   report [scenario]         incident report of the last saved run
   bundle [outdir]           docs and source in one .txt file outside the repo, for NotebookLM
   scenarios [--new]         list the scenarios (name, description); --new says how to add one
+  journey [case] [--live] [--publish]   chat, report, issue and email per case; --help says more
 USAGE
   echo "Scenarios: $(scenario_names)"
 }
@@ -119,5 +120,6 @@ case "$cmd" in
   report) go "$PY" scripts/show_report.py "$@" ;;
   bundle) go "$PY" scripts/bundle_docs.py "$@" ;;
   scenarios) scenarios "$@" ;;
+  journey) go "$PY" scripts/journey.py "$@" ;;
   *) usage >&2; exit 2 ;;
 esac

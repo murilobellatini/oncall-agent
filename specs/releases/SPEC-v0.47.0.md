@@ -122,8 +122,8 @@ Waves run in order; inside a wave the items are independent (own worktree each).
   - [x] Chat message and `FakeSlack` (JC)
   - [x] Issue and `FakeGitHub` (JR3, JR4, JW2, JW5)
   - [x] Email and `FakeMail` (JW3)
-- [ ] Wave 3: in parallel
-  - [ ] `dev.sh journey` and `--help`, `--live`, `--publish` (JK; uses sudo-free `publish_pi.sh` of #91)
+- [x] Wave 3: in parallel
+  - [x] `dev.sh journey` and `--help`, `--live`, `--publish` (JK; uses sudo-free `publish_pi.sh` of #91)
   - [ ] CI job `journey` and the shared case checks (JI, JA)
 - [ ] Wave 4
   - [ ] Browser tests in CI (JL)

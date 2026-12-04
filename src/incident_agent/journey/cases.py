@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from incident_agent.core.agent import Agent
@@ -40,6 +41,7 @@ def run_live(name: str, key: str) -> IncidentReport:
     """Run a scenario with the real model; the caller checked that a key exists."""
     from incident_agent.llm.gemini import GeminiClient
 
+    os.environ.setdefault("GEMINI_API_KEY", key)
     return Agent(World(scenarios()[name]), GeminiClient(), out=lambda s: None).run()
 
 
