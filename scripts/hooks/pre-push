@@ -1,26 +1,43 @@
 #!/usr/bin/env bash
 # Branching rules, then lint, types and tests. Install once: scripts/install-hooks.sh
 # Rules: no direct push to main (use a feature or fix branch and a pull request); branch names feat/..., fix/..., docs/...
+. "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
 cd "$(git rev-parse --show-toplevel)" || exit 1
+stop() { fail "$1"; summary; exit 1; }
+step pre-push
 while read -r _ _ remote_ref _; do
   case "$remote_ref" in
     refs/heads/main)
-      [ "${ALLOW_MAIN_PUSH:-0}" = "1" ] || { echo "pre-push: do not push to main. Use a feat/ or fix/ branch and a pull request."; exit 1; } ;;
+      [ "${ALLOW_MAIN_PUSH:-0}" = "1" ] || stop "do not push to main. Use a feat/ or fix/ branch and a pull request."
+      warn "push to main allowed by ALLOW_MAIN_PUSH" ;;
     refs/heads/*)
       b="${remote_ref#refs/heads/}"
-      echo "$b" | grep -qE '^(feat|fix|docs|ci|chore|refactor|test)/[a-z0-9][a-z0-9._-]*$' || { echo "pre-push: branch '$b' must look like feat/<topic> or fix/<topic>"; exit 1; } ;;
+      echo "$b" | grep -qE '^(feat|fix|docs|ci|chore|refactor|test)/[a-z0-9][a-z0-9._-]*$' || stop "branch '$b' must look like feat/<topic> or fix/<topic>"
+      ok "branch name $b" ;;
   esac
 done
-scripts/dev.sh check lint >/dev/null || { scripts/dev.sh check lint; echo "pre-push: lint, docstrings, nesting or old names failed, push blocked"; exit 1; }
-scripts/dev.sh check types >/dev/null || { echo "pre-push: mypy failed, push blocked"; exit 1; }
-CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 scripts/dev.sh test || { echo "pre-push: tests failed, push blocked"; exit 1; }
-.venv/bin/python scripts/check_releases.py || { echo "pre-push: releases not consistent, push blocked"; exit 1; }
-# Build gate and spec pair: only when gh is signed in and the branch already has a PR; skipped quietly otherwise.
-body="$(gh pr view --json body -q .body 2>/dev/null)" && [ -n "$body" ] && {
+scripts/dev.sh check lint >/dev/null || { scripts/dev.sh check lint; stop "lint, docstrings, nesting or old names failed, push blocked"; }
+ok "lint, docstrings, nesting, old names"
+scripts/dev.sh check types >/dev/null || stop "mypy failed, push blocked"
+ok "types (mypy)"
+CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 scripts/dev.sh test || stop "tests failed, push blocked"
+ok "tests"
+.venv/bin/python scripts/check_releases.py || stop "releases not consistent, push blocked"
+ok "releases consistent"
+# Build gate and spec pair: only when gh is signed in and the branch already has a PR; skipped otherwise.
+body="$(gh pr view --json body -q .body 2>/dev/null)"
+if [ -n "$body" ]; then
   draft="$(gh pr view --json isDraft -q 'if .isDraft then "--draft" else "" end' 2>/dev/null)"
-  .venv/bin/python scripts/check_go_gate.py $draft --text "$body" || { echo "pre-push: the card is in the wrong column, push blocked"; exit 1; }
-  .venv/bin/python scripts/check_open_items.py --text "$body" || { echo "pre-push: an open check has no owner, push blocked"; exit 1; }
+  # shellcheck disable=SC2086
+  .venv/bin/python scripts/check_go_gate.py $draft --text "$body" || stop "the card is in the wrong column, push blocked"
+  ok "card is in the right column"
+  .venv/bin/python scripts/check_open_items.py --text "$body" || stop "an open check has no owner, push blocked"
+  ok "open checks have an owner"
   ready="--ready"; [ -n "$draft" ] && ready=""
-  .venv/bin/python scripts/check_spec_pair.py $ready --text "$body" || { echo "pre-push: PRD and SPEC pair is not fine, push blocked"; exit 1; }
-}
-exit 0
+  # shellcheck disable=SC2086
+  .venv/bin/python scripts/check_spec_pair.py $ready --text "$body" || stop "PRD and SPEC pair is not fine, push blocked"
+  ok "PRD and SPEC pair"
+else
+  warn "no pull request for this branch, PR gates skipped"
+fi
+summary
