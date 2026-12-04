@@ -11,6 +11,7 @@ from board_names import ACCEPTANCE, DONE  # noqa: E402
 
 ITEM = re.compile(r"^\s*- \[( |x)\] (.+)$", re.M)
 OWNER_MARK = "(owner)"
+LINK = re.compile(r"https?://\S+|\]\(\S+\)|#\d+")
 
 
 def unticked(body: str) -> tuple[list[str], list[str]]:
@@ -18,6 +19,12 @@ def unticked(body: str) -> tuple[list[str], list[str]]:
     section = (body or "").partition("**Check before closing**")[2].split("\n\n")[0]
     items = [t.strip() for mark, t in ITEM.findall(section) if mark == " "]
     return [i for i in items if not i.endswith(OWNER_MARK)], [i for i in items if i.endswith(OWNER_MARK)]
+
+
+def stuck_items(body: str) -> list[str]:
+    """Return the open items that are neither ticked nor marked `(owner)` with a link, so nobody owns them."""
+    agent, owner = unticked(body)
+    return agent + [i for i in owner if not LINK.search(i)]
 
 
 def owner_items(card: dict) -> list[str]:

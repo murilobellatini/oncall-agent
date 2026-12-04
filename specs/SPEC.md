@@ -34,6 +34,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.33.0 | #48 | [PRD](releases/PRD-v0.33.0.md) | [SPEC](releases/SPEC-v0.33.0.md) | W1 to W5 |
 | v0.35.0 | #61 | [PRD](releases/PRD-v0.35.0.md) | [SPEC](releases/SPEC-v0.35.0.md) | DR1 to DR7 |
 | v0.36.0 | #2 | [PRD](releases/PRD-v0.36.0.md) | [SPEC](releases/SPEC-v0.36.0.md) | TD1 to TD4 |
+| v0.37.0 | #65 | [PRD](releases/PRD-v0.37.0.md) | [SPEC](releases/SPEC-v0.37.0.md) | O1 to O3 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |

@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.37.0 - 2026-12-04
+
+A check fails any open item under `Check before closing` that is neither ticked nor marked `(owner)` with a link, so cards like #61 stop getting stuck.
+
+**What changed**
+
+- `scripts/check_open_items.py` reads the issues a PR closes (or `--issue n`) over REST and names each stuck item.
+- CI workflow `open-items.yml` runs it on pull request and issue events; the pre-push hook runs it too.
+- Constitution map row, issue and PR templates and skills `issue` and `close` state the rule.
+
 ## 0.36.0 - 2026-12-03
 
 The repo explains itself from the README: six top-level folders with one job each, a folder map and one architecture picture. No behaviour change.

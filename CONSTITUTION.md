@@ -5,7 +5,7 @@ description: Principles for every human and AI contribution, with the check that
 ---
 # Coding Constitution
 
-These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/` and `docs/`. Each rule lives here once and names its check, because a rule without a check is only a wish. Skills hold the steps.
+These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/` and `docs/`. Each rule lives here once, with its check; a rule without a check is only a wish. Skills hold the steps.
 
 ## Code
 
@@ -34,8 +34,8 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 - **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR. A ready PR for a card not in In Development is not merged.
 - **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge (`scripts/sync_board.py`).
 - **Small isolated PRs:** one concern per PR, built in its own worktree.
-- **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, in order, never on red; a conflict is labelled `needs-fix`.
-- **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, the owner moves it to Done. Every close has a reason comment; the agent first ticks the verified `Check before closing` items, with proof.
+- **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
+- **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, the owner moves it to Done. Every close has a reason comment. The agent ticks verified `Check before closing` items with proof; open ones end `(owner)` with a link.
 - **Pushback:** the owner moves the card from Acceptance back to In Development with remarks.
 - **Sub-agents by default:** the main chat plans; waiting and independent tasks go to a sub-agent.
 - **Clean up after merge:** delete the branch and remove the worktree.
@@ -52,6 +52,7 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 | Spec first | `scripts/check_spec_pair.py`, CI job `specs`, `tests/unit/test_check_spec_pair.py` |
 | Backlog first | project board columns and `Order`, PR template asks for the issue number |
 | Gates 0 and 1 | `scripts/check_go_gate.py` (draft PR: before In Development; ready PR: In Development), CI job `gate`, pre-push |
+| Open items owned | `scripts/check_open_items.py`, CI `open-items.yml` |
 | Gate 2, close only via Acceptance | `scripts/check_close_gate.py`, `sync_board.py`, `tests/unit/test_close_gate.py`; Written rule: mover unknowable (#9) |
 | No old board names | `scripts/check_legacy_names.py`, `tests/unit/test_check_legacy_names.py`, CI lint and pre-push |
 | Decisions as ADRs | `tests/unit/test_adr.py` |
@@ -65,10 +66,10 @@ These rules apply to all human and AI contributions in `src/`, `tests/`, `specs/
 
 ## Branching, commits, versions
 
-Trunk-based: `main` is always releasable. Every change reaches `main` through a pull request with green CI, squashed into one commit.
+Trunk-based: `main` is always releasable. Every change reaches `main` through a green-CI pull request, squashed into one commit.
 
-- **Branches:** `feat/<topic>`, `fix/<topic>`, and `docs/`, `ci/`, `chore/`, `refactor/`, `test/`. Lowercase words with dashes.
+- **Branches:** `feat/<topic>`, `fix/<topic>`, and `docs/`, `ci/`, `chore/`, `refactor/`, `test/`. Lowercase, dashes.
 - **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf. The squash commit takes the PR title.
-- **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. Pre-1.0, breaking bumps the minor.
+- **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. Pre-1.0, breaking bumps minor.
 - **Tags:** automatic. On `main`, `tag.yml` tags and releases every `CHANGELOG` version lacking one. Never tag by hand.
 - **Hotfix:** a `fix/` branch from `main`, a patch tag.

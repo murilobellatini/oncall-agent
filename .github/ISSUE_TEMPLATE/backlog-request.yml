@@ -18,6 +18,6 @@ body:
     id: done
     attributes:
       label: Done when (acceptance criteria)
-      description: One line per criterion, ideally Given/When/Then.
+      description: One line per criterion, ideally Given/When/Then. Checks you cannot verify end with (owner) and a link; open items without it fail CI.
     validations:
       required: true

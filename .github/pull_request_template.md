@@ -12,7 +12,7 @@ Short lead paragraph: what changed and why. Same shape as issues (skill `write-s
 - One-line bullets, links inside the text.
 
 **Check before merging**
-- [ ] The smallest list of manual checks for the owner.
+- [ ] The smallest list of manual checks for the owner, each ending `(owner)` with a link. Tick what you verified.
 
 No PRD: <why>, or the PRD link. Closes #<issue>
 
