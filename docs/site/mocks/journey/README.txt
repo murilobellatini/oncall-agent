@@ -1,13 +1,13 @@
 Clickable MOCK of the incident-agent user journey (issue #76). Open index.html.
 Sample: rollback_fails (INC-20261202-0316): NOT FIXED, ESCALATED. Static files, no network; small inline JS only.
 
-Steps: index.html (1 channel, Slack only, live feed with Replay) -> report.html (2, calm Competitor reports link row, opens real competitor examples in a new tab) -> issue.html (3) -> notify.html (4).
+Steps: index.html (1 channel, Slack only, live feed with Replay) -> report.html (2, links to the follow-up issue) -> issue.html (3) -> notify.html (4).
 
 Every page carries one footer line: "Simulated environment". Only invented values are named there.
 
 MOCKED (not real in this demo):
 - The Slack messages, channel, sidebar, live feed timing and Replay.
-- The follow-up GitHub issue page (no issue is created; in the real product the agent creates it for traceability).
+- The follow-up GitHub issue page (no issue is created; in the real product the agent creates it for every incident, solved or not, and the report links to it).
 - The page (PD-4100) and the email (nothing is sent).
 - The panels behind report links (sim:// pages); pipeline run #8841 status and lock time (inferred); impact line, severity word (Critical), status word, last/next update times, detection source.
 - Per-step durations come from timeline gaps; the restart duration is not in the data.
