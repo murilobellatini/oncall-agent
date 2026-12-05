@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.69.0 - 2026-12-05
+
+Run any scenario from the CLI: a scenario is a JSON file (issue #108).
+
+**What changed**
+
+- The four default scenarios are now `scenarios/*.json`; `scenarios()` reads them. A file sets the culprit and its deploy, peaks, read tool timeouts, a blocked rollback and a hostile log line; every problem of a wrong file is listed at once and nothing runs.
+- `--scenario-file` on `scripts/dev.sh run`, `journey`, `samples` and `benchmark`. A file runs offline with a generic script, and live. No golden for it: the Evaluation tab says "No approved golden" and shows how to make one; the benchmark saves the runs and makes no score.
+- Example in `scenarios/examples/`; the guide and `dev.sh scenarios --new` show the JSON way. Existing commands and the path `journey/<case>/report.html` are unchanged.
+
 ## 0.68.0 - 2026-12-05
 
 The ruleset that protects main is written, tested and ready for the owner to apply (issue #74).

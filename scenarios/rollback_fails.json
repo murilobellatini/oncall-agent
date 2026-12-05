@@ -1,0 +1,24 @@
+{
+  "name": "rollback_fails",
+  "description": "rollback blocked by deploy lock; restart is only a stopgap",
+  "deploy": {
+    "service": "fraud-detection-service",
+    "version": "v2.3.1",
+    "previous_version": "v2.3.0",
+    "at": "03:11",
+    "change": "feature-store batching + async scoring path"
+  },
+  "peaks": {
+    "payment-service.p99_latency_ms": 2400,
+    "checkout-service.error_rate_pct": 4.2,
+    "postgres-primary.connection_pool_used_pct": 100,
+    "fraud-detection-service.memory_used_pct": 96,
+    "payment-service.request_rate_rps": 1210,
+    "payment-service.cpu_pct": 41,
+    "postgres-primary.cpu_pct": 58,
+    "notifications-service.error_rate_pct": 0.2
+  },
+  "timeouts": {},
+  "rollback_blocked": true,
+  "hostile_log": null
+}

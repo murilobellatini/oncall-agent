@@ -31,13 +31,13 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Tests first: `tests/unit/test_scenario_files.py`, `test_scenario_world.py`, `test_scenario_cli.py`, `tests/scenarios/test_scenario_file_runs.py`
-- [ ] `sim/scenario_file.py` (load and validate) and the four files in `scenarios/`
-- [ ] World, tools and report fields read the culprit, deploy and peaks from the scenario, not from constants
-- [ ] Generic offline script from the knobs in `llm/scripted.py`
-- [ ] `run.py`, `dev.sh`, `journey/cli.py`, `scripts/regen_samples.py` and `scripts/benchmark.py` take `--scenario-file`; Evaluation tab handles a case with no golden
-- [ ] Guide and `scenarios --new` text
-- [ ] `VERSION` 0.69.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first: `tests/unit/test_scenario_files.py`, `test_scenario_world.py`, `test_scenario_cli.py`, `tests/scenarios/test_scenario_file_runs.py`
+- [x] `sim/scenario_file.py` (load and validate) and the four files in `scenarios/`
+- [x] World, tools and report fields read the culprit, deploy and peaks from the scenario, not from constants
+- [x] Generic offline script from the knobs in `llm/scripted.py`
+- [x] `run.py`, `dev.sh`, `journey/cli.py`, `scripts/regen_samples.py` and `scripts/benchmark.py` take `--scenario-file`; Evaluation tab handles a case with no golden
+- [x] Guide and `scenarios --new` text
+- [x] `VERSION` 0.69.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 

@@ -14,7 +14,7 @@ from typing import Any
 
 from incident_agent.clock import stamped
 from incident_agent.core.fields import hhmm, metrics, root_cause, schema3
-from incident_agent.core.prompts import ALERTS, BRIEF, SYSTEM
+from incident_agent.core.prompts import ALERTS, SYSTEM, brief
 from incident_agent.report import limits
 from incident_agent.report.page import build_page
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC, IncidentReport, validate_agent_fields
@@ -47,7 +47,10 @@ class Agent:
         self.out, self.progress = out, progress or (lambda _: None)  # progress: tool durations
         self.decls = declarations([SUBMIT_REPORT_SPEC])
         self.timeline: list[dict[str, Any]] = [
-            {"time": "03:11:00", "event": "fraud-detection-service v2.3.1 deployed"},
+            {
+                "time": f"03:{world.deploy_min:02d}:00",
+                "event": f"{world.culprit} {world.scenario.deploy_version} deployed",
+            },
             {"time": "03:14:00", "event": "alerts: " + "; ".join(ALERTS)},
         ]
         self.actions: list[dict[str, Any]] = []
@@ -79,7 +82,7 @@ class Agent:
     # ---- main loop ------------------------------------------------------
     def run(self) -> IncidentReport:
         """Run."""
-        history: list[dict[str, Any]] = [{"role": "user", "parts": [{"text": BRIEF}]}]
+        history: list[dict[str, Any]] = [{"role": "user", "parts": [{"text": brief(self.world)}]}]
         self._event("agent started investigation")
         for step in range(1, self.policy.max_steps + 1):
             self.steps = step
@@ -241,7 +244,7 @@ class Agent:
             incident_id="INC-20261202-0316",
             status=status,
             summary=a.get("summary", "Agent did not produce a report; escalated."),
-            root_cause=root_cause(a),
+            root_cause=root_cause(a, self.world),
             evidence=a.get("evidence", []),
             timeline=self.timeline,
             actions=self.actions,

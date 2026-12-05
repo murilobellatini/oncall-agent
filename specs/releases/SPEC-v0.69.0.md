@@ -56,7 +56,7 @@ Fakes only (`ScriptedLLM`, the fake runners of `test_benchmark_runs`), no networ
 - **AC-SF7** Given `run.py --scenario-file my.json --offline`, when run, then the header names the scenario and the file and a report is saved; a bad file exits 2 with the errors on stderr and calls no model. *Test: `unit/test_scenario_cli`*
 - **AC-SF8** Given `dev.sh run --scenario-file my.json` and `dev.sh journey --scenario-file my.json --live` with fakes, when run, then `dev.sh` passes the file to `run.py` and the journey writes `build/journey/<name>/report.html` from the fake live run. *Test: `unit/test_scenario_cli`*
 - **AC-SF9** Given the presentation commands, when run as today (`dev.sh run clean --offline`, `dev.sh scenarios`, `dev.sh journey`), then names, output lines and the path `journey/<case>/report.html` are unchanged, and the guide and `scenarios --new` show the JSON way. *Test: `unit/test_scenario_cli`*
-- **AC-SF10** Given a custom file with no golden, when `dev.sh samples --scenario-file`, `dev.sh benchmark --scenario-file` (fake runners) and `dev.sh journey --scenario-file` run, then the runs are saved under the file's name, the benchmark records them with no golden score, the Evaluation tab says "No approved golden" and the four default cases score as before. *Test: `unit/test_scenario_cli`, `unit/test_benchmark_runs`*
+- **AC-SF10** Given a custom file with no golden, when `dev.sh samples --scenario-file`, `dev.sh benchmark --scenario-file` (fake runners) and `dev.sh journey --scenario-file` run, then the runs are saved under the file's name, the benchmark records them with no golden score, the Evaluation tab says "No approved golden" and the four default cases score as before. *Test: `unit/test_scenario_cli`*
 
 ## Mock
 
@@ -131,10 +131,10 @@ About 1.5 days of build: around 200 lines of code, 4 JSON files, 4 test files, g
 
 ## Tasks
 
-- [ ] Tests first (AC-SF1 to AC-SF10)
-- [ ] `sim/scenario_file.py` and `scenarios/*.json`; `scenarios()` reads them
-- [ ] Scenario fields replace `CULPRIT`, `DEPLOY_MIN` and peaks in world, tools and fields
-- [ ] `generic_script` in `llm/scripted.py`
-- [ ] `--scenario-file` in `run.py`, `dev.sh`, `journey/cli.py`, `regen_samples.py`, `benchmark.py`; Evaluation tab for a case with no golden
-- [ ] Guide and `scenarios --new`
-- [ ] Bump `VERSION`, `CHANGELOG.md`
+- [x] Tests first (AC-SF1 to AC-SF10)
+- [x] `sim/scenario_file.py` and `scenarios/*.json`; `scenarios()` reads them
+- [x] Scenario fields replace `CULPRIT`, `DEPLOY_MIN` and peaks in world, tools and fields
+- [x] `generic_script` in `llm/scripted.py`
+- [x] `--scenario-file` in `run.py`, `dev.sh`, `journey/cli.py`, `regen_samples.py`, `benchmark.py`; Evaluation tab for a case with no golden
+- [x] Guide and `scenarios --new`
+- [x] Bump `VERSION`, `CHANGELOG.md`

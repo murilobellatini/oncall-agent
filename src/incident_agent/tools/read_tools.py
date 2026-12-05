@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from incident_agent.safety.injection import flag
-from incident_agent.sim.data import CULPRIT, DEPENDS_ON, DEPLOYMENTS, SERIES
+from incident_agent.sim.data import DEPENDS_ON
 from incident_agent.sim.errors import ToolError
 from incident_agent.sim.world import World
 
@@ -24,6 +24,7 @@ RUNBOOKS = {
 
 def get_service_dependencies(w: World, service: str) -> list[str]:
     """Dependency edges touching the service, both directions, as 'A depends on B'."""
+    w.maybe_timeout("get_service_dependencies")
     w.check_service(service)
     return [f"{s} depends on {d}" for s, deps in DEPENDS_ON.items() for d in deps if service in (s, d)] or [
         f"{service} has no dependencies"
@@ -32,7 +33,8 @@ def get_service_dependencies(w: World, service: str) -> list[str]:
 
 def get_recent_deployments(w: World, since_minutes: int) -> list[dict[str, Any]]:
     """Get recent deployments."""
-    rows = [d for d in DEPLOYMENTS if w.minute - d["deployed_min"] <= since_minutes]
+    w.maybe_timeout("get_recent_deployments")
+    rows = [d for d in w.deployments if w.minute - d["deployed_min"] <= since_minutes]
     out = [
         {
             "service": d["service"],
@@ -47,7 +49,14 @@ def get_recent_deployments(w: World, since_minutes: int) -> list[dict[str, Any]]
         for d in rows
     ]
     if w.rollback_done:
-        out.append({"service": CULPRIT, "version": "v2.3.0", "event": "rollback", "deployed_at_utc": w.hhmm()})
+        out.append(
+            {
+                "service": w.culprit,
+                "version": w.scenario.deploy_previous,
+                "event": "rollback",
+                "deployed_at_utc": w.hhmm(),
+            }
+        )
     return out
 
 
@@ -66,8 +75,8 @@ def get_metrics_history(w: World, service: str, metric: str, since_minutes: int)
     """Get metrics history."""
     w.maybe_timeout("get_metrics_history")
     w.check_service(service)
-    if (service, metric) not in SERIES:
-        avail = sorted(m for s, m in SERIES if s == service)
+    if (service, metric) not in w.series:
+        avail = sorted(m for s, m in w.series if s == service)
         raise ToolError(f"no metric {metric!r} for {service}; available: {avail}")
     since = min(max(int(since_minutes), 2), 120)
     points = []
@@ -80,6 +89,7 @@ def get_metrics_history(w: World, service: str, metric: str, since_minutes: int)
 
 def get_runbook(w: World, issue_type: str) -> str:
     """Get runbook."""
+    w.maybe_timeout("get_runbook")
     if issue_type not in RUNBOOKS:
         return f"no runbook for {issue_type!r}; available: {sorted(RUNBOOKS)}"
     return RUNBOOKS[issue_type]

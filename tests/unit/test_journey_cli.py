@@ -53,7 +53,7 @@ def test_help_and_hint(tmp_path):
     """AC-JK3: --help says how to run other cases; every run ends with the hint."""
     code, lines = _run(tmp_path, "--help")
     text = "\n".join(lines)
-    assert code == 0 and "scenarios --new" in text and "--live" in text and "journey <name>" in text
+    assert code == 0 and "scenarios --new" in text and "--live" in text and "--scenario-file" in text
     code, lines = _run(tmp_path, "clean")
     assert (
         lines[-1]

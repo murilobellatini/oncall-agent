@@ -80,7 +80,7 @@ def regen_live(
     """Redo live runs one at a time under `docs/live-runs/<model>/`, skipping saved ones unless forced; exit code."""
     bad = [n for n in names if n not in scenarios()]
     if bad:
-        say(f"unknown case {bad[0]!r}. Valid: {' '.join(SAMPLE_CASES)}")
+        say(f"unknown case {bad[0]!r}. Valid: {' '.join(scenarios())}")
         return 2
     for model in models:
         for name in names:
@@ -105,7 +105,7 @@ def _one(
         say(f"{tag}: FAILED, no run saved ({e})")
         return
     say(f"{tag}: {r.status} {r.severity} steps={r.meta.get('steps')}")
-    if model == DEFAULT_MODEL:
+    if model == DEFAULT_MODEL and name in SAMPLE_CASES:  # a scenario file is not a published sample
         for ext in ("json", "txt"):
             (docs / "sample-runs").mkdir(exist_ok=True)
             shutil.copyfile(out / f"{name}.{ext}", docs / "sample-runs" / f"{name}.{ext}")
