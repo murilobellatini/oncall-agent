@@ -22,6 +22,7 @@ Each decision is one short file with status, context, decision and consequences.
 | 0012 | [Build a small loop, do not adopt a product](0012-build-a-small-loop-do-not-adopt.md) | Accepted |
 | 0013 | [Own merge queue, not GitHub's](0013-own-merge-queue-not-githubs.md) | Accepted |
 | 0014 | [Incident report journey](0014-incident-report-journey.md) | Proposed |
+| 0015 | [Benchmark in files, no tracking tool](0015-benchmark-in-files-no-tracking-tool.md) | Proposed |
 
 ## Assumptions
 

@@ -63,3 +63,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.58.0](PRD-v0.58.0.md) | Model fields on cards | [SPEC](SPEC-v0.58.0.md) | n/a |
 | [v0.60.0](PRD-v0.60.0.md) | Real Gemini samples | [SPEC](SPEC-v0.60.0.md) | n/a |
 | [v0.61.0](PRD-v0.61.0.md) | One deck, one story | [SPEC](SPEC-v0.61.0.md) | n/a |
+| [v0.67.0](PRD-v0.67.0.md) | Benchmark against golden | [SPEC](SPEC-v0.67.0.md) | n/a |
