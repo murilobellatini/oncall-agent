@@ -22,6 +22,9 @@ Usage: scripts/dev.sh <command> [args]
   bundle [outdir]           docs and source in one .txt file outside the repo, for NotebookLM
   scenarios [--new]         list the scenarios (name, description); --new says how to add one
   journey [case] [--live] [--publish]   chat, report, issue and email per case; --help says more
+  samples [--model M|--all] [--force] [case ...]   live runs by hand (cents each), saved ones skipped
+  golden [case --from run.json]   redo the scripted golden runs offline (free), or make one from a run (owner approves)
+  benchmark [--model M] [--case C] [--runs N] [--force] [--judge]   real runs vs golden by hand (cents), saved ones skipped
 USAGE
   echo "Scenarios: $(scenario_names)"
 }
@@ -121,5 +124,8 @@ case "$cmd" in
   bundle) go "$PY" scripts/bundle_docs.py "$@" ;;
   scenarios) scenarios "$@" ;;
   journey) go "$PY" scripts/journey.py "$@" ;;
+  samples) go "$PY" scripts/regen_samples.py "$@" ;;
+  golden) go "$PY" scripts/regen_golden.py "$@" ;;
+  benchmark) go "$PY" scripts/benchmark.py "$@" ;;
   *) usage >&2; exit 2 ;;
 esac

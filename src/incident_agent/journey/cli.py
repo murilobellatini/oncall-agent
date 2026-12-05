@@ -101,7 +101,7 @@ def main(
     failed = 0
     for name in names or cases.case_names():
         report = live(name, key) if "--live" in flags else cases.report_for(name, scripted="--scripted" in flags)
-        j = build_case(report)
+        j = build_case(report, name)
         problems = case_problems(report, j)
         _write(j, report, folder / name)
         link = f"{PI_BASE}/{name}/report.html" if publishing else str(folder / name / "report.html")

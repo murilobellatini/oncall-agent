@@ -1,4 +1,4 @@
-"""The colours of a report, defined once. The deck (docs/site/slides.css) must use the same values."""
+"""The colours of a report, defined once. The deck (docs/site/deck.css) must use the same values."""
 
 from __future__ import annotations
 

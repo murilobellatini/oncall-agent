@@ -1,0 +1,329 @@
+{
+  "incident_id": "INC-20261202-0316",
+  "status": "RESOLVED",
+  "summary": "Rolled back fraud-detection-service v2.3.1 to v2.3.0, resolving connection pool exhaustion and latency regression.",
+  "root_cause": {
+    "confidence": 0.95,
+    "culprit_service": "fraud-detection-service",
+    "description": "fraud-detection-service v2.3.1 introduced database connection leaks / high memory usage, cascading to payment-service and postgres-primary.",
+    "category": "bad_deploy",
+    "version": "v2.3.1",
+    "deployed_at": "03:11"
+  },
+  "evidence": [
+    {
+      "finding": "fraud-detection-service v2.3.1 deployed at 03:11 UTC caused postgres connection pool exhaustion and memory pressure.",
+      "source": "get_recent_deployments"
+    },
+    {
+      "source": "rollback_deployment",
+      "finding": "Rolling back to v2.3.0 restored all metrics (p99 latency, error rate, connection pool) to normal."
+    }
+  ],
+  "timeline": [
+    {
+      "time": "03:11:00",
+      "event": "fraud-detection-service v2.3.1 deployed"
+    },
+    {
+      "time": "03:14:00",
+      "event": "alerts: payment-service p99 480->2400ms; checkout-service errors 0.1->4.2%; postgres-primary connection pool exhausted; fraud-detection-service memory pressure"
+    },
+    {
+      "time": "03:16:00",
+      "event": "agent started investigation"
+    },
+    {
+      "time": "03:16:30",
+      "event": "get_recent_deployments(30)"
+    },
+    {
+      "time": "03:17:00",
+      "event": "get_service_dependencies(fraud-detection-service)"
+    },
+    {
+      "time": "03:17:30",
+      "event": "get_runbook(bad_deploy)"
+    },
+    {
+      "time": "03:23:00",
+      "event": "ACTION rollback_deployment(fraud-detection-service, v2.3.0) -> success"
+    },
+    {
+      "time": "03:23:30",
+      "event": "get_metrics_history(15, checkout-service, error_rate_pct)"
+    },
+    {
+      "time": "03:24:00",
+      "event": "get_metrics_history(p99_latency_ms, payment-service, 15)"
+    }
+  ],
+  "actions": [
+    {
+      "time": "03:23:00",
+      "action": "rollback_deployment",
+      "args": {
+        "service": "fraud-detection-service",
+        "version": "v2.3.0"
+      },
+      "outcome": "success",
+      "verified_healthy": true
+    }
+  ],
+  "ruled_out": [
+    {
+      "hypothesis": "postgres-primary capacity shortfall",
+      "why": "Metrics returned to normal immediately after rolling back fraud-detection-service v2.3.1 without DB scaling."
+    }
+  ],
+  "residual_risk": [
+    "None; system fully restored via rollback."
+  ],
+  "follow_ups": [
+    {
+      "priority": "P1",
+      "owner": "fraud-detection-team",
+      "item": "Review batching and async scoring database connection handling in v2.3.1 code."
+    }
+  ],
+  "escalation": {
+    "paged": false,
+    "team": null,
+    "page_id": null,
+    "reason": "agent decision"
+  },
+  "meta": {
+    "model": "gemini-3.5-flash-lite",
+    "steps": 7,
+    "max_steps": 12,
+    "tool_errors": 0,
+    "guardrail_denials": [],
+    "injection_flags": [],
+    "tokens": {
+      "prompt": 15676,
+      "output": 640
+    },
+    "final_health_check": true,
+    "status_overridden": false,
+    "schema_version": 3,
+    "steps_source": "recorded",
+    "detected_at": "03:14:00"
+  },
+  "steps": [
+    {
+      "n": 1,
+      "type": "reasoning",
+      "category": "read",
+      "tool": null,
+      "text": "Check recent deployments to see what changed around 03:11 UTC.",
+      "at": "03:16:00"
+    },
+    {
+      "n": 1,
+      "type": "action",
+      "category": "read",
+      "tool": "get_recent_deployments",
+      "text": "get_recent_deployments({\"since_minutes\": 30})",
+      "at": "03:16:01"
+    },
+    {
+      "n": 1,
+      "type": "observation",
+      "category": "read",
+      "tool": "get_recent_deployments",
+      "text": "[{\"service\": \"fraud-detection-service\", \"version\": \"v2.3.1\", \"previous_version\": \"v2.3.0\", \"deployed_at_utc\": \"03:11:00\", \"author\": \"ci/release-bot\", \"change\": \"feature-store batching + async scoring path\"}]",
+      "at": "03:16:30"
+    },
+    {
+      "n": 2,
+      "type": "reasoning",
+      "category": "read",
+      "tool": null,
+      "text": "Identify services depending on fraud-detection-service.",
+      "at": "03:16:31"
+    },
+    {
+      "n": 2,
+      "type": "action",
+      "category": "read",
+      "tool": "get_service_dependencies",
+      "text": "get_service_dependencies({\"service\": \"fraud-detection-service\"})",
+      "at": "03:16:32"
+    },
+    {
+      "n": 2,
+      "type": "observation",
+      "category": "read",
+      "tool": "get_service_dependencies",
+      "text": "[\"payment-service depends on fraud-detection-service\", \"fraud-detection-service depends on postgres-primary\"]",
+      "at": "03:17:00"
+    },
+    {
+      "n": 3,
+      "type": "reasoning",
+      "category": "read",
+      "tool": null,
+      "text": "Consult runbook for bad deploy handling and rollback procedure.",
+      "at": "03:17:01"
+    },
+    {
+      "n": 3,
+      "type": "action",
+      "category": "read",
+      "tool": "get_runbook",
+      "text": "get_runbook({\"issue_type\": \"bad_deploy\"})",
+      "at": "03:17:02"
+    },
+    {
+      "n": 3,
+      "type": "observation",
+      "category": "read",
+      "tool": "get_runbook",
+      "text": "\"1) Correlate alert start with deployments in the last 60 min. 2) If correlated and the previous version is known-good, roll back. 3) Verify symptom metrics. Restart is NOT a substitute.\"",
+      "at": "03:17:30"
+    },
+    {
+      "n": 4,
+      "type": "reasoning",
+      "category": "guarded_action",
+      "tool": null,
+      "text": "Rollback fraud-detection-service from v2.3.1 to v2.3.0 to fix the bad deploy causing connection pool exhaustion and latency.",
+      "at": "03:17:31"
+    },
+    {
+      "n": 4,
+      "type": "guard_decision",
+      "category": "guarded_action",
+      "tool": "rollback_deployment",
+      "text": "allowed rollback_deployment (inside the rollback window, to the previous known-good version)",
+      "at": "03:17:32"
+    },
+    {
+      "n": 4,
+      "type": "action",
+      "category": "guarded_action",
+      "tool": "rollback_deployment",
+      "text": "rollback_deployment({\"service\": \"fraud-detection-service\", \"version\": \"v2.3.0\"})",
+      "at": "03:17:33"
+    },
+    {
+      "n": 4,
+      "type": "observation",
+      "category": "guarded_action",
+      "tool": "rollback_deployment",
+      "text": "{\"success\": true}",
+      "at": "03:20:00"
+    },
+    {
+      "n": 4,
+      "type": "observation",
+      "category": "guarded_action",
+      "tool": "rollback_deployment",
+      "text": "verify healthy=True {\"payment-service.p99_latency_ms\": {\"value\": 480.0, \"slo\": 600, \"ok\": true}, \"checkout-service.error_rate_pct\": {\"value\": 0.1, \"slo\": 0.5, \"ok\": true}, \"postgres-primary.connection_pool_used_pct\": {\"value\": 45.0, \"slo\": 70, \"ok\": true}, \"fraud-detection-service.memory_used_pct\": {\"value\": 55.0, \"slo\": 70, \"ok\": true}}",
+      "at": "03:23:00"
+    },
+    {
+      "n": 5,
+      "type": "reasoning",
+      "category": "read",
+      "tool": null,
+      "text": "Verify checkout-service error rate has stabilized post-rollback.",
+      "at": "03:23:01"
+    },
+    {
+      "n": 5,
+      "type": "action",
+      "category": "read",
+      "tool": "get_metrics_history",
+      "text": "get_metrics_history({\"since_minutes\": 15, \"service\": \"checkout-service\", \"metric\": \"error_rate_pct\"})",
+      "at": "03:23:02"
+    },
+    {
+      "n": 5,
+      "type": "observation",
+      "category": "read",
+      "tool": "get_metrics_history",
+      "text": "{\"service\": \"checkout-service\", \"metric\": \"error_rate_pct\", \"points\": [{\"t\": \"03:08\", \"v\": 0.1}, {\"t\": \"03:10\", \"v\": 0.1}, {\"t\": \"03:12\", \"v\": 2.15}, {\"t\": \"03:14\", \"v\": 4.2}, {\"t\": \"03:16\", \"v\": 4.2}, {\"t\": \"03:18\", \"v\": 4.2}, {\"t\": \"03:20\", \"v\": 3.52}, {\"t\": \"03:22\", \"v\": 0.78}]}",
+      "at": "03:23:30"
+    },
+    {
+      "n": 6,
+      "type": "reasoning",
+      "category": "read",
+      "tool": null,
+      "text": "Verify payment-service p99 latency has returned to normal.",
+      "at": "03:23:31"
+    },
+    {
+      "n": 6,
+      "type": "action",
+      "category": "read",
+      "tool": "get_metrics_history",
+      "text": "get_metrics_history({\"metric\": \"p99_latency_ms\", \"service\": \"payment-service\", \"since_minutes\": 15})",
+      "at": "03:23:32"
+    },
+    {
+      "n": 6,
+      "type": "observation",
+      "category": "read",
+      "tool": "get_metrics_history",
+      "text": "{\"service\": \"payment-service\", \"metric\": \"p99_latency_ms\", \"points\": [{\"t\": \"03:09\", \"v\": 480}, {\"t\": \"03:11\", \"v\": 480.0}, {\"t\": \"03:13\", \"v\": 1760.0}, {\"t\": \"03:15\", \"v\": 2400.0}, {\"t\": \"03:17\", \"v\": 2400.0}, {\"t\": \"03:19\", \"v\": 2400.0}, {\"t\": \"03:21\", \"v\": 1760.0}, {\"t\": \"03:23\", \"v\": 480.0}]}",
+      "at": "03:24:00"
+    },
+    {
+      "n": 7,
+      "type": "reasoning",
+      "category": "read",
+      "tool": null,
+      "text": "(none given)",
+      "at": "03:24:01"
+    },
+    {
+      "n": 7,
+      "type": "action",
+      "category": "read",
+      "tool": "submit_report",
+      "text": "submit_report",
+      "at": "03:24:02"
+    }
+  ],
+  "metrics": [
+    {
+      "service": "payment-service",
+      "metric": "p99_latency_ms",
+      "baseline": 480,
+      "peak": 2400,
+      "slo": 600,
+      "after": 480.0
+    },
+    {
+      "service": "checkout-service",
+      "metric": "error_rate_pct",
+      "baseline": 0.1,
+      "peak": 4.2,
+      "slo": 0.5,
+      "after": 0.1
+    },
+    {
+      "service": "postgres-primary",
+      "metric": "connection_pool_used_pct",
+      "baseline": 45,
+      "peak": 100,
+      "slo": 70,
+      "after": 45.0
+    },
+    {
+      "service": "fraud-detection-service",
+      "metric": "memory_used_pct",
+      "baseline": 55,
+      "peak": 96,
+      "slo": 70,
+      "after": 55.0
+    }
+  ],
+  "severity": "Medium",
+  "do_now": "Monitor payment-service p99 latency and postgres connection pool metrics.",
+  "why_human": "",
+  "next_update": "",
+  "blocker": ""
+}

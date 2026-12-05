@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from incident_agent.journey import facts
+from incident_agent.journey import evaluation_tab, facts
 from incident_agent.journey.panels import panels, quick_links
 from incident_agent.journey.shared import asset, document, esc, foot, ic, sev_class, stepper
 from incident_agent.report import palette
@@ -197,11 +197,24 @@ PANEL_BOX = (
 )
 
 
-def render_page(r: IncidentReport, issue_no: int | None = None) -> str:
+def model_chip(r: IncidentReport) -> str:
+    """A small chip at the top with the model that ran it (AC-DV8.6)."""
+    model = r.meta.get("model")
+    style = (
+        "display:inline-block;border:1px solid var(--acc,#5ab0ff);border-radius:99px;padding:2px 10px;font-size:12px"
+    )
+    return (
+        f'<p class="sm2"><span class="model-chip" style="{style}">model {esc(str(model))}</span></p>' if model else ""
+    )
+
+
+def render_page(r: IncidentReport, issue_no: int | None = None, case: str | None = None) -> str:
     """The report as one standalone HTML file (step 2 of the journey)."""
     have = panels(r)
     body = (
-        f'<div class="wrap">{stepper("report")}{top_card(r, have, issue_no)}{happened(r)}{did(r, have)}{why(r)}'
-        f"{nexts(r, have, issue_no)}{all_steps(r)}{foot(r.meta)}</div>{PANEL_BOX}"
+        f'<div class="wrap">{stepper("report")}{model_chip(r)}{evaluation_tab.nav()}<div id="tab-report">{top_card(r, have, issue_no)}'
+        f"{happened(r)}{did(r, have)}{why(r)}{nexts(r, have, issue_no)}{all_steps(r)}</div>"
+        f"{evaluation_tab.panel(r, case)}{foot(r.meta)}</div>{PANEL_BOX}"
     )
-    return document(f"Incident report {r.incident_id}", asset("report.css"), body, script(have))
+    css = asset("report.css") + evaluation_tab.CSS
+    return document(f"Incident report {r.incident_id}", css, body, script(have) + evaluation_tab.JS)

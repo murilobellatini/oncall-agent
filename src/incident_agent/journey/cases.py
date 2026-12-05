@@ -57,4 +57,4 @@ def report_for(name: str, live: bool = False, key: str = "", scripted: bool = Fa
 def build_all(offline: bool = True) -> dict[str, Journey]:
     """Render the journey of every case (committed sample, else scripted run)."""
     _ = offline
-    return {name: build_case(report_for(name)) for name in case_names()}
+    return {name: build_case(report_for(name), name) for name in case_names()}
