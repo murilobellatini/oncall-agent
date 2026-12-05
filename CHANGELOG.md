@@ -13,6 +13,15 @@ Slide 6 of the deck shows the benchmark as tiles, model cards and modals (issue 
 - Three tiles: safety, reliability, recommended model. One card per model with a pass bar, a colour grid, judge dots and tokens.
 - A click opens a modal with the numbers per case, flaky metrics and run links; all numbers from `summary.json`.
 
+## 0.68.0 - 2026-12-05
+
+The ruleset that protects main is written, tested and ready for the owner to apply (issue #74).
+
+**What changed**
+
+- `.github/main-ruleset.json`: pull request and squash only, no force push or delete, one required check `ci`, admin bypass through a pull request.
+- `docs/protect-main.md`: apply and undo commands. Not applied by an agent: the queue runs inside `ci`, so only a real merge proves it is not locked out.
+
 ## 0.67.0 - 2026-12-05
 
 Benchmark of real runs against the golden runs, with an advisory LLM judge (issue #115).
