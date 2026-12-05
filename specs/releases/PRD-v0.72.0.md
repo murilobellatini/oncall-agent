@@ -30,7 +30,7 @@ backfilled: false
 
 ## Spec
 
-Criteria VQ1 to VQ5 in [SPEC-v0.72.0](SPEC-v0.72.0.md). Mock: `docs/site/mocks/deck-v2/slide6.html`.
+Criteria VQ1 to VQ7 in [SPEC-v0.72.0](SPEC-v0.72.0.md). Mock: `docs/site/mocks/deck-v2/slide6.html`.
 
 ## Acceptance
 

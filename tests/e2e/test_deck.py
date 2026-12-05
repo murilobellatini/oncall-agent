@@ -112,5 +112,16 @@ def test_quality_tabs_are_live_or_disabled(page) -> None:
     page.locator(".mc").nth(1).click()
     assert "live-runs/gemini-3.1-flash-lite" in page.locator("#bd").inner_html()
     page.click("#x")
-    page.locator(".mt").first.click()
+    page.locator(".mq").first.click()
+    assert "What this means" in page.locator("#bd").inner_text()
+
+
+def test_quality_table_view_has_a_row_per_model_and_header_tips(page) -> None:
+    """AC-VQ7.1: the switch shows the table; one row per model, headers have a tooltip, a row opens the modal."""
+    page.goto(PAGE + "#8.99")
+    page.locator("#vw .tab").nth(1).click()
+    assert page.locator("#tbl tbody tr").count() == 3
+    page.locator("#tbl th[data-g=gate]").click()
+    assert "passes only if" in page.locator("#tip").inner_text()
+    page.locator("#tbl tbody tr").nth(1).click()
     assert "What this means" in page.locator("#bd").inner_text()

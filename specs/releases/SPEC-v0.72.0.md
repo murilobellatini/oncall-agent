@@ -34,6 +34,14 @@ Unit tests in `tests/unit/test_one_deck.py` read the page and the data; the e2e 
 ### VQ3 Modal
 - **AC-VQ3.1** Given a card or a tile, when clicked, then a modal shows the table per case, flaky metrics, what it means and run links. *Test: `unit/test_one_deck`, `e2e/test_deck`*
 
+- **AC-VQ3.2** Given the saved benchmark runs, when the deck data is built, then the modal shows one row per run (steps, tokens, seconds, pass per metric, judge score); the runs are tracked in git, with no key in them. *Test: `unit/test_one_deck`*
+
+### VQ6 Tooltips
+- **AC-VQ6.1** Given one glossary in `make_deck.py`, when slide 6 or a modal renders, then every label, header and badge has an entry and shows it on hover, focus and tap. *Test: `unit/test_one_deck`, `e2e/test_deck`*
+
+### VQ7 Cards or table
+- **AC-VQ7.1** Given the switch, when the table is chosen, then it has one row per model, heat-coloured cells with icons, a sticky model column, a crown on the best value per column and a dot per run; a row opens the modal. *Test: `unit/test_one_deck`, `e2e/test_deck`*
+
 ### VQ4 Limits and next
 - **AC-VQ4.1** Given chunk 3, when read, then #125 and #126 are limitations and #127 is next, each an external link with the arrow. *Test: `unit/test_one_deck`*
 
