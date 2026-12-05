@@ -67,7 +67,7 @@ def panel(r: IncidentReport, case: str | None) -> str:
     if golden is None or state == "unapproved":
         why = "No approved golden" if state != "unapproved" else "The golden is not approved yet"
         return (
-            f'<div id="tab-eval" class="ev-tab sec2" hidden>{head}</p><div class="card2 txt"><p>{why} for {esc(name)} yet, '
+            f'<div id="tab-eval" class="ev-tab" hidden>{head}</p><div class="card2 txt"><p>{why} for {esc(name)} yet, '
             f"so nothing to compare.</p><p>Run values: {_facts(r)}</p><p>Create one from a run you checked:</p>"
             f"<p><code>scripts/dev.sh golden {esc(name)} --from build/journey/{esc(name)}/report.json</code></p>"
             "<p>It counts once the owner sets meta.golden.approved to true.</p></div></div>"
@@ -80,7 +80,7 @@ def panel(r: IncidentReport, case: str | None) -> str:
     )
     src = f"docs/golden/{name}.json ({state})"
     return (
-        f'<div id="tab-eval" class="ev-tab sec2" hidden>{head} &nbsp; <b>Golden:</b> {esc(src)}</p>'
+        f'<div id="tab-eval" class="ev-tab" hidden>{head} &nbsp; <b>Golden:</b> {esc(src)}</p>'
         f'<p><b>Gate:</b> {esc(verdict)}</p><div class="card2">{_table(metrics)}</div>'
         f'<p class="sm2">Reliability needs N runs: <code>scripts/dev.sh benchmark --model {esc(r.meta.get("model"))} --case {esc(name)}</code></p></div>'
     )
