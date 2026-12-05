@@ -42,7 +42,7 @@ def test_sample_reports_hold_no_secrets() -> None:
 def test_architecture_names_entry_point_triggers_and_hosting() -> None:
     """AC-D4.6: the C4 container diagram names the entry point, the triggers and the hosts."""
     svg = (DOCS / "assets" / "diagrams" / "dark" / "c4-containers.svg").read_text()
-    for word in ("run.py", "entry point", "GitHub Actions", "CLI", "Playground", "Nightly schedule", "Gemini API"):
+    for word in ("run.py", "entry point", "GitHub Actions", "CLI", "The Pi", "Nightly schedule", "Gemini API"):
         assert word in svg, word
 
 
