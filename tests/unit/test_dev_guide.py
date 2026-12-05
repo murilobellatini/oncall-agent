@@ -109,3 +109,10 @@ def test_guide_explains_samples_cost_and_skip_rule() -> None:
         assert flag in block, flag
     for word in (".env", "aistudio.google.com", "all 12", "skipped", "docs/live-runs", "docs/golden"):
         assert word in text, word
+
+
+def test_guide_and_env_example_name_the_key_variables_not_values() -> None:
+    """AC-LS13: the guide and `.env.example` name GEMINI_API_KEY_2, with no value."""
+    assert "GEMINI_API_KEY_2" in GUIDE.read_text()
+    line = next(x for x in (ROOT / ".env.example").read_text().splitlines() if x.startswith("GEMINI_API_KEY_2"))
+    assert line == "GEMINI_API_KEY_2="

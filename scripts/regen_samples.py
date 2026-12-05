@@ -17,22 +17,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from incident_agent.journey.samples import DEFAULT_MODEL, MODELS, SAMPLE_CASES, regen_live  # noqa: E402
-from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
+from incident_agent.llm.gemini import GeminiClient, LLMError, env_keys  # noqa: E402
+
+_RUNS = [0]  # runs so far: the client of each run starts on the next key
 
 
 def load_key(path: Path) -> None:
-    """Put GEMINI_API_KEY from `.env` into the environment unless it is set already; never print it."""
-    if os.environ.get("GEMINI_API_KEY") or not path.exists():
+    """Put GEMINI_API_KEY, GEMINI_API_KEY_2 and so on from `.env` into the environment unless set; never print them."""
+    if not path.exists():
         return
     for line in path.read_text().splitlines():
-        if line.startswith("GEMINI_API_KEY="):
-            os.environ["GEMINI_API_KEY"] = line.split("=", 1)[1].strip().strip("'\"")
+        name, _, value = line.partition("=")
+        if name.startswith("GEMINI_API_KEY") and name not in os.environ:
+            os.environ[name] = value.strip().strip("'\"")
 
 
 def pinned(model: str) -> GeminiClient:
     """A client that may only use the given model: no fallback to another one."""
-    client = GeminiClient(model=model)
+    client = GeminiClient(model=model, start_key=_RUNS[0])
+    _RUNS[0] += 1
     client.chain = [model]
+    print(f"  using key {client.key_index + 1}/{len(client.keys)}", flush=True)
     return client
 
 
@@ -55,10 +60,8 @@ def main(argv: list[str]) -> int:
         print("--model needs a model name", file=sys.stderr)
         return 2
     load_key(ROOT / ".env")
-    try:
-        pinned(models[0])
-    except LLMError as e:
-        print(e, file=sys.stderr)
+    if not env_keys():
+        print(LLMError("GEMINI_API_KEY is not set (env var or .env file)"), file=sys.stderr)
         return 2
     return regen_live(names, models, pinned, ROOT / "docs", force=force)
 

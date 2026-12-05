@@ -7,13 +7,14 @@ description: Every release with its changes.
 
 ## 0.60.0 - 2026-12-05
 
-The four sample runs are now real Gemini runs, not scripts (issue #111).
+Golden scripted runs and one live Gemini run per model and case (issue #111).
 
 **What changed**
 
-- `docs/sample-runs/` (clean, rollback_fails, injection, flaky_tools) were run live, one case at a time; the deck data and the journey pages read them.
-- `scripts/dev.sh samples [--force] [case]` redoes them live by hand with the key from `.env` (a few cents); a case with a saved result is skipped, `--force` reruns it; tests, check, CI and the deck never run live.
-- Live differences kept as they came: severity Medium for `clean` (was Low), High for `rollback_fails` (was Critical), 7 steps instead of 8 for `clean` and `flaky_tools`; every status is unchanged.
+- `docs/golden/` holds the scripted runs, the truth (`scripts/dev.sh golden` redoes them offline). `docs/live-runs/<model>/<case>` holds real runs for `gemini-3.5-flash`, `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite`, each pinned to its model; a model with no answer is recorded as `.failed.json`.
+- `docs/sample-runs/` is the live runs of the default model; the deck and the journey pages read it.
+- `scripts/dev.sh samples [case] [--model M | --all] [--force]`: by hand only, a few cents; a saved run is skipped, `--force` reruns it. Tests, check, CI and the deck never run live.
+- Key rotation: `GEMINI_API_KEY`, `GEMINI_API_KEY_2`, ... runs alternate keys, a 429 switches key before model, the log only says `using key 1/2`.
 
 ## 0.58.0 - 2026-12-04
 
