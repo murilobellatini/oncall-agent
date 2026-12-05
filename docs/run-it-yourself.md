@@ -5,7 +5,7 @@ description: Every must-know command in one place, one copy-paste block each.
 ---
 # Run it yourself
 
-Copy a block, paste it in a terminal at the repo root. The first seven go through `scripts/dev.sh`, the one script CI and the hooks also call. Python 3.12 and git are enough; no key is needed with `--offline`.
+Copy a block, paste it in a terminal at the repo root. The first seven go through `scripts/dev.sh`, the one script CI and the hooks also call. Python 3.12 and git are enough; no key is needed with `--offline`. Short on time? The [presentation handbook](handbook.md) has the few commands for a demo.
 
 ## What the output looks like
 
