@@ -11,13 +11,13 @@ dry=0; [ "${1:-}" = "--dry-run" ] && dry=1
 dest="${PUBLISH_DEST:-/var/www/html/downloads/oncall-agent}"
 stage="$(mktemp -d)"
 step publish to the Pi site
-cp docs/site/index.html docs/site/favicon.svg docs/site/deck.html docs/site/deck.css docs/site/deck.js docs/site/deck-data.js docs/site/report-rollback.png docs/site/og.png docs/site/apple-touch-icon.png "$stage/"
+cp docs/site/index.html docs/site/favicon.svg docs/site/deck.html docs/site/deck.css docs/site/deck.js docs/site/deck-data.js docs/site/og.png docs/site/apple-touch-icon.png "$stage/"
 ok "copy site files"
 cp -r docs/assets/diagrams docs/assets/banners "$stage/"
 ok "copy diagrams and banners"
 if [ -d build/journey ]; then cp -r build/journey "$stage/"; ok "copy journey reports"; fi   # scripts/dev.sh journey --publish
 if [ -d docs/site/mocks ]; then cp -r docs/site/mocks "$stage/"; ok "copy mocks"; fi   # e.g. mocks/journey/ (ADR 0014)
-sed -i 's#\.\./assets/##g' "$stage/index.html" "$stage/deck.html"
+sed -i 's#\.\./assets/##g' "$stage/index.html" "$stage/deck.html" "$stage/deck.js"
 ok "fix image paths"
 if [ "$dry" = 1 ]; then
   ok "stage in a temp folder, nothing published (dry run)"

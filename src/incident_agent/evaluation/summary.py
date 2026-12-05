@@ -109,6 +109,12 @@ def recommend(models: dict[str, dict[str, Any]], runs: int) -> tuple[str | None,
     return best, f"highest gate pass rate, {ok[best]['gate'][0]}/{ok[best]['gate'][1]}"
 
 
+def _result(cell: dict[str, Any]) -> str:
+    """One line for the deck cell of a model and case: the gate k/n, or no valid run."""
+    k, n = cell["gate"]
+    return f"gate {k}/{n}" if n else f"no valid run ({cell['attempted']} tried)"
+
+
 def build(
     folder: Path | None = None,
     golden_dir: Path | None = None,
@@ -126,6 +132,7 @@ def build(
     pr = out[best]["gate"] if best else None
     return {
         "runs": n,
+        "results": {c: {m: _result(out[m]["cases"][c]) for m in out} for c in golds},
         "cases": list(golds),
         "models": out,
         "recommended": best,
