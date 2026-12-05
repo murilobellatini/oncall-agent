@@ -5,6 +5,17 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.75.0 - 2026-12-06
+
+Dataclasses and literals: fixed words are enums, report parts are dataclasses, a check keeps it so (issue #106).
+
+**What changed**
+- `words.py` holds every fixed word as a `StrEnum`; `report/parts.py` and `report/steps.py` hold the report parts as dataclasses.
+- `core`, `safety`, `sim`, `tools` and `report` use them; saved reports and samples are unchanged.
+- `scripts/check_typed_shapes.py` runs in `dev.sh check`, CI and pre-push; the rule is in the constitution.
+- `check_docstrings.py` reads `run.py`; the `src/` README lists every folder.
+- Not yet: the `journey/` layer, typed `IncidentReport` parts, `ToolName`, `Service` and `Metric` enums.
+
 ## 0.74.0 - 2026-12-06
 
 One report page: the journey report is the only report view (issue #107).

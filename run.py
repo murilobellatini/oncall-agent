@@ -51,10 +51,12 @@ def settings_lines(
 
 
 def approver(name: str, args: dict) -> bool:
+    """Ask the person at the terminal to approve a risky action; only a y approves."""
     return input(f"APPROVE {name}({args})? [y/N] ").strip().lower() == "y"
 
 
 def main() -> int:
+    """Parse the options, run one scenario and write its report; return the exit code."""
     ap = argparse.ArgumentParser()
     which = ap.add_mutually_exclusive_group()
     which.add_argument("--scenario", default="clean", choices=sorted(scenarios()))

@@ -86,8 +86,8 @@ def test_dry_commands_are_the_same_as_before() -> None:
     got = dev("check", DEV_DRY="1")
     cmds = [ln for ln in got.stdout.splitlines() if ln.startswith("+ ")]
     tail = ["-m ruff check .", "-m ruff format --check .", "scripts/check_docstrings.py", "scripts/check_nesting.py"]
-    tail += ["scripts/check_legacy_names.py", "-m mypy", "scripts/trace_report.py"]
-    assert len(cmds) == 7 and all(c.endswith(t) for c, t in zip(cmds, tail, strict=True))
+    tail += ["scripts/check_typed_shapes.py", "scripts/check_legacy_names.py", "-m mypy", "scripts/trace_report.py"]
+    assert len(cmds) == 8 and all(c.endswith(t) for c, t in zip(cmds, tail, strict=True))
 
 
 def test_scenarios_lists_the_code_scenarios() -> None:

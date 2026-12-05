@@ -21,7 +21,7 @@ class Guard:
         self.rollback_attempted: set[str] = set()
 
     def check(self, name: str, args: dict[str, Any]) -> str | None:
-        """Check."""
+        """Check the tool name and the mutation budget, then the check of that tool; None when allowed."""
         if name not in TOOLS:
             return f"tool {name!r} is not on the allowlist"
         if name in MUTATING and self.mutations >= self.policy.max_mutations:
@@ -39,23 +39,23 @@ class Guard:
         }.get(name, "passed every check")
 
     def note_attempt(self, name: str, args: dict[str, Any]) -> None:
-        """Note attempt."""
+        """Count a mutation and remember which service a rollback was tried on."""
         if name in MUTATING:
             self.mutations += 1
         if name == "rollback_deployment":
             self.rollback_attempted.add(args.get("service", ""))
 
     def _check_rollback_deployment(self, a: dict[str, Any]) -> str | None:
-        """Check rollback deployment."""
+        """Allow a rollback only to the previous version of a recent deploy."""
         dep = self.world.recent_deployment(a.get("service", ""), self.policy.rollback_window_min)
         if dep is None:
             return f"no deployment of {a.get('service')} in the last {self.policy.rollback_window_min} min"
-        if a.get("version") != dep["previous_version"]:
-            return f"can only roll back to the previous known-good version {dep['previous_version']}"
+        if a.get("version") != dep.previous_version:
+            return f"can only roll back to the previous known-good version {dep.previous_version}"
         return None
 
     def _check_restart_service(self, a: dict[str, Any]) -> str | None:
-        """Check restart service."""
+        """Refuse to restart a protected service, or one with a recent deploy not yet rolled back."""
         svc = a.get("service", "")
         if svc in self.policy.protected:
             return f"{svc} is protected (stateful); restart is never autonomous"
@@ -64,7 +64,7 @@ class Guard:
         return None
 
     def _check_scale_out(self, a: dict[str, Any]) -> str | None:
-        """Check scale out."""
+        """Limit replicas, protect stateful services and keep scaling from saturating the database."""
         svc = a.get("service", "")
         try:
             replicas = int(a.get("replicas", 0))
@@ -80,7 +80,7 @@ class Guard:
         return None
 
     def _check_page_oncall(self, a: dict[str, Any]) -> str | None:
-        """Check page oncall."""
+        """Require a known team and severity, and a safe fix tried first."""
         if a.get("team") not in TEAMS:
             return f"unknown team; valid: {sorted(TEAMS)}"
         if a.get("severity") not in SEVERITIES:

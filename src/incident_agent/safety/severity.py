@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-LEVELS = ("Low", "Medium", "High", "Critical")
+from incident_agent.words import Severity, Status, values
+
+LEVELS = values(Severity)
 
 
 def clamp_severity(proposed: str, status: str, critical_ok: bool) -> str:
@@ -12,10 +14,11 @@ def clamp_severity(proposed: str, status: str, critical_ok: bool) -> str:
     An empty or unknown proposal gets the default of the status: Critical (if allowed) or High, or Low.
     """
     if proposed not in LEVELS:
-        proposed = ("Critical" if critical_ok else "High") if status == "ESCALATED" else "Low"
+        default = Severity.CRITICAL if critical_ok else Severity.HIGH
+        proposed = (default if status == Status.ESCALATED else Severity.LOW).value
     i = LEVELS.index(proposed)
-    if proposed == "Critical" and not critical_ok:
+    if proposed == Severity.CRITICAL and not critical_ok:
         i = 2
-    if status == "RESOLVED":
+    if status == Status.RESOLVED:
         return LEVELS[min(i, 1)]
     return LEVELS[max(i, 2)]
