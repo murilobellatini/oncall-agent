@@ -66,3 +66,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.67.0](PRD-v0.67.0.md) | Benchmark against golden | [SPEC](SPEC-v0.67.0.md) | n/a |
 | [v0.66.0](PRD-v0.66.0.md) | Deck v2, the solution map | [SPEC](SPEC-v0.66.0.md) | n/a |
 | [v0.69.0](PRD-v0.69.0.md) | Run any scenario from the CLI | [SPEC](SPEC-v0.69.0.md) | n/a |
+| [v0.68.0](PRD-v0.68.0.md) | Protect main | [SPEC](SPEC-v0.68.0.md) | n/a |
