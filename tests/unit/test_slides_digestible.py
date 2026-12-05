@@ -11,8 +11,8 @@ spec.loader.exec_module(cs)
 
 
 def test_slides_are_digestible() -> None:
-    """Check that slides are digestible."""
-    assert cs.violations(ROOT / "docs" / "site" / "index.html") == []
+    """Check that the slides of the one deck are digestible."""
+    assert cs.violations(ROOT / "docs" / "site" / "deck.html") == []
 
 
 def test_checker_catches_an_overloaded_slide(tmp_path: Path) -> None:

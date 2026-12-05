@@ -44,7 +44,7 @@ Every release: [CHANGELOG](CHANGELOG.md).
 | [`src/`](src/README.md) | The product: `incident_agent/` with core, llm, tools, safety, report, sim |
 | [`tests/`](tests/README.md) | The proof: unit, scenarios, e2e |
 | [`specs/`](specs/README.md) | What and why: PRD, SPEC, releases, mocks |
-| [`docs/`](docs/README.md) | Explain: pages, `site/` (slides, deck), `assets/` (generated images) |
+| [`docs/`](docs/README.md) | Explain: pages, `site/` (the one deck), `assets/` (generated images) |
 | [`scripts/`](scripts/README.md) | Tooling: checks, generators, hooks, publish |
 | [`.github/`](.github/INDEX.md) | CI, release, merge queue, templates |
 

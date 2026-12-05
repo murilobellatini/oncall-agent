@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keep every slide digestible: fail when a section of docs/site/index.html holds too much at once.
+"""Keep every slide digestible: fail when a section of docs/site/deck.html holds too much at once.
 
 Budgets per section (static HTML only; text filled in by the page script is not counted):
 words, cards or tiles, link chips, images, collapsible blocks, and the length of the headline.
@@ -13,7 +13,7 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
-BUDGET = {"words": 55, "cards": 4, "links": 4, "images": 1, "details": 1, "headline_words": 8}
+BUDGET = {"words": 55, "cards": 4, "links": 4, "images": 1, "details": 1, "headline_words": 12}
 SKIP = {"script", "style", "svg", "noscript"}
 
 
@@ -86,7 +86,7 @@ def main() -> int:
     path = (
         Path(sys.argv[1])
         if len(sys.argv) > 1
-        else Path(__file__).resolve().parent.parent / "docs" / "site" / "index.html"
+        else Path(__file__).resolve().parent.parent / "docs" / "site" / "deck.html"
     )
     bad = violations(path)
     print("\n".join(bad) if bad else f"all slides inside the budget {BUDGET}")

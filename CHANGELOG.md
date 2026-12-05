@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.61.0 - 2026-12-05
+
+One deck of 8 slides tells one story, silent, with every number read from the real Gemini runs (issue #110).
+
+**What changed**
+
+- `docs/site/deck.html` is the only deck: the 8 titles of the approved mock, no sound, no drilldowns.
+- Slide 3 shows all four scenarios with who asked (the brief or me) and the outcome; slide 5 shows what the live injection run did; slide 6 opens `journey/<case>/report.html` over the deck.
+- `deck-data.js` is built by `scripts/make_deck.py` from `docs/sample-runs` (model, scenarios, tests, releases, benchmark state), never typed.
+- Removed the landing slides, the playground, `sound.js` and the old deck code; `index.html` forwards to the deck.
+- `scripts/check_slides.py` checks `deck.html` by default and allows 12 words in a headline (approved contract change).
+
 ## 0.60.0 - 2026-12-05
 
 Golden scripted runs and one live Gemini run per model and case (issue #111).

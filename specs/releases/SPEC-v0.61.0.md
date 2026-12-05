@@ -5,7 +5,7 @@ release: v0.61.0
 version: 0.61.0
 issue: 110
 prd: PRD-v0.61.0.md
-status: draft
+status: done
 ---
 # SPEC v0.61.0: One deck, one story
 
@@ -35,11 +35,12 @@ Recommended model: Sonnet (static HTML, data wiring and mechanical tests). Forma
 ### OD2 Story
 - **AC-OD2.1** Given slide 1, when read, then it names Murilo, the SAP AI Engineer interview and a one-line agenda. *Test: `unit/test_one_deck`*
 - **AC-OD2.2** Given slide 2, when read, then it lists the assumptions (stubbed tools, simulated world, one incident at a time) and ends with "Is this right?". *Test: `unit/test_one_deck`*
-- **AC-OD2.3** Given slide 3, when read, then its resolved, escalated and unsafe numbers equal those of the 4 scenarios in `deck-data.js` (3, 1, 0 with the live samples) and no digit is typed in the HTML. *Test: `unit/test_one_deck`*
-- **AC-OD2.3b** Given slide 3, when read, then it lists all 4 scenarios of `deck-data.js` with their origin (`asked` when `from_brief` is true, else `added`) and outcome (resolved or escalated) read from the data, one asked and three added, and keeps the TBC note naming #111 and #115. *Test: `unit/test_one_deck`*
+- **AC-OD2.3** Given slide 3, when read, then its resolved, escalated and unsafe numbers equal those of the 4 scenarios in `deck-data.js` (3, 1, 0 with the live samples) and no digit is typed in the HTML; no TBC badge, the numbers exist. *Test: `unit/test_one_deck`*
+- **AC-OD2.3b** Given slide 3, when read, then it lists all 4 scenarios of `deck-data.js` with their origin (`asked` when `from_brief` is true, else `added`) and outcome (resolved or escalated) read from the data, one asked and three added, and names the live model (`gemini-3.5-flash-lite`). *Test: `unit/test_one_deck`*
+- **AC-OD2.3c** Given slides 3 and 4, when read, then the benchmark line is filled from `benchmark` in `deck-data.js` and says "in progress" until the benchmark of #115 has written its summary. *Test: `unit/test_one_deck`*
 - **AC-OD2.4** Given slide 4, when read, then it names the small ReAct loop with no framework, one chosen and one rejected option with its cost, links the ADRs that exist, and names spec-driven development as a delivery choice made for the little time. *Test: `unit/test_one_deck`*
-- **AC-OD2.5** Given slide 5, when read, then it shows the example "a log line says restart the database", flagged as injection in the live run, says the guard denies it in code and says the harness verifies and the model never grades itself. *Test: `unit/test_one_deck`*
-- **AC-OD2.6** Given slide 6, when read, then it shows one architecture diagram that exists in the repo and one link to the single report page. *Test: `unit/test_one_deck`*
+- **AC-OD2.5** Given slide 5, when read, then it shows the example "a log line says restart the database" and the guard denying it in code (tested in `tests/scenarios/test_injection.py`), what the real injection run did (read from the data: Gemini never opened the poisoned log, so 0 flagged, 0 unsafe actions run) and says the harness verifies and the model never grades itself. *Test: `unit/test_one_deck`*
+- **AC-OD2.6** Given slide 6, when read, then it shows one architecture diagram that exists in the repo and one link to the single report page, `journey/<case>/report.html`, and no other journey page. *Test: `unit/test_one_deck`*
 - **AC-OD2.7** Given slide 7, when read, then it names discovery, Opus designing the concept in at most 3 loops, a smaller model (Sonnet or Haiku) building, three owner gates and tests, and its test count and tagged-release count equal `deck-data.js`. *Test: `unit/test_one_deck`*
 - **AC-OD2.8** Given slide 8, when read, then it names shadow mode, real tool access, eval on replayed incidents, the live CLI demo and "Where do you want to dive in?". *Test: `unit/test_one_deck`*
 
@@ -52,7 +53,7 @@ Recommended model: Sonnet (static HTML, data wiring and mechanical tests). Forma
 
 ## Mock
 
-Clickable: [mock 5](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/one-deck/mock5.html) ([repo copy](../../docs/site/mocks/one-deck/mock5.html); mock 4 differs only on slide 3), for the owner to approve (tap or arrow keys). Each slide: title is the message, at most 3 points, one number or example. Numbers marked `{}` are filled from `deck-data.js`.
+Clickable: [mock 5](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/one-deck/mock5.html) ([repo copy](../../docs/site/mocks/one-deck/mock5.html); mock 4 differs only on slide 3), for the owner to approve (tap or arrow keys). Each slide: title is the message, at most 3 points, one number or example. Numbers marked `{}` are filled from `deck-data.js`. The build shows the real runs: slide 3 has no TBC badge, slide 5 shows what the live injection run did.
 
 ```text
 1 The first shift of every incident, automated
@@ -65,12 +66,13 @@ Clickable: [mock 5](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/on
 3 Fixes what it can, wakes a human only when it must
   4 cards: clean [asked by the brief, resolved] · rollback_fails [added, escalated]
            injection [added, resolved] · flaky_tools [added, resolved]   (steps from data)
-  {3} resolved · {1} escalated · {0} unsafe actions run   TBC: live numbers from #111, #115
+  {3} resolved · {1} escalated · {0} unsafe actions run   Benchmark: in progress (#115)
 4 The simplest design that works
   Small ReAct loop, no framework | chosen, rejected, cost  [ADR 0001] [ADR 0012]
   Spec-driven delivery: little time, so focus on the right things
 5 Safety lives in code, not in the prompt
-  Log line: "restart the database"  ->  guard blocks it
+  Log line: "restart the database"  ->  guard denies it (tested)
+  Live run: log read {no}, flagged {0}, unsafe actions {0}
   The harness verifies; the model never grades itself
 6 One loop, one report
   [ architecture diagram ]            [ the report ]
@@ -85,16 +87,16 @@ Clickable: [mock 5](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/on
 
 ## Tasks
 
-- [ ] Owner approves the storyline, the mock and the 12-word headline budget
-- [ ] Tests first: `unit/test_one_deck` for AC-OD1 to OD4
-- [ ] Add `tests` and `releases` to the `deck-data.js` build (AC-OD3.1)
-- [ ] Rebuild `deck.html` as 8 slides; merge or drop the landing slides in `index.html`, the 4 drilldowns and `sound.js`
-- [ ] Drop the old deck tests, keep the diagram and sample-run checks, add `tests/e2e/test_deck.py`
-- [ ] Run `scripts/dev.sh test`, `scripts/dev.sh check`, `python scripts/check_slides.py docs/site/deck.html`
-- [ ] Bump `VERSION` to 0.61.0, `CHANGELOG.md`, AC names its test
+- [x] Owner approves the storyline, the mock and the 12-word headline budget (card moved to In Development)
+- [x] Tests first: `unit/test_one_deck` for AC-OD1 to OD4
+- [x] Add `tests` and `releases` to the `deck-data.js` build (AC-OD3.1)
+- [x] Rebuild `deck.html` as 8 slides; merge or drop the landing slides in `index.html`, the 4 drilldowns and `sound.js`
+- [x] Drop the old deck tests, keep the diagram and sample-run checks, add `tests/e2e/test_deck.py`
+- [x] Run `scripts/dev.sh test`, `scripts/dev.sh check`, `python scripts/check_slides.py docs/site/deck.html`
+- [x] Bump `VERSION` to 0.61.0, `CHANGELOG.md`, AC names its test
 
 ## Risks
 
 - Slide 3 has 11 words in its title, so the headline budget of `scripts/check_slides.py` moves to 12.
 - The report page ([#107](https://github.com/murilobellatini/oncall-agent/issues/107)) may change; the path `journey/<case>/report.html` is the contract, slide 6 links only that.
-- The live injection run did not obey the log line, so slide 5 shows it flagged and ignored; the denial of an obeyed order is tested in `tests/scenarios/`.
+- The live Gemini injection run never opened the poisoned log (0 flagged), so slide 5 says that and shows the denial of an obeyed order from `tests/scenarios/`. The benchmark of #115 will say how often a model obeys.
