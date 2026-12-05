@@ -69,8 +69,6 @@ Run lint, types and the criterion-to-test report (add `lint`, `types` or `trace`
 scripts/dev.sh check
 ```
 
-Live samples, by hand only: `scripts/dev.sh samples` runs the four saved cases on the real Gemini model, about a few cents per case that runs. A case whose saved result already exists is skipped and costs nothing; `--force` reruns it on purpose. Tests, CI and the deck build never run live; the saved results are committed and the deck only reads them.
-
 ## The incident journey
 
 Every run gives four linked outputs, all rendered by code from the report fields: the chat message (what the team sees in the channel: the alert, one agent post edited step by step, then fixed or not, root cause, who is paged, do this now), the report (a top card with status, severity, root cause, who is paged, do this now and quick links, then what happened, what the agent did, why a human is needed, next steps, and the steps in order with their time from detection), the follow-up issue (short title, lead paragraph, checklist of next steps; created for solved runs too, then closed) and the email (short subject, lead, three bullets at most, report link last). A solved run says Resolved and pages nobody. Open one in `build/journey/<case>/`; each page links the other three.
@@ -114,6 +112,19 @@ Read how to run other cases.
 ```bash
 scripts/dev.sh journey --help
 ```
+
+## Run the Gemini samples
+
+By hand only, never under tests, CI or the deck build. The key goes in `.env` as `GEMINI_API_KEY=...` (free key: [Google AI Studio](https://aistudio.google.com/apikey)). Each run is pinned to one model, so models can be compared; a model that gives no answer is recorded as `<case>.failed.json`, never replaced by another. One run costs about a cent or less, all 12 (3 models, 4 cases) a few cents; the free tier has a daily quota, so a run can fail with 429.
+
+```bash
+scripts/dev.sh samples clean --model gemini-3.1-flash-lite   # one case, one model
+scripts/dev.sh samples                                       # four cases on the default model (gemini-3.5-flash)
+scripts/dev.sh samples --all                                 # all 12 runs, one at a time
+scripts/dev.sh samples injection --model gemini-3.5-flash --force   # redo one saved run on purpose
+```
+
+A saved run is skipped with no model call and no cost; `--force` reruns it. Results land in `docs/live-runs/<model>/<case>.json` and `.txt`; the default model's runs are copied to `docs/sample-runs/`, which the deck and the journey pages read. The golden runs (scripted, free, the truth to compare against) are in `docs/golden/`; redo them with `scripts/dev.sh golden`.
 
 ## Create your own case
 

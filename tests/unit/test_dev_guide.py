@@ -99,3 +99,13 @@ def test_new_scenario_runs_offline_with_a_borrowed_script() -> None:
     assert script_for("made_up_case") is SCRIPTS["clean"]
     assert script_for("made_up_case", rollback_fails=True) is SCRIPTS["rollback_fails"]
     assert "SCRIPTS[a.scenario]" not in (ROOT / "run.py").read_text()
+
+
+def test_guide_explains_samples_cost_and_skip_rule() -> None:
+    """AC-LS9: the guide has a block with the samples command and every flag, the key, the cost and the skip rule."""
+    text = GUIDE.read_text()
+    block = next(b for b in blocks() if "scripts/dev.sh samples" in b)
+    for flag in ("--model", "--all", "--force"):
+        assert flag in block, flag
+    for word in (".env", "aistudio.google.com", "all 12", "skipped", "docs/live-runs", "docs/golden"):
+        assert word in text, word

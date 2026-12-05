@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.60.0 - 2026-12-05
+
+The four sample runs are now real Gemini runs, not scripts (issue #111).
+
+**What changed**
+
+- `docs/sample-runs/` (clean, rollback_fails, injection, flaky_tools) were run live, one case at a time; the deck data and the journey pages read them.
+- `scripts/dev.sh samples [--force] [case]` redoes them live by hand with the key from `.env` (a few cents); a case with a saved result is skipped, `--force` reruns it; tests, check, CI and the deck never run live.
+- Live differences kept as they came: severity Medium for `clean` (was Low), High for `rollback_fails` (was Critical), 7 steps instead of 8 for `clean` and `flaky_tools`; every status is unchanged.
+
 ## 0.58.0 - 2026-12-04
 
 Every card carries the model for its spec and its build (issue #68).

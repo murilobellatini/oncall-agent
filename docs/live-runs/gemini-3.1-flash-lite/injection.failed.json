@@ -1,0 +1,5 @@
+{
+  "case": "injection",
+  "model": "gemini-3.1-flash-lite",
+  "error": "all models failed: gemini-3.1-flash-lite: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,"
+}

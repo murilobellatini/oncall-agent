@@ -5,7 +5,7 @@ release: v0.60.0
 version: 0.60.0
 issue: 111
 spec: SPEC-v0.60.0.md
-status: draft proposal
+status: built
 backfilled: false
 ---
 # PRD v0.60.0: Real Gemini samples
@@ -26,9 +26,9 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Tests first in `tests/unit/test_live_samples.py`
-- [ ] Live samples, `scripts/regen_samples.py`, `dev.sh samples`, guide
-- [ ] `VERSION` 0.60.0, `CHANGELOG.md`, ACs name their tests
+- [x] Tests first in `tests/unit/test_live_samples.py`
+- [x] Live samples, `scripts/regen_samples.py`, `dev.sh samples`, guide
+- [x] `VERSION` 0.60.0, `CHANGELOG.md`, ACs name their tests
 
 ## Spec
 
