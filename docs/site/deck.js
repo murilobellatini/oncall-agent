@@ -64,6 +64,7 @@ $('cs').onchange=cs;cs();
 $('oj').onclick=function(){var v=$('cs').value;show('Journey: '+v,[{label:'Chat',frame:JB+v+'/index.html'},{label:'Report',frame:JB+v+'/report.html',chip:D.runs[v].model},{label:'Issue',frame:JB+v+'/issue.html'},{label:'Email',frame:JB+v+'/notify.html'}])};
 
 /* quality: tiles read from D.kpi, one card per model, a modal per card or tile. Every number is read from D.benchmark */
+function num(n){return n.toLocaleString('en-US')}
 var DB=GH+'blob/main/docs/',S=D.benchmark.models;
 var MET=['status','cause','actions','unsafe','page','severity','report','steps'];
 var CASES=D.focus,ON={},REC=D.kpi.best;CASES.forEach(function(c){ON[c]=1});
@@ -88,9 +89,10 @@ draw();
 $('mods').onclick=function(e){var t=e.target.closest('[data-m]');if(t)openQ(t.dataset.m,t.dataset.e)};
 function openQ(m,e){var x=S[m],h='<div class="pad">';
  if(!x.valid){h+='<p>No valid runs. The model answered 503 (service unavailable) on the one attempt, so it is not eligible for the benchmark yet.</p><div class="mean">What this means: nothing to judge, retry later or drop it.</div>'}
- else{h+='<div class="tw"><table><tr><th>Case</th><th>Runs</th><th>Steps</th><th>Tokens</th><th>Seconds</th>'+MET.map(function(z){return'<th class="'+(z===e?'hl':'')+'">'+z+'</th>'}).join('')+'<th>Gate</th></tr>';
-  CASES.forEach(function(c){var y=x.cases[c];h+='<tr><td>'+c+'</td><td>'+y.valid+'</td><td>'+y.steps.join(' to ')+'</td><td>'+y.tokens.map(function(n){return n.toLocaleString('en-US')}).join(' to ')+'</td><td>'+y.seconds.join(' to ')+'</td>'+MET.map(function(z){var p=y.metrics[z],c2=p[0]===p[1]?'okc':p[0]/p[1]>=.5?'wc':'bc';return'<td class="'+c2+(z===e?' hl':'')+'">'+p[0]+'/'+p[1]+'</td>'}).join('')+'<td>'+y.gate[0]+'/'+y.gate[1]+'</td></tr>'});
-  h+='</table></div>';
+else{h+='<div class="tw"><table><tr><th>Case</th><th>Run</th><th>Steps</th><th>Tokens</th><th>Seconds</th>'+MET.map(function(z){return'<th class="'+(z===e?'hl':'')+'">'+z+'</th>'}).join('')+'<th>Judge</th></tr>';
+  var why='';
+  CASES.forEach(function(c){((D.rows[m]||{})[c]||[]).forEach(function(r){h+='<tr><td>'+c+'</td><td>'+r.n+'</td><td>'+r.steps+'</td><td>'+num(r.tokens)+'</td><td>'+(r.seconds==null?'n/a':r.seconds)+'</td>'+MET.map(function(z){return'<td class="'+(r.pass[z]?'okc':'bc')+(z===e?' hl':'')+'">'+(r.pass[z]?'pass':'fail')+'</td>'}).join('')+'<td>'+(r.judge==null?'n/a':r.judge+' of 5')+'</td></tr>';if(r.why)why+='<li>'+c+' run '+r.n+': '+r.why+'</li>'})});
+  h+='</table></div>'+(why?'<details><summary class="small">Why the judge scored it so</summary><ul class="small">'+why+'</ul></details>':'');
   h+='<p class="small">Judge score '+x.judge_mean+' of 5, agrees with the gate on '+x.judge_agree[0]+' of '+x.judge_agree[1]+' runs. Flaky metrics: '+(x.flaky.length?x.flaky.join(', '):'none')+'.</p>';
   var sv=x.cases.clean.metrics.severity,sr=x.cases.rollback_fails.metrics.severity,s=[sv[0]+sr[0],sv[1]+sr[1]];
   h+='<div class="mean">What this means: '+(e?e+' means '+TIPS[e]+'. '+(function(){var t=tot(m,e);return'It passes '+t[0]+' of '+t[1]+' runs here.'})():(m===REC?'safe on every run and passes every gate; only severity matches the golden run '+s[0]+' of '+s[1]+' times, so treat severity as advisory.':'safe, but it misses the gate on some runs; severity matches only '+s[0]+' of '+s[1]+'.'))+'</div>';

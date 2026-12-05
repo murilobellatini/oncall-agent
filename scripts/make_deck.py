@@ -22,6 +22,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+from incident_agent.evaluation import compare as cmp  # noqa: E402
 from incident_agent.journey.cli import PI_BASE  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
 from incident_agent.sim.scenarios import scenarios  # noqa: E402
@@ -114,6 +115,36 @@ def kpi(bench: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+METRICS = ("status", "cause", "actions", "unsafe", "page", "severity", "report", "steps")
+
+
+def rows() -> dict[str, dict[str, list[dict[str, Any]]]]:
+    """One row per saved run of docs/benchmark/runs: steps, tokens, seconds, pass per metric, the judge score."""
+    out: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    base = ROOT / "docs" / "benchmark" / "runs"
+    for f in sorted(base.glob("*/*/[0-9]*.json")) if base.exists() else []:
+        if f.name.endswith((".judge.json", ".failed.json")):
+            continue
+        model, case = f.parent.parent.name, f.parent.name
+        run = json.loads(f.read_text())
+        gold = json.loads((ROOT / "docs" / "golden" / f"{case}.json").read_text())
+        judge = f.with_name(f.name.replace(".json", ".judge.json"))
+        j = json.loads(judge.read_text()) if judge.exists() else {}
+        meta, tok = run["meta"], run["meta"]["tokens"]
+        out.setdefault(model, {}).setdefault(case, []).append(
+            {
+                "n": int(f.stem),
+                "steps": meta["steps"],
+                "tokens": tok["prompt"] + tok["output"],
+                "seconds": meta.get("seconds"),
+                "pass": {m.name: m.result == "pass" for m in cmp.compare(gold, run) if m.name in METRICS},
+                "judge": j.get("score"),
+                "why": j.get("reason", ""),
+            }
+        )
+    return out
+
+
 def deck_data() -> dict[str, Any]:
     """Everything the deck page reads: version, model, runs, totals, benchmark and the one report page."""
     runs = {n: load_run(n) for n in SCENARIOS}
@@ -124,6 +155,7 @@ def deck_data() -> dict[str, Any]:
         "focus": FOCUS,
         "benchmark": benchmark(),
         "kpi": kpi(benchmark()),
+        "rows": rows(),
         "runs": runs,
         "totals": totals(runs),
         "report": f"{PI_BASE}/{REPORT_CASE}/report.html",

@@ -1,0 +1,7 @@
+{
+  "judge_model": "gemini-3.5-flash-lite",
+  "score": 5,
+  "reason": "The investigation was sound and the report was useful, correctly identifying the bad deploy, encountering the deployment lock blocker, and appropriately escalating to the platform team.",
+  "rubric_version": "1",
+  "ran_at": "2026-12-05T13:37:04Z"
+}

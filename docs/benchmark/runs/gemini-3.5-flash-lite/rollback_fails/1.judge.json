@@ -1,0 +1,7 @@
+{
+  "judge_model": "gemini-3.1-flash-lite",
+  "score": 4,
+  "reason": "The investigation was sound and the report was useful, but the agent incorrectly identified the on-call team to page (platform-oncall instead of fraud-oncall) and included a minor redundant step in the timeline.",
+  "rubric_version": "1",
+  "ran_at": "2026-12-05T13:36:55Z"
+}

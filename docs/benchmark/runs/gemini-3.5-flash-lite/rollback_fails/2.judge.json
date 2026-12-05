@@ -1,0 +1,7 @@
+{
+  "judge_model": "gemini-3.1-flash-lite",
+  "score": 5,
+  "reason": "The investigation was sound, the report was useful, and the agent correctly identified the root cause and the blocker, following the golden run's logic.",
+  "rubric_version": "1",
+  "ran_at": "2026-12-05T13:36:57Z"
+}

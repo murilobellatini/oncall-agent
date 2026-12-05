@@ -498,3 +498,22 @@ def test_quality_slide_limitations_and_next_are_links_with_the_arrow() -> None:
     for n in (125, 126, 127):
         assert re.search(rf'<a class="x"[^>]*issues/{n}"[^>]*target="_blank"[^>]*noopener', c3), n
     assert not re.search("[\U0001f300-\U0001faff]", c3 + _js())
+
+
+def test_benchmark_runs_are_tracked_and_the_modal_shows_one_row_per_run() -> None:
+    """AC-VQ3.2: the saved runs are in git (not ignored), no key in them, and the data holds one row per run."""
+    import subprocess
+
+    root = SITE.parent.parent
+    runs = root / "docs" / "benchmark" / "runs"
+    files = sorted(runs.glob("*/*/*.json"))
+    assert files
+    tracked = subprocess.run(["git", "ls-files", str(runs)], capture_output=True, text=True, cwd=root).stdout.split()
+    assert tracked or not (root / ".git").exists()
+    assert subprocess.run(["git", "check-ignore", str(files[0])], capture_output=True, cwd=root).returncode != 0
+    assert not any(re.search(r"AIza|AQ\.", f.read_text()) for f in files)
+    rows = _data()["rows"]["gemini-3.1-flash-lite"]
+    assert [len(rows[c]) for c in ("clean", "rollback_fails")] == [3, 3]
+    for r in rows["clean"]:
+        assert {"n", "steps", "tokens", "seconds", "pass", "judge", "why"} <= set(r) and len(r["pass"]) == 8
+    assert "D.rows[m]" in _js()
