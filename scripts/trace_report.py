@@ -64,7 +64,7 @@ def rows(files: dict[str, bool], root: Path = ROOT) -> list[tuple[str, str, str,
 
 def _status(test: str, files: dict[str, bool]) -> str:
     """Status of one criterion: manual, planned, pass, FAIL or no test found."""
-    for kind in ("manual", "planned"):
+    for kind in ("manual", "planned", "removed"):
         if test.startswith(kind):
             return kind
     hits = [ok for key, ok in files.items() if key == test or key.startswith(test.rstrip("/") + "/")]
@@ -95,12 +95,12 @@ def main() -> None:
         "|---|---|---|---|",
     ]
     lines += [
-        f"| {a} | {t} | `{f}` | {'✅ pass' if s == 'pass' else ('🖐 manual' if s == 'manual' else ('🗓 planned' if s == 'planned' else '❌ ' + s))} |"
+        f"| {a} | {t} | `{f}` | {'✅ pass' if s == 'pass' else ('🖐 manual' if s == 'manual' else ('🗓 planned' if s == 'planned' else ('🗑 removed' if s == 'removed' else '❌ ' + s)))} |"
         for a, t, f, s in data
     ]
     (ROOT / "docs" / "traceability.md").write_text("\n".join(lines) + "\n")
     print(f"{passed}/{len(data)} pass")
-    sys.exit(0 if all(r[3] in ("pass", "manual", "planned") for r in data) else 1)
+    sys.exit(0 if all(r[3] in ("pass", "manual", "planned", "removed") for r in data) else 1)
 
 
 if __name__ == "__main__":

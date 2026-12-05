@@ -16,7 +16,6 @@ from incident_agent.clock import stamped
 from incident_agent.core.fields import hhmm, metrics, root_cause, schema3
 from incident_agent.core.prompts import ALERTS, SYSTEM, brief
 from incident_agent.report import limits
-from incident_agent.report.page import build_page
 from incident_agent.report.schema import SUBMIT_REPORT_SPEC, IncidentReport, validate_agent_fields
 from incident_agent.report.steps import Step
 from incident_agent.report.term import paint
@@ -262,8 +261,6 @@ class Agent:
             metrics=metrics(self.world),
             **schema3(a, status, paged, self.world, self.actions, bool(self.forced_page_reason)),
         )
-        if paged:
-            self.world.pages[0]["card"] = build_page(report)
         return report
 
     def _force_page(self, healthy: bool, conf: float, has_report: bool) -> None:

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -14,9 +15,9 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from incident_agent.clock import stamped  # noqa: E402
 from incident_agent.core.agent import Agent  # noqa: E402
+from incident_agent.journey.page import render_page  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
 from incident_agent.llm.scripted import ScriptedLLM, script_for  # noqa: E402
-from incident_agent.report.export import save_report  # noqa: E402
 from incident_agent.report.render import render  # noqa: E402
 from incident_agent.report.term import legend  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
@@ -95,8 +96,11 @@ def main() -> int:
         return 3
     print("\n" + render(report))
     folder = ROOT / "runs" / f"{a.scenario}-{time.strftime('%Y%m%d-%H%M%S')}"
-    for path in save_report(report, folder, report.incident_id):
-        print(f"saved {path.relative_to(ROOT)}")
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "report.json").write_text(json.dumps(report.to_dict(), indent=2) + "\n")
+    (folder / "report.html").write_text(render_page(report))
+    for name in ("report.json", "report.html"):
+        print(f"saved {(folder / name).relative_to(ROOT)}")
     return 0
 
 

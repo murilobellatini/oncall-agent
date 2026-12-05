@@ -6,9 +6,9 @@ import json
 from typing import Any
 
 from incident_agent.journey import facts
+from incident_agent.journey.facts import metric_label, unit, words
 from incident_agent.journey.fakes import CHANNEL, WORKSPACE
 from incident_agent.journey.shared import asset, document, esc, foot, ic, sev_class, stepper
-from incident_agent.report.glance import metric_label, unit, words
 from incident_agent.report.schema import IncidentReport
 
 
