@@ -65,3 +65,4 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.61.0](PRD-v0.61.0.md) | One deck, one story | [SPEC](SPEC-v0.61.0.md) | n/a |
 | [v0.67.0](PRD-v0.67.0.md) | Benchmark against golden | [SPEC](SPEC-v0.67.0.md) | n/a |
 | [v0.66.0](PRD-v0.66.0.md) | Deck v2, the solution map | [SPEC](SPEC-v0.66.0.md) | n/a |
+| [v0.71.0](PRD-v0.71.0.md) | Remove what is not core | [SPEC](SPEC-v0.71.0.md) | n/a |
