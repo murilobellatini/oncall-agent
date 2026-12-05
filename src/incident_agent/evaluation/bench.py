@@ -98,9 +98,13 @@ def run_all(
     force: bool = False,
     pause: float = 3.0,
     sleep: Callable[[float], None] = time.sleep,
+    any_model: bool = False,
 ) -> int:
-    """Run the plan one run at a time; saved runs are skipped; a failure stops that model only. Exit code."""
-    bad_m = [m for m in models if m not in config.MODELS]
+    """Run the plan one run at a time; saved runs are skipped; a failure stops that model only. Exit code.
+
+    `any_model` takes a model that is not configured yet (the `add` command): it appears in the slide from its files.
+    """
+    bad_m = [] if any_model else [m for m in models if m not in config.MODELS]
     bad_c = [c for c in cases if c not in scenarios()]
     if bad_m or bad_c:
         say(f"unknown {'model' if bad_m else 'case'} {(bad_m or bad_c)[0]!r}. Valid models: {' '.join(config.MODELS)}")

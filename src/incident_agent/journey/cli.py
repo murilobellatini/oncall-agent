@@ -12,6 +12,7 @@ from pathlib import Path
 from incident_agent.journey import cases
 from incident_agent.journey.build import Journey, build_case
 from incident_agent.journey.checks import case_problems
+from incident_agent.journey.runs import render_runs
 from incident_agent.report.schema import IncidentReport
 from incident_agent.sim.scenario_file import ScenarioError, use_files
 
@@ -28,6 +29,7 @@ With no case it renders every case: the committed sample runs and every scenario
   --live        run the real model for the named case(s); needs GEMINI_API_KEY (free key: {cases.FREE_KEY})
   --scripted    run every scenario fresh with its script, not from the committed sample (what CI adds)
   --offline     the default, spelled out: no key, no cost (only --live calls the real model)
+  --runs        also render a page for every saved benchmark run into <out>/runs/<model>/<case>/<n>/ (skips pages already there; --force redoes them)
   --publish     copy build/journey/ to the Pi site with scripts/publish_pi.sh (no sudo) and print each report link
   --dry-run     with --publish: stage and print the links, publish nothing
   --out DIR     write somewhere else (default build/journey)
@@ -105,6 +107,8 @@ def main(
     folder = Path(_opt(argv, "--out") or root / "build" / "journey")
     publishing = bool(flags & {"--publish", "--dry-run"})
     out("== journey")
+    if flags & {"--runs", "--publish"}:
+        render_runs(root / "docs" / "benchmark", folder, "--force" in flags, out)
     failed = 0
     for name in names or cases.case_names():
         report = (

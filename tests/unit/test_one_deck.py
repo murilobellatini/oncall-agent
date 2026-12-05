@@ -298,12 +298,12 @@ def test_slide_five_colours_every_report_field_once_and_flat() -> None:
 
 
 def test_quality_slide_has_one_tab_per_scenario_with_tbd_ones_disabled() -> None:
-    """AC-DV5.1 and AC-DV7.8: tabs from the data runs, 3 models, clean and rollback_fails focus, others TBD."""
+    """AC-DV5.1 and AC-DV7.8: tabs from scenarios/*.json, 3 models, clean and rollback_fails focus, others TBD."""
     js, data = _js(), _data()
-    assert list(data["runs"]) == ["clean", "rollback_fails", "injection", "flaky_tools"]
+    assert data["cases"] == list(data["runs"]) == ["clean", "rollback_fails", "injection", "flaky_tools"]
     assert data["models"] == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
     assert data["focus"] == ["clean", "rollback_fails"]
-    assert "Object.keys(D.runs)" in js and "D.focus" in js and "D.models" in js
+    assert "D.cases.forEach" in js and "D.focus" in js and "D.models" in js
     assert "b.disabled=true" in js and "<small>TBD</small>" in js and "<small>focus</small>" in js
     assert ".tab:disabled" in _css()
 

@@ -134,9 +134,12 @@ def build(
 ) -> dict[str, Any]:
     """The whole summary from the saved runs."""
     folder = folder or config.BENCH_DIR
-    golds = {c: golden_state(c, golden_dir)[1] for c in (cases or config.CASES)}
+    golds = {c: golden_state(c, golden_dir)[1] for c in (cases or config.known_cases(folder))}
     golds = {c: g for c, g in golds.items() if g}
-    out = {m: _model({c: _cell(folder, m, c, g) for c, g in golds.items()}) for m in (models or config.MODELS)}
+    out = {
+        m: _model({c: _cell(folder, m, c, g) for c, g in golds.items()})
+        for m in (models or config.known_models(folder))
+    }
     n = max((c["attempted"] for m in out.values() for c in m["cases"].values()), default=0)
     best, why = recommend(out, n)
     pr = out[best]["gate"] if best else None

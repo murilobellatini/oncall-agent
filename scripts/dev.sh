@@ -25,6 +25,7 @@ Usage: scripts/dev.sh <command> [args]
   samples [--model M|--all] [--force] [--scenario-file F] [case ...]   live runs by hand (cents each), saved ones skipped
   golden [case --from run.json]   redo the scripted golden runs offline (free), or make one from a run (owner approves)
   benchmark [--model M] [--case C|--scenario-file F] [--runs N] [--force] [--judge]   real runs vs golden by hand (cents), saved ones skipped
+  add <file-or-name> [--model M] [--runs N] [--live] [--judge] [--publish] [--force] [--dry-run]   scenario to journey, benchmark and slide 6, offline and free by default
 USAGE
   echo "Scenarios: $(scenario_names)"
 }
@@ -131,5 +132,6 @@ case "$cmd" in
   samples) go "$PY" scripts/regen_samples.py "$@" ;;
   golden) go "$PY" scripts/regen_golden.py "$@" ;;
   benchmark) go "$PY" scripts/benchmark.py "$@" ;;
+  add) go "$PY" scripts/add_scenario.py "$@" ;;
   *) usage >&2; exit 2 ;;
 esac

@@ -65,6 +65,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.61.0](PRD-v0.61.0.md) | One deck, one story | [SPEC](SPEC-v0.61.0.md) | n/a |
 | [v0.67.0](PRD-v0.67.0.md) | Benchmark against golden | [SPEC](SPEC-v0.67.0.md) | n/a |
 | [v0.72.0](PRD-v0.72.0.md) | Visual quality slide | [SPEC](SPEC-v0.72.0.md) | n/a |
+| [v0.73.0](PRD-v0.73.0.md) | Add a scenario with one command | [SPEC](SPEC-v0.73.0.md) | n/a |
 | [v0.66.0](PRD-v0.66.0.md) | Deck v2, the solution map | [SPEC](SPEC-v0.66.0.md) | n/a |
 | [v0.69.0](PRD-v0.69.0.md) | Run any scenario from the CLI | [SPEC](SPEC-v0.69.0.md) | n/a |
 | [v0.68.0](PRD-v0.68.0.md) | Protect main | [SPEC](SPEC-v0.68.0.md) | n/a |

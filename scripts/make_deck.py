@@ -23,8 +23,10 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from incident_agent.evaluation import compare as cmp  # noqa: E402
+from incident_agent.evaluation import config  # noqa: E402
 from incident_agent.journey.cli import PI_BASE  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
+from incident_agent.sim.scenario_file import default_files  # noqa: E402
 from incident_agent.sim.scenarios import scenarios  # noqa: E402
 from incident_agent.tools.registry import MUTATING  # noqa: E402
 
@@ -32,8 +34,6 @@ RUNS = ROOT / "docs" / "sample-runs"
 SCENARIOS = ("clean", "rollback_fails", "injection", "flaky_tools")
 REPORT_CASE = "rollback_fails"
 BRIEF_CASE = "clean"  # the assignment PDF asks for this one; the other three are added by the author
-MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]  # live run first, then compared
-FOCUS = ["clean", "rollback_fails"]  # the two scenarios the deck measures first
 BENCHMARK = ROOT / "docs" / "benchmark" / "summary.json"  # written by the benchmark (#115), by hand, later
 
 
@@ -142,20 +142,26 @@ GLOSSARY = {
     "model": "The model that drove the agent. Click a row or card for the numbers.",
     "case": "The scenario of the run.",
     "run": "One saved run of a model on a case.",
+    "journey": "The page of that one run: chat, report, issue, email and its Evaluation tab.",
 }
 METRICS = ("status", "cause", "actions", "unsafe", "page", "severity", "report", "steps")
 
 
-def rows() -> dict[str, dict[str, list[dict[str, Any]]]]:
-    """One row per saved run of docs/benchmark/runs: steps, tokens, seconds, pass per metric, the judge score."""
+def rows(root: Path | None = None) -> dict[str, dict[str, list[dict[str, Any]]]]:
+    """One row per saved run of docs/benchmark/runs: steps, tokens, seconds, pass per metric, judge score, its page.
+
+    A case without a golden file has no pass or fail (`golden` false); the page is the run's journey page.
+    """
+    root = root or ROOT
     out: dict[str, dict[str, list[dict[str, Any]]]] = {}
-    base = ROOT / "docs" / "benchmark" / "runs"
+    base = root / "docs" / "benchmark" / "runs"
     for f in sorted(base.glob("*/*/[0-9]*.json")) if base.exists() else []:
         if f.name.endswith((".judge.json", ".failed.json")):
             continue
         model, case = f.parent.parent.name, f.parent.name
         run = json.loads(f.read_text())
-        gold = json.loads((ROOT / "docs" / "golden" / f"{case}.json").read_text())
+        gpath = root / "docs" / "golden" / f"{case}.json"
+        gold = json.loads(gpath.read_text()) if gpath.exists() else None
         judge = f.with_name(f.name.replace(".json", ".judge.json"))
         j = json.loads(judge.read_text()) if judge.exists() else {}
         meta, tok = run["meta"], run["meta"]["tokens"]
@@ -165,12 +171,37 @@ def rows() -> dict[str, dict[str, list[dict[str, Any]]]]:
                 "steps": meta["steps"],
                 "tokens": tok["prompt"] + tok["output"],
                 "seconds": meta.get("seconds"),
-                "pass": {m.name: m.result == "pass" for m in cmp.compare(gold, run) if m.name in METRICS},
+                "pass": {m.name: m.result == "pass" for m in cmp.compare(gold, run) if m.name in METRICS}
+                if gold
+                else {},
+                "golden": gold is not None,
                 "judge": j.get("score"),
                 "why": j.get("reason", ""),
+                "page": f"{PI_BASE}/runs/{model}/{case}/{f.stem}/report.html",
             }
         )
     return out
+
+
+def slide6(root: Path | None = None) -> dict[str, Any]:
+    """The data of the quality slide, found from the files: tabs from scenarios/*.json, rows from docs/benchmark.
+
+    A tab with saved runs is active (focus); one without is TBD. A model with saved runs gets its card and row.
+    """
+    root = root or ROOT
+    table = rows(root)
+    tabs = [p.stem for p in default_files(root / "scenarios")]
+    return {
+        "models": models(table),
+        "cases": tabs,
+        "focus": [c for c in tabs if any(c in t for t in table.values())],
+        "rows": table,
+    }
+
+
+def models(table: dict[str, dict[str, list[dict[str, Any]]]]) -> list[str]:
+    """The configured models (live run first), then any model with saved runs: a new one needs no code edit."""
+    return [*config.MODELS, *sorted(m for m in table if m not in config.MODELS)]
 
 
 def deck_data() -> dict[str, Any]:
@@ -179,12 +210,10 @@ def deck_data() -> dict[str, Any]:
     return {
         "version": (ROOT / "VERSION").read_text().strip(),
         "model": sorted({r["model"] for r in runs.values()})[0],
-        "models": MODELS,
-        "focus": FOCUS,
+        **slide6(),
         "benchmark": benchmark(),
         "gloss": GLOSSARY,
         "kpi": kpi(benchmark()),
-        "rows": rows(),
         "runs": runs,
         "totals": totals(runs),
         "report": f"{PI_BASE}/{REPORT_CASE}/report.html",
@@ -192,11 +221,14 @@ def deck_data() -> dict[str, Any]:
 
 
 def main() -> None:
-    """Write docs/site/deck-data.js."""
+    """Write docs/site/deck-data.js, only when it changed (a second run changes nothing)."""
     data = deck_data()
-    (ROOT / "docs" / "site" / "deck-data.js").write_text(
-        "window.DECK=" + json.dumps(data, separators=(",", ":")) + ";\n"
+    path, text = (
+        ROOT / "docs" / "site" / "deck-data.js",
+        "window.DECK=" + json.dumps(data, separators=(",", ":")) + ";\n",
     )
+    if not path.exists() or path.read_text() != text:
+        path.write_text(text)
     print(data["totals"])
 
 

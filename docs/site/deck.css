@@ -200,3 +200,4 @@ nav button:disabled{opacity:.35;cursor:default}
 #bd th[data-g]{cursor:help}
 .tabs .tab .i{margin-right:4px}
 [hidden]{display:none!important}
+.tw a.x{padding-right:0}
