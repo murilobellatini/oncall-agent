@@ -3,9 +3,9 @@ type: Spec
 title: Spec index
 description: Index of the per-release specs, the goal and the traceability to the assignment PDF.
 source: docs/reference/Interview_Assignment.pdf
+status: v0.15.0, one PRD and one SPEC per issue
 ---
 # Spec index
-
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report. **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards. **Success:** 4 alerts back inside their limits within about 10 simulated minutes, no human paged, a report an engineer can trust. **Out of scope:** real infrastructure, concurrent incidents, learning from past incidents, sub-agents.
 
 | Version | Issue | PRD | SPEC | Covers |
@@ -47,14 +47,14 @@ source: docs/reference/Interview_Assignment.pdf
 | v0.56.0 | #76 | [PRD](releases/PRD-v0.56.0.md) | [SPEC](releases/SPEC-v0.56.0.md) | CC1, CC2 |
 | v0.58.0 | #68 | [PRD](releases/PRD-v0.58.0.md) | [SPEC](releases/SPEC-v0.58.0.md) | MF1 to MF5 |
 | v0.60.0 | #111 | [PRD](releases/PRD-v0.60.0.md) | [SPEC](releases/SPEC-v0.60.0.md) | LS1 to LS13 |
-| v0.62.0 | #109 | [PRD](releases/PRD-v0.62.0.md) | [SPEC](releases/SPEC-v0.62.0.md) | RC1 to RC5 |
+| v0.61.0 | #110 | [PRD](releases/PRD-v0.61.0.md) | [SPEC](releases/SPEC-v0.61.0.md) | OD1 to OD4 |
+| v0.66.0 | #110 | [PRD](releases/PRD-v0.66.0.md) | [SPEC](releases/SPEC-v0.66.0.md) | DV1 to DV8 |
+| v0.67.0 | #115 | [PRD](releases/PRD-v0.67.0.md) | [SPEC](releases/SPEC-v0.67.0.md) | BM1 to BM7 |
+| v0.71.0 | #109 | [PRD](releases/PRD-v0.71.0.md) | [SPEC](releases/SPEC-v0.71.0.md) | RC1 to RC5 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|
-| Investigates using the tools, identifies the most likely root cause | S1, S2 |
-| Takes action where safe, escalates only if it cannot resolve | S3, S4 |
-| Produces IncidentReport (own schema) | S5 |
-| Prints reasoning and decision per step | AC1.2 |
-| LLM calls real; tools as listed | S7, S6 |
+| Investigates with the tools and names the root cause; acts where safe, escalates if it cannot resolve; real LLM calls, tools as listed | S1 to S4, S6, S7 |
+| Produces IncidentReport (own schema), prints reasoning and decision per step | S5, AC1.2 |
 | Explain architecture, assumptions, tradeoffs, report | `docs/architecture.md`, `docs/adr/` |

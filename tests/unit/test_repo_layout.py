@@ -13,7 +13,7 @@ ALLOWED_TOP = FOLDERS | {".claude", ".cursor", ".gitignore", ".env.example"} | {
     "CHANGELOG.md", "VERSION", "LICENSE", "NOTICE", "run.py", "setup.sh", "mypy.ini", "pytest.ini", "ruff.toml",
     "requirements.txt", "requirements-dev.txt",
 }  # fmt: skip
-SITE = {"index.html", "deck.html", "slides.css", "deck.css", "app.js", "sound.js", "icons.js", "deck.js"}
+SITE = {"index.html", "deck.html", "deck.css", "deck.js", "deck-data.js"}
 
 
 def tracked() -> list[str]:
@@ -230,7 +230,7 @@ def test_architecture_picture_names_the_folders_and_layers() -> None:
 
 def test_nothing_is_left_at_the_old_paths() -> None:
     """AC-TD2.4: moved files are gone from their old place, so the suite runs on the new layout only."""
-    old = ["index.html", "deck.html", "deck.js", "slides.css", "og.png", "banners/hero.svg", "diagrams/loop.svg"]
+    old = ["index.html", "deck.html", "deck.js", "deck.css", "og.png", "banners/hero.svg", "diagrams/loop.svg"]
     old += ["INTERVIEW_PLAYBOOK.md", "market-benchmark.md", "industry-ai-fit.md"]
     assert [o for o in old if (ROOT / "docs" / o).exists()] == []
 

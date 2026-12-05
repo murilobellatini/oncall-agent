@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish ONLY the slides and the answer deck (docs/site + diagrams + banners) to the Pi site. Never docs/reference.
+# Publish ONLY the one deck (docs/site + diagrams + banners) and the journey reports to the Pi site. Never docs/reference.
 # Result: https://muriloapps.dpdns.org/downloads/oncall-agent/   (Pi-specific; run after changing docs/site or docs/assets)
 # The site pages name images as ../assets/..; the published folder is flat, so the prefix is dropped on the copy.
 # No root needed: the folder belongs to you after the one-time setup printed when it is not writable.
@@ -11,13 +11,13 @@ dry=0; [ "${1:-}" = "--dry-run" ] && dry=1
 dest="${PUBLISH_DEST:-/var/www/html/downloads/oncall-agent}"
 stage="$(mktemp -d)"
 step publish to the Pi site
-cp docs/site/index.html docs/site/slides.css docs/site/app.js docs/site/sound.js docs/site/icons.js docs/site/playground-data.js docs/site/favicon.svg docs/site/deck.html docs/site/deck.css docs/site/deck.js docs/site/deck-data.js docs/site/og.png docs/site/apple-touch-icon.png "$stage/"
+cp docs/site/index.html docs/site/favicon.svg docs/site/deck.html docs/site/deck.css docs/site/deck.js docs/site/deck-data.js docs/site/og.png docs/site/apple-touch-icon.png "$stage/"
 ok "copy site files"
 cp -r docs/assets/diagrams docs/assets/banners "$stage/"
 ok "copy diagrams and banners"
 if [ -d build/journey ]; then cp -r build/journey "$stage/"; ok "copy journey reports"; fi   # scripts/dev.sh journey --publish
 if [ -d docs/site/mocks ]; then cp -r docs/site/mocks "$stage/"; ok "copy mocks"; fi   # e.g. mocks/journey/ (ADR 0014)
-sed -i 's#\.\./assets/##g' "$stage/index.html" "$stage/deck.html"
+sed -i 's#\.\./assets/##g' "$stage/index.html" "$stage/deck.html" "$stage/deck.js"
 ok "fix image paths"
 if [ "$dry" = 1 ]; then
   ok "stage in a temp folder, nothing published (dry run)"

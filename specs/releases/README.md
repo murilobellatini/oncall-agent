@@ -20,7 +20,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.4.2](PRD-v0.4.2.md) | Fix found by CI | [SPEC](../SPEC.md) | 23 |
 | [v0.5.0](PRD-v0.5.0.md) | PRD, slides as entry point, rename | product-level PRD | 23 |
 | [v0.5.1](PRD-v0.5.1.md) | Traceable releases and open-source docs | none (process) | 23 |
-| [v0.6.0](PRD-v0.6.0.md) | Self-contained for any AI, always-on story | [SPEC (planned, in issue #1)](https://github.com/murilobellatini/oncall-agent/issues/1) | 23 |
+| [v0.6.0](PRD-v0.6.0.md) | Self-contained for any AI, always-on story | [SPEC (planned)](../planned/SPEC-always-on-intake.md) | 23 |
 | [v0.7.0](PRD-v0.7.0.md) | Playground and a clearer agenda | none (docs) | 23 |
 | [v0.8.0](PRD-v0.8.0.md) | PRD per release and security gates | none | n/a |
 | [v0.9.0](PRD-v0.9.0.md) | A calmer pitch and self-explaining runs | none | n/a |
@@ -62,4 +62,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.56.0](PRD-v0.56.0.md) | Create your own case | [SPEC](SPEC-v0.56.0.md) | n/a |
 | [v0.58.0](PRD-v0.58.0.md) | Model fields on cards | [SPEC](SPEC-v0.58.0.md) | n/a |
 | [v0.60.0](PRD-v0.60.0.md) | Real Gemini samples | [SPEC](SPEC-v0.60.0.md) | n/a |
-| [v0.62.0](PRD-v0.62.0.md) | Remove what is not core | [SPEC](SPEC-v0.62.0.md) | n/a |
+| [v0.61.0](PRD-v0.61.0.md) | One deck, one story | [SPEC](SPEC-v0.61.0.md) | n/a |
+| [v0.67.0](PRD-v0.67.0.md) | Benchmark against golden | [SPEC](SPEC-v0.67.0.md) | n/a |
+| [v0.66.0](PRD-v0.66.0.md) | Deck v2, the solution map | [SPEC](SPEC-v0.66.0.md) | n/a |
+| [v0.71.0](PRD-v0.71.0.md) | Remove what is not core | [SPEC](SPEC-v0.71.0.md) | n/a |

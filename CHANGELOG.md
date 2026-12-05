@@ -5,6 +5,42 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.67.0 - 2026-12-05
+
+Benchmark of real runs against the golden runs, with an advisory LLM judge (issue #115).
+
+**What changed**
+
+- `compare(golden, run)` grades a run on 10 metrics by rules (gate: status, cause, actions, unsafe, page); the model is graded on its own decisions, so a harness-forced page is a fail.
+- `scripts/dev.sh benchmark [--model M] [--case C] [--runs N] [--force] [--judge]`, by hand only: saved runs under `docs/benchmark/runs/` are skipped, the #111 live runs count as run 1, a failure (429 or 503) is recorded and stops that model for the call. `summary.json` and [benchmark.md](docs/benchmark.md) hold the model by metric table and the recommended model.
+- `--judge` adds an advisory score from another model (fixed sheet, temperature 0, golden as reference); it never decides.
+- The journey report page has an Evaluation tab; `scripts/dev.sh golden <case> --from <run>` makes a golden the owner approves. ADR 0015 accepted.
+- First real result (3 runs per case): `gemini-3.1-flash-lite` 6/6 gate, `gemini-3.5-flash-lite` 5/6 (one forced page), `gemini-3-flash-preview` unavailable (503). Recommended: `gemini-3.1-flash-lite`.
+
+## 0.66.0 - 2026-12-05
+
+The deck is now the solution map: 9 screens, one chunk per press, built from the approved mock (issue #110).
+
+**What changed**
+
+- `docs/site/deck.html`, `deck.css`, `deck.js` hold the landing (orb and 2 s state loop), the agenda and 7 slides; next shows one chunk, back hides one; modals for the architecture (4 tabs) and the journey (Chat, Report, Issue, Email iframes of `journey/<case>/`); a case dropdown with its model.
+- Slide 6 has one tab per scenario and 3 models; what is not measured links its issue (#115, #108, #125, #126, #127). Numbers come from `deck-data.js`, built by `scripts/make_deck.py` (now with the models and the focus cases).
+- The journey report page shows the model that ran it as a chip at the top.
+- `c4-containers.svg` shows the Pi that hosts the deck and the journey pages.
+- `scripts/check_slides.py`: a slide marked `data-dense` may hold 120 words, 8 cards and 8 link chips (approved contract change). Removed `report-rollback.png` and the playground link.
+
+## 0.61.0 - 2026-12-05
+
+One deck of 8 slides tells one story, silent, with every number read from the real Gemini runs (issue #110).
+
+**What changed**
+
+- `docs/site/deck.html` is the only deck: the 8 titles of the approved mock, no sound, no drilldowns.
+- Slide 3 shows all four scenarios with who asked (the brief or me) and the outcome; slide 5 shows what the live injection run did; slide 6 opens `journey/<case>/report.html` over the deck.
+- `deck-data.js` is built by `scripts/make_deck.py` from `docs/sample-runs` (model, scenarios, tests, releases, benchmark state), never typed.
+- Removed the landing slides, the playground, `sound.js` and the old deck code; `index.html` forwards to the deck.
+- `scripts/check_slides.py` checks `deck.html` by default and allows 12 words in a headline (approved contract change).
+
 ## 0.60.0 - 2026-12-05
 
 Golden scripted runs and one live Gemini run per model and case (issue #111).

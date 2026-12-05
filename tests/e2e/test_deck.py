@@ -1,4 +1,4 @@
-"""Browser tests of the answer deck (docs/site/deck.html). Skipped when no Chromium is available (set CHROMIUM_PATH)."""
+"""Browser tests of the one deck (docs/site/deck.html): 9 screens, chunk reveal, modals, dropdown. Needs Chromium."""
 
 import os
 from collections.abc import Iterator
@@ -23,7 +23,7 @@ def browser() -> Iterator[object]:
         b.close()
 
 
-@pytest.fixture(params=[(393, 800), (1366, 768)], ids=["phone", "desktop"])
+@pytest.fixture(params=[(390, 800), (1280, 720)], ids=["phone", "desktop"])
 def page(browser: object, request: pytest.FixtureRequest) -> Iterator[object]:
     """A fresh page at phone and desktop width, collecting console errors."""
     w, h = request.param
@@ -38,82 +38,74 @@ def page(browser: object, request: pytest.FixtureRequest) -> Iterator[object]:
 
 
 def test_deck_loads_and_fills_numbers(page) -> None:
-    """AC-D1.1: no console errors, and every bound number is filled from the data."""
+    """AC-DV1.4: no console errors, and every bound number is filled from the data."""
     page.wait_for_timeout(300)
     assert page.errors == []
-    filled = (
+    assert page.evaluate(
         "[...document.querySelectorAll('[data-n]')].every(e => e.textContent.trim() && e.textContent !== 'undefined')"
     )
-    assert page.evaluate(filled)
+
+
+def test_landing_loops_its_states_and_next_opens_the_agenda(page) -> None:
+    """AC-DV2.2: the state word changes by itself, the button opens the agenda."""
+    first = page.locator("#mode").inner_text()
+    page.wait_for_timeout(2300)
+    assert page.locator("#mode").inner_text() != first
+    page.click("#gob")
+    assert page.locator("#cnt").inner_text() == "2 / 9"
 
 
 def test_no_horizontal_scroll(page) -> None:
-    """AC-D3.5: the deck does not scroll sideways, on a phone or a laptop."""
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    """AC-DV7.1: no screen scrolls sideways, on a phone or a laptop."""
+    for n in range(1, 10):
+        page.goto(PAGE + f"#{n}.99")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), n
 
 
-def test_keyboard_moves_between_slides(page) -> None:
-    """AC-D3.5: the down arrow reaches the next slide and the number keys jump."""
-    page.keyboard.press("ArrowDown")
-    page.wait_for_function(
-        "document.querySelector('#loop').getBoundingClientRect().top < innerHeight * 0.45", timeout=5000
-    )
-    page.keyboard.press("7")
-    page.wait_for_function(
-        "document.querySelector('#proof').getBoundingClientRect().top < innerHeight * 0.45", timeout=5000
-    )
+def test_next_reveals_one_chunk_at_a_time_and_back_undoes_it(page) -> None:
+    """AC-DV7.1 and AC-DV7.2: one chunk per press, then the next screen; back hides one chunk, then goes back."""
+    page.goto(PAGE + "#3.1")
+    shown = "document.querySelectorAll('section.on .ch.on').length"
+    assert page.evaluate(shown) == 1
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate(shown) == 2
+    page.keyboard.press("ArrowLeft")
+    assert page.evaluate(shown) == 1
+    page.keyboard.press("ArrowLeft")
+    assert page.locator("#cnt").inner_text() == "2 / 9"
+    assert page.evaluate("document.querySelectorAll('section.on .ch:not(.on)').length") == 0
+    for _ in range(10):
+        page.keyboard.press("ArrowRight")
+    assert page.locator("#cnt").inner_text() == "4 / 9"
 
 
-def test_drill_down_opens_with_log_and_report(page) -> None:
-    """AC-D3.1: a scenario tile opens its log and report, and Escape returns to the slides."""
-    page.goto(PAGE + "#run-rollback_fails")
-    page.wait_for_timeout(300)
-    assert page.locator("#run-rollback_fails").is_visible()
-    assert "ESCALATED" in page.locator("#run-rollback_fails .rep").inner_text()
-    assert "restart_service" in page.locator("#run-rollback_fails .log").inner_text()
+def test_architecture_modal_switches_its_four_tabs(page) -> None:
+    """AC-DV4.2: the architecture modal opens with 4 tabs, each shows a diagram, Escape closes it."""
+    page.goto(PAGE + "#5.99")
+    page.click("[data-modal=arch]")
+    assert page.locator("#bs .pill").all_inner_texts() == ["ReAct loop", "Containers", "Tools and sim", "Deployment"]
+    page.click("#bs .pill >> nth=1")
+    assert "c4-containers.svg" in page.get_attribute("#bd img", "src")
     page.keyboard.press("Escape")
-    page.wait_for_function("location.hash === '#proof'")
-    assert page.locator("#proof").is_visible()
+    assert not page.evaluate("document.getElementById('ov').classList.contains('on')")
 
 
-def test_glossary_terms_get_tooltips(page) -> None:
-    """AC-D4.1: terms on the slides are focusable, and focus shows the plain-words meaning from the one glossary."""
-    page.wait_for_timeout(300)
-    assert page.locator("#main abbr.g-t").count() >= 6
-    term = page.locator("#safety abbr.g-t").first
-    term.focus()
-    tip = page.locator("#tip")
-    assert tip.is_visible()
-    glossary = page.evaluate("window.DECK.glossary.map(g => g.term)")
-    assert tip.locator("b").inner_text() in glossary
-    page.keyboard.press("Escape")
-    assert not tip.is_visible()
+def test_demo_case_switch_opens_the_journey_of_that_case(page) -> None:
+    """AC-DV3.2 and AC-DV8.4: the dropdown picks the case, the journey opens as 4 iframe tabs of its pages."""
+    page.goto(PAGE + "#4.99")
+    page.select_option("#cs", "clean")
+    assert "gemini" in page.locator("#mc").inner_text()
+    page.click("#oj")
+    assert page.locator("#bs .pill").all_inner_texts() == ["Chat", "Report", "Issue", "Email"]
+    assert "/journey/clean/index.html" in page.get_attribute("#bd iframe", "src")
+    page.click("#bs .pill >> nth=1")
+    assert "/journey/clean/report.html" in page.get_attribute("#bd iframe", "src")
 
 
-def test_run_view_has_nav_legend_and_full_text(page) -> None:
-    """AC-D4.3, AC-D4.4: the run view has previous, next and overview buttons, a legend, and no clipped log."""
-    page.goto(PAGE + "#run-clean")
-    page.wait_for_timeout(300)
-    nav = page.locator("#run-clean .dnav").inner_text()
-    assert "Overview" in nav and "Previous run" in nav and "Next run" in nav
-    page.locator("#run-clean .dnav a", has_text="Next run").click()
-    page.wait_for_function("location.hash === '#run-rollback_fails'")
-    assert page.locator("#run-rollback_fails .lg").count() == 8  # AC-DR5.1: 4 types, 3 categories, the ring
-    assert "failed or denied" in page.locator("#run-rollback_fails .legend").inner_text()
-    assert page.evaluate(
-        "(() => { const l = document.querySelector('#run-rollback_fails .log');"
-        " return l.scrollHeight <= l.clientHeight + 1 })()"
-    )
-    page.locator("#run-rollback_fails .dnav a", has_text="Overview").click()
-    page.wait_for_function("location.hash === '#proof'")
-
-
-def test_architecture_tabs_switch_the_diagram(page) -> None:
-    """AC-DR4.4: the architecture slide shows one diagram at a time, and the deployment tab shows the C4 deployment."""
-    page.wait_for_timeout(300)
-    assert "c4-containers" in page.locator("#archimg").get_attribute("src")
-    page.locator("#arch .tab", has_text="Deployment").click()
-    assert "c4-deployment" in page.locator("#archimg").get_attribute("src")
-    page.wait_for_function(
-        "document.querySelector('#archimg').complete && document.querySelector('#archimg').naturalWidth > 0"
-    )
+def test_quality_tabs_are_live_or_disabled(page) -> None:
+    """AC-DV7.8: clean and rollback_fails switch, injection and flaky_tools are disabled TBD."""
+    page.goto(PAGE + "#8.99")
+    tabs = page.locator("#qt .tab")
+    assert [tabs.nth(i).is_disabled() for i in range(4)] == [False, False, True, True]
+    tabs.nth(1).click()
+    assert "rollback_fails.json" in page.locator("#qp").inner_html()

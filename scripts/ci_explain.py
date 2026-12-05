@@ -69,12 +69,11 @@ TEXT: dict[str, tuple[str, str, list[str]]] = {
     ),
     "e2e": (
         "Browser end-to-end tests",
-        "This job opens the slides in a real browser at phone size and uses them like a visitor, so a broken page is caught before a release. It also runs again as a gate in the release workflow.",
+        "This job opens the deck in a real browser at phone size and uses them like a visitor, so a broken page is caught before a release. It also runs again as a gate in the release workflow.",
         [
-            "The page loads with no errors and no sideways scrolling.",
-            "The agent icon changes mode, and sound is on by default but can be muted.",
-            "The playground resolves the clean incident and escalates when the rollback is blocked.",
-            "The guard allows a safe rollback and denies an invented action.",
+            "The deck loads with no errors and no sideways scrolling.",
+            "The arrow keys and the buttons move through the 8 slides, and the numbers are filled from the data.",
+            "The report opens over slide 6 and closes again.",
         ],
     ),
     "journey": (

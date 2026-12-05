@@ -89,6 +89,17 @@ class GeminiClient:
             {"prompt": usage.get("promptTokenCount", 0), "output": usage.get("candidatesTokenCount", 0)},
         )
 
+    def complete(self, system: str, prompt: str, temperature: float = 0.0) -> str:
+        """One plain answer, no tools: used by the advisory judge, at the given temperature."""
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
+        }
+        data = self._post_with_fallback(body)
+        parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+        return "".join(str(p.get("text", "")) for p in parts)
+
     def _post_with_fallback(self, body: dict[str, Any]) -> dict[str, Any]:
         """Try the last good model first, then the rest of the chain."""
         order = [self.model] + [m for m in self.chain if m != self.model]

@@ -3,7 +3,6 @@
 <img src="docs/assets/banners/hero.svg" alt="24/7 On-Call AI Agent" width="760">
 
 **[Slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site")** ·
-**[Playground ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/#play "Opens an external site")** ·
 **[Run it yourself](docs/run-it-yourself.md)** ·
 **[Docs](docs/README.md)** ·
 **[Releases](https://github.com/murilobellatini/oncall-agent/releases)** ·
@@ -44,7 +43,7 @@ Every release: [CHANGELOG](CHANGELOG.md).
 | [`src/`](src/README.md) | The product: `incident_agent/` with core, llm, tools, safety, report, sim |
 | [`tests/`](tests/README.md) | The proof: unit, scenarios, e2e |
 | [`specs/`](specs/README.md) | What and why: PRD, SPEC, releases, mocks |
-| [`docs/`](docs/README.md) | Explain: pages, `site/` (slides, deck), `assets/` (generated images) |
+| [`docs/`](docs/README.md) | Explain: pages, `site/` (the one deck), `assets/` (generated images) |
 | [`scripts/`](scripts/README.md) | Tooling: checks, generators, hooks, publish |
 | [`.github/`](.github/INDEX.md) | CI, release, merge queue, templates |
 
