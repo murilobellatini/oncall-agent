@@ -56,7 +56,7 @@ def test_palette_has_one_colour_per_meaning():
 
 def test_deck_shares_the_palette():
     """AC-V1.2: the deck's colour variables equal the palette values (one source, no copy)."""
-    css = (ROOT / "docs" / "site" / "slides.css").read_text()
+    css = (ROOT / "docs" / "site" / "deck.css").read_text()
     root = re.search(r":root\{([^}]*)\}", css).group(1)
     for var, meaning in palette.DECK_VARS.items():
         assert re.search(rf"{var}:{palette.COLOURS[meaning]}\b", root, re.I), var

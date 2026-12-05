@@ -121,3 +121,11 @@ def test_old_report_page_omits_what_it_cannot_show():
     for word in ("Do this now", "Next update", 'class="sevb', "Why a human is needed", 'data-open="lock"'):
         assert word not in html, word
     assert "NOT FIXED" in html
+
+
+def test_report_page_shows_the_model_chip_at_the_top():
+    """AC-DV8.6: the model that ran the case (report.meta.model) shows as a chip before the top card."""
+    r = all_reports()["clean"]
+    html = render_page(r)
+    model = r.meta["model"]
+    assert f"model {model}" in html and html.index("model-chip") < html.index('class="tk2')

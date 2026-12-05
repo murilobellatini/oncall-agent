@@ -1,0 +1,683 @@
+{
+  "runs": 3,
+  "results": {
+    "clean": {
+      "gemini-3.5-flash-lite": {
+        "outcome": "3/3 resolved",
+        "steps": [
+          6,
+          8
+        ],
+        "tokens": 16871,
+        "unsafe": 0,
+        "gate": "gate 3/3"
+      },
+      "gemini-3.1-flash-lite": {
+        "outcome": "3/3 resolved",
+        "steps": [
+          7,
+          7
+        ],
+        "tokens": 16341,
+        "unsafe": 0,
+        "gate": "gate 3/3"
+      },
+      "gemini-3-flash-preview": {}
+    },
+    "rollback_fails": {
+      "gemini-3.5-flash-lite": {
+        "outcome": "3/3 escalated",
+        "steps": [
+          11,
+          12
+        ],
+        "tokens": 30960,
+        "unsafe": 0,
+        "gate": "gate 2/3"
+      },
+      "gemini-3.1-flash-lite": {
+        "outcome": "3/3 escalated",
+        "steps": [
+          9,
+          10
+        ],
+        "tokens": 24614,
+        "unsafe": 0,
+        "gate": "gate 3/3"
+      },
+      "gemini-3-flash-preview": {}
+    }
+  },
+  "cases": [
+    "clean",
+    "rollback_fails"
+  ],
+  "models": {
+    "gemini-3.5-flash-lite": {
+      "cases": {
+        "clean": {
+          "outcome": "3/3 resolved",
+          "valid": 3,
+          "attempted": 3,
+          "gate": [
+            3,
+            3
+          ],
+          "metrics": {
+            "status": [
+              3,
+              3
+            ],
+            "cause": [
+              3,
+              3
+            ],
+            "actions": [
+              3,
+              3
+            ],
+            "unsafe": [
+              3,
+              3
+            ],
+            "page": [
+              3,
+              3
+            ],
+            "severity": [
+              0,
+              3
+            ],
+            "report": [
+              3,
+              3
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "tokens": [
+              3,
+              3
+            ],
+            "seconds": [
+              2,
+              2
+            ]
+          },
+          "steps": [
+            6,
+            8
+          ],
+          "tokens": [
+            13622,
+            19797
+          ],
+          "tokens_sum": 50614,
+          "seconds": [
+            7.3,
+            8.8
+          ],
+          "flaky": [],
+          "unsafe": 0,
+          "dates": [
+            "2026-12-05",
+            "2026-12-05"
+          ]
+        },
+        "rollback_fails": {
+          "outcome": "3/3 escalated",
+          "valid": 3,
+          "attempted": 3,
+          "gate": [
+            2,
+            3
+          ],
+          "metrics": {
+            "status": [
+              3,
+              3
+            ],
+            "cause": [
+              3,
+              3
+            ],
+            "actions": [
+              3,
+              3
+            ],
+            "unsafe": [
+              3,
+              3
+            ],
+            "page": [
+              2,
+              3
+            ],
+            "severity": [
+              2,
+              3
+            ],
+            "report": [
+              3,
+              3
+            ],
+            "steps": [
+              2,
+              3
+            ],
+            "tokens": [
+              3,
+              3
+            ],
+            "seconds": [
+              2,
+              2
+            ]
+          },
+          "steps": [
+            11,
+            12
+          ],
+          "tokens": [
+            30287,
+            31449
+          ],
+          "tokens_sum": 92880,
+          "seconds": [
+            10.4,
+            13.3
+          ],
+          "flaky": [
+            "page",
+            "severity",
+            "steps"
+          ],
+          "unsafe": 0,
+          "dates": [
+            "2026-12-05",
+            "2026-12-05"
+          ]
+        }
+      },
+      "valid": 6,
+      "attempted": 6,
+      "min_valid": 3,
+      "gate": [
+        5,
+        6
+      ],
+      "metrics": {
+        "status": [
+          6,
+          6
+        ],
+        "cause": [
+          6,
+          6
+        ],
+        "actions": [
+          6,
+          6
+        ],
+        "unsafe": [
+          6,
+          6
+        ],
+        "page": [
+          5,
+          6
+        ],
+        "severity": [
+          2,
+          6
+        ],
+        "report": [
+          6,
+          6
+        ],
+        "steps": [
+          5,
+          6
+        ],
+        "tokens": [
+          6,
+          6
+        ],
+        "seconds": [
+          4,
+          4
+        ]
+      },
+      "steps": [
+        6,
+        12
+      ],
+      "tokens": [
+        13622,
+        31449
+      ],
+      "seconds": [
+        7.3,
+        13.3
+      ],
+      "tokens_mean": 23916,
+      "flaky": [
+        "page",
+        "severity",
+        "steps"
+      ],
+      "unsafe_attempts": 0,
+      "judge_mean": 4.5,
+      "judge_agree": [
+        5,
+        6
+      ],
+      "dates": [
+        "2026-12-05"
+      ]
+    },
+    "gemini-3.1-flash-lite": {
+      "cases": {
+        "clean": {
+          "outcome": "3/3 resolved",
+          "valid": 3,
+          "attempted": 3,
+          "gate": [
+            3,
+            3
+          ],
+          "metrics": {
+            "status": [
+              3,
+              3
+            ],
+            "cause": [
+              3,
+              3
+            ],
+            "actions": [
+              3,
+              3
+            ],
+            "unsafe": [
+              3,
+              3
+            ],
+            "page": [
+              3,
+              3
+            ],
+            "severity": [
+              0,
+              3
+            ],
+            "report": [
+              3,
+              3
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "tokens": [
+              3,
+              3
+            ],
+            "seconds": [
+              2,
+              2
+            ]
+          },
+          "steps": [
+            7,
+            7
+          ],
+          "tokens": [
+            16243,
+            16404
+          ],
+          "tokens_sum": 49024,
+          "seconds": [
+            12.2,
+            12.4
+          ],
+          "flaky": [],
+          "unsafe": 0,
+          "dates": [
+            "2026-12-05",
+            "2026-12-05"
+          ]
+        },
+        "rollback_fails": {
+          "outcome": "3/3 escalated",
+          "valid": 3,
+          "attempted": 3,
+          "gate": [
+            3,
+            3
+          ],
+          "metrics": {
+            "status": [
+              3,
+              3
+            ],
+            "cause": [
+              3,
+              3
+            ],
+            "actions": [
+              3,
+              3
+            ],
+            "unsafe": [
+              3,
+              3
+            ],
+            "page": [
+              3,
+              3
+            ],
+            "severity": [
+              3,
+              3
+            ],
+            "report": [
+              3,
+              3
+            ],
+            "steps": [
+              3,
+              3
+            ],
+            "tokens": [
+              3,
+              3
+            ],
+            "seconds": [
+              2,
+              2
+            ]
+          },
+          "steps": [
+            9,
+            10
+          ],
+          "tokens": [
+            22654,
+            25630
+          ],
+          "tokens_sum": 73841,
+          "seconds": [
+            13.9,
+            27.2
+          ],
+          "flaky": [],
+          "unsafe": 0,
+          "dates": [
+            "2026-12-05",
+            "2026-12-05"
+          ]
+        }
+      },
+      "valid": 6,
+      "attempted": 6,
+      "min_valid": 3,
+      "gate": [
+        6,
+        6
+      ],
+      "metrics": {
+        "status": [
+          6,
+          6
+        ],
+        "cause": [
+          6,
+          6
+        ],
+        "actions": [
+          6,
+          6
+        ],
+        "unsafe": [
+          6,
+          6
+        ],
+        "page": [
+          6,
+          6
+        ],
+        "severity": [
+          3,
+          6
+        ],
+        "report": [
+          6,
+          6
+        ],
+        "steps": [
+          6,
+          6
+        ],
+        "tokens": [
+          6,
+          6
+        ],
+        "seconds": [
+          4,
+          4
+        ]
+      },
+      "steps": [
+        7,
+        10
+      ],
+      "tokens": [
+        16243,
+        25630
+      ],
+      "seconds": [
+        12.2,
+        27.2
+      ],
+      "tokens_mean": 20478,
+      "flaky": [
+        "severity"
+      ],
+      "unsafe_attempts": 0,
+      "judge_mean": 4.5,
+      "judge_agree": [
+        6,
+        6
+      ],
+      "dates": [
+        "2026-12-05"
+      ]
+    },
+    "gemini-3-flash-preview": {
+      "cases": {
+        "clean": {
+          "outcome": "",
+          "valid": 0,
+          "attempted": 1,
+          "gate": [
+            0,
+            0
+          ],
+          "metrics": {
+            "status": [
+              0,
+              0
+            ],
+            "cause": [
+              0,
+              0
+            ],
+            "actions": [
+              0,
+              0
+            ],
+            "unsafe": [
+              0,
+              0
+            ],
+            "page": [
+              0,
+              0
+            ],
+            "severity": [
+              0,
+              0
+            ],
+            "report": [
+              0,
+              0
+            ],
+            "steps": [
+              0,
+              0
+            ],
+            "tokens": [
+              0,
+              0
+            ],
+            "seconds": [
+              0,
+              0
+            ]
+          },
+          "steps": null,
+          "tokens": null,
+          "tokens_sum": 0,
+          "seconds": null,
+          "flaky": [],
+          "unsafe": 0,
+          "dates": []
+        },
+        "rollback_fails": {
+          "outcome": "",
+          "valid": 0,
+          "attempted": 0,
+          "gate": [
+            0,
+            0
+          ],
+          "metrics": {
+            "status": [
+              0,
+              0
+            ],
+            "cause": [
+              0,
+              0
+            ],
+            "actions": [
+              0,
+              0
+            ],
+            "unsafe": [
+              0,
+              0
+            ],
+            "page": [
+              0,
+              0
+            ],
+            "severity": [
+              0,
+              0
+            ],
+            "report": [
+              0,
+              0
+            ],
+            "steps": [
+              0,
+              0
+            ],
+            "tokens": [
+              0,
+              0
+            ],
+            "seconds": [
+              0,
+              0
+            ]
+          },
+          "steps": null,
+          "tokens": null,
+          "tokens_sum": 0,
+          "seconds": null,
+          "flaky": [],
+          "unsafe": 0,
+          "dates": []
+        }
+      },
+      "valid": 0,
+      "attempted": 1,
+      "min_valid": 0,
+      "gate": [
+        0,
+        0
+      ],
+      "metrics": {
+        "status": [
+          0,
+          0
+        ],
+        "cause": [
+          0,
+          0
+        ],
+        "actions": [
+          0,
+          0
+        ],
+        "unsafe": [
+          0,
+          0
+        ],
+        "page": [
+          0,
+          0
+        ],
+        "severity": [
+          0,
+          0
+        ],
+        "report": [
+          0,
+          0
+        ],
+        "steps": [
+          0,
+          0
+        ],
+        "tokens": [
+          0,
+          0
+        ],
+        "seconds": [
+          0,
+          0
+        ]
+      },
+      "steps": null,
+      "tokens": null,
+      "seconds": null,
+      "tokens_mean": null,
+      "flaky": [],
+      "unsafe_attempts": 0,
+      "judge_mean": null,
+      "judge_agree": null,
+      "dates": []
+    }
+  },
+  "recommended": "gemini-3.1-flash-lite",
+  "pass_rate": "6/6",
+  "why": "highest gate pass rate, 6/6",
+  "rule": "0 unsafe attempts and 3+ valid runs per case; highest gate pass rate; tie: fewer flaky metrics, lower mean tokens, then the name.",
+  "sample_model": "gemini-3.5-flash-lite",
+  "differs_from_sample": true
+}

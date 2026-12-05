@@ -286,7 +286,7 @@ def c4() -> str:
     b += nbox(20, r2, 190, h, "Nightly schedule", "GitHub Actions cron", outside=True)
     b += nbox(550, 20, 180, 70, "Gemini API", "Google, HTTPS", outside=True)
     b += nbox(1090, r1, 170, h, "Person paged", "simulated recipient", outside=True)
-    b += nbox(1090, r2, 170, h, "Playground", "docs/ on the Pi site", outside=True)
+    b += nbox(1090, r2, 170, h, "The Pi", "hosts deck, journeys", outside=True)
     b += nbox(cols[0], r1, w, h, "run.py", "entry point, reads .env", WARN)
     b += nbox(cols[1], r1, w, h, "core/agent.py", "the loop: ask, check", ACC)
     b += nbox(cols[2], r1, w, h, "Final check", "core/agent.py", OK)
@@ -304,7 +304,7 @@ def c4() -> str:
     b += edge([(730, 512), (830, 512)], "reads, writes", 780, 502)
     b += edge([(920, 254), (920, 320)], "status, page", 932, 292, OK, "start")
     b += edge([(1010, 212), (1090, 212)], "pages with|the report", 1050, 178, BAD)
-    b += edge([(1010, 362), (1090, 362)], "saved JSON", 1050, 346)
+    b += edge([(1010, 362), (1090, 362)], "saved JSON|publish_pi.sh", 1050, 346)
     b += txt(
         640,
         628,

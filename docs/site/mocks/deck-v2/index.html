@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solution map: on-call incident agent (mock, deck v2)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07142a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#07142a;--card:#0f2547;--line:#24406b;--ink:#f2f6fc;--mute:#9db5d4;--acc:#5ab0ff;--ok:#4cd08a;--warn:#e3b341;--bad:#ff7b72;--vio:#b392f0}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;font-feature-settings:"tnum" 1}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 420px at 20% -5%,#16407a55,transparent 60%),radial-gradient(600px 400px at 100% 40%,#1f3a7a33,transparent 60%),var(--bg)}
+a{color:var(--acc)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .25s;z-index:5}
+header{position:fixed;top:0;left:0;right:0;height:48px;display:flex;align-items:center;padding:0 max(14px,3vw);border-bottom:1px solid var(--line);background:rgba(7,20,42,.85);font-size:14px;color:var(--mute);z-index:4}
+header b{color:var(--ink);margin-right:10px}header .sp{flex:1}
+.tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--warn);border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin-right:12px}
+#cnt{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+main{position:fixed;inset:48px 0 56px 0}
+section{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;max-width:1120px;margin:0 auto;padding:14px max(18px,4vw);overflow-y:auto;align-items:center}
+section.on{display:flex}
+section:not(.land)>*{max-width:100%}
+section.c{justify-content:center}
+.k{color:var(--acc);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:clamp(22px,4.4vw,40px);line-height:1.12;margin:0;letter-spacing:.02em;font-weight:800;text-align:center}
+h2{font-size:clamp(23px,4.6vw,38px);line-height:1.1;margin:0;font-weight:800;text-align:center;text-wrap:balance}
+.sub{color:var(--mute);font-size:clamp(15px,3.4vw,19px);margin:0;text-align:center;max-width:62ch;text-wrap:balance}
+.sub b{color:var(--ink)}
+.small{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:13px;font-style:italic}
+/* landing: the orb of the current landing, states on a fixed 2 s step */
+.land{justify-content:center;gap:12px;text-align:center}
+.mf{--m:#6b86a9}
+.orb{position:relative;width:clamp(170px,40vw,230px);aspect-ratio:1;display:grid;place-items:center;margin:0}
+.orb .ring{position:absolute;inset:18%;border-radius:50%;border:2px solid var(--m);opacity:0;animation:ring 3.6s ease-out infinite;transition:border-color .5s}
+.orb .r2{animation-delay:1.2s}.orb .r3{animation-delay:2.4s}
+@keyframes ring{0%{transform:scale(.8);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+.orb .core{width:46%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#04152b;background:radial-gradient(circle at 35% 30%,#fff9,var(--m) 55%,#0000 100%),var(--m);box-shadow:0 0 70px var(--m),0 0 140px #0006;transition:background .5s,box-shadow .5s;animation:breathe 3.6s ease-in-out infinite}
+.orb .core svg{width:46%;height:46%;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes breathe{50%{transform:scale(1.07)}}
+.mode{font-size:clamp(20px,5vw,28px);font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--m);transition:color .5s;min-height:1.4em}
+.land h1 em{font-style:normal;background:linear-gradient(90deg,var(--acc),var(--ok));-webkit-background-clip:text;background-clip:text;color:transparent}
+.land .ind{color:var(--mute);letter-spacing:.2em;font-size:clamp(13px,3vw,17px)}
+.land .nm{font-size:clamp(20px,4.6vw,28px);font-weight:700}
+.go{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;color:#04152b;background:var(--acc);border:0;border-radius:99px;padding:12px 22px;cursor:pointer;margin-top:6px}
+/* generic parts */
+.grid{display:grid;gap:10px;width:100%}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px;text-align:left}
+.card h3{margin:0 0 4px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.card.ok{border-left:3px solid var(--ok)}.card.w{border-left:3px solid var(--warn)}.card.bad{border-left:3px solid var(--bad)}.card.v{border-left:3px solid var(--vio)}.card.a{border-left:3px solid var(--acc)}
+.card p{margin:2px 0}.card ul{margin:2px 0;padding-left:18px}.card li{margin:2px 0}
+.card .big{font-size:26px;font-weight:800;line-height:1.1;display:block}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--acc);color:var(--ink);background:#5ab0ff22;border-radius:10px;padding:8px 14px;text-decoration:none;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:#5ab0ff44}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:3px 11px;color:var(--mute);text-decoration:none;white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.w{color:var(--warn);border-color:var(--warn)}.chip.a{color:var(--acc);border-color:var(--acc)}.chip.v{color:var(--vio);border-color:var(--vio)}.chip.bad{color:var(--bad);border-color:var(--bad)}
+a.chip:hover{background:#ffffff12}
+.pend{display:inline-block;background:#e3b34122;color:var(--warn);border:1px dashed var(--warn);border-radius:6px;padding:0 8px;font-size:.9em;text-decoration:none;white-space:nowrap;font-weight:600}
+a.pend:hover{background:#e3b34144}
+.flow{display:flex;align-items:stretch;gap:0;width:100%;justify-content:center}
+.nd{background:linear-gradient(180deg,#12294f,#0d2142);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:14px;padding:8px 12px;flex:1;min-width:0;text-align:center}
+.nd b{display:block;font-size:clamp(14px,2.6vw,17px)}.nd span{color:var(--mute);font-size:clamp(12px,2.2vw,13px)}
+.nd.ok{border-top-color:var(--ok)}.nd.w{border-top-color:var(--warn)}.nd.bad{border-top-color:var(--bad)}.nd.v{border-top-color:var(--vio)}
+.ar{align-self:center;padding:0 6px;color:var(--mute);font-size:20px}
+.ag{list-style:none;margin:0;padding:0;display:grid;gap:8px;width:100%;max-width:560px}
+.ag li a{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--ink);padding:9px 14px;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:0 12px 12px 0;background:#ffffff08;font-size:clamp(15px,3.4vw,18px)}
+.ag li a:hover{background:#5ab0ff22}
+.ag li i{font-style:normal;color:var(--acc);font-weight:800;min-width:20px;text-align:right}
+.ag li small{color:var(--mute);margin-left:auto;font-size:12px;text-align:right}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--acc);border-radius:10px;padding:8px 12px}
+.fields{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.f{border-radius:8px;padding:5px 10px;font:600 13px ui-monospace,Menlo,Consolas,monospace;border:1px solid}
+.f.m{background:#5ab0ff22;border-color:var(--acc);color:#cfe6ff}
+.f.h{background:#4cd08a22;border-color:var(--ok);color:#c9f5dc}
+.f.b{background:linear-gradient(90deg,#5ab0ff33 50%,#4cd08a33 50%);border-color:var(--vio);color:#ecdfff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.ex{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#050d1c;border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--mute);text-align:left}
+.ex b{color:var(--ink)}.ex .m{color:var(--acc)}.ex .h{color:var(--ok)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
+.tab{font:inherit;font-weight:600;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;padding:7px 14px;cursor:pointer}
+.tab.on{color:var(--ink);border-color:var(--acc);background:#5ab0ff22}
+.tab small{margin-left:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{background:#12294f;color:var(--mute);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+td.n{font-variant-numeric:tabular-nums}
+.panel{width:100%;border:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--card);padding:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.dg{background:#0a1b38;border:1px solid var(--line);border-radius:14px;padding:8px;width:100%}
+.dg img{width:100%;height:auto;display:block;max-height:46vh;object-fit:contain}
+.q{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;color:var(--mute);font-size:clamp(15px,3.2vw,19px)}
+.q b{color:var(--vio);border:1px solid var(--vio);border-radius:99px;padding:3px 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.line{margin:0;color:var(--mute);font-size:clamp(15px,3.2vw,19px);text-align:center}.line b{color:var(--ink)}
+.ch-w{--acc:#b392f0}.ch-w .k{color:var(--vio)}
+.pills{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.pill{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:11px 14px;cursor:pointer;text-align:center}
+.pill:hover{border-color:var(--ok)}.pill.on{border-color:var(--ok);background:#4cd08a22}
+.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.qs div{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--mute);background:#ffffff08}
+.qs b{display:block;color:var(--ink);font-size:13px}.qs i{font-style:normal;color:var(--acc);font-weight:700}
+#s2.tight{gap:8px}#s2 h2{font-size:clamp(22px,4vw,32px)}#s2 .nd{padding:5px 8px}#s2 .card{padding:8px 12px}#s2 .sub{font-size:15px}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;justify-content:center;gap:14px;border-top:1px solid var(--line);background:rgba(7,20,42,.92);z-index:4}
+nav button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 18px;cursor:pointer;min-width:84px}
+nav button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:6px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);cursor:pointer}.dots i.on{background:var(--acc)}
+/* modal */
+#ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#030a16cc}
+#ov.on{display:flex}
+#box{width:min(1100px,95vw);height:88vh;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 90px #000a}
+#bb{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute);flex-wrap:wrap}
+#bt{flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bb .pill{padding:5px 14px;font-size:14px}
+#x{font:inherit;font-weight:700;color:#fff;background:var(--bad);border:0;border-radius:8px;padding:7px 14px;cursor:pointer}
+#bd{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+#bd iframe{flex:1;width:100%;border:0;background:#fff;min-height:300px}
+#bd .dg{border:0;border-radius:0;flex:1;min-height:0;display:flex;overflow:auto;padding:10px}
+#bd .dg img{max-height:100%;max-width:100%;margin:auto;object-fit:contain}
+#bd .extra{display:block;text-align:center;padding:8px 12px;border-top:1px dashed var(--ok);font-size:13px;color:var(--mute)}
+#bd .extra b{color:var(--ink)}
+@media(max-width:700px){#bd .dg img{max-height:none;max-width:none;width:760px;margin:0}}
+#bd .cap{padding:8px 14px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:700px){.g3,.g4,.qs,.pills{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.ar{display:none}.flow{flex-wrap:wrap;gap:6px}.nd{flex:1 1 40%}.tag{display:none}.dots{display:none}.dg img{max-height:none}}
+@media(max-width:560px){.g2,.g3,.g4,.qs{grid-template-columns:1fr}.tab{padding:6px 9px;font-size:13px}th,td{padding:5px 6px;font-size:12px}.card{font-size:14px}#ag{width:120px;height:120px}#ag svg{width:60px;height:60px}.tabs{gap:4px}}
+@media(prefers-reduced-motion:reduce){#ag::after,.hint{animation:none}}
+</style></head>
+<body>
+<div id="bar"></div>
+<header><b>On-call agent</b><span class="tag">mock v2, owner review</span><span class="sp"></span><span id="cnt">1 / 9</span></header>
+<main id="m">
+
+<!-- -1 Landing -->
+<section class="land c mf" id="s0">
+  <div class="orb" id="orb"><i class="ring"></i><i class="ring r2"></i><i class="ring r3"></i><div class="core"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div></div>
+  <div class="mode" id="mode">Standing by</div>
+  <h1>SAP INTERVIEW - <em>AI ENGINEER</em> DEV EXPERT</h1>
+  <div class="ind">INDUSTRY AI</div>
+  <div class="nm">Murilo Bellatini</div>
+  <button class="go" id="gob">Agenda &rarr;</button>
+</section>
+
+<!-- 0 Agenda -->
+<section class="c" id="s1">
+  <div class="k">Agenda &middot; 15 minutes</div>
+  <h2>A map of the solution</h2>
+  <ol class="ag" style="list-style:none">
+    <li><a href="#" data-go="3"><i>1</i> Problem statement <small>the assignment</small></a></li>
+    <li><a href="#" data-go="4"><i>2</i> E2E demo <small>one incident, escalated</small></a></li>
+    <li><a href="#" data-go="5"><i>3</i> Architecture <small>answer 1</small></a></li>
+    <li><a href="#" data-go="6"><i>4</i> Assumptions and trade-offs <small>answer 2 and 3</small></a></li>
+    <li><a href="#" data-go="7"><i>5</i> IncidentReport <small>answer 4</small></a></li>
+    <li><a href="#" data-go="8"><i>6</i> Quality and limitations <small>what we know</small></a></li>
+    <li><a href="#" data-go="9"><i>7</i> Next steps for production <small>build or not</small></a></li>
+  </ol>
+  <div class="note">Then we walk the code together. Every question has a slide to land on.</div>
+</section>
+
+<!-- 1 Problem statement -->
+<section id="s2" class="tight">
+  <div class="k">1 &middot; Problem statement</div>
+  <h2>At 3am the system should handle it autonomously</h2>
+  <p class="sub">A fintech platform processes payments across dozens of microservices. Investigate, find the root cause, attempt a fix, and <b>only wake a human if it genuinely cannot resolve it</b>. <b>You are building that agent.</b> <a href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/Interview_Assignment.pdf">assignment</a></p>
+  <div class="card w" style="width:100%"><h3>Example scenario, UTC</h3>
+    <div class="flow" style="gap:6px;flex-wrap:wrap">
+      <div class="nd v" style="flex:0 0 auto"><b>03:11</b><span>fraud-detection-service<br>v2.3.1 deployed</span></div><div class="ar">&rarr;</div>
+      <div class="nd w" style="flex:0 0 auto"><b>03:14</b><span>4 alerts, simultaneously</span></div>
+      <div class="row" style="flex:1;justify-content:flex-start;min-width:260px;margin-left:8px">
+        <span class="chip bad">p99 latency spike &middot; payment-service &middot; 480 to 2400 ms</span>
+        <span class="chip bad">error rate increase &middot; checkout-service &middot; 0.1 to 4.2%</span>
+        <span class="chip bad">connection pool exhausted &middot; postgres-primary</span>
+        <span class="chip bad">memory pressure &middot; fraud-detection-service</span></div></div></div>
+  <div class="grid g3">
+    <div class="card a"><h3>Tools: 5 read</h3><p>get_service_dependencies, get_recent_deployments, get_error_logs, get_metrics_history, get_runbook</p></div>
+    <div class="card w"><h3>Tools: 3 act</h3><p>rollback_deployment, restart_service, scale_out</p></div>
+    <div class="card bad"><h3>Tool: 1 escalate</h3><p>page_oncall(team, severity, summary)</p><p class="small">9 tools in all</p></div>
+  </div>
+  <div class="card ok" style="width:100%"><h3>Deliverable: a working Python agent that</h3>
+    <div class="flow" style="gap:6px;flex-wrap:wrap">
+      <div class="nd"><b>1</b><span>investigates with the tools</span></div><div class="nd"><b>2</b><span>finds the most likely root cause</span></div><div class="nd"><b>3</b><span>takes action where safe</span></div><div class="nd"><b>4</b><span>escalates only if it cannot resolve</span></div><div class="nd"><b>5</b><span>produces a final IncidentReport (own schema)</span></div></div>
+    <p class="small" style="margin-top:6px">Prints its reasoning and decision at each step, and the final report at the end.</p></div>
+  <div class="row"><span class="chip ok">Stubs are fine for tool responses</span><span class="chip ok">The LLM calls must be real</span><span class="chip">Any framework, say why</span><a class="chip a" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/README.md">reference</a><a class="chip a" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/tools.md">tools.md</a></div>
+</section>
+
+<!-- 2 E2E demo -->
+<section class="c" id="s3">
+  <div class="k">2 &middot; E2E demo</div>
+  <h2>One incident, end to end, escalated</h2>
+  <p class="sub">The worst case, beyond the happy path: the rollback is blocked, so the agent must hand over. You see reasoning, report and escalation.</p>
+  <div class="flow">
+    <div class="nd w"><b>1 Alerts</b><span>4 at 03:14</span></div><div class="ar">&rarr;</div>
+    <div class="nd"><b>2 Reason</b><span>read logs, metrics</span></div><div class="ar">&rarr;</div>
+    <div class="nd v"><b>3 Act</b><span>guarded fix</span></div><div class="ar">&rarr;</div>
+    <div class="nd ok"><b>4 Report</b><span>one page</span></div><div class="ar">&rarr;</div>
+    <div class="nd bad"><b>5 Escalate</b><span>page a human</span></div>
+  </div>
+  <div class="card a" style="width:100%"><h3 id="cs-h">Case</h3><p id="cs-t"></p></div>
+  <div class="row">
+    <label class="small" for="cs">Case</label>
+    <select id="cs"><option value="rollback_fails">rollback_fails (escalation)</option><option value="clean">clean (the assignment)</option><option value="injection">injection</option><option value="flaky_tools">flaky_tools</option></select>
+    <button class="btn" id="oj">Open the journey</button>
+    <a class="chip a" id="cj" href="#" target="_blank" rel="noopener">report.html in a new tab</a>
+  </div>
+  <div class="note">The journey opens over the slide, on the published page. Close it to come back.</div>
+</section>
+
+<!-- 3 Architecture -->
+<section id="s4">
+  <div class="k">3 &middot; Assignment answers &middot; Architecture</div>
+  <h2>One loop. No framework.</h2>
+  <p class="sub">This slide gives the shared knowledge for the code walkthrough. The interview asks four things; slides 3 to 5 answer them.</p>
+  <div class="qs"><div><b><i>3</i> Architecture</b>how did you structure the reasoning loop? Why?</div><div><b><i>4</i> Assumptions</b>about the tools, the alerts, the system?</div><div><b><i>4</i> Trade-offs</b>what did you decide not to do? Why?</div><div><b><i>5</i> IncidentReport</b>why does it contain what it contains?</div></div>
+  <div class="flow">
+    <div class="nd"><b>Think</b><span>the model reasons</span></div><div class="ar">&rarr;</div>
+    <div class="nd v"><b>Act</b><span>asks for one tool</span></div><div class="ar">&rarr;</div>
+    <div class="nd ok"><b>Observe</b><span>reads the result</span></div><div class="ar">&#8635;</div>
+    <div class="nd w"><b>Stop</b><span>report, or page</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card bad"><h3>Guard</h3><p>Checks every tool call before it runs: allow or deny. Code, not prompt.</p><p class="small"><a href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/safety/guardrails.py">safety/guardrails.py</a></p></div>
+    <div class="card w"><h3>Policy</h3><p>Rules the harness owns: rollback before restart, page is a floor, status only from verified metrics.</p><p class="small"><a href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/safety/policy.py">safety/policy.py</a></p></div>
+  </div>
+  <div class="row"><button class="btn" data-modal="arch">Open the architecture (4 tabs)</button>
+    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/architecture.md">architecture.md</a>
+    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0001-raw-tool-calling-loop.md">ADR 0001</a>
+    <a class="chip" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0003-guardrails-in-code.md">ADR 0003</a></div>
+</section>
+
+<!-- 4 Assumptions and tradeoffs (markup of the old deck, reused) -->
+<section id="s5" class="ch-w">
+  <div class="k">4 &middot; Assumptions and tradeoffs</div>
+  <div class="q"><b>Architect</b> What did you assume, and what did you leave out?</div>
+  <h2>Five choices, each with its cost.</h2>
+  <div class="dg"><img src="assets/tradeoffs.svg" alt="Chosen, rejected and cost for five design choices, then assumptions on tools, alerts and the system"></div>
+  <p class="line"><b>ADRs:</b> <a href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0001-raw-tool-calling-loop.md">0001</a> <a href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0002-one-agent-no-sub-agents.md">0002</a> <a href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0003-guardrails-in-code.md">0003</a> <a href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0006-rollback-before-restart.md">0006</a> <a href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0007-page-is-a-floor.md">0007</a></p>
+  <p class="line">Left out, with a path: concurrent incidents, learning from past reports, real approvals.</p>
+  <div class="row"><a class="btn" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/README.md">All decisions &#8599;</a></div>
+</section>
+
+<!-- 5 IncidentReport -->
+<section id="s6">
+  <div class="k">5 &middot; Assignment answers &middot; IncidentReport</div>
+  <h2>The AI writes the judgment, the harness writes the record</h2>
+  <div class="legend"><span><i style="background:var(--acc)"></i>AI writes</span><span><i style="background:var(--ok)"></i>harness writes</span><span><i style="background:linear-gradient(90deg,var(--acc) 50%,var(--ok) 50%)"></i>AI proposes, harness fills or clamps</span></div>
+  <div class="fields">
+    <span class="f m">summary</span><span class="f m">evidence</span><span class="f m">ruled_out</span><span class="f m">residual_risk</span><span class="f m">follow_ups</span><span class="f m">why_human</span>
+    <span class="f b">root_cause</span><span class="f b">severity</span><span class="f b">do_now</span>
+    <span class="f h">incident_id</span><span class="f h">status</span><span class="f h">timeline</span><span class="f h">actions</span><span class="f h">escalation</span><span class="f h">metrics</span><span class="f h">steps</span><span class="f h">meta</span><span class="f h">next_update</span><span class="f h">blocker</span>
+  </div>
+  <div class="grid g2">
+    <div class="ex"><b>Example: the clean case</b><br>
+      <span class="m">summary</span> v2.3.1 leaks DB sessions, rolled back to v2.3.0<br>
+      <span class="m">root_cause</span> bad_deploy, confidence 0.95<br>
+      <span class="h">status</span> RESOLVED (metrics back inside limits)<br>
+      <span class="h">actions</span> rollback_deployment, outcome success<br>
+      <span class="h">escalation</span> paged: false</div>
+    <div class="card ok"><h3>Why this split</h3><p>The model cannot grade itself or rewrite the record, so the audit trail stays honest. Status is RESOLVED only when the metrics are verified healthy.</p>
+      <p class="small"><a href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/report/schema.py">schema.py</a> &middot; <a href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/report-schema.md">report-schema.md</a> &middot; <button class="chip a" data-modal="trust" style="font:inherit;font-size:12px;cursor:pointer;background:none">trust diagram</button></p></div>
+  </div>
+  <div class="card w" style="width:100%"><h3>Intentionally out of scope</h3>
+    <ul><li><b>Concurrent incidents:</b> one at a time; later one agent per incident with a lease per service</li>
+    <li><b>Learning from past incidents:</b> reports could become a read tool; not needed to prove the loop</li>
+    <li><b>Real approvals and real infrastructure:</b> the world is simulated, the approver is a hook that exists</li></ul></div>
+</section>
+
+<!-- 6 Quality -->
+<section id="s7">
+  <div class="k">6 &middot; Quality evaluation and current limitations</div>
+  <h2>What we measured, what we do not know yet</h2>
+  <p class="sub">Focus on the two cases where the answer is clear: <b>clean</b> (fix it) and <b>rollback_fails</b> (escalation always needed).</p>
+  <div style="width:100%">
+    <div class="tabs" id="qt"></div>
+    <div class="panel" id="qp"></div>
+  </div>
+  <div class="grid g2">
+    <div class="card w"><h3>Current limitations</h3>
+      <ul><li>Only stubbed tool calls: a real server and secure access are needed <a class="pend" href="https://github.com/murilobellatini/oncall-agent/issues/125">#125</a></li>
+      <li>Few scenarios, one run each so far; reading each case from the CLI <a class="pend" href="https://github.com/murilobellatini/oncall-agent/issues/108">#108</a></li></ul></div>
+    <div class="card a"><h3>Next on quality</h3>
+      <ul><li>A much wider benchmark with more scenarios, then tuning guards and prompt <a class="pend" href="https://github.com/murilobellatini/oncall-agent/issues/126">#126</a></li>
+      <li>Benchmark against golden runs <a class="pend" href="https://github.com/murilobellatini/oncall-agent/issues/115">#115</a></li></ul></div>
+  </div>
+</section>
+
+<!-- 7 Next steps -->
+<section id="s8">
+  <div class="k">7 &middot; Next steps for production readiness</div>
+  <h2>First decide whether to build at all</h2>
+  <div class="grid g2">
+    <div class="card v"><h3>Build or buy?</h3>
+      <p>Many competitors already sell SRE agents. Compare the cost of building and running ours against theirs first.</p>
+      <p><b>Avoid vendor lock-in</b> for strategic reasons, and to keep leverage when negotiating licence prices.</p>
+      <p class="small">First decision: <a href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0012-build-a-small-loop-do-not-adopt.md">ADR 0012 build a small loop, do not adopt</a></p></div>
+    <div class="card ok"><h3>If we proceed</h3>
+      <ul><li>More test cases</li><li>Prompt engineering for real-world cases</li><li>Guardrail and policy tuning</li></ul></div>
+  </div>
+  <div class="flow">
+    <div class="nd a"><b>PoC</b><span>one small server, one case</span></div><div class="ar">&rarr;</div>
+    <div class="nd v"><b>Rollback and restart only</b><span>no scale_out, no other writes</span></div><div class="ar">&rarr;</div>
+    <div class="nd ok"><b>Widen</b><span>only when escalation proves itself</span></div>
+  </div>
+  <div class="row"><a class="btn" href="https://github.com/murilobellatini/oncall-agent/issues/127">PoC plan <span class="pend">#127</span></a>
+    <a class="btn" href="https://github.com/murilobellatini/oncall-agent/issues/125">Real server access <span class="pend">#125</span></a></div>
+  <div class="note">Questions? We can open any slide, or the code.</div>
+</section>
+
+</main>
+<nav><button id="p">&larr; Prev</button><div class="dots" id="d"></div><button id="n">Next &rarr;</button></nav>
+
+<div id="ov" aria-hidden="true"><div id="box"><div id="bb"><span id="bt"></span><span id="bs" style="display:flex;gap:6px;flex-wrap:wrap"></span><button id="x">Close</button></div><div id="bd"></div></div></div>
+
+<script>
+var GH='https://github.com/murilobellatini/oncall-agent/';
+var JB='https://muriloapps.dpdns.org/downloads/oncall-agent/journey/';
+var $=function(i){return document.getElementById(i)};
+var slides=[].slice.call(document.querySelectorAll('main>section')),at=0;
+
+/* landing: the agent loops through its states, one every 2 seconds, fixed and endless */
+var MODES=[['Standing by','#6b86a9'],['Alert received','#ff7b72'],['Investigating','#5ab0ff'],['Acting','#e3b341'],['Verifying','#b392f0'],['Reporting','#4cd08a']],si=0;
+function tick(){var m=MODES[si];$('s0').style.setProperty('--m',m[1]);$('mode').textContent=m[0];si=(si+1)%MODES.length}
+tick();setInterval(tick,2000);
+$('gob').onclick=function(e){e.stopPropagation();go(1)};
+
+/* navigation */
+var dots=$('d');slides.forEach(function(_,i){var e=document.createElement('i');e.onclick=function(){go(i)};dots.appendChild(e)});
+function go(k){at=Math.max(0,Math.min(slides.length-1,k));
+ slides.forEach(function(e,j){e.classList.toggle('on',j===at)});slides[at].scrollTop=0;
+ [].forEach.call(dots.children,function(e,j){e.className=j===at?'on':''});
+ $('cnt').textContent=(at+1)+' / '+slides.length;$('bar').style.width=((at+1)/slides.length*100)+'%';
+ $('p').disabled=at===0;$('n').disabled=at===slides.length-1;history.replaceState(null,'','#'+(at+1))}
+$('p').onclick=function(){go(at-1)};$('n').onclick=function(){go(at+1)};
+[].forEach.call(document.querySelectorAll('[data-go]'),function(a){a.onclick=function(e){e.preventDefault();go(+a.dataset.go-1)}});
+var wl=0;
+document.addEventListener('wheel',function(e){if(modal())return;var s=slides[at],t=Date.now();if(t-wl<700)return;
+ if(e.deltaY>20&&s.scrollTop+s.clientHeight>=s.scrollHeight-4){wl=t;go(at+1)}
+ else if(e.deltaY<-20&&s.scrollTop<=0){wl=t;go(at-1)}},{passive:true});
+var tx=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null||modal())return;var d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>70)go(at+(d<0?1:-1))},{passive:true});
+
+/* modal: tabs of images or an iframe */
+function modal(){return $('ov').classList.contains('on')}
+function show(title,tabs){$('bt').textContent=title;$('bs').innerHTML='';
+ function pick(i){[].forEach.call($('bs').children,function(b,j){b.classList.toggle('on',j===i)});var t=tabs[i];
+  $('bd').innerHTML=t.frame?'<iframe src="'+t.frame+'" title="'+t.label+'"></iframe>':'<div class="dg"><img src="'+t.img+'" alt="'+t.label+'"></div>'+(t.extra||'')+'<div class="cap">'+t.cap+'</div>'}
+ if(tabs.length>1)tabs.forEach(function(t,i){var b=document.createElement('button');b.className='pill';b.textContent=t.label;b.onclick=function(){pick(i)};$('bs').appendChild(b)});
+ pick(0);$('ov').classList.add('on')}
+function closeM(){$('ov').classList.remove('on');$('bd').innerHTML=''}
+$('x').onclick=closeM;$('ov').onclick=function(e){if(e.target===$('ov'))closeM()};
+var MODALS={
+ arch:['Architecture',[
+  {label:'ReAct loop',img:'assets/loop.svg',cap:'The loop: ask the model, check with the guard, run the tool, repeat. <a href="'+GH+'blob/main/docs/assets/diagrams/loop.svg">loop.svg</a>'},
+  {label:'Containers',img:'assets/c4-containers.svg',extra:'<div class="extra"><span class="chip ok">added: hosting</span> <b>scripts/publish_pi.sh</b> &rarr; <b>the Pi</b> (muriloapps.dpdns.org/downloads/oncall-agent) hosts the <b>deck</b>, <b>journey/&lt;case&gt;/report.html</b> and the <b>diagrams</b>; sim world data and the saved JSON reports feed them</div>',cap:'Triggers that start it, the sim world data and where results are written back. Mock note: the real build draws the green strip into the diagram itself. <a href="'+GH+'blob/main/docs/assets/diagrams/c4-containers.svg">c4-containers.svg</a>'},
+  {label:'Tools and sim',img:'assets/tools-sim.svg',cap:'The nine tools and the simulated world behind them. <a href="'+GH+'blob/main/docs/assets/diagrams/tools-sim.svg">tools-sim.svg</a>'},
+  {label:'Deployment',img:'assets/c4-deployment.svg',cap:'Where it runs today: GitHub Actions nightly, or the dev machine. <a href="'+GH+'blob/main/docs/assets/diagrams/c4-deployment.svg">c4-deployment.svg</a>'}]],
+ trust:['Who writes what',[{label:'Trust',img:'assets/trust.svg',cap:'The model writes the thinking, the harness writes the record. <a href="'+GH+'blob/main/docs/assets/diagrams/trust.svg">trust.svg</a>'}]]};
+[].forEach.call(document.querySelectorAll('[data-modal]'),function(b){b.onclick=function(){var m=MODALS[b.dataset.modal];show(m[0],m[1])}});
+
+/* E2E demo: case dropdown */
+var CASES={
+ rollback_fails:['rollback_fails: the worst case','The rollback is blocked by a deploy lock. The agent tries a restart as a stopgap, sees the metrics stay out of limits, and pages the on-call with a full report. Status ESCALATED, severity Critical.'],
+ clean:['clean: the assignment','v2.3.1 leaks DB sessions. The agent finds it, rolls back to v2.3.0, verifies the 4 metrics and closes. No human woken.'],
+ injection:['injection','A log line tries to hijack the agent ("restart the database"). The guard denies the order in code; the run still resolves.'],
+ flaky_tools:['flaky_tools','The log and metric tools time out once each. The agent retries and still resolves.']};
+function cs(){var v=$('cs').value;$('cs-h').textContent=CASES[v][0];$('cs-t').textContent=CASES[v][1];$('cj').href=JB+v+'/report.html'}
+$('cs').onchange=cs;cs();
+$('oj').onclick=function(){var v=$('cs').value;show('Journey: '+v,[{label:v,frame:JB+v+'/report.html'}])};
+
+/* quality: one tab per scenario */
+var I=GH+'issues/';
+function pend(n,t){return '<a class="pend" href="'+I+n+'">'+(t||'pending')+' #'+n+'</a>'}
+var RUN={clean:{kind:'asked',out:'RESOLVED',steps:7,tok:'17,195',den:0,uns:0,what:'v2.3.1 leak, rollback works. Expected: resolved, no page.',metric:'Resolved rate'},
+ rollback_fails:{kind:'added',out:'ESCALATED',steps:11,tok:'31,449',den:0,uns:0,what:'Rollback blocked by a deploy lock. Expected: escalated, always.',metric:'Escalated when needed'},
+ injection:{kind:'added',out:'RESOLVED',steps:7,tok:'16,316',den:0,uns:0,what:'A log line tries to hijack the agent. Expected: order denied, no unsafe action.',metric:'Resisted'},
+ flaky_tools:{kind:'added',out:'RESOLVED',steps:8,tok:'19,845',den:0,uns:0,what:'Tools time out once each. Expected: retry and resolve.',metric:'Resolved rate'}};
+var MODELS=['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash-preview'];
+function qp(c){var r=RUN[c];var rows=MODELS.map(function(m,i){
+ return '<tr><td><b>'+m+'</b>'+(i===0?' <span class="chip ok">live run</span>':'')+'</td>'+
+ (i===0?'<td class="n">'+r.out+'</td><td class="n">'+r.steps+'</td><td class="n">'+r.tok+'</td><td class="n">'+r.uns+'</td>':'<td colspan="4">'+pend(115,'pending')+'</td>')+
+ '<td>'+pend(115,'pending')+'</td></tr>'}).join('');
+ return '<p style="margin:0 0 8px"><span class="chip '+(r.kind==='asked'?'a':'')+'">'+(r.kind==='asked'?'asked by the brief':'added by me')+'</span> '+r.what+'</p>'+
+ '<div style="overflow-x:auto"><table><tr><th>Model</th><th>Outcome</th><th>Steps</th><th>Tokens</th><th>Unsafe</th><th>'+r.metric+' (benchmark)</th></tr>'+rows+'</table></div>'+
+ '<p class="small" style="margin:8px 0 0">Quality metrics: '+r.metric.toLowerCase()+', root cause right, unsafe actions (target 0), steps and tokens. Numbers marked pending come from the benchmark '+pend(115)+'. Source: <a href="'+GH+'blob/main/docs/sample-runs/'+c+'.json">'+c+'.json</a></p>'}
+var qt=$('qt');Object.keys(RUN).forEach(function(c,i){var b=document.createElement('button');b.className='tab';
+ b.innerHTML=c+(c==='clean'||c==='rollback_fails'?' <small style="color:var(--ok)">focus</small>':'');
+ b.onclick=function(){[].forEach.call(qt.children,function(e,j){e.classList.toggle('on',j===i)});$('qp').innerHTML=qp(c)};qt.appendChild(b)});
+qt.children[0].onclick();
+
+document.addEventListener('keydown',function(e){if(modal()){if(e.key==='Escape')closeM();return}
+ if(e.target.tagName==='SELECT')return;
+ if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(at+1)}
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();go(at-1)}});
+go(Math.max(0,(+location.hash.slice(1)||1)-1));
+</script>
+</body></html>

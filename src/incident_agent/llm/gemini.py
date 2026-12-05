@@ -22,6 +22,12 @@ URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateC
 RETRY_STATUS = (429, 500, 503)
 
 
+def env_keys() -> list[str]:
+    """The keys in the environment: GEMINI_API_KEY, then GEMINI_API_KEY_2, _3 and so on, as far as they are set."""
+    names = ["GEMINI_API_KEY", *(f"GEMINI_API_KEY_{i}" for i in range(2, 10))]
+    return [k for n in names if (k := os.environ.get(n, "").strip())]
+
+
 class LLMError(Exception):
     """The LLMError helper."""
 
@@ -47,13 +53,16 @@ class GeminiClient:
         retries: int = 3,
         out: Callable[[str], None] | None = None,
         live: bool | None = None,
+        start_key: int = 0,
     ) -> None:
         """Set up the instance."""
         first = model or os.environ.get("GEMINI_MODEL", "")
         self.chain = list(dict.fromkeys([m for m in (first, *FALLBACK_MODELS) if m]))
-        self.api_key = api_key or os.environ.get("GEMINI_API_KEY", "")
-        if not self.api_key:
+        self.keys = [api_key] if api_key else env_keys()
+        if not self.keys:
             raise LLMError("GEMINI_API_KEY is not set (env var or .env file)")
+        self.key_index = start_key % len(self.keys)  # which key this client starts with: runs alternate keys
+        self.api_key = self.keys[self.key_index]
         self.timeout = timeout or float(os.environ.get("GEMINI_TIMEOUT") or DEFAULT_TIMEOUT)
         self.retries = retries
         self.out = out or (lambda line: print(line, flush=True))
@@ -79,6 +88,17 @@ class GeminiClient:
             cand.get("content") or {"role": "model", "parts": []},
             {"prompt": usage.get("promptTokenCount", 0), "output": usage.get("candidatesTokenCount", 0)},
         )
+
+    def complete(self, system: str, prompt: str, temperature: float = 0.0) -> str:
+        """One plain answer, no tools: used by the advisory judge, at the given temperature."""
+        body = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"},
+        }
+        data = self._post_with_fallback(body)
+        parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+        return "".join(str(p.get("text", "")) for p in parts)
 
     def _post_with_fallback(self, body: dict[str, Any]) -> dict[str, Any]:
         """Try the last good model first, then the rest of the chain."""
@@ -106,7 +126,24 @@ class GeminiClient:
         self.out(stamped(line))
 
     def _post(self, model: str, body: dict[str, Any]) -> dict[str, Any]:
-        """Post."""
+        """Post with the current key; on a 429 switch to the next key (before the next model), never logging a key."""
+        for tried in range(len(self.keys)):
+            try:
+                return self._post_one_key(model, body)
+            except LLMError as e:
+                self._switch_key_or_raise(e, last=tried == len(self.keys) - 1)
+        raise LLMError("no key")  # unreachable: the loop returns or raises
+
+    def _switch_key_or_raise(self, error: LLMError, last: bool) -> None:
+        """On a 429 with another key left, move to it and say which (number only); otherwise raise the error."""
+        if not str(error).startswith("HTTP 429") or last:
+            raise error
+        self.key_index = (self.key_index + 1) % len(self.keys)
+        self.api_key = self.keys[self.key_index]
+        self.say(f"  quota used up, using key {self.key_index + 1}/{len(self.keys)}")
+
+    def _post_one_key(self, model: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Post with retries on the current key."""
         last = ""
         for attempt in range(self.retries):
             data, last, retry = self._try_once(model, body)

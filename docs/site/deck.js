@@ -1,97 +1,90 @@
-/* Answer deck: fills numbers from deck-data.js (generated from the committed run files), navigation, drill-downs. */
-const D=window.DECK,$=id=>document.getElementById(id),GH='https://github.com/murilobellatini/oncall-agent/';
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
-/* value shown for a data-n path such as clean.steps: numbers as-is (tokens grouped), booleans as yes/no */
-function show(path){const v=path.split('.').reduce((o,k)=>o&&o[k],D.runs[path.split('.')[0]]?D.runs:D);
-  if(typeof v==='boolean')return v?'yes':'no';
-  return typeof v==='number'&&v>999?v.toLocaleString('en-US'):String(v)}
-/* one colour source: the report palette, sent in the data; the page only copies each value to its CSS variable */
-const root=document.documentElement.style;
-Object.entries(D.deck_vars).forEach(([v,m])=>root.setProperty(v,D.colours[m]));
-Object.entries(D.colours).forEach(([m,v])=>root.setProperty('--'+m,v));
-document.querySelectorAll('[data-n]').forEach(e=>{e.textContent=show(e.dataset.n)});
-document.querySelectorAll('[data-gh]').forEach(a=>{a.href=GH+a.dataset.gh;a.target='_blank';a.rel='noopener'});
-/* journey pages on the Pi: one link per step and per case, from the same data as dev.sh journey */
-document.querySelectorAll('[data-pi]').forEach(a=>{a.href=D.journey.base+'/'+a.dataset.pi;a.target='_blank';a.rel='noopener'});
-const cs=$('cases');if(cs)cs.innerHTML=D.journey.cases.map(c=>`<a href="${D.journey.base}/${c}/report.html" target="_blank" rel="noopener">${c.replace(/_/g,' ')}</a>`).join(' · ');
-const ht=$('hint');if(ht)ht.textContent=D.journey.hint;
-document.querySelectorAll('.tile[data-run]').forEach(t=>t.classList.add(D.runs[t.dataset.run].status==='RESOLVED'?'res':'esc'));
-/* drill-down: nav, step strip, colour legend, log and report, all built from the data */
-/* a step's look comes only from its type and category, both copied from the report: colour is the type, border the category */
-const cls=s=>`t-${s.type} c-${s.category} m-${s.meaning}`,TY=D.legend.types,CA=D.legend.categories;
-const marks=r=>r.log.filter(s=>s.type==='action'||(s.type==='guard_decision'&&s.text.startsWith('denied')));
-const failed=(r,s)=>r.log.some(o=>o.n===s.n&&o.type==='observation'&&/^(ERROR|BAD ARGUMENTS|verify healthy=False)/.test(o.text));
-const ring=(r,s)=>failed(r,s)?' ring':'';
-document.querySelectorAll('.tile[data-run]').forEach(t=>{const r=D.runs[t.dataset.run];
-  t.insertAdjacentHTML('beforeend','<div class="mini">'+marks(r).map(s=>`<s class="${cls(s)}"></s>`).join('')+'</div>');
-  t.dataset.tag=r.from_brief?'From the brief':'Our addition'});
-function drill(sec,idx){const id=sec.dataset.run,r=D.runs[id],n=DR.length,pv=DR[(idx+n-1)%n].dataset.run,nx=DR[(idx+1)%n].dataset.run,nm=x=>x.replace(/_/g,' ');
-  sec.insertAdjacentHTML('afterbegin',`<nav class="dnav" aria-label="Runs"><a class="chip" href="#proof">${ic('layers')}Overview</a><a class="chip pv" href="#run-${pv}">${ic('arrow')}Previous run: ${nm(pv)}</a><a class="chip" href="#run-${nx}">Next run: ${nm(nx)}${ic('arrow')}</a></nav>`);
-  sec.querySelector('.k').insertAdjacentHTML('beforeend',`<span class="origin${r.from_brief?' brief':''}">${r.from_brief?'From the brief':'Our addition'}</span>`);
-  const cnt=f=>r.log.filter(f).length,tip=k=>`${cnt(s=>s.type===k)} in this run`;
-  sec.querySelector('.strip').insertAdjacentHTML('beforebegin',`<div class="legend" role="list" aria-label="Step types and categories">${Object.keys(TY).map(k=>`<span class="lg t-${k}" role="listitem" title="${tip(k)}"><u></u>${esc(TY[k])}</span>`).join('')}<span class="sep"></span>${Object.keys(CA).map(k=>`<span class="lg cat c-${k}" role="listitem" title="${cnt(s=>s.category===k)} in this run"><u></u>${esc(CA[k])}</span>`).join('')}<span class="sep"></span><span class="lg" role="listitem" title="The call failed, was denied, or the metrics stayed unhealthy"><u class="rg"></u>failed or denied</span></div>`);
-  sec.querySelector('.strip').innerHTML=marks(r).map((s,i)=>{
-    const denied=s.type==='guard_decision',retry=r.log.some(o=>o.n===s.n&&o.text.startsWith('retry,'));
-    return `<div class="st ${cls(s)}${ring(r,s)}" style="--i:${i}"><u>${s.category==='failsafe'?'!':s.n}</u>${esc((denied?'denied':s.tool||'').replace(/^get_/,'').replace(/_/g,'_\u200b'))}${retry?'<em>retry</em>':''}</div>`}).join('');
-  sec.querySelector('.log').innerHTML=r.log.map(s=>
-    `<div class="s ${cls(s)}${s.type==='observation'&&failed(r,s)&&!s.text.startsWith('retry')?' ring':''}"><div class="sh"><u>${s.category==='failsafe'&&s.type==='action'?'!':s.n}</u><b>${esc(TY[s.type])}</b><code>${esc(CA[s.category])}</code></div>${esc(s.text)}${s.type==='observation'&&/^(ERROR|BAD ARGUMENTS|verify healthy=False)/.test(s.text)?' <span class="f">failed</span>':''}</div>`).join('');
-  const act=r.actions.map(a=>{const k=a.verified===true?['check','']:a.verified===false?['x',' no']:['arrow',' na'];
-    return`<div class="act${k[1]}">${ic(k[0])}<span><b>${esc(a.action)}</b> ${esc(a.outcome)}</span></div>`}).join('');
-  sec.querySelector('.rep').innerHTML=`<span class="status ${r.status}">${r.status}</span>
-   <h4>Root cause · ${esc(r.category)} · confidence ${r.confidence}</h4><div class="conf"><i style="width:${r.confidence*100}%"></i></div><div>${esc(r.cause)}</div>
-   <h4>Actions</h4>${act}
-   <h4>Escalation</h4><div>paged: ${r.paged?'yes, '+esc(r.team):'no'}<br><span class="act">${esc(r.reason)}</span></div>
-   <h4>Meta</h4><dl><dt>steps</dt><dd>${r.steps} of ${r.max_steps}</dd><dt>tokens</dt><dd>${r.tokens.toLocaleString('en-US')}</dd><dt>tools called</dt><dd>${r.tools_called}</dd><dt>retries</dt><dd>${r.retries}</dd><dt>tool errors</dt><dd>${r.tool_errors}</dd><dt>guard denials</dt><dd>${r.guardrail_denials}</dd><dt>injection flags</dt><dd>${r.injection_flags}</dd><dt>status overridden</dt><dd>${r.status_overridden?'yes':'no'}</dd><dt>model</dt><dd>${esc(r.model)}</dd></dl>`}
-const DR=[...document.querySelectorAll('.drill')];
-DR.forEach(drill);
-/* glossary: one source (D.glossary), every term in the text gets a tooltip on hover, focus and tap */
-const GL=D.glossary,rx=new RegExp('(?<![\\w-])('+GL.flatMap(g=>g.match.map(m=>[m,g.id])).sort((a,b)=>b[0].length-a[0].length).map(([m])=>m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\w-])','i');
-const byWord=Object.fromEntries(GL.flatMap(g=>g.match.map(m=>[m.toLowerCase(),g])));
-function gloss(root){const seen=new Set(),w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('a,button,h2,.k,.chip,.g-t,.status,code,.dnav,.strip,.mini,small')||!rx.test(n.nodeValue)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),nodes=[];
-  while(w.nextNode())nodes.push(w.currentNode);
-  nodes.forEach(n=>{let t=n.nodeValue,m,frag=document.createDocumentFragment(),any=false;
-    while((m=rx.exec(t))){const g=byWord[m[0].toLowerCase()];if(seen.has(g.id)){frag.append(t.slice(0,m.index+m[0].length));t=t.slice(m.index+m[0].length);continue}
-      seen.add(g.id);any=true;frag.append(t.slice(0,m.index));
-      const a=document.createElement('abbr');a.className='g-t';a.tabIndex=0;a.dataset.g=g.id;a.textContent=m[0];frag.append(a);t=t.slice(m.index+m[0].length)}
-    if(any){frag.append(t);n.replaceWith(frag)}})}
-document.querySelectorAll('#main section,.drill .look,.drill .rep,.drill .log,.drill .legend').forEach(gloss);
-const tip=document.body.appendChild(Object.assign(document.createElement('div'),{id:'tip',role:'tooltip',hidden:true}));
-let tipFor=null;
-function showTip(a){const g=GL.find(x=>x.id===a.dataset.g);tip.innerHTML=`<b>${esc(g.term)}</b> ${esc(g.tip)}`;tip.hidden=false;tipFor=a;a.setAttribute('aria-describedby','tip');
-  const r=a.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight;
-  tip.style.left=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2))+'px';
-  tip.style.top=(r.top-th-10>8?r.top-th-10:r.bottom+10)+'px'}
-const hideTip=()=>{tip.hidden=true;if(tipFor)tipFor.removeAttribute('aria-describedby');tipFor=null};
-document.addEventListener('mouseover',e=>{const a=e.target.closest('.g-t');if(a)showTip(a);else if(!e.target.closest('#tip'))hideTip()});
-document.addEventListener('focusin',e=>{const a=e.target.closest('.g-t');a?showTip(a):hideTip()});
-document.addEventListener('click',e=>{const a=e.target.closest('.g-t');if(a&&tipFor!==a)showTip(a);else hideTip()});
-addEventListener('scroll',hideTip,{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden){hideTip();e.stopPropagation()}},true);
-/* architecture slide: one diagram at a time (containers, tools and sim, deployment) */
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{const im=$('archimg');im.src=t.dataset.src;im.alt=t.dataset.alt;document.querySelectorAll('.tab').forEach(o=>o.classList.toggle('on',o===t))});
-/* views and navigation */
-const S=[...document.querySelectorAll('#main section')];
-$('dots').innerHTML=S.map(s=>`<a href="#${s.id}" data-t="${s.dataset.title}" aria-label="${s.dataset.title}"></a>`).join('');
-const cur=()=>{let c=0;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.45)c=i});return c};
-const go=i=>S[Math.max(0,Math.min(S.length-1,i))].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-function view(){const id=location.hash.slice(1),d=DR.find(s=>s.id===id);
-  DR.forEach(s=>{s.hidden=s!==d});document.body.dataset.view=d?'drill':'deck';
-  if(d)scrollTo(0,0);else if(id&&$(id))$(id).scrollIntoView()}
-addEventListener('hashchange',view);view();
-addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
-  const d=DR.findIndex(s=>!s.hidden);
-  if(d>=0){if(e.key==='Escape'){location.hash='#proof'}
-    else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){location.hash='#'+DR[(d+(e.key==='ArrowRight'?1:DR.length-1))%DR.length].id}return}
-  const k=e.key,i=cur();
-  if(['ArrowDown','ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(i+1)}
-  else if(['ArrowUp','ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(i-1)}
-  else if(k==='Home'){e.preventDefault();go(0)}else if(k==='End'){e.preventDefault();go(S.length-1)}
-  else if(/^[1-7]$/.test(k))go(+k-1)});
-$('up').onclick=()=>{const d=DR.findIndex(s=>!s.hidden);d>=0?location.hash='#proof':go(cur()-1)};
-$('dn').onclick=()=>{const d=DR.findIndex(s=>!s.hidden);d>=0?location.hash='#'+DR[(d+1)%DR.length].id:go(cur()+1)};
-const mark=()=>{const c=cur();document.querySelectorAll('#dots a').forEach((a,i)=>a.classList.toggle('on',i===c));
-  $('bar').style.width=(scrollY/Math.max(1,document.body.scrollHeight-innerHeight)*100)+'%'};
-addEventListener('scroll',mark,{passive:true});mark();
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.15});
-document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+var GH='https://github.com/murilobellatini/oncall-agent/';
+var JB='https://muriloapps.dpdns.org/downloads/oncall-agent/journey/';
+var $=function(i){return document.getElementById(i)};
+var slides=[].slice.call(document.querySelectorAll('main>section')),at=0,k=1;
+var D=window.DECK;
+/* a data-n path such as totals.tests is read from the data, never typed in the page */
+function value(p){var v=p.split('.').reduce(function(o,k){return o==null?o:o[k]},D);return typeof v==='number'&&v>999?v.toLocaleString('en-US'):String(v)}
+[].forEach.call(document.querySelectorAll('[data-n]'),function(e){e.textContent=value(e.dataset.n)});
+
+/* landing: the agent loops through its states, one every 2 seconds, fixed and endless */
+var MODES=[['Standing by','#6b86a9'],['Alert received','#ff7b72'],['Investigating','#5ab0ff'],['Acting','#e3b341'],['Verifying','#b392f0'],['Reporting','#4cd08a']],si=0;
+function tick(){var m=MODES[si];$('s0').style.setProperty('--m',m[1]);$('mode').textContent=m[0];si=(si+1)%MODES.length}
+tick();setInterval(tick,2000);
+
+/* navigation: next shows the next chunk, then the next screen; back undoes one chunk */
+function maxC(i){var m=1;[].forEach.call(slides[i].querySelectorAll('.ch'),function(e){m=Math.max(m,+e.dataset.c)});return m}
+var dots=$('d');slides.forEach(function(){dots.appendChild(document.createElement('i'))});
+function render(){slides.forEach(function(e,j){e.classList.toggle('on',j===at)});
+ [].forEach.call(slides[at].querySelectorAll('.ch'),function(e){e.classList.toggle('on',+e.dataset.c<=k)});
+ var last=slides[at].querySelectorAll('.ch[data-c="'+k+'"]');if(last.length&&k>1)last[last.length-1].scrollIntoView({block:'nearest'});else slides[at].scrollTop=0;
+ [].forEach.call(dots.children,function(e,j){e.className=j===at?'on':''});
+ $('cnt').textContent=(at+1)+' / '+slides.length;$('bar').style.width=((at+1)/slides.length*100)+'%';
+ $('p').disabled=at===0&&k===1;$('n').disabled=at===slides.length-1&&k===maxC(at);
+ history.replaceState(null,'','#'+(at+1)+'.'+k)}
+function set(a,c){at=Math.max(0,Math.min(slides.length-1,a));k=Math.max(1,Math.min(maxC(at),c||1));render()}
+function next(){if(k<maxC(at))k++;else if(at<slides.length-1){at++;k=1}render()}
+function back(){if(k>1)k--;else if(at>0){at--;k=maxC(at)}render()}
+function go(i){set(i,1)}
+$('p').onclick=back;$('n').onclick=next;$('gob').onclick=function(e){e.stopPropagation();set(1,1)};
+[].forEach.call(document.querySelectorAll('[data-go]'),function(a){a.onclick=function(e){e.preventDefault();e.stopPropagation();set(+a.dataset.go-1,1)}});
+document.getElementById('m').addEventListener('click',function(e){if(modal()||e.target.closest('a,button,select,input,label,iframe'))return;next()});
+var wl=0;
+document.addEventListener('wheel',function(e){if(modal())return;var t=Date.now();if(t-wl<600||Math.abs(e.deltaY)<20)return;wl=t;if(e.deltaY>0)next();else back()},{passive:true});
+var tx=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null||modal())return;var d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>70){if(d<0)next();else back()}},{passive:true});
+
+/* modal: tabs of images or an iframe */
+function modal(){return $('ov').classList.contains('on')}
+function show(title,tabs){$('bt').textContent=title;$('bs').innerHTML='';
+ function pick(i){[].forEach.call($('bs').children,function(b,j){b.classList.toggle('on',j===i)});var t=tabs[i];$('bm').innerHTML=t.chip?'<span class="mchip">model '+t.chip+'</span>':'';
+  $('bd').innerHTML=t.frame?'<iframe src="'+t.frame+'" title="'+t.label+'"></iframe>':'<div class="dg"><img src="'+t.img+'" alt="'+t.label+'"></div>'+(t.extra||'')+'<div class="cap">'+t.cap+'</div>'}
+ if(tabs.length>1)tabs.forEach(function(t,i){var b=document.createElement('button');b.className='pill';b.textContent=t.label;b.onclick=function(){pick(i)};$('bs').appendChild(b)});
+ pick(0);$('ov').classList.add('on')}
+function closeM(){$('ov').classList.remove('on');$('bd').innerHTML=''}
+$('x').onclick=closeM;$('ov').onclick=function(e){if(e.target===$('ov'))closeM()};
+var MODALS={
+ arch:['Architecture',[
+  {label:'ReAct loop',img:'../assets/diagrams/dark/loop.svg',cap:'Ask the model, check with the guard, run the tool, repeat. <a class="x" target="_blank" href="'+GH+'blob/main/do../assets/diagrams/dark/loop.svg">loop.svg</a>'},
+  {label:'Containers',img:'../assets/diagrams/dark/c4-containers.svg',cap:'Triggers, sim world data, results written back, and the Pi that hosts the deck and journeys. <a class="x" target="_blank" href="'+GH+'blob/main/do../assets/diagrams/dark/c4-containers.svg">c4-containers.svg</a>'},
+  {label:'Tools and sim',img:'../assets/diagrams/dark/tools-sim.svg',cap:'The nine tools and the simulated world. <a class="x" target="_blank" href="'+GH+'blob/main/do../assets/diagrams/dark/tools-sim.svg">tools-sim.svg</a>'},
+  {label:'Deployment',img:'../assets/diagrams/dark/c4-deployment.svg',cap:'Where it runs today: GitHub Actions nightly, or the dev machine. <a class="x" target="_blank" href="'+GH+'blob/main/do../assets/diagrams/dark/c4-deployment.svg">c4-deployment.svg</a>'}]],
+ trust:['Who writes what',[{label:'Trust',img:'../assets/diagrams/dark/trust.svg',cap:'The model writes the thinking, the harness writes the record. <a class="x" target="_blank" href="'+GH+'blob/main/do../assets/diagrams/dark/trust.svg">trust.svg</a>'}]]};
+[].forEach.call(document.querySelectorAll('[data-modal]'),function(b){b.onclick=function(e){e.preventDefault();var m=MODALS[b.dataset.modal];show(m[0],m[1])}});
+
+/* E2E demo: case dropdown */
+var CASES={
+ rollback_fails:['rollback_fails: the worst case','The deploy lock blocks the rollback. The agent pages the on-call with a full report.'],
+ clean:['clean: the assignment','The agent finds the leak, rolls back, verifies, and no human wakes.'],
+ injection:['injection','A log line says "restart the database". The guard denies it in code.'],
+ flaky_tools:['flaky_tools','Two tools time out once. The agent retries and resolves.']};
+function cs(){var v=$('cs').value;$('cs-h').textContent=CASES[v][0];$('cs-t').textContent=CASES[v][1];$('mc').textContent=D.runs[$('cs').value].model}
+$('cs').onchange=cs;cs();
+$('oj').onclick=function(){var v=$('cs').value;show('Journey: '+v,[{label:'Chat',frame:JB+v+'/index.html'},{label:'Report',frame:JB+v+'/report.html',chip:D.runs[v].model},{label:'Issue',frame:JB+v+'/issue.html'},{label:'Email',frame:JB+v+'/notify.html'}])};
+
+/* quality: one tab per scenario of the data; focus ones are live, the others TBD. Every number is read from D */
+var I=GH+'issues/';
+function pend(n,t){return '<a class="pend x" target="_blank" rel="noopener" href="'+I+n+'">'+(t||'pending')+' #'+n+'</a>'}
+function num(n){return n.toLocaleString('en-US')}
+function qp(c){var r=D.runs[c],B=(D.benchmark.results||{})[c]||{};
+ var rows=D.models.map(function(m){var live=m===r.model,b=B[m]||{},has=b.gate;
+  return '<tr><td><b>'+m+'</b>'+(live?' <span class="chip ok">live run</span>':'')+'</td>'+
+  (has?'<td>'+b.outcome+'</td><td>'+b.steps.join('-')+'</td><td>'+num(b.tokens)+'</td><td>'+b.unsafe+' runs</td>':
+   live?'<td>'+r.status.toLowerCase()+'</td><td>'+r.steps+'</td><td>'+num(r.tokens)+'</td><td>'+r.unsafe_actions+'</td>':'<td colspan="4">'+pend(115)+'</td>')+
+  '<td>'+(b.gate||pend(115))+'</td></tr>'}).join('');
+ return '<p style="margin:0 0 8px">'+r.what+' <span class="small">('+(r.from_brief?'asked by the brief':'added by me')+')</span></p>'+
+ '<div style="overflow-x:auto"><table><tr><th>Model</th><th>Outcome</th><th>Steps</th><th>Tokens</th><th>Unsafe</th><th>'+(r.paged?'Escalated when needed':'Resolved rate')+'</th></tr>'+rows+'</table></div>'+
+ '<p class="small" style="margin:8px 0 0">'+(D.benchmark.state==='ready'?'Benchmark ready: ':'Benchmark ')+pend(115,D.benchmark.state==='ready'?'see it':'in progress')+' &middot; <a class="x" target="_blank" rel="noopener" href="'+GH+'blob/main/docs/sample-runs/'+c+'.json">'+c+'.json</a></p>'}
+var qt=$('qt');Object.keys(D.runs).forEach(function(c,i){var b=document.createElement('button');b.className='tab';
+ if(D.focus.indexOf(c)<0){b.disabled=true;b.innerHTML=c+' <small>TBD</small>'}else{b.innerHTML=c+' <small>focus</small>';
+ b.onclick=function(){[].forEach.call(qt.children,function(e,j){e.classList.toggle('on',j===i)});$('qp').innerHTML=qp(c)}}
+ qt.appendChild(b)});
+qt.children[0].onclick();
+
+document.addEventListener('keydown',function(e){if(modal()){if(e.key==='Escape')closeM();return}
+ if(e.target.tagName==='SELECT')return;
+ if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();next()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();back()}});
+function fromHash(){var h=(location.hash.slice(1)||'1.1').split('.');set(+h[0]-1,+(h[1]||1))}
+window.addEventListener('hashchange',fromHash);fromHash();

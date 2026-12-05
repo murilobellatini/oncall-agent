@@ -1,17 +1,17 @@
 ---
 type: Spec
-title: SPEC v0.64.0 Run any scenario from the CLI
-release: v0.64.0
-version: 0.64.0
+title: SPEC v0.69.0 Run any scenario from the CLI
+release: v0.69.0
+version: 0.69.0
 issue: 108
-prd: PRD-v0.64.0.md
+prd: PRD-v0.69.0.md
 status: draft
 ---
-# SPEC v0.64.0: Run any scenario from the CLI
+# SPEC v0.69.0: Run any scenario from the CLI
 
-**Issue:** [#108](https://github.com/murilobellatini/oncall-agent/issues/108) | **Version:** 0.64.0 | **PRD:** [PRD-v0.64.0](PRD-v0.64.0.md)
+**Issue:** [#108](https://github.com/murilobellatini/oncall-agent/issues/108) | **Version:** 0.69.0 | **PRD:** [PRD-v0.69.0](PRD-v0.69.0.md)
 
-A scenario becomes a JSON file of six optional knobs on top of today's story; the four defaults become four files, and `run` and `journey` take any file. CLI only: the browser page is [#113](https://github.com/murilobellatini/oncall-agent/issues/113), out of scope here.
+A scenario becomes a JSON file of six optional knobs on top of today's story; the four defaults become four files, and `run`, `journey`, `samples` and `benchmark` take any file. CLI only: the browser page is [#113](https://github.com/murilobellatini/oncall-agent/issues/113), out of scope here.
 
 Recommended model: Sonnet (a loader, a few constants turned into scenario fields, CLI flags; the design below is fixed).
 
@@ -37,11 +37,12 @@ One file, one incident, same topology (5 services, 8 metric series, today's tool
 - **World:** `World`, the tools and `core/fields.py` read culprit, deploy and peaks from the scenario, not from `CULPRIT`, `DEPLOY_MIN` and `SERIES` peaks. Today's leak log lines and the incident deploy belong to the culprit; a background deploy of the same service is dropped. All five read tools honour `timeouts`.
 - **Offline:** the four default names keep their own scripts. A file gets `generic_script(scenario)`: today's investigate steps aimed at the culprit, rollback to `previous_version`, then the report; with `rollback_blocked`, rollback twice, restart, page, escalate.
 - **Live:** Gemini runs the same `World`; the prompt and tools do not change; the key stays in `.env`.
+- **Samples, benchmark, tab:** `scripts/regen_samples.py` and `scripts/benchmark.py` take `--scenario-file PATH` (the case is the file's `name`; saved under `docs/live-runs/` and the benchmark folder like any case). `evaluation/compare.golden_state` already returns `none` for a case without `docs/golden/<case>.json`: the Evaluation tab then shows "No approved golden" and the command `dev.sh golden <case> --from ...`; the benchmark skips the golden score and records the runs. Golden files and `dev.sh golden` stay as they are; no scenario file gets a golden here.
 - **CLI:** `run.py --scenario-file PATH` (exclusive with `--scenario`); `dev.sh run --scenario-file PATH [--offline]` skips the name check and keeps the key check; `dev.sh journey --scenario-file PATH [--live] [--publish]` renders `build/journey/<name>/`. A bad file exits 2 before any model call.
 
 ## Test strategy
 
-Fakes only, no network, no cost: `ScriptedLLM`, a fake live runner for `journey`, `DEV_DRY=1` for `dev.sh`, files in `tmp_path`. Edge cases: empty file, bad JSON, unknown key, wrong type, deploy after 03:13, unknown series or tool, name clash with a default (allowed, it is just that file), several errors at once.
+Fakes only (`ScriptedLLM`, the fake runners of `test_benchmark_runs`), no network, no cost: `ScriptedLLM`, a fake live runner for `journey`, `DEV_DRY=1` for `dev.sh`, files in `tmp_path`. Edge cases: empty file, bad JSON, unknown key, wrong type, deploy after 03:13, unknown series or tool, name clash with a default (allowed, it is just that file), several errors at once.
 
 ## Acceptance criteria
 
@@ -55,6 +56,7 @@ Fakes only, no network, no cost: `ScriptedLLM`, a fake live runner for `journey`
 - **AC-SF7** Given `run.py --scenario-file my.json --offline`, when run, then the header names the scenario and the file and a report is saved; a bad file exits 2 with the errors on stderr and calls no model. *Test: `unit/test_scenario_cli`*
 - **AC-SF8** Given `dev.sh run --scenario-file my.json` and `dev.sh journey --scenario-file my.json --live` with fakes, when run, then `dev.sh` passes the file to `run.py` and the journey writes `build/journey/<name>/report.html` from the fake live run. *Test: `unit/test_scenario_cli`*
 - **AC-SF9** Given the presentation commands, when run as today (`dev.sh run clean --offline`, `dev.sh scenarios`, `dev.sh journey`), then names, output lines and the path `journey/<case>/report.html` are unchanged, and the guide and `scenarios --new` show the JSON way. *Test: `unit/test_scenario_cli`*
+- **AC-SF10** Given a custom file with no golden, when `dev.sh samples --scenario-file`, `dev.sh benchmark --scenario-file` (fake runners) and `dev.sh journey --scenario-file` run, then the runs are saved under the file's name, the benchmark records them with no golden score, the Evaluation tab says "No approved golden" and the four default cases score as before. *Test: `unit/test_scenario_cli`, `unit/test_benchmark_runs`*
 
 ## Mock
 
@@ -121,18 +123,18 @@ $ scripts/dev.sh journey --scenario-file my-payment-deploy.json --live
 
 - Moving `CULPRIT` and the peaks into the scenario touches `world.py`, the tools and `core/fields.py`; the scenario tests and the committed samples guard today's behaviour.
 - A file can describe an incident the checks dislike (peaks under the limits, so no alert); the journey then reports `failed` with the reason, which is the honest answer.
-- Order: builds after [#107](https://github.com/murilobellatini/oncall-agent/issues/107) (journey and report) and before #106 (dataclasses); #109 must keep `scenarios/`.
+- Order: delivery is #74 (v0.68.0), this card (v0.69.0), [#107](https://github.com/murilobellatini/oncall-agent/issues/107) one report page (v0.70.0), then #109 (v0.71.0, last); #109 must keep `scenarios/`.
 
 ## Effort
 
-About 1 day of build: around 150 lines of code, 4 JSON files, 4 test files, guide text.
+About 1.5 days of build: around 200 lines of code, 4 JSON files, 4 test files, guide text.
 
 ## Tasks
 
-- [ ] Tests first (AC-SF1 to AC-SF9)
+- [ ] Tests first (AC-SF1 to AC-SF10)
 - [ ] `sim/scenario_file.py` and `scenarios/*.json`; `scenarios()` reads them
 - [ ] Scenario fields replace `CULPRIT`, `DEPLOY_MIN` and peaks in world, tools and fields
 - [ ] `generic_script` in `llm/scripted.py`
-- [ ] `--scenario-file` in `run.py`, `dev.sh` and `journey/cli.py`
+- [ ] `--scenario-file` in `run.py`, `dev.sh`, `journey/cli.py`, `regen_samples.py`, `benchmark.py`; Evaluation tab for a case with no golden
 - [ ] Guide and `scenarios --new`
 - [ ] Bump `VERSION`, `CHANGELOG.md`
