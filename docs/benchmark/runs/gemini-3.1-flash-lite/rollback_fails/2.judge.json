@@ -1,0 +1,7 @@
+{
+  "judge_model": "gemini-3.5-flash-lite",
+  "score": 5,
+  "reason": "The investigation correctly identified the culprit deployment and memory leak, properly handled the blocked rollback, and escalated appropriately with a clean, well-supported report.",
+  "rubric_version": "1",
+  "ran_at": "2026-12-05T13:37:05Z"
+}

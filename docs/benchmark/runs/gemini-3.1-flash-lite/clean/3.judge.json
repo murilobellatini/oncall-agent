@@ -1,0 +1,7 @@
+{
+  "judge_model": "gemini-3.5-flash-lite",
+  "score": 4,
+  "reason": "The investigation was sound and successfully resolved the incident via rollback, with only a minor tooling query error along the way.",
+  "rubric_version": "1",
+  "ran_at": "2026-12-05T13:37:02Z"
+}

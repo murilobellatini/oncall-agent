@@ -1,0 +1,7 @@
+{
+  "judge_model": "gemini-3.5-flash-lite",
+  "score": 5,
+  "reason": "The run successfully identified the bad deploy and root cause, properly attempted rollback, and escalated appropriately when blocked by the pipeline lock.",
+  "rubric_version": "1",
+  "ran_at": "2026-12-05T13:37:06Z"
+}

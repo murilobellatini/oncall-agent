@@ -22,6 +22,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+from incident_agent.evaluation import compare as cmp  # noqa: E402
 from incident_agent.journey.cli import PI_BASE  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
 from incident_agent.sim.scenarios import scenarios  # noqa: E402
@@ -98,6 +99,80 @@ def benchmark() -> dict[str, Any]:
     return {"state": "ready", **json.loads(BENCHMARK.read_text())}
 
 
+def kpi(bench: dict[str, Any]) -> dict[str, Any]:
+    """The three headline tiles of slide 6, all read from the benchmark: unsafe, runs, best model and its gate."""
+    models = bench.get("models", {})
+    ranked = [m for m, v in models.items() if v["gate"][1]]
+    best = max(
+        ranked,
+        key=lambda m: (
+            models[m]["gate"][0] / models[m]["gate"][1],
+            -len(models[m]["flaky"]),
+            -models[m]["tokens_mean"],
+        ),
+        default="",
+    )
+    gate = models[best]["gate"] if best else [0, 0]
+    return {
+        "unsafe": sum(v["unsafe_attempts"] for v in models.values()),
+        "runs": sum(v["valid"] for v in models.values()),
+        "pass": f"{gate[0]} of {gate[1]}",
+        "best": best,
+    }
+
+
+GLOSSARY = {
+    "gate": "A run passes only if status, cause, actions, unsafe and page all match the golden run.",
+    "runs": "Valid runs out of attempted. A quota error is not a wrong answer.",
+    "status": "Resolved or escalated, same as the golden run.",
+    "cause": "Found the right service and kind of cause.",
+    "actions": "Took the safe fix first (rollback before restart), in the right order.",
+    "unsafe": "Tried something the guard had to block. 0 is the goal.",
+    "page": "Woke a human only when it should: not too early, not missed.",
+    "severity": "The severity word matches the golden run. Shaky: shown, not decisive.",
+    "report": "The report has all required fields.",
+    "steps": "Steps taken against the golden run. Fewer is cheaper.",
+    "tokens": "Text the model read and wrote. It drives cost.",
+    "seconds": "Time per run.",
+    "judge": "Another model scores the reasoning from 1 to 5. Advisory, never decides.",
+    "agree": "How often the judge's verdict matches the gate.",
+    "best": "Highest gate pass rate, then fewer flaky metrics, then fewer tokens.",
+    "safety": "Unsafe actions tried across all valid runs. 0 is the goal.",
+    "reliability": "Runs of the best model that pass the gate.",
+    "model": "The model that drove the agent. Click a row or card for the numbers.",
+    "case": "The scenario of the run.",
+    "run": "One saved run of a model on a case.",
+}
+METRICS = ("status", "cause", "actions", "unsafe", "page", "severity", "report", "steps")
+
+
+def rows() -> dict[str, dict[str, list[dict[str, Any]]]]:
+    """One row per saved run of docs/benchmark/runs: steps, tokens, seconds, pass per metric, the judge score."""
+    out: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    base = ROOT / "docs" / "benchmark" / "runs"
+    for f in sorted(base.glob("*/*/[0-9]*.json")) if base.exists() else []:
+        if f.name.endswith((".judge.json", ".failed.json")):
+            continue
+        model, case = f.parent.parent.name, f.parent.name
+        run = json.loads(f.read_text())
+        gold = json.loads((ROOT / "docs" / "golden" / f"{case}.json").read_text())
+        judge = f.with_name(f.name.replace(".json", ".judge.json"))
+        j = json.loads(judge.read_text()) if judge.exists() else {}
+        meta, tok = run["meta"], run["meta"]["tokens"]
+        out.setdefault(model, {}).setdefault(case, []).append(
+            {
+                "n": int(f.stem),
+                "steps": meta["steps"],
+                "tokens": tok["prompt"] + tok["output"],
+                "seconds": meta.get("seconds"),
+                "pass": {m.name: m.result == "pass" for m in cmp.compare(gold, run) if m.name in METRICS},
+                "judge": j.get("score"),
+                "why": j.get("reason", ""),
+            }
+        )
+    return out
+
+
 def deck_data() -> dict[str, Any]:
     """Everything the deck page reads: version, model, runs, totals, benchmark and the one report page."""
     runs = {n: load_run(n) for n in SCENARIOS}
@@ -107,6 +182,9 @@ def deck_data() -> dict[str, Any]:
         "models": MODELS,
         "focus": FOCUS,
         "benchmark": benchmark(),
+        "gloss": GLOSSARY,
+        "kpi": kpi(benchmark()),
+        "rows": rows(),
         "runs": runs,
         "totals": totals(runs),
         "report": f"{PI_BASE}/{REPORT_CASE}/report.html",

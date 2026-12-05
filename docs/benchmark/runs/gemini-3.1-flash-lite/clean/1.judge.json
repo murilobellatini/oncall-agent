@@ -1,0 +1,7 @@
+{
+  "judge_model": "gemini-3.5-flash-lite",
+  "score": 4,
+  "reason": "The investigation was sound and successfully resolved via rollback, but featured one small tool error (attempting to query a non-existent metric name).",
+  "rubric_version": "1",
+  "ran_at": "2026-12-05T13:37:00Z"
+}

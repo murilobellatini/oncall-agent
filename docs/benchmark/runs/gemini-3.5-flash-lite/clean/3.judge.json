@@ -1,0 +1,7 @@
+{
+  "judge_model": "gemini-3.1-flash-lite",
+  "score": 4,
+  "reason": "The investigation was sound and the outcome correct, but the report's 'do_now' section was weak compared to the golden run, failing to explicitly mention the need to fix the underlying code leak.",
+  "rubric_version": "1",
+  "ran_at": "2026-12-05T13:36:54Z"
+}

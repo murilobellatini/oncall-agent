@@ -1,6 +1,7 @@
 .venv
 .env
 runs/
+!docs/benchmark/runs/
 __pycache__/
 .pytest_cache/
 build/

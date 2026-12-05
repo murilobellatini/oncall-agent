@@ -1,0 +1,7 @@
+{
+  "model": "gemini-3-flash-preview",
+  "case": "clean",
+  "n": 1,
+  "error": "all models failed: gemini-3-flash-preview: HTTP 503: {\n  \"error\": {\n    \"code\": 503,\n    \"message\": \"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later",
+  "ran_at": "2026-12-05T13:36:49Z"
+}
