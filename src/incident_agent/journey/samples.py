@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from incident_agent.core.agent import Agent
+from incident_agent.evaluation.compare import golden_state
 from incident_agent.llm.gemini import LLMError
 from incident_agent.report.render import render
 from incident_agent.report.schema import IncidentReport
@@ -44,6 +45,8 @@ def is_saved(name: str, out_dir: Path) -> bool:
 def regen_golden(make_llm: Callable[[str], Any], out_dir: Path) -> None:
     """Redo every golden run offline from the script of its case; the log says golden and scripted."""
     for name in SAMPLE_CASES:
+        if golden_state(name, out_dir)[0] in ("live", "unapproved"):
+            continue  # a golden made from a live run is never overwritten by the scripted redo
         save_sample(name, make_llm(name), out_dir, label="OFFLINE-SCRIPT (golden, scripted, not a real model)")
 
 

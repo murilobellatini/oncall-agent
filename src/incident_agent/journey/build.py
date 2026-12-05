@@ -39,14 +39,14 @@ def _drive_stubs(r: IncidentReport, j: Journey) -> None:
     j.slack.post(f"{facts.status_word(r)}: {facts.root_line(r)}")
 
 
-def build_case(r: IncidentReport) -> Journey:
+def build_case(r: IncidentReport, case: str | None = None) -> Journey:
     """Render the four outputs of a finished report, linked to each other, and drive the stubs."""
     j = Journey(files={})
     _drive_stubs(r, j)
     n = j.issue_no
     j.files = {
         "index.html": render_chat(r, n),
-        "report.html": render_page(r, n),
+        "report.html": render_page(r, n, case),
         "report.md": render_report_md(r, n),
         "issue.html": issue.render_issue(r, n),
         "issue.md": issue.issue_markdown(r, n),

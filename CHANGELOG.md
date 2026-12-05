@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.67.0 - 2026-12-05
+
+Benchmark of real runs against the golden runs, with an advisory LLM judge (issue #115).
+
+**What changed**
+
+- `compare(golden, run)` grades a run on 10 metrics by rules (gate: status, cause, actions, unsafe, page); the model is graded on its own decisions, so a harness-forced page is a fail.
+- `scripts/dev.sh benchmark [--model M] [--case C] [--runs N] [--force] [--judge]`, by hand only: saved runs under `docs/benchmark/runs/` are skipped, the #111 live runs count as run 1, a failure (429 or 503) is recorded and stops that model for the call. `summary.json` and [benchmark.md](docs/benchmark.md) hold the model by metric table and the recommended model.
+- `--judge` adds an advisory score from another model (fixed sheet, temperature 0, golden as reference); it never decides.
+- The journey report page has an Evaluation tab; `scripts/dev.sh golden <case> --from <run>` makes a golden the owner approves. ADR 0015 accepted.
+- First real result (3 runs per case): `gemini-3.1-flash-lite` 6/6 gate, `gemini-3.5-flash-lite` 5/6 (one forced page), `gemini-3-flash-preview` unavailable (503). Recommended: `gemini-3.1-flash-lite`.
+
 ## 0.66.0 - 2026-12-05
 
 The deck is now the solution map: 9 screens, one chunk per press, built from the approved mock (issue #110).
