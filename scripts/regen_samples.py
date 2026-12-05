@@ -5,7 +5,8 @@ By hand only: a few cents per run, key from `.env`, never under tests, CI or the
 (no model call, no cost); --force reruns it. The default model's runs are also copied to docs/sample-runs/, which the
 deck and the journey pages read. Each run is pinned to its model; a model with no answer is recorded as failed.
 
-Usage: python scripts/regen_samples.py [--model M | --all] [--force] [case ...]   (or: scripts/dev.sh samples ...)
+Usage: python scripts/regen_samples.py [--model M | --all] [--force] [--scenario-file PATH] [case ...]
+(or: scripts/dev.sh samples ...)
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from incident_agent.journey.samples import DEFAULT_MODEL, MODELS, SAMPLE_CASES, regen_live  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError, env_keys  # noqa: E402
+from incident_agent.sim.scenario_file import ScenarioError, use_files  # noqa: E402
 
 _RUNS = [0]  # runs so far: the client of each run starts on the next key
 
@@ -41,8 +43,8 @@ def pinned(model: str) -> GeminiClient:
     return client
 
 
-def parse(argv: list[str]) -> tuple[list[str], list[str], bool]:
-    """Split the arguments into models, cases and the force flag."""
+def parse(argv: list[str], default: tuple[str, ...] = SAMPLE_CASES) -> tuple[list[str], list[str], bool]:
+    """Split the arguments into models, cases (the default ones when none is named) and the force flag."""
     force = "--force" in argv
     models = list(MODELS) if "--all" in argv else [DEFAULT_MODEL]
     args = [a for a in argv if a not in ("--force", "--all")]
@@ -50,12 +52,17 @@ def parse(argv: list[str]) -> tuple[list[str], list[str], bool]:
         i = args.index("--model")
         models = [args[i + 1]] if i + 1 < len(args) else []
         del args[i : i + 2]
-    return models, args or list(SAMPLE_CASES), force
+    return models, args or list(default), force
 
 
 def main(argv: list[str]) -> int:
     """Run the chosen models and cases (default model, four cases) and save them."""
-    models, names, force = parse(argv)
+    try:
+        argv, files = use_files(argv)
+    except ScenarioError as e:
+        print(e, file=sys.stderr)
+        return 2
+    models, names, force = parse(argv, tuple(files) or SAMPLE_CASES)
     if not models:
         print("--model needs a model name", file=sys.stderr)
         return 2

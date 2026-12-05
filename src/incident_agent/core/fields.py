@@ -7,7 +7,7 @@ from typing import Any
 
 from incident_agent.report import limits
 from incident_agent.safety.severity import clamp_severity
-from incident_agent.sim.data import CULPRIT, DEPLOYMENTS, DETECTION_MIN, SERIES, SLO, T0
+from incident_agent.sim.data import DETECTION_MIN, SLO, T0
 from incident_agent.sim.world import World
 
 
@@ -16,12 +16,12 @@ def hhmm(minute: float) -> str:
     return (T0 + timedelta(minutes=minute)).strftime("%H:%M:%S")
 
 
-def root_cause(a: dict[str, Any]) -> dict[str, Any]:
+def root_cause(a: dict[str, Any], world: World) -> dict[str, Any]:
     """The model's root cause plus the release the harness knows for the culprit (version, deploy time)."""
     rc = dict(a.get("root_cause") or {})
     if not rc:
-        rc = {"description": "undetermined", "category": "unknown", "confidence": 0.0, "culprit_service": CULPRIT}
-    release = next((d for d in DEPLOYMENTS if d["service"] == rc.get("culprit_service")), None)
+        rc = {"description": "undetermined", "category": "unknown", "confidence": 0.0, "culprit_service": world.culprit}
+    release = next((d for d in world.deployments if d["service"] == rc.get("culprit_service")), None)
     if release and release["deployed_min"] >= 0:
         rc["version"], rc["deployed_at"] = release["version"], hhmm(release["deployed_min"])[:5]
     return rc
@@ -54,8 +54,8 @@ def metrics(world: World) -> list[dict[str, Any]]:
         {
             "service": svc,
             "metric": metric,
-            "baseline": SERIES[(svc, metric)][0],
-            "peak": SERIES[(svc, metric)][1],
+            "baseline": world.series[(svc, metric)][0],
+            "peak": world.series[(svc, metric)][1],
             "slo": limit,
             "after": world.value(svc, metric),
         }

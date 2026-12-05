@@ -13,16 +13,18 @@ from incident_agent.journey import cases
 from incident_agent.journey.build import Journey, build_case
 from incident_agent.journey.checks import case_problems
 from incident_agent.report.schema import IncidentReport
+from incident_agent.sim.scenario_file import ScenarioError, use_files
 
 PI_BASE = "https://muriloapps.dpdns.org/downloads/oncall-agent/journey"
 HINT = "run another case: scripts/dev.sh journey <case> [--live]   (--help explains how to add one)"
-HELP = f"""Usage: scripts/dev.sh journey [<case> ...] [--live] [--publish [--dry-run]] [--out DIR]
+HELP = f"""Usage: scripts/dev.sh journey [<case> ...] [--scenario-file PATH] [--live] [--publish [--dry-run]] [--out DIR]
 
 Renders chat message, report (HTML and Markdown), follow-up issue and email for each case into
 build/journey/<case>/ and checks the assignment items, writing limits, order of steps and links.
 With no case it renders every case: the committed sample runs and every scenario in the code.
 
   <case>        a scenario name (see: scripts/dev.sh scenarios)
+  --scenario-file PATH  your own scenario as a JSON file (see scenarios/examples/); runs offline, or live with --live
   --live        run the real model for the named case(s); needs GEMINI_API_KEY (free key: {cases.FREE_KEY})
   --scripted    run every scenario fresh with its script, not from the committed sample (what CI adds)
   --offline     the default, spelled out: no key, no cost (only --live calls the real model)
@@ -32,9 +34,9 @@ With no case it renders every case: the committed sample runs and every scenario
   --help        this text
 
 Run other cases:
-  1. Add a scenario in src/incident_agent/sim/scenarios.py (scripts/dev.sh scenarios --new says how).
-  2. scripts/dev.sh journey <name>            offline, scripted, free
-  3. scripts/dev.sh journey <name> --live     the real model, a few cents with a paid key
+  1. Write a scenario as JSON (scripts/dev.sh scenarios --new says how), for example my.json.
+  2. scripts/dev.sh journey --scenario-file my.json            offline, scripted, free
+  3. scripts/dev.sh journey --scenario-file my.json --live     the real model, a few cents with a paid key
 """
 
 
@@ -82,8 +84,13 @@ def main(
     if "--help" in argv or "-h" in argv:
         out(HELP)
         return 0
+    try:
+        argv, files = use_files(argv)
+    except ScenarioError as e:
+        out(str(e))
+        return 2
     flags = {a for a in argv if a.startswith("--")}
-    names = [a for a in argv if not a.startswith("--") and a != _opt(argv, "--out")]
+    names = [a for a in argv if not a.startswith("--") and a != _opt(argv, "--out")] + files
     unknown = [n for n in names if n not in cases.case_names()]
     if unknown:
         out(f"unknown case {unknown[0]!r}. Valid: {' '.join(cases.case_names())}")
@@ -100,7 +107,11 @@ def main(
     out("== journey")
     failed = 0
     for name in names or cases.case_names():
-        report = live(name, key) if "--live" in flags else cases.report_for(name, scripted="--scripted" in flags)
+        report = (
+            live(name, key)
+            if "--live" in flags
+            else cases.report_for(name, scripted="--scripted" in flags or name in files)
+        )
         j = build_case(report, name)
         problems = case_problems(report, j)
         _write(j, report, folder / name)

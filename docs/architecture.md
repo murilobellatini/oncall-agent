@@ -189,7 +189,7 @@ src/incident_agent/
   tools/    registry.py read_tools.py action_tools.py
   safety/   policy.py guardrails.py injection.py
   report/   schema.py render.py
-  sim/      data.py world.py scenarios.py errors.py
+  sim/      data.py world.py scenarios.py scenario_file.py errors.py
 tests/      unit/  scenarios/
 docs/       architecture.md adr/  sample-runs/  site/ (slides, deck)  assets/ (images)  interview/
 ```

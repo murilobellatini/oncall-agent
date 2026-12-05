@@ -4,7 +4,9 @@
 Never under tests, CI, hooks or the deck build. Saved runs are skipped (no model call, no cost); --force redoes them.
 Runs go to docs/benchmark/runs/<model>/<case>/<n>.json; then summary.json and docs/benchmark.md are written.
 
-Usage: scripts/dev.sh benchmark [--model M] [--case C] [--runs N] [--force] [--judge]
+Usage: scripts/dev.sh benchmark [--model M] [--case C | --scenario-file PATH] [--runs N] [--force] [--judge]
+
+A scenario file has no golden: its runs are saved and no score is made until the owner approves a golden.
 """
 
 from __future__ import annotations
@@ -24,6 +26,7 @@ from incident_agent.evaluation.compare import golden_state  # noqa: E402
 from incident_agent.evaluation.judge import judge_runs  # noqa: E402
 from incident_agent.journey.samples import DEFAULT_MODEL  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError, env_keys  # noqa: E402
+from incident_agent.sim.scenario_file import ScenarioError, use_files  # noqa: E402
 
 
 def pinned(model: str, key: int) -> GeminiClient:
@@ -47,7 +50,14 @@ def parse(argv: list[str]) -> dict[str, Any]:
 
 def main(argv: list[str]) -> int:
     """Plan, run, judge when asked, and write the summary and the table."""
+    try:
+        argv, files = use_files(argv)
+    except ScenarioError as e:
+        print(e, file=sys.stderr)
+        return 2
     o = parse(argv)
+    if files:
+        o["cases"] = files
     if o["runs"] < 1:
         print("--runs needs a number of 1 or more", file=sys.stderr)
         return 2
@@ -70,7 +80,12 @@ def main(argv: list[str]) -> int:
             lambda c: golden_state(c)[1],
             force=o["force"],
         )
-    if code == 0:
+    if code == 0 and not all(golden_state(c)[1] for c in o["cases"]):
+        print(
+            f"No approved golden for {' '.join(o['cases'])}: runs saved under {folder}, no score. "
+            "docs/benchmark.md is kept."
+        )
+    elif code == 0:
         s = summary.write(folder, sample_model=DEFAULT_MODEL)
         print(f"wrote summary.json and docs/benchmark.md. Recommended model: {s['recommended'] or 'none yet'}")
     return code

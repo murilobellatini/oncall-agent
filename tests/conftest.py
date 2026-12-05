@@ -6,6 +6,7 @@ import pytest
 
 from incident_agent.core.agent import Agent
 from incident_agent.llm.scripted import SCRIPTS, ScriptedLLM
+from incident_agent.sim import scenarios as scenario_module
 from incident_agent.sim.scenarios import scenarios
 from incident_agent.sim.world import World
 
@@ -20,6 +21,27 @@ def isolate(monkeypatch):
         raise RuntimeError("network is blocked in tests")
 
     monkeypatch.setattr(socket.socket, "connect", blocked)
+
+
+@pytest.fixture(autouse=True)
+def no_leftover_files():
+    """A scenario file registered by one test never shows up in the next."""
+    yield
+    scenario_module._CUSTOM.clear()
+
+
+@pytest.fixture
+def scenario_file(tmp_path):
+    """Write a scenario JSON file into tmp_path and return its path."""
+    import json
+
+    def _write(**kw):
+        """The file holds name and description plus the given keys."""
+        path = tmp_path / "my.json"
+        path.write_text(json.dumps({"name": "mine", "description": "my case", **kw}))
+        return path
+
+    return _write
 
 
 @pytest.fixture

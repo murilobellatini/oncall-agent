@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from incident_agent.sim.data import CULPRIT
 from incident_agent.sim.errors import ToolTimeout
 from incident_agent.sim.world import World
 
@@ -25,7 +24,7 @@ def restart_service(w: World, service: str) -> dict[str, Any]:
     """Restart service."""
     w.check_service(service)
     w.advance(1)
-    if service == CULPRIT and w.fixed_at is None:
+    if service == w.culprit and w.fixed_at is None:
         w.stopgap_at = w.minute  # symptoms drop, the leaking code is still deployed
     return {"success": True}
 
