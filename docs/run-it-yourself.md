@@ -69,6 +69,8 @@ Run lint, types and the criterion-to-test report (add `lint`, `types` or `trace`
 scripts/dev.sh check
 ```
 
+Live samples, by hand only: `scripts/dev.sh samples` runs the four saved cases on the real Gemini model, about a few cents per case that runs. A case whose saved result already exists is skipped and costs nothing; `--force` reruns it on purpose. Tests, CI and the deck build never run live; the saved results are committed and the deck only reads them.
+
 ## The incident journey
 
 Every run gives four linked outputs, all rendered by code from the report fields: the chat message (what the team sees in the channel: the alert, one agent post edited step by step, then fixed or not, root cause, who is paged, do this now), the report (a top card with status, severity, root cause, who is paged, do this now and quick links, then what happened, what the agent did, why a human is needed, next steps, and the steps in order with their time from detection), the follow-up issue (short title, lead paragraph, checklist of next steps; created for solved runs too, then closed) and the email (short subject, lead, three bullets at most, report link last). A solved run says Resolved and pages nobody. Open one in `build/journey/<case>/`; each page links the other three.

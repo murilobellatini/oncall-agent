@@ -20,6 +20,7 @@ backfilled: false
 - The four samples in `docs/sample-runs/` (json and log) replaced by live runs, one case at a time
 - Deck data and journey pages read them; scripts stay for `--offline` tests only
 - `scripts/dev.sh samples` regenerates them live, key from `.env`, a few cents
+- Live runs by hand only, never in tests, CI or the deck build. A case with a saved result is skipped (free); `--force` reruns it. Saved results are committed and the deck only reads them.
 
 **Out of scope:** changing the scenarios, the report schema or the deck design.
 
@@ -31,7 +32,7 @@ backfilled: false
 
 ## Spec
 
-Criteria AC-LS1 to AC-LS5 in [SPEC-v0.60.0](SPEC-v0.60.0.md).
+Criteria AC-LS1 to AC-LS9 in [SPEC-v0.60.0](SPEC-v0.60.0.md).
 
 ## Acceptance
 
