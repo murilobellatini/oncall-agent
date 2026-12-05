@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from incident_agent.journey.facts import link_label, paged
+from incident_agent.journey.facts import link_label, metric_label, paged, unit
 from incident_agent.journey.shared import esc
-from incident_agent.report.glance import metric_label, unit
 from incident_agent.report.schema import IncidentReport
 
 

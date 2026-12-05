@@ -6,8 +6,26 @@ import re
 from typing import Any
 
 from incident_agent.report import limits
-from incident_agent.report.glance import metric_label, unit, words
 from incident_agent.report.schema import IncidentReport
+
+UNITS = {"ms": " ms", "pct": "%", "rps": " rps"}
+
+
+def words(name: str) -> str:
+    """`get_recent_deployments` to `recent deployments`: plain words for a tool, action or metric name."""
+    return re.sub(r"^get_", "", name).replace("_", " ")
+
+
+def unit(metric: str) -> str:
+    """The unit a metric name ends with."""
+    return UNITS.get(metric.rsplit("_", 1)[-1], "")
+
+
+def metric_label(m: dict[str, Any]) -> str:
+    """`<service> <metric>` in plain words, without the unit suffix."""
+    base = m["metric"].rsplit("_", 1)[0] if unit(m["metric"]) else m["metric"]
+    return f"{m['service']} {words(base)}"
+
 
 DETECTED = "03:14:00"
 # per tool: (what was done, what failed); `{service}` and the others are the call's arguments

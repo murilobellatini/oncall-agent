@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.74.0 - 2026-12-06
+
+One report page: the journey report is the only report view (issue #107).
+
+**What changed**
+- Removed the old report views (web, markdown, view, glance, css, icons, export, page) and their test.
+- `run.py` writes `report.json` and the journey `report.html`.
+- The page card on the simulated pager is gone; the journey helpers moved to `journey/facts.py`.
+
 ## 0.73.1 - 2026-12-05
 
 Slide 6 links to the run-it-yourself guide, and the model name fits its tile (issue #135).

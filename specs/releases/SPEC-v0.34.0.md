@@ -20,14 +20,14 @@ The HTML view of v0.30.0 is rebuilt to the approved mock. It replaces what AC-V2
 
 ## Acceptance criteria
 
-- **AC-RV1.1** Given a report, when rendered, then the hero shows the status badge, the headline, one line built from the actions, the health check and the page, and one button per simulated endpoint plus the Markdown file. *Test: `unit/test_visual_report`*
-- **AC-RV1.2** Given a report, when rendered, then four tiles follow in order: Cause, Impact, Agent did, Now, each from the report fields. *Test: `unit/test_visual_report`*
-- **AC-RV1.3** Given follow-ups, when rendered, then Your next steps has one item each with priority, owner and a link button to a sim read tool. *Test: `unit/test_visual_report`*
-- **AC-RV1.4** Given the page, when its links are read, then each is `sim://<read tool>` or the report's own `.md` file. *Test: `unit/test_visual_report`*
-- **AC-RV1.5** Given the metrics, when rendered, then each bar uses the sim baseline, peak and SLO, with the limit at SLO over the larger value. *Test: `unit/test_visual_report`*
-- **AC-RV1.6** Given a report, when rendered, then Evidence, Ruled out and All steps are closed sections holding every item. *Test: `unit/test_visual_report`*
-- **AC-RV1.7** Given a made-up run, when rendered, then the page shows its own words, none of the mock's, and uses SVG icons, no emoji. *Test: `unit/test_visual_report`*
-- **AC-RV1.8** Given a resolved run the hero is green; given an old report without metrics there are no bars. *Test: `unit/test_visual_report`*
+- **AC-RV1.1** Given a report, when rendered, then the hero shows the status badge, the headline, one line built from the actions, the health check and the page, and one button per simulated endpoint plus the Markdown file. *Test: removed in v0.74.0*
+- **AC-RV1.2** Given a report, when rendered, then four tiles follow in order: Cause, Impact, Agent did, Now, each from the report fields. *Test: removed in v0.74.0*
+- **AC-RV1.3** Given follow-ups, when rendered, then Your next steps has one item each with priority, owner and a link button to a sim read tool. *Test: removed in v0.74.0*
+- **AC-RV1.4** Given the page, when its links are read, then each is `sim://<read tool>` or the report's own `.md` file. *Test: removed in v0.74.0*
+- **AC-RV1.5** Given the metrics, when rendered, then each bar uses the sim baseline, peak and SLO, with the limit at SLO over the larger value. *Test: removed in v0.74.0*
+- **AC-RV1.6** Given a report, when rendered, then Evidence, Ruled out and All steps are closed sections holding every item. *Test: removed in v0.74.0*
+- **AC-RV1.7** Given a made-up run, when rendered, then the page shows its own words, none of the mock's, and uses SVG icons, no emoji. *Test: removed in v0.74.0*
+- **AC-RV1.8** Given a resolved run the hero is green; given an old report without metrics there are no bars. *Test: removed in v0.74.0*
 
 ## Design
 
