@@ -73,13 +73,13 @@ def test_guide_has_create_your_own_case() -> None:
     text = GUIDE.read_text()
     section = text.split("## Create your own case")[1].split("\n## ")[0]
     for part in (
-        "scenarios.py",
-        "scripts/dev.sh scenarios\n",
-        "run slow_leak --offline",
-        "run slow_leak --live",
-        "journey slow_leak\n",
-        "journey slow_leak --publish",
-        "build/journey/slow_leak/",
+        "scenarios/examples/payment-bad-deploy.json",
+        "run --scenario-file my.json --offline",
+        "run --scenario-file my.json\n",
+        "journey --scenario-file my.json\n",
+        "journey --scenario-file my.json --publish",
+        "build/journey/my_case/",
+        "No approved golden",
         "CI",
     ):
         assert part in section, part

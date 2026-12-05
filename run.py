@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI: python run.py [--scenario clean|rollback_fails|injection|flaky_tools] [--offline]"""
+"""CLI: python run.py [--scenario clean|rollback_fails|injection|flaky_tools | --scenario-file PATH] [--offline]"""
 
 from __future__ import annotations
 
@@ -21,7 +21,8 @@ from incident_agent.report.render import render  # noqa: E402
 from incident_agent.report.term import legend  # noqa: E402
 from incident_agent.safety.policy import Policy  # noqa: E402
 from incident_agent.settings import source_of  # noqa: E402
-from incident_agent.sim.scenarios import scenarios  # noqa: E402
+from incident_agent.sim.scenario_file import ScenarioError, load_file  # noqa: E402
+from incident_agent.sim.scenarios import register, scenarios  # noqa: E402
 from incident_agent.sim.world import World  # noqa: E402
 
 
@@ -54,17 +55,27 @@ def approver(name: str, args: dict) -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scenario", default="clean", choices=sorted(scenarios()))
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--scenario", default="clean", choices=sorted(scenarios()))
+    which.add_argument("--scenario-file", default=None, help="a scenario JSON file, see scenarios/examples/")
     ap.add_argument("--offline", action="store_true", help="scripted fake LLM (backup/demo only, NOT a real model)")
     ap.add_argument("--max-steps", type=int, default=12)
     ap.add_argument("--require-approval", nargs="*", default=[], help="tool names needing a human y/N")
     ap.add_argument("--model", default=None)
     a = ap.parse_args()
+    if a.scenario_file:
+        try:
+            loaded = load_file(a.scenario_file)
+        except ScenarioError as e:
+            print(e, file=sys.stderr)
+            return 2
+        register(loaded)
+        a.scenario = loaded.name
     shell = dict(os.environ)
     dotenv = load_dotenv(ROOT / ".env")
     try:
         llm = (
-            ScriptedLLM(script_for(a.scenario, scenarios()[a.scenario].rollback_fails))
+            ScriptedLLM(script_for(a.scenario, scenarios()[a.scenario].rollback_fails, scenarios()[a.scenario]))
             if a.offline
             else GeminiClient(model=a.model)
         )
@@ -72,7 +83,8 @@ def main() -> int:
         print(e, file=sys.stderr)
         return 2
     policy = Policy(max_steps=a.max_steps, approval_required=frozenset(a.require_approval))
-    print(stamped(f"scenario={a.scenario} llm={'OFFLINE-SCRIPT' if a.offline else llm.model}"))
+    where = f" (file {a.scenario_file})" if a.scenario_file else ""
+    print(stamped(f"scenario={a.scenario}{where} llm={'OFFLINE-SCRIPT' if a.offline else llm.model}"))
     if not a.offline:
         print("\n".join(stamped(ln) for ln in settings_lines(shell, dotenv, a.model, llm.model, llm.timeout)))
     print(stamped(legend()), end="\n\n")

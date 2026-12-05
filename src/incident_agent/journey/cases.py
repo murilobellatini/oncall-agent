@@ -33,7 +33,7 @@ def sample(name: str) -> IncidentReport | None:
 def run_scripted(name: str) -> IncidentReport:
     """Run a scenario offline with its script: free, no key."""
     sc = scenarios()[name]
-    llm = ScriptedLLM(script_for(name, sc.rollback_fails))
+    llm = ScriptedLLM(script_for(name, sc.rollback_fails, sc))
     return Agent(World(sc), llm, out=lambda s: None).run()
 
 

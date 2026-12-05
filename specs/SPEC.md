@@ -48,13 +48,13 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.61.0 | #110 | [PRD](releases/PRD-v0.61.0.md) | [SPEC](releases/SPEC-v0.61.0.md) | OD1 to OD4 |
 | v0.66.0 | #110 | [PRD](releases/PRD-v0.66.0.md) | [SPEC](releases/SPEC-v0.66.0.md) | DV1 to DV8 |
 | v0.67.0 | #115 | [PRD](releases/PRD-v0.67.0.md) | [SPEC](releases/SPEC-v0.67.0.md) | BM1 to BM7 |
+| v0.69.0 | #108 | [PRD](releases/PRD-v0.69.0.md) | [SPEC](releases/SPEC-v0.69.0.md) | SF1 to SF10 |
 | v0.68.0 | #74 | [PRD](releases/PRD-v0.68.0.md) | [SPEC](releases/SPEC-v0.68.0.md) | PM1 to PM3 |
 | v0.72.0 | #131 | [PRD](releases/PRD-v0.72.0.md) | [SPEC](releases/SPEC-v0.72.0.md) | VQ1 to VQ7 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|
-| Investigates using the tools, identifies the most likely root cause | S1, S2 |
-| Takes action where safe, escalates only if it cannot resolve; LLM calls real, tools as listed | S3, S4, S6, S7 |
+| Investigates with the tools and names the root cause; acts where safe, escalates if it cannot resolve; real LLM calls, tools as listed | S1 to S4, S6, S7 |
 | Produces IncidentReport (own schema), prints reasoning and decision per step | S5, AC1.2 |
 | Explain architecture, assumptions, tradeoffs, report | `docs/architecture.md`, `docs/adr/` |

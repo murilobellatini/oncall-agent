@@ -15,16 +15,16 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/dev.sh <command> [args]
   setup [envfile] [--dev]   venv, packages, key into .env (see .env.example)
-  run <scenario> [--offline]   one incident; --offline needs no key
+  run <scenario> [--offline]   one incident; --offline needs no key; or --scenario-file my.json (see scenarios --new)
   test                      all tests, no network, no cost
   check [lint|types|trace]  lint, types and the criterion-to-test report (all three by default)
   report [scenario]         incident report of the last saved run
   bundle [outdir]           docs and source in one .txt file outside the repo, for NotebookLM
-  scenarios [--new]         list the scenarios (name, description); --new says how to add one
-  journey [case] [--live] [--publish]   chat, report, issue and email per case; --help says more
-  samples [--model M|--all] [--force] [case ...]   live runs by hand (cents each), saved ones skipped
+  scenarios [--new]         list the scenarios (name, description); --new says how to write one as JSON
+  journey [case] [--scenario-file F] [--live] [--publish]   chat, report, issue and email per case; --help says more
+  samples [--model M|--all] [--force] [--scenario-file F] [case ...]   live runs by hand (cents each), saved ones skipped
   golden [case --from run.json]   redo the scripted golden runs offline (free), or make one from a run (owner approves)
-  benchmark [--model M] [--case C] [--runs N] [--force] [--judge]   real runs vs golden by hand (cents), saved ones skipped
+  benchmark [--model M] [--case C|--scenario-file F] [--runs N] [--force] [--judge]   real runs vs golden by hand (cents), saved ones skipped
 USAGE
   echo "Scenarios: $(scenario_names)"
 }
@@ -41,12 +41,13 @@ sr() {
 scenarios() {
   if [ "${1:-}" = --new ]; then
     cat <<'NEW'
-To add a scenario:
-  1. Open src/incident_agent/sim/scenarios.py.
-  2. Add an entry to scenarios(): Scenario(name, description) plus the fields you need
-     (rollback_fails, injection, fail_tools).
-  3. Run it: scripts/dev.sh run <name> --offline
-  4. Add a test in tests/scenarios/ and the name shows up in the list by itself.
+To add a scenario, write a JSON file (name and description are required, the rest is optional):
+  1. Copy scenarios/examples/payment-bad-deploy.json to my.json and change it.
+  2. Offline, free:   scripts/dev.sh run --scenario-file my.json --offline
+  3. Live, cents:     scripts/dev.sh run --scenario-file my.json
+  4. Report page:     scripts/dev.sh journey --scenario-file my.json [--live]
+  Also: samples and benchmark take --scenario-file. A wrong file lists every problem and runs nothing.
+  Details: docs/run-it-yourself.md. The default scenarios are the files in scenarios/.
 NEW
     return
   fi
@@ -79,9 +80,12 @@ key_into_env() {
 
 run() {
   local scenario="${1:-clean}" names
-  names="$(scenario_names)"
-  case " $names " in *" $scenario "*) ;; *) echo "unknown scenario '$scenario'. Valid: $names" >&2; exit 2 ;; esac
-  shift || true
+  case " $* " in
+    *" --scenario-file "*) scenario="" ;;
+    *) names="$(scenario_names)"
+       case " $names " in *" $scenario "*) ;; *) echo "unknown scenario '$scenario'. Valid: $names" >&2; exit 2 ;; esac
+       shift || true ;;
+  esac
   case " $* " in
     *" --offline "*) ;;
     *) [ -n "${GEMINI_API_KEY:-}" ] || grep -qs '^GEMINI_API_KEY=' "$ENV_FILE" || {
@@ -89,7 +93,7 @@ run() {
       exit 1
     } ;;
   esac
-  go "$PY" run.py --scenario "$scenario" "$@"
+  if [ -n "$scenario" ]; then go "$PY" run.py --scenario "$scenario" "$@"; else go "$PY" run.py "$@"; fi
 }
 
 check() {

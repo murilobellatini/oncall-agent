@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from incident_agent.report.limits import rule_text
+from incident_agent.sim.world import World
 
 SYSTEM = """You are an autonomous incident-response agent at a fintech. You act at 03:16 UTC.
 Method: 1) investigate before acting: recent deployments, dependencies, metrics, logs, runbook.
@@ -22,7 +23,7 @@ BRIEF = """Alerts fired at 03:14 UTC:
 - checkout-service error rate 0.1% -> 4.2%
 - postgres-primary connection pool exhausted
 - fraud-detection-service memory pressure
-fraud-detection-service v2.3.1 was deployed at 03:11 UTC. Investigate and resolve."""
+{deploy} was deployed at {at} UTC. Investigate and resolve."""
 
 ALERTS = [
     "payment-service p99 480->2400ms",
@@ -30,3 +31,9 @@ ALERTS = [
     "postgres-primary connection pool exhausted",
     "fraud-detection-service memory pressure",
 ]
+
+
+def brief(world: World) -> str:
+    """The first message: the alerts and the deploy of the scenario (the story's own deploy for the defaults)."""
+    sc = world.scenario
+    return BRIEF.format(deploy=f"{world.culprit} {sc.deploy_version}", at=f"03:{world.deploy_min:02d}")

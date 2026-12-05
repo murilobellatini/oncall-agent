@@ -106,9 +106,8 @@ def test_scenarios_lists_the_code_scenarios() -> None:
 def test_scenarios_new_explains_how_to_add_one() -> None:
     """AC-UI3.2: names the file, the fields and the run command."""
     got = dev("scenarios", "--new")
-    assert got.returncode == 0 and "src/incident_agent/sim/scenarios.py" in got.stdout
-    assert "rollback_fails" in got.stdout and "injection" in got.stdout and "fail_tools" in got.stdout
-    assert "scripts/dev.sh run <name> --offline" in got.stdout
+    assert got.returncode == 0 and "scenarios/examples/payment-bad-deploy.json" in got.stdout
+    assert "run --scenario-file my.json --offline" in got.stdout and "journey --scenario-file" in got.stdout
 
 
 def test_help_and_guide_list_the_scenarios_command() -> None:

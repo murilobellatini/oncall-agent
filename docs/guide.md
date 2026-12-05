@@ -84,8 +84,8 @@ Each likely change request maps to one place in the code:
 |---|---|
 | New tool | function in `tools/`, entry in `registry.py` (allowlist is automatic) |
 | New guardrail | `_check_<tool>` in `safety/guardrails.py`, limits in `safety/policy.py` |
-| New scenario | `sim/scenarios.py` and data in `sim/data.py` |
-| Tool failure | `fail_tools={"tool": n}` times out n times |
+| New scenario | a JSON file, see [run it yourself](run-it-yourself.md); defaults in `scenarios/` |
+| Tool failure | `"timeouts": {"tool": n}` in the scenario file times out n times |
 | Cost cap | `Policy.max_steps`; tokens are in `meta.tokens`, add a budget check in `core/agent.py` |
 | Human approval | `--require-approval <tool>`; swap `approver` for chat or ticketing |
 | Second incident | one `Agent` per incident, lease on mutating tools per service |

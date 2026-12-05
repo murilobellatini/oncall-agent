@@ -95,7 +95,7 @@ Render the reports and publish them to the Pi with the sudo-free script, which p
 scripts/dev.sh journey --publish
 ```
 
-Run one case, or a new scenario you added in `src/incident_agent/sim/scenarios.py` (offline, scripted, no key).
+Run one case, or a scenario file of your own with `--scenario-file my.json` (see below; offline, scripted, no key).
 
 ```bash
 scripts/dev.sh journey rollback_fails
@@ -140,45 +140,54 @@ scripts/dev.sh golden db_failover --from build/journey/db_failover/report.json  
 
 ## Create your own case
 
-Add a scenario, run it, render it, share it. The example is `slow_leak`: the same leak, but the rollback is blocked. No key is needed until step 4.
+Write a scenario as one JSON file, run it offline and live, render it. No key is needed until step 4. Only `name` and `description` are required; a missing key keeps the story of `clean`. `scripts/dev.sh scenarios --new` prints these steps.
 
-1. Open `src/incident_agent/sim/scenarios.py` and add one line inside `scenarios()` (`scripts/dev.sh scenarios --new` prints these steps). Fields: `rollback_fails`, `injection`, `fail_tools`.
+1. Copy `scenarios/examples/payment-bad-deploy.json` to `my.json` and change it. Keys: `deploy` (service, version, previous_version, at, change), `peaks`, `timeouts`, `rollback_blocked`, `hostile_log`. The four defaults are the files in `scenarios/`.
 
 ```text
-"slow_leak": Scenario("slow_leak", "v2.3.1 leak, rollback is blocked", rollback_fails=True),
+{"name": "my_case", "description": "payment-service v5.9.0 exhausts the pool",
+ "deploy": {"service": "payment-service", "version": "v5.9.0", "previous_version": "v5.8.2", "at": "03:08"}}
 ```
 
-2. Check it shows up in the list.
+2. List the default scenarios.
 
 ```bash
 scripts/dev.sh scenarios
 ```
 
-3. Run it scripted: no key, no cost. A new case replays the closest built-in script (`rollback_fails` if it sets `rollback_fails`, else `clean`), so it runs at once. The run is saved in `runs/`.
+Then run your file offline. A wrong file lists every problem at once and nothing runs (exit 2).
 
 ```bash
-scripts/dev.sh run slow_leak --offline
+scripts/dev.sh run --scenario-file my.json --offline
 ```
 
-4. Run it with the real model (needs `GEMINI_API_KEY` in `.env`; without one it stops and prints the free-key link).
+3. The offline run is scripted: free, no key. A file gets a generic script aimed at its culprit: roll back to `previous_version`, or with `rollback_blocked` roll back twice, restart, page and escalate. The run is saved in `runs/`.
+
+4. Run it with the real model (needs `GEMINI_API_KEY` in `.env`; without one it stops and prints the free-key link). Cost: about a cent or two per run on the default model.
 
 ```bash
-scripts/dev.sh run slow_leak --live
+scripts/dev.sh run --scenario-file my.json
 ```
 
-5. Render the journey (chat, report, issue, email), scripted. Add `--live` for the real model. Output lands in `build/journey/slow_leak/`; open `index.html` there.
+5. Render the journey (chat, report, issue, email), scripted. Add `--live` for the real model. Output lands in `build/journey/my_case/`; open `index.html` there.
 
 ```bash
-scripts/dev.sh journey slow_leak
+scripts/dev.sh journey --scenario-file my.json
 ```
 
-6. Publish it to the Pi and get the link (add `--dry-run` to only print the links).
+6. Optional, by hand, cents per run: save live runs under `docs/live-runs/<model>/my_case.json`, or run N times with the benchmark. A new scenario has no golden, so the Evaluation tab says "No approved golden" and shows how to create one (`scripts/dev.sh golden my_case --from build/journey/my_case/report.json`, the owner approves it); the benchmark saves the runs and makes no score.
 
 ```bash
-scripts/dev.sh journey slow_leak --publish
+scripts/dev.sh samples --scenario-file my.json
 ```
 
-7. Add a test in `tests/scenarios/`. CI renders every scenario in the code, scripted, and fails if a page misses an assignment item, breaks a writing limit, or has a broken link. Nothing else to register.
+Or the benchmark, N runs:
+
+```bash
+scripts/dev.sh benchmark --scenario-file my.json --runs 3
+```
+
+7. Publish it to the Pi and get the link (add `--dry-run` to only print the links): `scripts/dev.sh journey --scenario-file my.json --publish`. To keep a case in the repo, move the file to `scenarios/` and add a test in `tests/scenarios/`; CI renders every scenario there, scripted, and fails if a page misses an assignment item, breaks a writing limit, or has a broken link.
 
 ## Docs and the board
 
