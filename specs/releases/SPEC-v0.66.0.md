@@ -64,13 +64,22 @@ Recommended models: spec Sonnet (the storyline is written down), build Sonnet (s
 - **AC-DV7.9** Given any slide, when counted, then its visible text is about half of the first mock (at most 70 words per chunk row group and a lead paragraph of two sentences), written in the owner's short style. *Test: `unit/test_one_deck`*
 - **AC-DV7.10** Given the landing, when read, then the title is broken into balanced lines (SAP INTERVIEW, AI ENGINEER, DEV EXPERT, INDUSTRY AI), no line is longer than the others by more than 2x, and the 2 second state step stays fixed. *Test: `unit/test_one_deck`*
 
+### DV8 Look and layout (owner review, round 3)
+- **AC-DV8.1** Given the landing, when read, then the lines have a size hierarchy: SAP INTERVIEW smallest, AI ENGINEER DEV EXPERT largest on one line, INDUSTRY AI smaller than the role, and the name last. *Test: `unit/test_one_deck`*
+- **AC-DV8.2** Given slide 1, when read, then the four alerts sit inside the 03:14 card as four rows (service, metric, numbers), the deploy is its own 03:11 card, and the tools and the five deliverables each have one icon and one-line labels; the steps are investigate, root cause, take action, escalate, report. *Test: `unit/test_one_deck`*
+- **AC-DV8.3** Given any label, chip, button, card heading or one-liner of the deck, when styled, then it cannot wrap (`white-space: nowrap`) on desktop, slide 4 included; only paragraphs wrap. *Test: `unit/test_one_deck`*
+- **AC-DV8.4** Given slide 2, when read, then there is no separate report link: the journey opens only in a modal with 4 tabs (Chat, Report, Issue, Email) that are iframes of `journey/<case>/index.html`, `report.html`, `issue.html` and `notify.html`, and the case dropdown stays. *Test: `unit/test_one_deck`*
+- **AC-DV8.5** Given every button, when styled, then all share one class, height and width; a button that leaves the page also carries the external-link arrow at its upper right. *Test: `unit/test_one_deck`*
+- **AC-DV8.6** Given a journey report page, when built, then the model that ran it (`report.meta.model`) shows as a small chip at the top, and the deck and the Evaluation tab of [#115](https://github.com/murilobellatini/oncall-agent/issues/115) read it. A small change in `src/incident_agent/journey/page.py`. *Test: `unit/test_journey_templates`*
+- **AC-DV8.7** Given the demo slide, when read, then the model of the shown case is a chip next to the case controls and in the Report tab of the modal. *Test: `unit/test_one_deck`*
+
 ### DV6 Links
 - **AC-DV6.1** Given every pending item of the deck (text with pending, placeholder or in progress), when parsed, then it sits in an element with a link to `https://github.com/murilobellatini/oncall-agent/issues/<n>` and that link names #108, #115, #125, #126 or #127. *Test: `unit/test_one_deck`*
 - **AC-DV6.2** Given every repo link and image of the deck, when resolved, then each `blob/main/...` target exists, the journey links share the `journey/<case>/report.html` shape, and the README links the published deck. *Test: `unit/test_one_deck`*
 
 ## Mock
 
-Clickable: [deck v2 mock 2](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/deck-v2/mock2.html) ([repo copy](../../docs/site/mocks/deck-v2/mock2.html)), for the owner to approve; [mock 1](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/deck-v2/index.html) is kept. Mock 2 reveals one chunk per next press (back undoes one), uses icons only, half the text, the loop box, flat report colours and TBD tabs. The landing text reads SAP INTERVIEW, AI ENGINEER DEV EXPERT, INDUSTRY AI on separate lines.
+Clickable: [deck v2 mock 3](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/deck-v2/mock3.html) ([repo copy](../../docs/site/mocks/deck-v2/mock3.html)), for the owner to approve; [mock 2](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/deck-v2/mock2.html) and [mock 1](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/deck-v2/index.html) is kept. Mock 2 reveals one chunk per next press (back undoes one), uses icons only, half the text, the loop box, flat report colours and TBD tabs. The landing text reads SAP INTERVIEW, AI ENGINEER DEV EXPERT, INDUSTRY AI on separate lines.
 
 ```text
 -1 SAP INTERVIEW / AI ENGINEER DEV EXPERT   [orb: standing by > alert > investigating > acting > verifying > reporting, 2 s]
@@ -88,7 +97,8 @@ Clickable: [deck v2 mock 2](https://muriloapps.dpdns.org/downloads/oncall-agent/
 ## Tasks
 
 - [ ] Owner approves the mock and the dense slide budget (card moves to In Development)
-- [ ] Tests first: `unit/test_one_deck` for AC-DV1 to DV7, the Pi in the containers diagram is checked there too
+- [ ] Tests first: `unit/test_one_deck` for AC-DV1 to DV8, the Pi in the containers diagram is checked there too
+- [ ] Add the model chip to `journey/page.py` (AC-DV8.6)
 - [ ] Rebuild the deck as 9 screens with chunk reveal; reuse slide 4 markup; add the landing orb, the modals, the dropdown and the tabs
 - [ ] Update `scripts/make_deck.py` data for the models and scenario metrics; `scripts/check_slides.py` `data-dense`
 - [ ] Update `tests/e2e/test_deck.py`; run `scripts/dev.sh test`, `scripts/dev.sh check`
