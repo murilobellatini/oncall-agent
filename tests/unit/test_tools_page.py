@@ -16,6 +16,6 @@ def test_tools_page_lists_every_registered_tool() -> None:
 
 
 def test_tools_page_is_linked_from_readme_and_slides() -> None:
-    """AC-T1.2: the README and the slides both point to the page."""
+    """AC-T1.2: the README and the deck both point to the page."""
     assert "docs/tools.md" in (ROOT / "README.md").read_text()
-    assert "docs/tools.md" in (ROOT / "docs" / "site" / "index.html").read_text()
+    assert "docs/tools.md" in (ROOT / "docs" / "site" / "deck.html").read_text()

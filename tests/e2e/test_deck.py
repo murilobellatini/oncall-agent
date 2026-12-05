@@ -1,4 +1,4 @@
-"""Browser tests of the answer deck (docs/site/deck.html). Skipped when no Chromium is available (set CHROMIUM_PATH)."""
+"""Browser tests of the one deck (docs/site/deck.html). Skipped when no Chromium is available (set CHROMIUM_PATH)."""
 
 import os
 from collections.abc import Iterator
@@ -32,13 +32,13 @@ def page(browser: object, request: pytest.FixtureRequest) -> Iterator[object]:
     pg.errors = []  # type: ignore[attr-defined]
     pg.on("pageerror", lambda e: pg.errors.append(str(e)))  # type: ignore[attr-defined]
     pg.on("console", lambda m: pg.errors.append(m.text) if m.type == "error" else None)  # type: ignore[attr-defined]
-    pg.goto(PAGE)
+    pg.goto(PAGE + "?still")
     yield pg
     ctx.close()
 
 
 def test_deck_loads_and_fills_numbers(page) -> None:
-    """AC-D1.1: no console errors, and every bound number is filled from the data."""
+    """AC-OD3.1: no console errors, and every bound number is filled from the data."""
     page.wait_for_timeout(300)
     assert page.errors == []
     filled = (
@@ -48,72 +48,41 @@ def test_deck_loads_and_fills_numbers(page) -> None:
 
 
 def test_no_horizontal_scroll(page) -> None:
-    """AC-D3.5: the deck does not scroll sideways, on a phone or a laptop."""
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    """AC-OD4.1: no slide scrolls sideways, on a phone or a laptop."""
+    for n in range(1, 9):
+        page.goto(PAGE + f"?still#{n}")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), n
 
 
-def test_keyboard_moves_between_slides(page) -> None:
-    """AC-D3.5: the down arrow reaches the next slide and the number keys jump."""
-    page.keyboard.press("ArrowDown")
-    page.wait_for_function(
-        "document.querySelector('#loop').getBoundingClientRect().top < innerHeight * 0.45", timeout=5000
-    )
-    page.keyboard.press("7")
-    page.wait_for_function(
-        "document.querySelector('#proof').getBoundingClientRect().top < innerHeight * 0.45", timeout=5000
-    )
+def test_keys_and_buttons_move_between_the_eight_slides(page) -> None:
+    """AC-OD1.1: the arrows and the buttons step through 8 slides and stop at both ends."""
+    assert page.locator("#cnt").inner_text() == "1 / 8"
+    page.keyboard.press("ArrowRight")
+    assert page.locator("#cnt").inner_text() == "2 / 8"
+    page.click("#n")
+    assert page.locator("#cnt").inner_text() == "3 / 8"
+    page.keyboard.press("ArrowLeft")
+    page.click("#p")
+    assert page.locator("#p").is_disabled()
+    page.goto(PAGE + "?still#8")
+    assert page.locator("#n").is_disabled()
 
 
-def test_drill_down_opens_with_log_and_report(page) -> None:
-    """AC-D3.1: a scenario tile opens its log and report, and Escape returns to the slides."""
-    page.goto(PAGE + "#run-rollback_fails")
-    page.wait_for_timeout(300)
-    assert page.locator("#run-rollback_fails").is_visible()
-    assert "ESCALATED" in page.locator("#run-rollback_fails .rep").inner_text()
-    assert "restart_service" in page.locator("#run-rollback_fails .log").inner_text()
+def test_slide_three_shows_all_four_scenarios_from_the_data(page) -> None:
+    """AC-OD2.3b: four cards, one asked by the brief, three added; 3 resolved, 1 escalated, 0 unsafe."""
+    page.goto(PAGE + "?still#3")
+    assert page.locator("section.on .sc4").count() == 4
+    assert page.locator("section.on .tg.asked").count() == 1 and page.locator("section.on .tg.added").count() == 3
+    assert page.locator("section.on .sum b").all_inner_texts() == ["3", "1", "0"]
+    assert page.locator("section.on [data-bm]").inner_text().strip() != ""
+
+
+def test_report_opens_over_slide_six_and_closes(page) -> None:
+    """AC-OD2.6: a click on the report card opens the overlay, Escape closes it, and the slide stays."""
+    page.goto(PAGE + "?still#6")
+    page.click("#repo")
+    page.wait_for_function("document.getElementById('ov').classList.contains('on')")
+    assert "report.html" in page.get_attribute("#ovf", "src")
     page.keyboard.press("Escape")
-    page.wait_for_function("location.hash === '#proof'")
-    assert page.locator("#proof").is_visible()
-
-
-def test_glossary_terms_get_tooltips(page) -> None:
-    """AC-D4.1: terms on the slides are focusable, and focus shows the plain-words meaning from the one glossary."""
-    page.wait_for_timeout(300)
-    assert page.locator("#main abbr.g-t").count() >= 6
-    term = page.locator("#safety abbr.g-t").first
-    term.focus()
-    tip = page.locator("#tip")
-    assert tip.is_visible()
-    glossary = page.evaluate("window.DECK.glossary.map(g => g.term)")
-    assert tip.locator("b").inner_text() in glossary
-    page.keyboard.press("Escape")
-    assert not tip.is_visible()
-
-
-def test_run_view_has_nav_legend_and_full_text(page) -> None:
-    """AC-D4.3, AC-D4.4: the run view has previous, next and overview buttons, a legend, and no clipped log."""
-    page.goto(PAGE + "#run-clean")
-    page.wait_for_timeout(300)
-    nav = page.locator("#run-clean .dnav").inner_text()
-    assert "Overview" in nav and "Previous run" in nav and "Next run" in nav
-    page.locator("#run-clean .dnav a", has_text="Next run").click()
-    page.wait_for_function("location.hash === '#run-rollback_fails'")
-    assert page.locator("#run-rollback_fails .lg").count() == 8  # AC-DR5.1: 4 types, 3 categories, the ring
-    assert "failed or denied" in page.locator("#run-rollback_fails .legend").inner_text()
-    assert page.evaluate(
-        "(() => { const l = document.querySelector('#run-rollback_fails .log');"
-        " return l.scrollHeight <= l.clientHeight + 1 })()"
-    )
-    page.locator("#run-rollback_fails .dnav a", has_text="Overview").click()
-    page.wait_for_function("location.hash === '#proof'")
-
-
-def test_architecture_tabs_switch_the_diagram(page) -> None:
-    """AC-DR4.4: the architecture slide shows one diagram at a time, and the deployment tab shows the C4 deployment."""
-    page.wait_for_timeout(300)
-    assert "c4-containers" in page.locator("#archimg").get_attribute("src")
-    page.locator("#arch .tab", has_text="Deployment").click()
-    assert "c4-deployment" in page.locator("#archimg").get_attribute("src")
-    page.wait_for_function(
-        "document.querySelector('#archimg').complete && document.querySelector('#archimg').naturalWidth > 0"
-    )
+    page.wait_for_function("!document.getElementById('ov').classList.contains('on')")
+    assert page.locator("#cnt").inner_text() == "6 / 8"

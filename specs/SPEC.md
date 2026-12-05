@@ -48,13 +48,13 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.56.0 | #76 | [PRD](releases/PRD-v0.56.0.md) | [SPEC](releases/SPEC-v0.56.0.md) | CC1, CC2 |
 | v0.58.0 | #68 | [PRD](releases/PRD-v0.58.0.md) | [SPEC](releases/SPEC-v0.58.0.md) | MF1 to MF5 |
 | v0.60.0 | #111 | [PRD](releases/PRD-v0.60.0.md) | [SPEC](releases/SPEC-v0.60.0.md) | LS1 to LS13 |
+| v0.61.0 | #110 | [PRD](releases/PRD-v0.61.0.md) | [SPEC](releases/SPEC-v0.61.0.md) | OD1 to OD4 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|
 | Investigates using the tools, identifies the most likely root cause | S1, S2 |
 | Takes action where safe, escalates only if it cannot resolve | S3, S4 |
-| Produces IncidentReport (own schema) | S5 |
-| Prints reasoning and decision per step | AC1.2 |
+| Produces IncidentReport (own schema), prints reasoning and decision per step | S5, AC1.2 |
 | LLM calls real; tools as listed | S7, S6 |
 | Explain architecture, assumptions, tradeoffs, report | `docs/architecture.md`, `docs/adr/` |
