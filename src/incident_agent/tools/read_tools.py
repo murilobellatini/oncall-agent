@@ -32,19 +32,19 @@ def get_service_dependencies(w: World, service: str) -> list[str]:
 
 
 def get_recent_deployments(w: World, since_minutes: int) -> list[dict[str, Any]]:
-    """Get recent deployments."""
+    """The deployments inside the last `since_minutes`, plus the rollback event once one was done."""
     w.maybe_timeout("get_recent_deployments")
-    rows = [d for d in w.deployments if w.minute - d["deployed_min"] <= since_minutes]
+    rows = [d for d in w.deployments if w.minute - d.deployed_min <= since_minutes]
     out = [
         {
-            "service": d["service"],
-            "version": d["version"],
-            "previous_version": d["previous_version"],
-            "deployed_at_utc": w.hhmm(d["deployed_min"])
-            if d["deployed_min"] >= 0
-            else f"{abs(d['deployed_min'])} min before 03:00",
-            "author": d["author"],
-            "change": d["change"],
+            "service": d.service,
+            "version": d.version,
+            "previous_version": d.previous_version,
+            "deployed_at_utc": w.hhmm(d.deployed_min)
+            if d.deployed_min >= 0
+            else f"{abs(d.deployed_min)} min before 03:00",
+            "author": d.author,
+            "change": d.change,
         }
         for d in rows
     ]
@@ -61,7 +61,7 @@ def get_recent_deployments(w: World, since_minutes: int) -> list[dict[str, Any]]
 
 
 def get_error_logs(w: World, service: str, since_minutes: int) -> list[str]:
-    """Get error logs."""
+    """The WARN, ERROR and FATAL lines of a service for the last `since_minutes`."""
     w.maybe_timeout("get_error_logs")
     w.check_service(service)
     lines = [
@@ -72,7 +72,7 @@ def get_error_logs(w: World, service: str, since_minutes: int) -> list[str]:
 
 
 def get_metrics_history(w: World, service: str, metric: str, since_minutes: int) -> dict[str, Any]:
-    """Get metrics history."""
+    """A metric of a service as (time, value) points every 2 minutes."""
     w.maybe_timeout("get_metrics_history")
     w.check_service(service)
     if (service, metric) not in w.series:
@@ -88,7 +88,7 @@ def get_metrics_history(w: World, service: str, metric: str, since_minutes: int)
 
 
 def get_runbook(w: World, issue_type: str) -> str:
-    """Get runbook."""
+    """The runbook text for an issue type, or a message listing the available ones."""
     w.maybe_timeout("get_runbook")
     if issue_type not in RUNBOOKS:
         return f"no runbook for {issue_type!r}; available: {sorted(RUNBOOKS)}"

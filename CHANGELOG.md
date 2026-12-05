@@ -5,13 +5,24 @@ description: Every release with its changes.
 ---
 # Changelog
 
-## 0.74.1 - 2026-12-06
+## 0.75.1 - 2026-12-06
 
 Presentation handbook: the demo commands on one page (issue #139).
 
 **What changed**
 - Added `docs/handbook.md`: benchmark a scenario, and add a scenario with a golden, open at the top; the rest collapsed.
 - Linked it from `docs/run-it-yourself.md` and the docs index.
+
+## 0.75.0 - 2026-12-06
+
+Dataclasses and literals: fixed words are enums, report parts are dataclasses, a check keeps it so (issue #106).
+
+**What changed**
+- `words.py` holds every fixed word as a `StrEnum`; `report/parts.py` and `report/steps.py` hold the report parts as dataclasses.
+- `core`, `safety`, `sim`, `tools` and `report` use them; saved reports and samples are unchanged.
+- `scripts/check_typed_shapes.py` runs in `dev.sh check`, CI and pre-push; the rule is in the constitution.
+- `check_docstrings.py` reads `run.py`; the `src/` README lists every folder.
+- Not yet: the `journey/` layer, typed `IncidentReport` parts, `ToolName`, `Service` and `Metric` enums.
 
 ## 0.74.0 - 2026-12-06
 

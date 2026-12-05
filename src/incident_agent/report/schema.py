@@ -8,13 +8,14 @@ from typing import Any
 
 from incident_agent.report import limits
 from incident_agent.safety.severity import LEVELS as SEVERITIES
+from incident_agent.words import RootCategory, values
 
-CATEGORIES = ("bad_deploy", "resource_exhaustion", "dependency_failure", "capacity", "config_change", "unknown")
+CATEGORIES = values(RootCategory)
 _S, _N, _A, _O = "STRING", "NUMBER", "ARRAY", "OBJECT"
 
 
 def _obj(**props: dict[str, Any]) -> dict[str, Any]:
-    """Obj."""
+    """A function-declaration object schema whose properties are all required."""
     return {"type": _O, "properties": props, "required": list(props)}
 
 
@@ -49,7 +50,10 @@ SUBMIT_REPORT_SPEC["parameters"]["properties"] |= {
 
 @dataclass
 class IncidentReport:
-    """The IncidentReport helper."""
+    """The saved report. Its parts stay dicts and lists: that is the JSON form on disk (the contract).
+
+    The harness builds them from the dataclasses in `report/parts.py` and `report/steps.py`.
+    """
 
     incident_id: str
     status: str  # RESOLVED | ESCALATED (decided by the harness, never by the model)
@@ -72,7 +76,7 @@ class IncidentReport:
     blocker: str = ""  # harness: tool and outcome of the last failed action, empty when none failed
 
     def to_dict(self) -> dict[str, Any]:
-        """To dict."""
+        """The report as the plain dict that is saved to JSON."""
         return asdict(self)
 
     @classmethod

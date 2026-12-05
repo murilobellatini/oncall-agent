@@ -1,15 +1,15 @@
 ---
 type: Spec
-title: Spec v0.74.1 Presentation handbook
-release: v0.74.1
-version: 0.74.1
+title: Spec v0.75.1 Presentation handbook
+release: v0.75.1
+version: 0.75.1
 issue: 139
-prd: PRD-v0.74.1.md
+prd: PRD-v0.75.1.md
 status: in-progress
 ---
-# SPEC v0.74.1: Presentation handbook
+# SPEC v0.75.1: Presentation handbook
 
-**Issue:** [#139](https://github.com/murilobellatini/oncall-agent/issues/139) | **Version:** 0.74.1 | **PRD:** [PRD-v0.74.1](PRD-v0.74.1.md)
+**Issue:** [#139](https://github.com/murilobellatini/oncall-agent/issues/139) | **Version:** 0.75.1 | **PRD:** [PRD-v0.75.1](PRD-v0.75.1.md)
 
 One docs page and one link. Effort: minutes.
 

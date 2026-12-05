@@ -105,6 +105,7 @@ check() {
     sr "ruff format" "$PY" -m ruff format --check .
     sr docstrings "$PY" scripts/check_docstrings.py
     sr nesting "$PY" scripts/check_nesting.py
+    sr "typed shapes" "$PY" scripts/check_typed_shapes.py
     sr "legacy names" "$PY" scripts/check_legacy_names.py
   fi
   if [ "$what" = all ] || [ "$what" = types ]; then sr mypy "$PY" -m mypy; fi

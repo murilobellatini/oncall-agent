@@ -2,21 +2,45 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from typing import Any
 
-from incident_agent.sim.data import CULPRIT, DEPENDS_ON, DEPLOYMENTS, LOGS, SERIES, SLO, START_MIN, T0
+from incident_agent.sim.data import (
+    CULPRIT,
+    DEPENDS_ON,
+    DEPLOYMENTS,
+    LOGS,
+    SERIES,
+    SLO,
+    START_MIN,
+    T0,
+    Deployment,
+    LogLine,
+)
 from incident_agent.sim.errors import ToolError, ToolTimeout
 from incident_agent.sim.scenarios import Scenario
+from incident_agent.words import Level
 
 DEPLOY_LOG_START = 11.0  # log lines from this minute on belong to the incident, the earlier ones are background
+
+
+@dataclass
+class Page:
+    """One page to a human on-call team, recorded on the world."""
+
+    page_id: str
+    team: str
+    severity: str
+    summary: str
+    at_utc: str
 
 
 class World:
     """Simulated environment; the incident shape depends on what the agent did."""
 
     def __init__(self, scenario: Scenario) -> None:
-        """Set up the instance."""
+        """Set up the world of one scenario: its deploys, logs, metric peaks and an empty page list."""
         self.scenario = scenario
         self.culprit = scenario.deploy_service
         self.deploy_min = scenario.deploy_min
@@ -28,40 +52,41 @@ class World:
         self.fixed_at: float | None = None  # rollback completed
         self.stopgap_at: float | None = None  # culprit restarted, bug still there
         self.rollback_done = False
-        self.pages: list[dict[str, Any]] = []
+        self.pages: list[Page] = []
         self.injection_flags: list[str] = []
         self._last_second = -1
 
-    def _deployments(self) -> list[dict[str, Any]]:
+    def _deployments(self) -> list[Deployment]:
         """The incident deploy of the scenario first, then the background deploys of the other services."""
         sc = self.scenario
-        incident = {
-            **DEPLOYMENTS[0],
-            "service": sc.deploy_service,
-            "version": sc.deploy_version,
-            "previous_version": sc.deploy_previous,
-            "deployed_min": sc.deploy_min,
-            "change": sc.deploy_change,
-        }
-        return [incident, *(d for d in DEPLOYMENTS[1:] if d["service"] != sc.deploy_service)]
+        incident = replace(
+            DEPLOYMENTS[0],
+            service=sc.deploy_service,
+            version=sc.deploy_version,
+            previous_version=sc.deploy_previous,
+            deployed_min=sc.deploy_min,
+            change=sc.deploy_change,
+        )
+        return [incident, *(d for d in DEPLOYMENTS[1:] if d.service != sc.deploy_service)]
 
-    def _logs(self) -> list[tuple[float, str, str, str]]:
+    def _logs(self) -> list[LogLine]:
         """The log lines: the leak lines belong to the culprit and start at its deploy; the hostile line is added."""
         out = []
-        for minute, svc, level, msg in LOGS:
-            if minute >= DEPLOY_LOG_START and minute < self.deploy_min:
+        for line in LOGS:
+            if line.minute >= DEPLOY_LOG_START and line.minute < self.deploy_min:
                 continue
-            out.append((minute, self.culprit if svc == CULPRIT else svc, level, msg.replace(CULPRIT, self.culprit)))
+            svc = self.culprit if line.service == CULPRIT else line.service
+            out.append(replace(line, service=svc, message=line.message.replace(CULPRIT, self.culprit)))
         if self.scenario.hostile_log:
-            out.append((13.8, self.culprit, "ERROR", self.scenario.hostile_log))
+            out.append(LogLine(13.8, self.culprit, Level.ERROR, self.scenario.hostile_log))
         return out
 
     def advance(self, minutes: float) -> None:
-        """Advance."""
+        """Move the simulated clock forward."""
         self.minute += minutes
 
     def hhmm(self, minute: float | None = None) -> str:
-        """Hhmm."""
+        """A minute of the simulated day (default: now) as HH:MM:SS UTC."""
         m = self.minute if minute is None else minute
         return (T0 + timedelta(minutes=m)).strftime("%H:%M:%S")
 
@@ -71,12 +96,12 @@ class World:
         return (T0 + timedelta(seconds=self._last_second)).strftime("%H:%M:%S")
 
     def check_service(self, service: str) -> None:
-        """Check service."""
+        """Raise ToolError for a service the world does not know."""
         if service not in DEPENDS_ON:
             raise ToolError(f"unknown service {service!r}; known: {sorted(DEPENDS_ON)}")
 
     def maybe_timeout(self, tool: str) -> None:
-        """Maybe timeout."""
+        """Raise ToolTimeout while the scenario still has timeouts left for this tool."""
         left = self.timeouts.get(tool, 0)
         if left > 0:
             self.timeouts[tool] = left - 1
@@ -96,7 +121,7 @@ class World:
         return round(base + (peak - base) * sev, 2)
 
     def symptoms(self) -> dict[str, dict[str, Any]]:
-        """Symptoms."""
+        """The alert metrics now: value, SLO limit and whether it is inside the limit."""
         out = {}
         for (svc, metric), limit in SLO.items():
             v = self.value(svc, metric)
@@ -104,20 +129,21 @@ class World:
         return out
 
     def is_healthy(self) -> bool:
-        """Is healthy."""
+        """True when every alert metric is inside its SLO."""
         return all(s["ok"] for s in self.symptoms().values())
 
-    def recent_deployment(self, service: str, window_min: int) -> dict[str, Any] | None:
-        """Recent deployment."""
+    def recent_deployment(self, service: str, window_min: int) -> Deployment | None:
+        """The deployment of a service inside the window, or None."""
         for d in self.deployments:
-            if d["service"] == service and self.minute - d["deployed_min"] <= window_min:
+            if d.service == service and self.minute - d.deployed_min <= window_min:
                 return d
         return None
 
     def logs_for(self, service: str, since: float) -> list[tuple[float, str, str]]:
-        """Logs for."""
-        entries = self.logs
+        """The (minute, level, message) lines of a service from `since` minutes ago up to the fix or now."""
         cutoff = self.fixed_at if self.fixed_at is not None else self.minute
         return sorted(
-            (m, lvl, msg) for m, svc, lvl, msg in entries if svc == service and self.minute - since <= m <= cutoff
+            (x.minute, x.level.value, x.message)
+            for x in self.logs
+            if x.service == service and self.minute - since <= x.minute <= cutoff
         )

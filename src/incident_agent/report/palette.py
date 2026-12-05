@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from incident_agent.words import StepType
+
 # meaning -> colour: red failures, denied actions and ESCALATED; amber guard decisions; green success and
 # RESOLVED; blue reasoning; violet the action circle; grey plain observations
 COLOURS = {
@@ -40,7 +42,12 @@ SOFT = {
     "action": "#efe9fb",
     "observation": "#edf0f6",
 }
-STEP_MEANING = {"reasoning": "reasoning", "action": "action", "observation": "observation", "guard_decision": "guard"}
+STEP_MEANING = {
+    StepType.REASONING: "reasoning",
+    StepType.ACTION: "action",
+    StepType.OBSERVATION: "observation",
+    StepType.GUARD_DECISION: "guard",
+}
 # the deck's CSS variable -> the meaning it must equal
 DECK_VARS = {
     "--ok": "success",
@@ -58,7 +65,7 @@ def step_meaning(step: dict[str, Any]) -> str:
     text = step.get("text", "")
     if step["type"] == "observation" and FAILED.match(text):
         return "failure"
-    if step["type"] == "guard_decision" and text.startswith("denied"):
+    if step["type"] == StepType.GUARD_DECISION and text.startswith("denied"):
         return "failure"
     return STEP_MEANING[step["type"]]
 
