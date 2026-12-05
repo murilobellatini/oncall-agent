@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Turn the committed run files in docs/sample-runs/ into docs/site/deck-data.js for the one deck (docs/site/deck.html).
 
+Also the model names shown (the live run first, then the two to compare) and the scenarios in focus. The benchmark
+of #115 shows as "in progress" with a link to the issue until its summary file (BENCHMARK) exists; its optional
+`results` map ({scenario: {model: metric text}}) fills the metric cells of slide 6.
+
 Every number in the deck comes from here: the report JSON of each real run gives status, steps, tokens and the guard's
 work; the totals add the test count (`def test_` in tests/) and the released versions (CHANGELOG.md). Nothing is typed
 twice in the page. Re-run it after the sample runs change and before a release.
@@ -27,6 +31,8 @@ RUNS = ROOT / "docs" / "sample-runs"
 SCENARIOS = ("clean", "rollback_fails", "injection", "flaky_tools")
 REPORT_CASE = "rollback_fails"
 BRIEF_CASE = "clean"  # the assignment PDF asks for this one; the other three are added by the author
+MODELS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]  # live run first, then compared
+FOCUS = ["clean", "rollback_fails"]  # the two scenarios the deck measures first
 BENCHMARK = ROOT / "docs" / "benchmark" / "summary.json"  # written by the benchmark (#115), by hand, later
 
 
@@ -98,6 +104,8 @@ def deck_data() -> dict[str, Any]:
     return {
         "version": (ROOT / "VERSION").read_text().strip(),
         "model": sorted({r["model"] for r in runs.values()})[0],
+        "models": MODELS,
+        "focus": FOCUS,
         "benchmark": benchmark(),
         "runs": runs,
         "totals": totals(runs),

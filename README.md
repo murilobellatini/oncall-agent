@@ -3,7 +3,6 @@
 <img src="docs/assets/banners/hero.svg" alt="24/7 On-Call AI Agent" width="760">
 
 **[Slides ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site")** ·
-**[Playground ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/#play "Opens an external site")** ·
 **[Run it yourself](docs/run-it-yourself.md)** ·
 **[Docs](docs/README.md)** ·
 **[Releases](https://github.com/murilobellatini/oncall-agent/releases)** ·

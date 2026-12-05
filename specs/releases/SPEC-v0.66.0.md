@@ -5,7 +5,7 @@ release: v0.66.0
 version: 0.66.0
 issue: 110
 prd: PRD-v0.66.0.md
-status: draft
+status: built
 ---
 # SPEC v0.66.0: Deck v2, the solution map
 
@@ -96,13 +96,14 @@ Clickable: [deck v2 mock 3](https://muriloapps.dpdns.org/downloads/oncall-agent/
 
 ## Tasks
 
-- [ ] Owner approves the mock and the dense slide budget (card moves to In Development)
-- [ ] Tests first: `unit/test_one_deck` for AC-DV1 to DV8, the Pi in the containers diagram is checked there too
-- [ ] Add the model chip to `journey/page.py` (AC-DV8.6)
-- [ ] Rebuild the deck as 9 screens with chunk reveal; reuse slide 4 markup; add the landing orb, the modals, the dropdown and the tabs
-- [ ] Update `scripts/make_deck.py` data for the models and scenario metrics; `scripts/check_slides.py` `data-dense`
-- [ ] Update `tests/e2e/test_deck.py`; run `scripts/dev.sh test`, `scripts/dev.sh check`
-- [ ] Bump `VERSION` to 0.66.0, `CHANGELOG.md`, AC names its test; one Opus review of the finished deck, at most 3 loops
+- [x] Owner approves the mock and the dense slide budget (card moves to In Development)
+- [x] Tests first: `unit/test_one_deck` for AC-DV1 to DV8, the Pi in the containers diagram is checked there too
+- [x] Add the model chip to `journey/page.py` (AC-DV8.6)
+- [x] Rebuild the deck as 9 screens with chunk reveal; reuse slide 4 markup; add the landing orb, the modals, the dropdown and the tabs
+- [x] Update `scripts/make_deck.py` data for the models and scenario metrics; `scripts/check_slides.py` `data-dense`
+- [x] Update `tests/e2e/test_deck.py`; run `scripts/dev.sh test`, `scripts/dev.sh check`
+- [x] Bump `VERSION` to 0.66.0, `CHANGELOG.md`, AC names its test
+- [ ] One Opus review of the finished deck, at most 3 loops (owner step)
 
 ## Risks
 

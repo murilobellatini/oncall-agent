@@ -23,10 +23,8 @@ def test_checker_catches_an_overloaded_slide(tmp_path: Path) -> None:
     assert any("cards 6" in v for v in cs.violations(page))
 
 
-def test_deck_slide_one_links_the_guide_inside_the_budget() -> None:
-    """AC-DR7.2: slide 1 links the run-it-yourself guide and the deck stays inside the budget (AC-DR2.4)."""
+def test_deck_stays_inside_the_budget_with_the_dense_allowance() -> None:
+    """AC-DV1.5: the v2 deck passes the checker; only data-dense slides use the larger budget."""
     deck = ROOT / "docs" / "site" / "deck.html"
-    page = deck.read_text()
-    recap = page.split('<section id="recap"')[1].split("</section>")[0]
-    assert "docs/run-it-yourself.md" in recap
     assert cs.violations(deck) == []
+    assert "data-dense" in deck.read_text()

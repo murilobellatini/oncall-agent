@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.66.0 - 2026-12-05
+
+The deck is now the solution map: 9 screens, one chunk per press, built from the approved mock (issue #110).
+
+**What changed**
+
+- `docs/site/deck.html`, `deck.css`, `deck.js` hold the landing (orb and 2 s state loop), the agenda and 7 slides; next shows one chunk, back hides one; modals for the architecture (4 tabs) and the journey (Chat, Report, Issue, Email iframes of `journey/<case>/`); a case dropdown with its model.
+- Slide 6 has one tab per scenario and 3 models; what is not measured links its issue (#115, #108, #125, #126, #127). Numbers come from `deck-data.js`, built by `scripts/make_deck.py` (now with the models and the focus cases).
+- The journey report page shows the model that ran it as a chip at the top.
+- `c4-containers.svg` shows the Pi that hosts the deck and the journey pages.
+- `scripts/check_slides.py`: a slide marked `data-dense` may hold 120 words, 8 cards and 8 link chips (approved contract change). Removed `report-rollback.png` and the playground link.
+
 ## 0.61.0 - 2026-12-05
 
 One deck of 8 slides tells one story, silent, with every number read from the real Gemini runs (issue #110).

@@ -117,8 +117,8 @@ def test_check_list_covers_the_named_checks() -> None:
 
 
 def test_linked_from_docs() -> None:
-    """AC-W4.1: README, sdd.md and the deck show the diagram, and the file exists."""
-    for doc in ("README.md", "docs/sdd.md", "docs/site/deck.html"):
+    """AC-W4.1: README and sdd.md show the diagram, and the file exists."""
+    for doc in ("README.md", "docs/sdd.md"):
         assert "ways-of-working.svg" in (ROOT / doc).read_text(), doc
     assert (ROOT / "docs" / "assets" / "diagrams" / "ways-of-working.svg").exists()
     assert (ROOT / "docs" / "assets" / "diagrams" / "dark" / "ways-of-working.svg").exists()

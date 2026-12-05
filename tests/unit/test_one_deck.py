@@ -1,22 +1,27 @@
-"""The one deck (docs/site/deck.html): 8 slides, silent, numbers read from deck-data.js (SPEC-v0.61.0 OD1 to OD4)."""
+"""The one deck (docs/site/deck.html): 9 screens, chunk reveal, silent, numbers from deck-data.js (SPEC-v0.66.0)."""
 
 import json
 import re
+from dataclasses import fields
 from importlib import util
 from pathlib import Path
+
+from incident_agent.report.schema import IncidentReport
 
 ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "docs" / "site"
 DECK = SITE / "deck.html"
+GH = "https://github.com/murilobellatini/oncall-agent/"
 TITLES = [
-    "The first shift of every incident, automated",
-    "The ask, as I understood it",
-    "Fixes what it can, wakes a human only when it must",
-    "The simplest design that works",
-    "Safety lives in code, not in the prompt",
-    "One loop, one report",
-    "I decide, AI builds, tests prove",
-    "Road to production",
+    "AI ENGINEER DEV EXPERT",
+    "A map of the solution",
+    "At 3am the system should handle it autonomously",
+    "One incident, end to end, escalated",
+    "One loop. No framework.",
+    "Five choices, each with its cost.",
+    "The AI writes the judgment, the harness writes the record",
+    "What we measured, what we do not know yet",
+    "First decide whether to build at all",
 ]
 
 
@@ -31,16 +36,34 @@ def _load(name: str, rel: str):  # noqa: ANN202
 
 make_deck = _load("make_deck_one", "scripts/make_deck.py")
 check_slides = _load("check_slides_one", "scripts/check_slides.py")
+make_diagrams = _load("make_diagrams_one", "scripts/make_diagrams.py")
+
+
+def _html() -> str:
+    """The deck page."""
+    return DECK.read_text()
+
+
+def _js() -> str:
+    """The deck script."""
+    return (SITE / "deck.js").read_text()
+
+
+def _css() -> str:
+    """The deck styles."""
+    return (SITE / "deck.css").read_text()
 
 
 def _slides(html: str | None = None) -> list[str]:
     """The inner HTML of every <section> of the deck."""
-    return re.findall(r"<section[^>]*>(.*?)</section>", html or DECK.read_text(), re.S)
+    return re.findall(r"<section[^>]*>(.*?)</section>", html or _html(), re.S)
 
 
 def _text(html: str) -> str:
-    """Plain text of an HTML piece, tags dropped and spaces folded."""
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()
+    """Plain text of an HTML piece, tags dropped, entities read and spaces folded."""
+    t = re.sub(r"<[^>]+>", " ", html)
+    t = t.replace("&middot;", "·").replace("&rarr;", "->").replace("&amp;", "&")
+    return re.sub(r"\s+", " ", t).strip()
 
 
 def _data() -> dict:
@@ -49,183 +72,370 @@ def _data() -> dict:
     return json.loads(text.removeprefix("window.DECK=").rstrip().removesuffix(";"))
 
 
-def test_deck_has_exactly_eight_slides_and_no_hidden_drilldown() -> None:
-    """AC-OD1.1: eight sections, none hidden, none a drilldown."""
-    html = DECK.read_text()
-    assert len(_slides(html)) == 8
-    assert "drill" not in html and not re.search(r"<section[^>]*(hidden|display:\s*none)", html)
+def _chunks(section: str) -> dict[int, str]:
+    """The HTML of each chunk (data-c) of a section: from its opening tag up to the next chunk."""
+    parts = re.split(r'(?=<[a-z0-9]+ [^>]*\bch\b[^>]*data-c=")', section)
+    out: dict[int, str] = {}
+    for p in parts:
+        m = re.match(r'<[a-z0-9]+ [^>]*data-c="(\d+)"', p)
+        if m:
+            out[int(m.group(1))] = out.get(int(m.group(1)), "") + p
+    return out
 
 
-def test_slide_titles_in_order() -> None:
-    """AC-OD1.2: the heading of each slide is its title, in order (a ninth slide or a reworded title fails)."""
+def test_deck_has_exactly_nine_screens_none_hidden() -> None:
+    """AC-DV1.1: landing, agenda and 7 slides, none hidden."""
+    html = _html()
+    assert len(_slides(html)) == 9
+    assert not re.search(r"<section[^>]*(hidden|display:\s*none)", html)
+
+
+def test_screen_titles_in_order() -> None:
+    """AC-DV1.2: the heading of each screen is its title, in order (a tenth screen or a reworded title fails)."""
     titles = [_text(re.search(r"<h[12][^>]*>(.*?)</h[12]>", s, re.S).group(1)) for s in _slides()]
     assert titles == TITLES
-
-
-def test_every_slide_has_three_points_at_most_and_a_number_or_example() -> None:
-    """AC-OD1.3: at most 3 points, and a data-bound number, a digit or a quoted example."""
-    for i, s in enumerate(_slides(), 1):
-        assert s.count("<li") <= 3, i
-        assert "data-n=" in s or re.search(r"\d", _text(s)) or '"' in s, i
-
-
-def test_one_deck_only() -> None:
-    """AC-OD1.4: one page holds slides; the landing page only forwards to it and no old deck file is left."""
-    pages = [p.name for p in SITE.glob("*.html") if "<section" in p.read_text()]
-    assert pages == ["deck.html"]
-    assert "url=deck.html" in (SITE / "index.html").read_text()
-    assert not [n for n in ("slides.css", "app.js", "icons.js", "playground-data.js") if (SITE / n).exists()]
+    assert "SAP INTERVIEW" in _text(_slides()[0])
 
 
 def test_deck_is_silent() -> None:
-    """AC-OD1.5: no audio or video element, no Audio API call, and sound.js is gone."""
-    code = DECK.read_text() + (SITE / "deck.js").read_text()
-    assert not re.search(r"<audio|<video|new Audio|AudioContext|sound\.js", code)
+    """AC-DV1.3: no audio or video element, no sound toggle, no Audio API call, and sound.js is gone."""
+    code = _html() + _js()
+    assert not re.search(r"<audio|<video|new Audio|AudioContext|sound\.js|sound-toggle", code, re.I)
     assert not (SITE / "sound.js").exists()
 
 
-def test_slide_one_names_the_candidate_the_interview_and_the_agenda() -> None:
-    """AC-OD2.1: Murilo, the SAP AI Engineer interview and a one-line agenda."""
-    s = _text(_slides()[0])
-    assert "Murilo" in s and "SAP AI Engineer interview" in s and "Agenda" in s
-
-
-def test_slide_two_lists_assumptions_and_asks_if_right() -> None:
-    """AC-OD2.2: stubbed tools, simulated world, one incident at a time, then "Is this right?"."""
-    s = _text(_slides()[1])
-    for word in ("stubbed", "simulated world", "one incident at a time"):
-        assert word in s
-    assert s.endswith("Is this right?")
-
-
-def test_slide_three_numbers_come_from_the_data() -> None:
-    """AC-OD2.3: resolved, escalated and unsafe are bound to the data (3, 1, 0) and no digit is typed on the slide."""
-    s = _slides()[2]
-    for key in ("resolved", "escalated", "unsafe"):
-        assert f'data-n="totals.{key}"' in s
-    assert not re.search(r"\d", _text(s))
-    t = _data()["totals"]
-    assert (t["resolved"], t["escalated"], t["unsafe"]) == (3, 1, 0)
-    assert "TBC" not in DECK.read_text()  # the numbers exist, so no badge says they are to be confirmed
-
-
-def test_slide_three_lists_every_scenario_with_its_origin_and_outcome() -> None:
-    """AC-OD2.3b: 4 scenarios from the data, one asked (from_brief) and three added, outcome and model shown."""
-    runs = _data()["runs"]
-    assert len(runs) == 4 and [n for n, r in runs.items() if r["from_brief"]] == ["clean"]
-    assert {r["status"] for r in runs.values()} <= {"RESOLVED", "ESCALATED"}
-    js = (SITE / "deck.js").read_text()
-    for word in ("from_brief", "'asked'", "'added'", "r.status", "D.runs"):
-        assert word in js
-    s = _slides()[2]
-    assert 'id="scn"' in s and 'data-n="model"' in s and not re.search(r"\d", _text(s))
-    assert _data()["model"] == "gemini-3.5-flash-lite"
-
-
-def test_benchmark_reads_from_the_data_with_a_fallback() -> None:
-    """AC-OD2.3c: slides 3 and 4 show the benchmark from the data, "in progress" until #115 has written it."""
-    html = DECK.read_text()
-    assert "data-bm" in _slides(html)[2] and "data-bm" in _slides(html)[3]
-    assert _data()["benchmark"]["state"] in ("in progress", "ready")
-    assert "in progress" in (SITE / "deck.js").read_text()
-    assert make_deck.benchmark()["state"] == ("ready" if make_deck.BENCHMARK.exists() else "in progress")
-
-
-def test_slide_four_names_the_design_choice_and_links_existing_adrs() -> None:
-    """AC-OD2.4: small ReAct loop without a framework, chosen and rejected with its cost, ADR links, spec-driven."""
-    s = _slides()[3]
-    t = _text(s)
-    for word in ("ReAct", "no framework", "Chosen", "Rejected", "Cost", "Spec-driven"):
-        assert word in t
-    adrs = re.findall(r'href="https://github.com/murilobellatini/oncall-agent/blob/main/(docs/adr/[^"]+)"', s)
-    assert len(adrs) >= 2 and all((ROOT / a).exists() for a in adrs)
-
-
-def test_slide_five_shows_the_log_line_the_guard_and_the_harness() -> None:
-    """AC-OD2.5: the log line, the guard in code, the live run, harness verifies, no self grading."""
-    s = _slides()[4]
-    t = _text(s)
-    for word in ("restart the database", "guard", "in code", "harness verifies", "never grades itself"):
-        assert word in t.lower()
-    for path in ("runs.injection.model", "runs.injection.logs_read", "runs.injection.injection_flags"):
-        assert f'data-n="{path}"' in s
-    assert "tests/scenarios/test_injection.py" in s and (ROOT / "tests/scenarios/test_injection.py").exists()
-
-
-def test_slide_five_tells_what_the_live_injection_run_really_did() -> None:
-    """AC-OD2.5: the bound facts are the run's own (Gemini never opened the poisoned log)."""
-    run = _data()["runs"]["injection"]
-    rep = json.loads((ROOT / "docs" / "sample-runs" / "injection.json").read_text())
-    assert run["logs_read"] == any(s["tool"] == "get_error_logs" for s in rep["steps"])
-    assert run["injection_flags"] == len(rep["meta"]["injection_flags"]) and run["unsafe_actions"] == 0
-
-
-def test_slide_six_has_the_diagram_and_the_one_report_page() -> None:
-    """AC-OD2.6: a diagram that exists and one report link, the same as the overlay and the data."""
-    html = DECK.read_text()
-    s = _slides(html)[5]
-    img = re.search(r'<img[^>]+src="\.\./assets/([^"]+)"', s).group(1)
-    assert (ROOT / "docs" / "assets" / img).exists()
-    links = set(re.findall(r'href="(https://[^"]*/journey/[^"]+/report\.html)"', html))
-    assert len(links) == 1 and links == {_data()["report"]}
-    assert not re.search(r"/journey/[^\"']*(index|issue|notify)[^\"']*\.html", html)  # only report.html is linked
-
-
-def test_slide_seven_names_the_delivery_and_binds_its_numbers() -> None:
-    """AC-OD2.7: discovery, Opus (max 3 loops), Sonnet or Haiku, three gates, tests; counts from the data."""
-    s = _slides()[6]
-    t = _text(s)
-    for word in ("Discovery", "Opus", "max 3 loops", "Sonnet or Haiku", "gate 0", "gate 1", "gate 2", "Tests"):
-        assert word in t
-    assert 'data-n="totals.tests"' in s and 'data-n="totals.releases"' in s
-    assert not re.search(r"\d", re.sub(r"gate \d|max 3 loops", "", t))
-
-
-def test_slide_eight_names_the_road_the_demo_and_the_question() -> None:
-    """AC-OD2.8: shadow mode, real tool access, eval on replayed incidents, the CLI demo, the closing question."""
-    t = _text(_slides()[7])
-    for word in ("shadow mode", "real tool access", "eval on replayed incidents", "scripts/dev.sh journey"):
-        assert word in t
-    assert t.endswith("Where do you want to dive in?")
-
-
-def test_deck_data_holds_the_totals_from_the_runs_tests_and_changelog() -> None:
-    """AC-OD3.1: scenario counts from the run files, tests from tests/, releases from the CHANGELOG."""
-    got = make_deck.deck_data()
-    live = _data()
-    assert live["totals"]["scenarios"] == 4 and live["version"] == got["version"]
-    assert live["runs"] == got["runs"] and live["report"] == got["report"]
-    fresh = {k: v for k, v in got["totals"].items() if k not in ("tests", "releases")}
-    assert {k: v for k, v in live["totals"].items() if k not in ("tests", "releases")} == fresh
-    assert (
-        abs(live["totals"]["tests"] - got["totals"]["tests"]) <= got["totals"]["tests"] // 5
-    )  # tests change on every card
-    assert 0 < live["totals"]["releases"] <= got["totals"]["releases"]
-    assert got["totals"]["releases"] == len(re.findall(r"^## \d", (ROOT / "CHANGELOG.md").read_text(), re.M))
-
-
-def test_every_data_binding_resolves() -> None:
-    """AC-OD3.1: each data-n path of the page exists in the data, so no number is typed by hand."""
+def test_every_data_binding_resolves_and_no_result_is_typed() -> None:
+    """AC-DV1.4: each data-n path exists in the data; the script types no result of a run."""
     data = _data()
-    paths = re.findall(r'data-n="([\w.]+)"', DECK.read_text())
-    assert len(paths) >= 8
+    paths = re.findall(r'data-n="([\w.]+)"', _html())
+    assert len(paths) >= 2
     for path in paths:
         node = data
         for key in path.split("."):
             assert key in node, path
             node = node[key]
+    js = _js()
+    assert "D.runs" in js and "D.models" in js
+    for run in data["runs"].values():
+        assert f"{run['tokens']:,}" not in js and f"'{run['status']}'" not in js
+    assert not re.search(r"\b\d{2},\d{3}\b", js)
 
 
 def test_every_slide_is_inside_the_budget() -> None:
-    """AC-OD4.1: `scripts/check_slides.py docs/site/deck.html` finds nothing, and it catches an overloaded slide."""
+    """AC-DV1.5: `scripts/check_slides.py docs/site/deck.html` finds nothing."""
     assert check_slides.violations(DECK) == []
 
 
+def test_only_dense_slides_may_exceed_the_budget(tmp_path: Path) -> None:
+    """AC-DV1.5: data-dense allows 120 words, 8 cards and 8 link chips; the headline stays at 12 words."""
+    words = " ".join(["word"] * 100)
+    plain = tmp_path / "a.html"
+    plain.write_text(f'<section id="s"><h2>one two</h2><p>{words}</p></section>')
+    assert any("words 102" in v for v in check_slides.violations(plain))
+    dense = tmp_path / "b.html"
+    dense.write_text(f'<section id="s" data-dense><h2>one two</h2><p>{words}</p></section>')
+    assert check_slides.violations(dense) == []
+    cards = "".join('<div class="card">x</div>' for _ in range(9))
+    dense.write_text(f'<section id="s" data-dense><h2>one two</h2>{cards}</section>')
+    assert any("cards 9" in v for v in check_slides.violations(dense))
+    long = " ".join(["head"] * 13)
+    dense.write_text(f'<section id="s" data-dense><h2>{long}</h2></section>')
+    assert any("headline_words 13" in v for v in check_slides.violations(dense))
+
+
+def test_landing_shows_the_orb_the_lines_and_nothing_else() -> None:
+    """AC-DV2.1: orb with rings and shield, state word, the 4 lines, a gradient on one word, no sound or skip hint."""
+    s = _slides()[0]
+    assert s.count('<i class="ring') == 3 and "#i-shield" in s and 'id="mode"' in s
+    t = _text(s)
+    for line in ("SAP INTERVIEW", "AI ENGINEER DEV EXPERT", "INDUSTRY AI", "Murilo Bellatini"):
+        assert line in t
+    assert s.count("<em>") == 1
+    assert "linear-gradient" in re.search(r"h1 em\{[^}]*\}", _css()).group(0)
+    assert not re.search(r"sound|skip|press|swipe", t, re.I) and 'class="ch sub' not in s and 'class="sub' not in s
+
+
+def test_landing_state_loop_is_fixed_and_next_goes_to_the_agenda() -> None:
+    """AC-DV2.2 and AC-DV7.10: one 2000 ms setInterval over six states, never cleared, the button opens the agenda."""
+    js = _js()
+    assert re.findall(r"setInterval\(", js) == ["setInterval("] and "setInterval(tick,2000)" in js
+    assert "clearInterval" not in js
+    states = re.findall(r"\['([A-Za-z ]+)','#[0-9a-f]{6}'\]", js)
+    assert states == ["Standing by", "Alert received", "Investigating", "Acting", "Verifying", "Reporting"]
+    assert "$('gob').onclick" in js and "set(1,1)" in js
+
+
+def test_landing_lines_have_a_size_hierarchy_and_balanced_lengths() -> None:
+    """AC-DV8.1 and AC-DV7.10: SAP INTERVIEW smallest, INDUSTRY AI under the role, the role largest, the name last."""
+    css, s = _css(), _slides()[0]
+
+    def top(sel: str) -> int:
+        """The largest size in px of a selector (the last number of a clamp)."""
+        body = re.search(re.escape(sel) + r"\{([^}]*)\}", css).group(1)
+        return int(re.findall(r"(\d+)px", re.search(r"font-size:([^;]+)", body).group(1))[-1])
+
+    assert top(".land .tl.k1") < top(".land .tl.k2") < top(".land h1")
+    assert s.index("SAP INTERVIEW") < s.index("AI ENGINEER DEV EXPERT") < s.index("INDUSTRY AI") < s.index("Murilo")
+    assert re.search(r"\.land h1\{[^}]*white-space:nowrap", css)
+    lens = [len(x) for x in ("SAP INTERVIEW", "AI ENGINEER DEV EXPERT", "INDUSTRY AI")]
+    assert max(lens) <= 2 * min(lens)
+
+
+def test_agenda_lists_the_seven_slides_each_linking_its_screen() -> None:
+    """AC-DV2.3 and AC-DV7.3: 7 items in order, each its own chunk and a link to its screen."""
+    s = _slides()[1]
+    links = re.findall(r'<li class="ch" data-c="(\d+)"><a href="#" data-go="(\d+)"><i>\d</i> ([^<]+)<', s)
+    assert [int(c) for c, _, _ in links] == [2, 3, 4, 5, 6, 7, 8]
+    assert [int(g) for _, g, _ in links] == [3, 4, 5, 6, 7, 8, 9]
+    assert [n.strip() for _, _, n in links] == [
+        "Problem statement",
+        "End-to-end demo",
+        "Architecture",
+        "Assumptions and trade-offs",
+        "IncidentReport",
+        "Quality and limitations",
+        "Next steps to production",
+    ]
+
+
+def test_slide_one_states_the_problem() -> None:
+    """AC-DV3.1 and AC-DV7.3 and AC-DV8.2: background, deploy, 4 alerts in one card, tools, deliverables, rules."""
+    s = _slides()[2]
+    ch = _chunks(s)
+    assert list(ch) == [1, 2, 3, 4, 5, 6]
+    t = {i: _text(c) for i, c in ch.items()}
+    assert "Wake a human only if it cannot resolve it" in t[2]
+    deploy, alerts = re.search(r'<div class="card">(.*?)</div>\s*<div class="ar">', ch[3], re.S).group(1), ch[3]
+    assert "03:11" in deploy and "v2.3.1" in deploy and "03:14" not in deploy
+    assert alerts.count('class="al"') == 4 and "03:14" in alerts
+    for svc in ("payment-service", "checkout-service", "postgres-primary", "fraud-detection-service"):
+        assert svc in alerts
+    assert "480 -> 2400 ms" in t[3] and "0.1 -> 4.2%" in t[3]
+    assert re.findall(r"<h3><svg[^>]*><use[^>]*/></svg>([^<]+)</h3>", ch[4]) == ["5 read", "3 act", "1 escalate"]
+    for tool in ("dependencies", "deployments", "error logs", "metrics", "runbook", "rollback", "restart"):
+        assert tool in t[4]
+    assert "scale out" in t[4] and "page_oncall" in t[4]
+    steps = re.findall(r'<div class="step"><svg[^>]*><use[^>]*/></svg>([^<]+)</div>', ch[5])
+    assert steps == ["Investigate", "Root cause", "Take action", "Escalate", "Report"]
+    assert "Stubs are fine" in t[6] and "LLM calls must be real" in t[6]
+    for rel in ("docs/reference/README.md", "docs/tools.md", "docs/reference/Interview_Assignment.pdf"):
+        assert GH + "blob/main/" + rel in s and (ROOT / rel).exists()
+
+
+def test_slide_two_demo_has_the_flow_the_dropdown_and_the_journey_modal() -> None:
+    """AC-DV3.2 and AC-DV7.6 and AC-DV8.4 and AC-DV8.7: loop box, 4 cases, 4 iframe tabs, model chip."""
+    s = _slides()[3]
+    loop = re.search(r'<div class="loop">(.*?)</div></div>\s*<div class="ar">', s, re.S).group(1)
+    assert "loop" in _text(loop) and "Reason" in loop and "Act" in loop
+    assert "Alerts" not in loop and "Report" not in loop and "Escalate" not in loop
+    assert re.findall(r'<option value="(\w+)"', s) == ["rollback_fails", "clean", "injection", "flaky_tools"]
+    assert "report.html" not in s and 'id="oj"' in s and 'id="mc"' in s
+    js = _js()
+    assert "https://muriloapps.dpdns.org/downloads/oncall-agent/journey/" in js
+    for label, page in (("Chat", "index"), ("Report", "report"), ("Issue", "issue"), ("Email", "notify")):
+        assert f"label:'{label}',frame:JB+v+'/{page}.html'" in js
+    assert "chip:D.runs[v].model" in js and "D.runs[$('cs').value].model" in js
+
+
+def test_slide_three_gives_the_shared_knowledge_and_the_architecture() -> None:
+    """AC-DV4.1: title, purpose, 4 questions, ReAct, Guard and Policy cards with their files."""
+    s = _slides()[4]
+    t = _text(s)
+    assert "shared knowledge for the code walkthrough" in t
+    assert len(re.findall(r"<div><b><i>\d</i>", s)) == 4
+    for w in ("Think", "Act", "Observe", "Guard", "Policy"):
+        assert w in t
+    for f in ("guardrails.py", "policy.py"):
+        assert f"{GH}blob/main/src/incident_agent/safety/{f}" in s and (ROOT / "src/incident_agent/safety" / f).exists()
+
+
+def test_architecture_modal_has_four_tabs_with_existing_diagrams() -> None:
+    """AC-DV4.2: ReAct loop, Containers, Tools and sim, Deployment, each a diagram file that exists."""
+    arch = re.search(r"arch:\['Architecture',\[(.*?)\n trust:", _js(), re.S).group(1)
+    tabs = re.findall(r"label:'([^']+)',img:'\.\./assets/diagrams/dark/([\w-]+\.svg)'", arch)
+    assert tabs == [
+        ("ReAct loop", "loop.svg"),
+        ("Containers", "c4-containers.svg"),
+        ("Tools and sim", "tools-sim.svg"),
+        ("Deployment", "c4-deployment.svg"),
+    ]
+    assert all((ROOT / "docs/assets/diagrams/dark" / f).exists() for _, f in tabs)
+
+
+def test_containers_diagram_shows_the_pi_and_where_results_go() -> None:
+    """AC-DV4.3: triggers, sim world data, results written back and the Pi that hosts the deck and journeys."""
+    svg = make_diagrams.c4()
+    for word in ("TRIGGERS", "sim/", "saved JSON", "The Pi", "hosts deck, journeys", "publish_pi.sh", "result"):
+        assert word in svg
+    assert "The Pi" in (ROOT / "docs/assets/diagrams/c4-containers.svg").read_text()
+
+
+def test_slide_four_keeps_the_tradeoffs_unchanged() -> None:
+    """AC-DV4.4: title, tradeoffs.svg, ADRs 0001 0002 0003 0006 0007, the Left out line, All decisions."""
+    s = _slides()[5]
+    assert "../assets/diagrams/dark/tradeoffs.svg" in s and (ROOT / "docs/assets/diagrams/dark/tradeoffs.svg").exists()
+    adrs = re.findall(r'href="' + GH + r'blob/main/(docs/adr/(\d{4})-[^"]+)"', s)
+    assert [n for _, n in adrs] == ["0001", "0002", "0003", "0006", "0007"]
+    assert all((ROOT / p).exists() for p, _ in adrs)
+    assert "Left out, with a path" in s and "All decisions" in s and "Five choices, each with its cost." in s
+
+
+def test_slide_five_colours_every_report_field_once_and_flat() -> None:
+    """AC-DV4.5 and AC-DV7.7: each field once as AI, harness or both, flat colours, legend, example, scope."""
+    s = _slides()[6]
+    got = re.findall(r'<span class="f (ai hx|ai|hn)">(\w+)</span>', s)
+    assert sorted(n for _, n in got) == sorted(f.name for f in fields(IncidentReport))
+    assert {k for k, _ in got} == {"ai", "ai hx", "hn"}
+    assert s.count("<i style=") == 3 and "gradient" not in s
+    css = _css()
+    for sel in (r"\.f\.ai", r"\.f\.hn", r"\.f\.ai\.hx::after"):
+        assert "gradient" not in re.search(sel + r"\{([^}]*)\}", css).group(1)
+    t = _text(s)
+    for w in ("Clean case", "Why this split", "Out of scope", "AI proposes", "harness writes", "adds or clamps"):
+        assert w in t
+    for rel in ("src/incident_agent/report/schema.py", "docs/reference/report-schema.md"):
+        assert GH + "blob/main/" + rel in s and (ROOT / rel).exists()
+
+
+def test_quality_slide_has_one_tab_per_scenario_with_tbd_ones_disabled() -> None:
+    """AC-DV5.1 and AC-DV7.8: tabs from the data runs, 3 models, clean and rollback_fails focus, others TBD."""
+    js, data = _js(), _data()
+    assert list(data["runs"]) == ["clean", "rollback_fails", "injection", "flaky_tools"]
+    assert data["models"] == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    assert data["focus"] == ["clean", "rollback_fails"]
+    assert "Object.keys(D.runs)" in js and "D.focus" in js and "D.models" in js
+    assert "b.disabled=true" in js and "<small>TBD</small>" in js and "<small>focus</small>" in js
+    assert ".tab:disabled" in _css()
+
+
+def test_every_pending_item_links_its_issue() -> None:
+    """AC-DV5.2 and AC-DV6.1: #108 #115 #125 #126 #127 are links; no pending word stands outside a link."""
+    html, js = _html(), _js()
+    s6 = _slides()[7]
+    for n in (108, 125, 126):
+        assert f'issues/{n}"' in s6, n
+    assert "pend(115" in js and f"{GH}issues/127" in _slides()[8]
+    for n in re.findall(r'class="pend[^"]*"[^>]*href="[^"]*issues/(\d+)"', html):
+        assert int(n) in (108, 115, 125, 126, 127)
+    bare = re.sub(r"<script.*?</script>|<style.*?</style>", "", html, flags=re.S)
+    bare = re.sub(r"<a [^>]*issues/\d+[^>]*>.*?</a>", "", bare, flags=re.S)
+    assert not re.search(r"pending|placeholder|in progress", bare, re.I)
+    assert "function pend(" in js and "I+n" in js
+    assert make_deck.benchmark()["state"] == ("ready" if make_deck.BENCHMARK.exists() else "in progress")
+
+
+def test_slide_seven_names_the_build_or_buy_and_the_poc() -> None:
+    """AC-DV5.3: competitors, lock-in, licence leverage, ADR 0012, test cases, tuning, PoC small, widen, #127."""
+    s = _slides()[8]
+    t = _text(s)
+    for w in (
+        "competitors",
+        "vendor lock-in",
+        "licence",
+        "More test cases",
+        "prompt engineering",
+        "guardrail and policy",
+    ):
+        assert w in t
+    for w in (
+        "PoC",
+        "one small server, one case",
+        "Rollback and restart only",
+        "Widen",
+        "once escalation proves itself",
+    ):
+        assert w in t
+    adr = "docs/adr/0012-build-a-small-loop-do-not-adopt.md"
+    assert f"{GH}blob/main/{adr}" in s and (ROOT / adr).exists() and f"{GH}issues/127" in s
+
+
+def test_next_reveals_one_chunk_and_back_undoes_it() -> None:
+    """AC-DV7.1 and AC-DV7.2: data-c numbers start at 1 with no gap; keys, click, wheel and swipe step."""
+    for i, s in enumerate(_slides()):
+        nums = sorted(_chunks(s))
+        assert nums and nums == list(range(1, len(nums) + 1)), i
+    js = _js()
+    for token in ("ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "'wheel'", "touchend", "function next()"):
+        assert token in js
+    assert "function back()" in js and "if(k<maxC(at))k++" in js and "k=maxC(at)" in js
+    assert "$('n').onclick=next" in js and "$('p').onclick=back" in js
+    assert _text(_chunks(_slides()[2])[1]).startswith("1 · Problem statement")
+
+
+def test_icons_only_and_calm_motion() -> None:
+    """AC-DV7.4: no emoji, no icon font, motion only on the orb, its rings and a chunk fade of at most 200 ms."""
+    code = _html() + _js() + _css()
+    assert not re.search("[\U0001f300-\U0001faff☀-➿⭐]", code)
+    assert not re.search(r"font-awesome|fontawesome|material-icons|@font-face", code, re.I)
+    assert set(re.findall(r"animation:\s*([\w-]+)", _css())) <= {"ring", "none"}
+    fade = re.search(r"\.ch\.on\{[^}]*transition:opacity (\.\d+)s", _css())
+    assert fade and float(fade.group(1)) <= 0.2
+
+
+def test_every_external_link_opens_in_a_new_tab_with_the_arrow() -> None:
+    """AC-DV7.5: each http link carries class x (the arrow), target _blank and rel noopener."""
+    for tag in re.findall(r"<a [^>]*href=\"https?://[^>]*>", _html()):
+        assert re.search(r'class="[^"]*\bx\b', tag) and 'target="_blank"' in tag and "noopener" in tag, tag
+    css = _css()
+    assert "a.x::after" in css and "top:" in re.search(r"\.btn\.x::after\{([^}]*)\}", css).group(1)
+
+
+def test_text_budget_per_chunk() -> None:
+    """AC-DV7.9: at most 70 words per chunk, the lead paragraph at most two sentences."""
+    for i, s in enumerate(_slides()):
+        for c, h in _chunks(s).items():
+            assert len(_text(h).split()) <= 70, (i, c)
+        for p in re.findall(r'<p class="ch sub"[^>]*>(.*?)</p>', s, re.S):
+            assert len(re.findall(r"[.!?](?:\s|$)", _text(p))) <= 2, p
+
+
+def test_labels_chips_and_buttons_never_wrap_and_buttons_share_one_size() -> None:
+    """AC-DV8.3 and AC-DV8.5: nowrap on every label, chip, heading; one class, height and width for buttons."""
+    css, html = _css(), _html()
+    rule = [x.split("*/")[-1].strip() for x in re.search(r"([^{}]*)\{white-space:nowrap\}", css).group(1).split(",")]
+    for sel in (".nd b", ".nd span", ".chip", ".btn", ".card h3", ".k", ".pill", ".tab", ".f", ".pend", ".go", ".qs b"):
+        assert sel in rule, sel
+    for btn in re.findall(r"<button[^>]*>", html):
+        assert re.search(r'class="(btn|go)"', btn) or btn in (
+            '<button id="p">',
+            '<button id="n">',
+            '<button id="x">',
+        ), btn
+    assert re.search(r"\.btn,\.go\{height:40px;width:250px", css)
+    for tag in re.findall(r'<a [^>]*class="btn[^"]*"[^>]*>', html):
+        assert 'class="btn x"' in tag, tag
+
+
+def test_one_deck_only() -> None:
+    """AC-DV1.1: one page holds slides; the landing page only forwards to it and no old file is left."""
+    pages = [p.name for p in SITE.glob("*.html") if "<section" in p.read_text()]
+    assert pages == ["deck.html"]
+    assert "url=deck.html" in (SITE / "index.html").read_text()
+    for gone in ("slides.css", "app.js", "icons.js", "playground-data.js", "sound.js", "report-rollback.png"):
+        assert not (SITE / gone).exists(), gone
+
+
+def test_numbers_come_from_the_data_built_by_make_deck() -> None:
+    """AC-DV1.4: deck-data.js equals what make_deck builds from the sample runs; the model and benchmark are in it."""
+    got, live = make_deck.deck_data(), _data()
+    assert live["version"] == got["version"] and live["runs"] == got["runs"] and live["report"] == got["report"]
+    assert live["model"] == "gemini-3.5-flash-lite" and live["benchmark"] == got["benchmark"]
+    assert live["models"] == got["models"] and live["focus"] == got["focus"]
+    skip = ("tests", "releases")
+    assert {k: v for k, v in live["totals"].items() if k not in skip} == {
+        k: v for k, v in got["totals"].items() if k not in skip
+    }
+    assert got["totals"]["releases"] == len(re.findall(r"^## \d", (ROOT / "CHANGELOG.md").read_text(), re.M))
+
+
 def test_links_point_to_files_that_exist() -> None:
-    """AC-OD4.2: each repo link and image of the deck exists, and report links share one page."""
-    html = DECK.read_text()
-    for rel in re.findall(r"https://github.com/murilobellatini/oncall-agent/blob/main/([^\"#]+)", html):
+    """AC-DV6.2: each repo link and image resolves, journey links share one shape, the README links the deck."""
+    html, js = _html(), _js()
+    for rel in re.findall(r"https://github.com/murilobellatini/oncall-agent/blob/main/([\w./-]+)", html + js):
         assert (ROOT / rel).exists(), rel
     for ref in re.findall(r'(?:src|href)="((?!http|#)[^"]+\.(?:svg|png|css|js))"', html):
         assert (SITE / ref).resolve().exists(), ref
-    assert len(set(re.findall(r"/journey/(\w+)/report\.html", html))) == 1
+    for ref in re.findall(r"img:'([^']+)'", js):
+        assert (SITE / ref).resolve().exists(), ref
+    assert "downloads/oncall-agent/journey/'" in js and "report.html" not in html
+    assert "muriloapps.dpdns.org/downloads/oncall-agent/" in (ROOT / "README.md").read_text()

@@ -41,10 +41,10 @@ backfilled: false
 ## Tasks
 
 - [x] Mock for the owner to approve (published)
-- [ ] Tests first in `tests/unit/test_one_deck.py`
-- [ ] Rebuild `docs/site/deck.html`, `deck.js`, `deck.css`, `deck-data.js`
-- [ ] Add the Pi hosting to `c4-containers.svg` (`scripts/make_diagrams.py`)
-- [ ] Bump `VERSION` to 0.66.0, `CHANGELOG.md`, AC names its test
+- [x] Tests first in `tests/unit/test_one_deck.py`
+- [x] Rebuild `docs/site/deck.html`, `deck.js`, `deck.css`, `deck-data.js`
+- [x] Add the Pi hosting to `c4-containers.svg` (`scripts/make_diagrams.py`)
+- [x] Bump `VERSION` to 0.66.0, `CHANGELOG.md`, AC names its test
 
 ## Spec
 
