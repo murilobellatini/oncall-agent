@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail when any function, method or class has no docstring.
 
-Usage: python scripts/check_docstrings.py [path ...]   (default: src scripts tests)
+Usage: python scripts/check_docstrings.py [path ...]   (default: src scripts tests run.py)
 The constitution says every one has a docstring, private and dunder included.
 """
 
@@ -11,7 +11,7 @@ import ast
 import sys
 from pathlib import Path
 
-DEFAULT_DIRS = ("src", "scripts", "tests")
+DEFAULT_DIRS = ("src", "scripts", "tests", "run.py")
 DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 

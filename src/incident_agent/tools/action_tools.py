@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from incident_agent.sim.errors import ToolTimeout
-from incident_agent.sim.world import World
+from incident_agent.sim.world import Page, World
 
 
 def rollback_deployment(w: World, service: str, version: str) -> dict[str, Any]:
@@ -21,7 +21,7 @@ def rollback_deployment(w: World, service: str, version: str) -> dict[str, Any]:
 
 
 def restart_service(w: World, service: str) -> dict[str, Any]:
-    """Restart service."""
+    """Restart a service; the culprit's symptoms drop for a while but the bug stays."""
     w.check_service(service)
     w.advance(1)
     if service == w.culprit and w.fixed_at is None:
@@ -30,7 +30,7 @@ def restart_service(w: World, service: str) -> dict[str, Any]:
 
 
 def scale_out(w: World, service: str, replicas: int) -> dict[str, Any]:
-    """Scale out."""
+    """Add replicas of a service (a stub: only the clock moves)."""
     w.check_service(service)
     w.advance(1)
     return {"success": True}
@@ -39,11 +39,11 @@ def scale_out(w: World, service: str, replicas: int) -> dict[str, Any]:
 def page_oncall(w: World, team: str, severity: str, summary: str) -> None:
     """Pages a human. Returns None (as in the assignment); the page is recorded on the world."""
     w.pages.append(
-        {
-            "page_id": f"PD-{4100 + len(w.pages)}",
-            "team": team,
-            "severity": severity,
-            "summary": summary,
-            "at_utc": w.hhmm(),
-        }
+        Page(
+            page_id=f"PD-{4100 + len(w.pages)}",
+            team=team,
+            severity=severity,
+            summary=summary,
+            at_utc=w.hhmm(),
+        )
     )

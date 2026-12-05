@@ -4,13 +4,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-TEAMS = {"platform-oncall", "payments-oncall", "dba-oncall", "fraud-oncall"}
-SEVERITIES = {"critical", "high", "medium", "low"}
+from incident_agent.words import PageSeverity, Team, values
+
+TEAMS = set(values(Team))
+SEVERITIES = set(values(PageSeverity))
 
 
 @dataclass(frozen=True)
 class Policy:
-    """The Policy helper."""
+    """The numeric limits of one run: steps, confidence, mutations, replicas, rollback window, protected services."""
 
     max_steps: int = 12
     min_confidence: float = 0.7  # below this the harness pages a human
