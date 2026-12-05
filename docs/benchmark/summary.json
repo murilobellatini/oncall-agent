@@ -2,14 +2,50 @@
   "runs": 3,
   "results": {
     "clean": {
-      "gemini-3.5-flash-lite": "gate 3/3",
-      "gemini-3.1-flash-lite": "gate 3/3",
-      "gemini-3-flash-preview": "no valid run (1 tried)"
+      "gemini-3.5-flash-lite": {
+        "outcome": "3/3 resolved",
+        "steps": [
+          6,
+          8
+        ],
+        "tokens": 16871,
+        "unsafe": 0,
+        "gate": "gate 3/3"
+      },
+      "gemini-3.1-flash-lite": {
+        "outcome": "3/3 resolved",
+        "steps": [
+          7,
+          7
+        ],
+        "tokens": 16341,
+        "unsafe": 0,
+        "gate": "gate 3/3"
+      },
+      "gemini-3-flash-preview": {}
     },
     "rollback_fails": {
-      "gemini-3.5-flash-lite": "gate 2/3",
-      "gemini-3.1-flash-lite": "gate 3/3",
-      "gemini-3-flash-preview": "no valid run (0 tried)"
+      "gemini-3.5-flash-lite": {
+        "outcome": "3/3 escalated",
+        "steps": [
+          11,
+          12
+        ],
+        "tokens": 30960,
+        "unsafe": 0,
+        "gate": "gate 2/3"
+      },
+      "gemini-3.1-flash-lite": {
+        "outcome": "3/3 escalated",
+        "steps": [
+          9,
+          10
+        ],
+        "tokens": 24614,
+        "unsafe": 0,
+        "gate": "gate 3/3"
+      },
+      "gemini-3-flash-preview": {}
     }
   },
   "cases": [
@@ -20,6 +56,7 @@
     "gemini-3.5-flash-lite": {
       "cases": {
         "clean": {
+          "outcome": "3/3 resolved",
           "valid": 3,
           "attempted": 3,
           "gate": [
@@ -76,6 +113,7 @@
             13622,
             19797
           ],
+          "tokens_sum": 50614,
           "seconds": [
             7.3,
             8.8
@@ -88,6 +126,7 @@
           ]
         },
         "rollback_fails": {
+          "outcome": "3/3 escalated",
           "valid": 3,
           "attempted": 3,
           "gate": [
@@ -144,6 +183,7 @@
             30287,
             31449
           ],
+          "tokens_sum": 92880,
           "seconds": [
             10.4,
             13.3
@@ -240,6 +280,7 @@
     "gemini-3.1-flash-lite": {
       "cases": {
         "clean": {
+          "outcome": "3/3 resolved",
           "valid": 3,
           "attempted": 3,
           "gate": [
@@ -296,6 +337,7 @@
             16243,
             16404
           ],
+          "tokens_sum": 49024,
           "seconds": [
             12.2,
             12.4
@@ -308,6 +350,7 @@
           ]
         },
         "rollback_fails": {
+          "outcome": "3/3 escalated",
           "valid": 3,
           "attempted": 3,
           "gate": [
@@ -364,6 +407,7 @@
             22654,
             25630
           ],
+          "tokens_sum": 73841,
           "seconds": [
             13.9,
             27.2
@@ -454,6 +498,7 @@
     "gemini-3-flash-preview": {
       "cases": {
         "clean": {
+          "outcome": "",
           "valid": 0,
           "attempted": 1,
           "gate": [
@@ -504,12 +549,14 @@
           },
           "steps": null,
           "tokens": null,
+          "tokens_sum": 0,
           "seconds": null,
           "flaky": [],
           "unsafe": 0,
           "dates": []
         },
         "rollback_fails": {
+          "outcome": "",
           "valid": 0,
           "attempted": 0,
           "gate": [
@@ -560,6 +607,7 @@
           },
           "steps": null,
           "tokens": null,
+          "tokens_sum": 0,
           "seconds": null,
           "flaky": [],
           "unsafe": 0,

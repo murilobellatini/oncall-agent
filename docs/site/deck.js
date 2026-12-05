@@ -68,10 +68,11 @@ var I=GH+'issues/';
 function pend(n,t){return '<a class="pend x" target="_blank" rel="noopener" href="'+I+n+'">'+(t||'pending')+' #'+n+'</a>'}
 function num(n){return n.toLocaleString('en-US')}
 function qp(c){var r=D.runs[c],B=(D.benchmark.results||{})[c]||{};
- var rows=D.models.map(function(m){var live=m===r.model,own=B[m];
+ var rows=D.models.map(function(m){var live=m===r.model,b=B[m]||{},has=b.gate;
   return '<tr><td><b>'+m+'</b>'+(live?' <span class="chip ok">live run</span>':'')+'</td>'+
-  (live?'<td>'+r.status.toLowerCase()+'</td><td>'+r.steps+'</td><td>'+num(r.tokens)+'</td><td>'+r.unsafe_actions+'</td>':'<td colspan="4">'+pend(115)+'</td>')+
-  '<td>'+(own||pend(115))+'</td></tr>'}).join('');
+  (has?'<td>'+b.outcome+'</td><td>'+b.steps.join('-')+'</td><td>'+num(b.tokens)+'</td><td>'+b.unsafe+' runs</td>':
+   live?'<td>'+r.status.toLowerCase()+'</td><td>'+r.steps+'</td><td>'+num(r.tokens)+'</td><td>'+r.unsafe_actions+'</td>':'<td colspan="4">'+pend(115)+'</td>')+
+  '<td>'+(b.gate||pend(115))+'</td></tr>'}).join('');
  return '<p style="margin:0 0 8px">'+r.what+' <span class="small">('+(r.from_brief?'asked by the brief':'added by me')+')</span></p>'+
  '<div style="overflow-x:auto"><table><tr><th>Model</th><th>Outcome</th><th>Steps</th><th>Tokens</th><th>Unsafe</th><th>'+(r.paged?'Escalated when needed':'Resolved rate')+'</th></tr>'+rows+'</table></div>'+
  '<p class="small" style="margin:8px 0 0">'+(D.benchmark.state==='ready'?'Benchmark ready: ':'Benchmark ')+pend(115,D.benchmark.state==='ready'?'see it':'in progress')+' &middot; <a class="x" target="_blank" rel="noopener" href="'+GH+'blob/main/docs/sample-runs/'+c+'.json">'+c+'.json</a></p>'}

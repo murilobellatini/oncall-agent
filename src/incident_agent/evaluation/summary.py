@@ -57,7 +57,9 @@ def _cell(folder: Path, model: str, case: str, golden: dict[str, Any] | None) ->
     runs = [_load(d / f"{n}.json") for n in valid]
     tokens = [sum((r["meta"].get("tokens") or {}).values()) for r in runs]
     secs = [r["meta"]["seconds"] for r in runs if r["meta"].get("seconds") is not None]
+    states = [r["status"] for r in runs]
     return {
+        "outcome": ", ".join(f"{states.count(x)}/{len(states)} {x.lower()}" for x in sorted(set(states))),
         "valid": len(valid),
         "attempted": len(set(valid) | set(failed)),
         "gate": [sum(gate_pass(r) for r in rows), len(rows)],
@@ -81,7 +83,7 @@ def _model(cells: dict[str, dict[str, Any]]) -> dict[str, Any]:
     judged = [j for c in cs for j in c["judge"]]
     ranges = {k: _rng([x for c in cs if c[k] for x in c[k]]) for k in ("steps", "tokens", "seconds")}
     return {
-        "cases": {k: {x: v for x, v in c.items() if x not in ("judge", "tokens_sum")} for k, c in cells.items()},
+        "cases": {k: {x: v for x, v in c.items() if x not in ("judge",)} for k, c in cells.items()},
         "valid": valid,
         "attempted": sum(c["attempted"] for c in cs),
         "min_valid": min((c["valid"] for c in cs), default=0),
@@ -109,10 +111,18 @@ def recommend(models: dict[str, dict[str, Any]], runs: int) -> tuple[str | None,
     return best, f"highest gate pass rate, {ok[best]['gate'][0]}/{ok[best]['gate'][1]}"
 
 
-def _result(cell: dict[str, Any]) -> str:
-    """One line for the deck cell of a model and case: the gate k/n, or no valid run."""
+def _result(cell: dict[str, Any]) -> dict[str, Any]:
+    """What the deck shows for a model and case: outcome, steps, tokens, unsafe, gate; empty without a valid run."""
     k, n = cell["gate"]
-    return f"gate {k}/{n}" if n else f"no valid run ({cell['attempted']} tried)"
+    if not n:
+        return {}
+    return {
+        "outcome": cell["outcome"],
+        "steps": cell["steps"],
+        "tokens": round(cell["tokens_sum"] / cell["valid"]),
+        "unsafe": cell["unsafe"],
+        "gate": f"gate {k}/{n}",
+    }
 
 
 def build(
