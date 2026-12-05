@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.68.0 - 2026-12-05
+
+The ruleset that protects main is written, tested and ready for the owner to apply (issue #74).
+
+**What changed**
+
+- `.github/main-ruleset.json`: pull request and squash only, no force push or delete, one required check `ci`, admin bypass through a pull request.
+- `docs/protect-main.md`: apply and undo commands. Not applied by an agent: the queue runs inside `ci`, so only a real merge proves it is not locked out.
+
 ## 0.67.0 - 2026-12-05
 
 Benchmark of real runs against the golden runs, with an advisory LLM judge (issue #115).

@@ -7,7 +7,6 @@ status: v0.15.0, one PRD and one SPEC per issue
 ---
 # Spec index
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report. **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards. **Success:** 4 alerts back inside their limits within about 10 simulated minutes, no human paged, a report an engineer can trust. **Out of scope:** real infrastructure, concurrent incidents, learning from past incidents, sub-agents.
-
 | Version | Issue | PRD | SPEC | Covers |
 |---|---|---|---|---|
 | v0.1.0 | none | [PRD](releases/PRD-v0.1.0.md) | [SPEC](releases/SPEC-v0.1.0.md) | S1 to S5, S7 |
@@ -50,6 +49,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.61.0 | #110 | [PRD](releases/PRD-v0.61.0.md) | [SPEC](releases/SPEC-v0.61.0.md) | OD1 to OD4 |
 | v0.66.0 | #110 | [PRD](releases/PRD-v0.66.0.md) | [SPEC](releases/SPEC-v0.66.0.md) | DV1 to DV8 |
 | v0.67.0 | #115 | [PRD](releases/PRD-v0.67.0.md) | [SPEC](releases/SPEC-v0.67.0.md) | BM1 to BM7 |
+| v0.68.0 | #74 | [PRD](releases/PRD-v0.68.0.md) | [SPEC](releases/SPEC-v0.68.0.md) | PM1 to PM3 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
