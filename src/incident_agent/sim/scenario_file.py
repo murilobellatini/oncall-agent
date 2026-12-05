@@ -31,10 +31,11 @@ class ScenarioError(ValueError):
     """A scenario file that cannot run; the message lists every problem."""
 
 
-def default_files() -> list[Path]:
+def default_files(folder: Path | None = None) -> list[Path]:
     """The scenario files of the repo: the four of the story first, in their order, then any other by name."""
-    first = [FOLDER / f"{n}.json" for n in STORY_ORDER]
-    return first + sorted(set(FOLDER.glob("*.json")) - set(first))
+    folder = folder or FOLDER
+    first = [p for p in (folder / f"{n}.json" for n in STORY_ORDER) if p.exists() or folder == FOLDER]
+    return first + sorted(set(folder.glob("*.json")) - set(first))
 
 
 def _text(value: Any, key: str, limit: int, problems: list[str], required: bool = False) -> str | None:

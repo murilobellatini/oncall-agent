@@ -138,6 +138,17 @@ scripts/dev.sh benchmark --judge                           # advisory score of s
 scripts/dev.sh golden db_failover --from build/journey/db_failover/report.json   # a golden from a run; the owner approves it
 ```
 
+## Add a scenario with one command
+
+One command takes a scenario from its JSON file to slide 6: check (every problem at once), simulate, journey page, benchmark runs, one journey page per run (model chip and Evaluation tab), summary and deck data. Offline by default: the scripted model (`offline-script`), free, a few seconds, no key. `--live` uses the real model, under 2 cents per run (one simulation plus `--runs` runs, default 5). It is idempotent: saved runs and pages are skipped and files are written only when their text changes, so a repeat says "nothing to do" and a changed input only adds what is new; `--force` redoes the runs and pages. It prints one line per step (ok, warn, failed), the link to the new row (`deck.html#quality/<case>/<model>`) and to the journey of the last run. A new scenario has no golden: its runs show without pass or fail until the owner approves one.
+
+```bash
+scripts/dev.sh add scenarios/examples/payment-bad-deploy.json        # offline, free: tab, row and run pages
+scripts/dev.sh add payment_bad_deploy --live --model gemini-3.1-flash-lite --runs 3   # a real model, cents
+scripts/dev.sh add clean --live --model my-new-model --judge --publish             # a new model: its card and row appear by themselves
+scripts/dev.sh add my.json --dry-run                                  # check the options, run nothing
+```
+
 ## Create your own case
 
 Write a scenario as one JSON file, run it offline and live, render it. No key is needed until step 4. Only `name` and `description` are required; a missing key keeps the story of `clean`. `scripts/dev.sh scenarios --new` prints these steps.

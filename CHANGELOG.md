@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.73.0 - 2026-12-05
+
+One command adds a scenario end to end, from its JSON file to slide 6 (issue #133).
+
+**What changed**
+- `scripts/dev.sh add <file-or-name>`: check, simulate, journey page, benchmark, run pages, summary and deck data; offline and free by default, `--live` for a real model. A repeat says "nothing to do".
+- Every benchmark run has its own journey page; each run row of the slide 6 modal links to it. Tabs, models and rows come from the files, with no code edit.
+
 ## 0.72.0 - 2026-12-05
 
 Slide 6 of the deck shows the benchmark as tiles, model cards and modals (issue #131).

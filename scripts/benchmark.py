@@ -21,9 +21,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from regen_samples import load_key  # noqa: E402
 
 from incident_agent.evaluation import config, summary  # noqa: E402
-from incident_agent.evaluation.bench import plan, run_all  # noqa: E402
+from incident_agent.evaluation.bench import plan  # noqa: E402
 from incident_agent.evaluation.compare import golden_state  # noqa: E402
-from incident_agent.evaluation.judge import judge_runs  # noqa: E402
+from incident_agent.evaluation.run import run_and_judge  # noqa: E402
 from incident_agent.journey.samples import DEFAULT_MODEL  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError, env_keys  # noqa: E402
 from incident_agent.sim.scenario_file import ScenarioError, use_files  # noqa: E402
@@ -68,18 +68,9 @@ def main(argv: list[str]) -> int:
         print(LLMError("GEMINI_API_KEY is not set (env var or .env file)"), file=sys.stderr)
         return 2
     folder = config.BENCH_DIR
-    code = run_all(o["models"], o["cases"], o["runs"], pinned, folder, config.LIVE_DIR, force=o["force"])
-    if code == 0 and o["judge"]:
-        code = judge_runs(
-            o["models"],
-            o["cases"],
-            o["runs"],
-            list(config.MODELS),
-            pinned,
-            folder,
-            lambda c: golden_state(c)[1],
-            force=o["force"],
-        )
+    code = run_and_judge(
+        o["models"], o["cases"], o["runs"], pinned, folder, config.LIVE_DIR, force=o["force"], judge=o["judge"]
+    )
     if code == 0 and not all(golden_state(c)[1] for c in o["cases"]):
         print(
             f"No approved golden for {' '.join(o['cases'])}: runs saved under {folder}, no score. "
