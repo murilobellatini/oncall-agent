@@ -5,7 +5,7 @@ release: v0.67.0
 version: 0.67.0
 issue: 115
 spec: SPEC-v0.67.0.md
-status: draft
+status: done
 backfilled: false
 ---
 # PRD v0.67.0: Benchmark real runs against golden
@@ -29,13 +29,13 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Compare function and its tests
-- [ ] Benchmark runner, summary and table, with fakes
-- [ ] Advisory judge, rubric and the agreement rate, with a fake judge
-- [ ] Evaluation tab and `golden --from`
-- [ ] `dev.sh benchmark`, guide block, ADR 0015 accepted
-- [ ] Run the benchmark by hand, commit runs, summary and table
-- [ ] Bump `VERSION`, `CHANGELOG.md`
+- [x] Compare function and its tests
+- [x] Benchmark runner, summary and table, with fakes
+- [x] Advisory judge, rubric and the agreement rate, with a fake judge
+- [x] Evaluation tab and `golden --from`
+- [x] `dev.sh benchmark`, guide block, ADR 0015 accepted
+- [x] Run the benchmark by hand, commit runs, summary and table
+- [x] Bump `VERSION`, `CHANGELOG.md`
 
 ## Spec
 

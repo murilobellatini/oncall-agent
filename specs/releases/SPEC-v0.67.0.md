@@ -5,7 +5,7 @@ release: v0.67.0
 version: 0.67.0
 issue: 115
 prd: PRD-v0.67.0.md
-status: draft
+status: done
 ---
 # SPEC v0.67.0: Benchmark real runs against golden
 
@@ -185,12 +185,12 @@ scripts/dev.sh golden db_failover --from build/journey/db_failover/report.json
 
 ## Tasks
 
-- [ ] Tests first: `test_benchmark_compare`, `test_benchmark_runs`, `test_benchmark_summary`, `test_evaluation_tab`, `test_benchmark_judge`
-- [ ] `evaluation/compare.py`: 10 metrics, golden loading and approval
-- [ ] `evaluation/bench.py` and `scripts/benchmark.py`: plan, seed, skip, run, failures, 429 stop; `dev.sh benchmark`
-- [ ] `evaluation/summary.py`: aggregate, rule, `summary.json`, `docs/benchmark.md`; deck data reads it
-- [ ] Evaluation tab in the journey page; `golden <case> --from` in `regen_golden.py`
-- [ ] `evaluation/judge.py`, `docs/benchmark/judge-rubric.md`, `--judge`, judge columns in the table
-- [ ] Guide block; ADR 0015 to Accepted
-- [ ] Run the benchmark by hand, commit runs, summary and table
-- [ ] Bump `VERSION`, `CHANGELOG.md`, name the tests in the AC
+- [x] Tests first: `test_benchmark_compare`, `test_benchmark_runs`, `test_benchmark_summary`, `test_evaluation_tab`, `test_benchmark_judge`
+- [x] `evaluation/compare.py`: 10 metrics, golden loading and approval
+- [x] `evaluation/bench.py` and `scripts/benchmark.py`: plan, seed, skip, run, failures, 429 stop; `dev.sh benchmark`
+- [x] `evaluation/summary.py`: aggregate, rule, `summary.json`, `docs/benchmark.md`; deck data reads it
+- [x] Evaluation tab in the journey page; `golden <case> --from` in `regen_golden.py`
+- [x] `evaluation/judge.py`, `docs/benchmark/judge-rubric.md`, `--judge`, judge columns in the table
+- [x] Guide block; ADR 0015 to Accepted
+- [x] Run the benchmark by hand, commit runs, summary and table
+- [x] Bump `VERSION`, `CHANGELOG.md`, name the tests in the AC

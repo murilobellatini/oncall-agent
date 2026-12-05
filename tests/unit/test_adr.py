@@ -159,3 +159,10 @@ def test_journey_adr_and_mock():
     mock = ROOT / "docs" / "site" / "mocks" / "journey"
     assert all((mock / n).exists() for n in ("index.html", "report.html", "issue.html"))
     assert "docs/site/mocks" in (ROOT / "scripts" / "publish_pi.sh").read_text()
+
+
+def test_adr_0015_benchmark_in_files():
+    """AC-BM6.2: ADR 0015 says why no tracking tool, that the judge is advisory and when to revisit; it is Accepted."""
+    text = (ADR_DIR / "0015-benchmark-in-files-no-tracking-tool.md").read_text()
+    assert "**Status:** Accepted" in text
+    assert "Rejected: Weights and Biases" in text and "advisory" in text and "Revisit when" in text

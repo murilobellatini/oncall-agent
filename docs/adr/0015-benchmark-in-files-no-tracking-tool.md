@@ -4,7 +4,7 @@ title: 0015 Benchmark in files, no tracking tool
 ---
 # 0015 Benchmark in files, no tracking tool
 
-**Status:** Proposed | **Date:** 2026-12-05 | **Issue:** [#115](https://github.com/murilobellatini/oncall-agent/issues/115)
+**Status:** Accepted | **Date:** 2026-12-05 | **Issue:** [#115](https://github.com/murilobellatini/oncall-agent/issues/115)
 
 ## Context
 The benchmark compares 3 Gemini models on 2 scenarios, 5 runs each: 30 runs, about 1 MB of JSON, one person, run by hand a few times. Experiment trackers (Weights and Biases, MLflow, Langfuse and the like) exist for this job at a larger size.
