@@ -113,6 +113,19 @@ Read how to run other cases.
 scripts/dev.sh journey --help
 ```
 
+## Run the Gemini samples
+
+By hand only, never under tests, CI or the deck build. The key goes in `.env` as `GEMINI_API_KEY=...` (free key: [Google AI Studio](https://aistudio.google.com/apikey)); for more quota add `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` (another Google account each): runs alternate the keys, a 429 switches to the next key, and the log only says `using key 1/2`. Each run is pinned to one model, so models can be compared; a model that gives no answer is recorded as `<case>.failed.json`, never replaced by another. One run costs about a cent or less, all 12 (3 models, 4 cases) a few cents; the free tier has a daily quota, so a run can fail with 429.
+
+```bash
+scripts/dev.sh samples clean --model gemini-3.1-flash-lite   # one case, one model
+scripts/dev.sh samples                                       # four cases on the sample model (gemini-3.5-flash-lite)
+scripts/dev.sh samples --all                                 # all 12 runs, one at a time
+scripts/dev.sh samples injection --model gemini-3.5-flash --force   # redo one saved run on purpose
+```
+
+A saved run is skipped with no model call and no cost; `--force` reruns it. Results land in `docs/live-runs/<model>/<case>.json` and `.txt`; the sample model's runs (environment variable `GEMINI_SAMPLE_MODEL`, default `gemini-3.5-flash-lite`; one setting to switch) are copied to `docs/sample-runs/`, which the deck and the journey pages read. The golden runs (scripted, free, the truth to compare against) are in `docs/golden/`; redo them with `scripts/dev.sh golden`.
+
 ## Create your own case
 
 Add a scenario, run it, render it, share it. The example is `slow_leak`: the same leak, but the rollback is blocked. No key is needed until step 4.

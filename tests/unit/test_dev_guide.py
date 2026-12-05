@@ -99,3 +99,20 @@ def test_new_scenario_runs_offline_with_a_borrowed_script() -> None:
     assert script_for("made_up_case") is SCRIPTS["clean"]
     assert script_for("made_up_case", rollback_fails=True) is SCRIPTS["rollback_fails"]
     assert "SCRIPTS[a.scenario]" not in (ROOT / "run.py").read_text()
+
+
+def test_guide_explains_samples_cost_and_skip_rule() -> None:
+    """AC-LS9: the guide has a block with the samples command and every flag, the key, the cost and the skip rule."""
+    text = GUIDE.read_text()
+    block = next(b for b in blocks() if "scripts/dev.sh samples" in b)
+    for flag in ("--model", "--all", "--force"):
+        assert flag in block, flag
+    for word in (".env", "aistudio.google.com", "all 12", "skipped", "docs/live-runs", "docs/golden"):
+        assert word in text, word
+
+
+def test_guide_and_env_example_name_the_key_variables_not_values() -> None:
+    """AC-LS13: the guide and `.env.example` name GEMINI_API_KEY_2, with no value."""
+    assert "GEMINI_API_KEY_2" in GUIDE.read_text()
+    line = next(x for x in (ROOT / ".env.example").read_text().splitlines() if x.startswith("GEMINI_API_KEY_2"))
+    assert line == "GEMINI_API_KEY_2="

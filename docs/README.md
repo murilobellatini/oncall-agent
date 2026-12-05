@@ -22,7 +22,7 @@ This index lists every file in `docs/` and what it holds. Pages sit here, the pu
 | [interview/market-benchmark.md](interview/market-benchmark.md) | What exists (AI SRE tools), build or buy, where this repo focuses |
 | [interview/industry-ai-fit.md](interview/industry-ai-fit.md) | Posting requirements mapped to this repo |
 | [interview/INTERVIEW_PLAYBOOK.md](interview/INTERVIEW_PLAYBOOK.md) | Walkthrough script, curveballs, questions to ask |
-| [sample-runs/](sample-runs/) | Real Gemini outputs per scenario |
+| [sample-runs/](sample-runs/) | Real Gemini runs per scenario (`scripts/dev.sh samples` redoes them) |
 | [reference/](reference/) | Source documents: assignment PDF, job posting, scope check |
 | [assets/](assets/) | Generated images: `banners/` and `diagrams/` (`scripts/make_banners.py`, `scripts/make_diagrams.py`) |
 | [site/](site/) | What the Pi serves: slides, answer deck, playground (`scripts/publish_pi.sh`) |
