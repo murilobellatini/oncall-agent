@@ -46,13 +46,13 @@ source: docs/reference/Interview_Assignment.pdf
 | v0.54.0 | #89 | [PRD](releases/PRD-v0.54.0.md) | [SPEC](releases/SPEC-v0.54.0.md) | RD1 to RD7 |
 | v0.56.0 | #76 | [PRD](releases/PRD-v0.56.0.md) | [SPEC](releases/SPEC-v0.56.0.md) | CC1, CC2 |
 | v0.58.0 | #68 | [PRD](releases/PRD-v0.58.0.md) | [SPEC](releases/SPEC-v0.58.0.md) | MF1 to MF5 |
-| v0.62.0 | #109 | [PRD](releases/PRD-v0.62.0.md) | [SPEC](releases/SPEC-v0.62.0.md) | RC1 to RC3 |
+| v0.60.0 | #111 | [PRD](releases/PRD-v0.60.0.md) | [SPEC](releases/SPEC-v0.60.0.md) | LS1 to LS13 |
+| v0.62.0 | #109 | [PRD](releases/PRD-v0.62.0.md) | [SPEC](releases/SPEC-v0.62.0.md) | RC1 to RC5 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|
-| Investigates using the tools | S1 |
-| Identifies most likely root cause | S2 |
+| Investigates using the tools, identifies the most likely root cause | S1, S2 |
 | Takes action where safe, escalates only if it cannot resolve | S3, S4 |
 | Produces IncidentReport (own schema) | S5 |
 | Prints reasoning and decision per step | AC1.2 |
