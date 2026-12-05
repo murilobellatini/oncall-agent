@@ -26,13 +26,13 @@ Recommended models: spec Sonnet (the storyline is written down), build Sonnet (s
 
 ### DV1 Shape
 - **AC-DV1.1** Given `deck.html`, when parsed, then it holds exactly 9 screens (landing, agenda, 7 slides), none hidden. *Test: `unit/test_one_deck`*
-- **AC-DV1.2** Given the 9 screens, when read in order, then each heading equals its title: SAP INTERVIEW - AI ENGINEER DEV EXPERT, A map of the solution, At 3am the system should handle it autonomously, One incident, end to end, escalated, One loop. No framework., Five choices, each with its cost., The AI writes the judgment, the harness writes the record, What we measured, what we do not know yet, First decide whether to build at all. *Test: `unit/test_one_deck`*
+- **AC-DV1.2** Given the 9 screens, when read in order, then each heading equals its title: AI ENGINEER DEV EXPERT (under the line SAP INTERVIEW), A map of the solution, At 3am the system should handle it autonomously, One incident, end to end, escalated, One loop. No framework., Five choices, each with its cost., The AI writes the judgment, the harness writes the record, What we measured, what we do not know yet, First decide whether to build at all. *Test: `unit/test_one_deck`*
 - **AC-DV1.3** Given the deck, when scanned, then it has no `<audio>`, `<video>`, sound toggle, Audio API call or `sound.js`. *Test: `unit/test_one_deck`*
 - **AC-DV1.4** Given the deck, when scanned, then no digit of a result is typed: counts and numbers carry `data-n` bound to `deck-data.js` and every binding resolves. *Test: `unit/test_one_deck`*
 - **AC-DV1.5** Given `scripts/check_slides.py docs/site/deck.html`, when run, then it passes, and only `data-dense` slides may exceed the normal budget. *Test: `unit/test_one_deck`*
 
 ### DV2 Landing and agenda
-- **AC-DV2.1** Given the landing, when read, then it shows the orb with rings and the shield, the state word, the texts SAP INTERVIEW - AI ENGINEER DEV EXPERT, INDUSTRY AI and Murilo Bellatini, a gradient on one key word, and nothing else (no subtitle, no sound toggle, no skip hint). *Test: `unit/test_one_deck`*
+- **AC-DV2.1** Given the landing, when read, then it shows the orb with rings and the shield, the state word, the lines SAP INTERVIEW, AI ENGINEER DEV EXPERT, INDUSTRY AI and Murilo Bellatini, a gradient on one key word, and nothing else (no subtitle, no sound toggle, no skip hint). *Test: `unit/test_one_deck`*
 - **AC-DV2.2** Given `deck.js`, when read, then the state timer is one fixed 2000 ms `setInterval` over the states (standing by, alert received, investigating, acting, verifying, reporting) that never stops, and the next button and the orb page go to the agenda. *Test: `unit/test_one_deck`*
 - **AC-DV2.3** Given the agenda, when read, then it lists the 7 slides in order, each linking to its screen. *Test: `unit/test_one_deck`*
 
@@ -52,16 +52,28 @@ Recommended models: spec Sonnet (the storyline is written down), build Sonnet (s
 - **AC-DV5.2** Given slide 6, when read, then every benchmark number not yet measured is a placeholder linking issue #115, the scenario CLI placeholder links #108, the stubbed-tools limitation links #125 and the wider benchmark with guard and prompt tuning links #126. *Test: `unit/test_one_deck`*
 - **AC-DV5.3** Given slide 7, when read, then it names the competitor comparison, vendor lock-in and licence price leverage, links ADR 0012, lists more test cases, prompt engineering and guardrail and policy tuning, and a PoC on one small server with one case, rollback and restart only, widened once escalation proves itself, linking #127. *Test: `unit/test_one_deck`*
 
+### DV7 Interaction and look (owner review of mock 2)
+- **AC-DV7.1** Given any screen, when next (right or down arrow, click, tap, wheel, the Next button) is pressed, then exactly one more chunk of that screen appears, in the order title, subtitle, then one row or item per press; after the last chunk, next opens the next screen at its first chunk. *Test: `unit/test_one_deck`*
+- **AC-DV7.2** Given any screen, when back is pressed, then the last chunk hides, and on the first chunk it goes to the previous screen with all its chunks shown. Every screen marks its parts with `data-c` chunk numbers starting at 1 with no gap. *Test: `unit/test_one_deck`*
+- **AC-DV7.3** Given the agenda, when read, then each of the 7 items is its own chunk. Given slide 1, then its chunks are in this order: title, subtitle, example scenario, tools (5 read, 3 act, 1 escalate), deliverables (5), rules. *Test: `unit/test_one_deck`*
+- **AC-DV7.4** Given the deck, when scanned, then it uses SVG icons only (no emoji character, no icon font) and the only motion is the orb, its rings and a fade of at most 200 ms on a chunk. *Test: `unit/test_one_deck`*
+- **AC-DV7.5** Given every link that leaves the page, when parsed, then it opens in a new tab and carries the external-link arrow class (upper right). *Test: `unit/test_one_deck`*
+- **AC-DV7.6** Given slide 2, when read, then the flow draws a labelled `loop` box around the Reason and Act steps only. *Test: `unit/test_one_deck`*
+- **AC-DV7.7** Given slide 5, when read, then each field is a flat solid colour (no gradient): orange for AI proposes, blue for harness writes, orange with a blue marker for AI proposes and harness adds or clamps, with a three-item legend. *Test: `unit/test_one_deck`*
+- **AC-DV7.8** Given slide 6, when read, then the injection and flaky_tools tabs are disabled and labelled TBD, and clean and rollback_fails are active. *Test: `unit/test_one_deck`*
+- **AC-DV7.9** Given any slide, when counted, then its visible text is about half of the first mock (at most 70 words per chunk row group and a lead paragraph of two sentences), written in the owner's short style. *Test: `unit/test_one_deck`*
+- **AC-DV7.10** Given the landing, when read, then the title is broken into balanced lines (SAP INTERVIEW, AI ENGINEER, DEV EXPERT, INDUSTRY AI), no line is longer than the others by more than 2x, and the 2 second state step stays fixed. *Test: `unit/test_one_deck`*
+
 ### DV6 Links
 - **AC-DV6.1** Given every pending item of the deck (text with pending, placeholder or in progress), when parsed, then it sits in an element with a link to `https://github.com/murilobellatini/oncall-agent/issues/<n>` and that link names #108, #115, #125, #126 or #127. *Test: `unit/test_one_deck`*
 - **AC-DV6.2** Given every repo link and image of the deck, when resolved, then each `blob/main/...` target exists, the journey links share the `journey/<case>/report.html` shape, and the README links the published deck. *Test: `unit/test_one_deck`*
 
 ## Mock
 
-Clickable: [deck v2](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/deck-v2/index.html) ([repo copy](../../docs/site/mocks/deck-v2/index.html)), for the owner to approve (tap, arrow keys, scroll or the buttons). Landing states loop every 2 seconds; the demo dropdown and the architecture tabs work; the quality tabs show the live gemini-3.5-flash-lite run and placeholders for the rest.
+Clickable: [deck v2 mock 2](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/deck-v2/mock2.html) ([repo copy](../../docs/site/mocks/deck-v2/mock2.html)), for the owner to approve; [mock 1](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/deck-v2/index.html) is kept. Mock 2 reveals one chunk per next press (back undoes one), uses icons only, half the text, the loop box, flat report colours and TBD tabs. The landing text reads SAP INTERVIEW, AI ENGINEER DEV EXPERT, INDUSTRY AI on separate lines.
 
 ```text
--1 SAP INTERVIEW - AI ENGINEER DEV EXPERT   [orb: standing by > alert > investigating > acting > verifying > reporting, 2 s]
+-1 SAP INTERVIEW / AI ENGINEER DEV EXPERT   [orb: standing by > alert > investigating > acting > verifying > reporting, 2 s]
    INDUSTRY AI · Murilo Bellatini · [Agenda]
  0 A map of the solution: the 7 slides
  1 At 3am the system should handle it autonomously: 03:11 > 03:14 + 4 alerts · 5 read / 3 act / 1 escalate · 5 deliverables
@@ -76,8 +88,8 @@ Clickable: [deck v2](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/d
 ## Tasks
 
 - [ ] Owner approves the mock and the dense slide budget (card moves to In Development)
-- [ ] Tests first: `unit/test_one_deck` for AC-DV1 to DV6, the Pi in the containers diagram is checked there too
-- [ ] Rebuild the deck as 9 screens; reuse slide 4 markup; add the landing orb, the modals, the dropdown and the tabs
+- [ ] Tests first: `unit/test_one_deck` for AC-DV1 to DV7, the Pi in the containers diagram is checked there too
+- [ ] Rebuild the deck as 9 screens with chunk reveal; reuse slide 4 markup; add the landing orb, the modals, the dropdown and the tabs
 - [ ] Update `scripts/make_deck.py` data for the models and scenario metrics; `scripts/check_slides.py` `data-dense`
 - [ ] Update `tests/e2e/test_deck.py`; run `scripts/dev.sh test`, `scripts/dev.sh check`
 - [ ] Bump `VERSION` to 0.66.0, `CHANGELOG.md`, AC names its test; one Opus review of the finished deck, at most 3 loops
