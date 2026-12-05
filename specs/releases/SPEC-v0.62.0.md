@@ -11,132 +11,92 @@ status: draft
 
 **Issue:** [#109](https://github.com/murilobellatini/oncall-agent/issues/109) | **Version:** 0.62.0 | **PRD:** [PRD-v0.62.0](PRD-v0.62.0.md)
 
-Recommended model: Haiku (mechanical moves, strong checks).
+Recommended model: Sonnet (folds touch imports and tests; Haiku is too loose here).
 
-Nothing is deleted or moved in this draft. The build starts when the owner moves the card to In Development.
+Nothing is deleted or moved in this draft. The build starts when the owner moves the card to In Development. It lands last in the release, after #111, #110, #115, #108 and #107, as the final tidy-up. Bare minimum: fewer files in `scripts/`, `journey/` and `report/`, with every must-show feature kept.
 
 ## Test strategy
 
-One new file, `tests/unit/test_repo_clean.py`, with plain file checks and no network: removed paths are gone, every script has a caller, the scripts sit in their folders, and no live file links a removed path. Existing tests guard the moved paths and the index: `unit/test_repo_layout` (paths named in CI, hooks and docs exist), `unit/test_spec_migration` (index cap), `unit/test_dev_script`, `unit/test_trace_report`. Run with `scripts/dev.sh test` and `scripts/dev.sh check`.
+One new file, `tests/unit/test_repo_clean.py`: plain file checks, no network. Existing tests keep their names and assertions and only change the import or path they point at (`test_check_go_gate`, `test_check_open_items`, `test_close_gate`, `test_check_releases`, `test_release_tag`, `test_check_docstrings`, `test_check_nesting`, `test_check_legacy_names`, `test_journey_*`, `test_repo_layout`, `test_dev_script`). Run with `scripts/dev.sh test` and `scripts/dev.sh check`.
 
 ## Acceptance criteria
 
-### RC1 Remove what is not core
-- **AC-RC1.1** Given the repo after the build, when listed, then `specs/mocks/`, `specs/planned/`, `tests/fixtures/spec_before_split.md`, `scripts/backfill_steps.py` and `scripts/regen_samples.py` do not exist. *Test: `unit/test_repo_clean`*
-- **AC-RC1.2** Given the always-on intake, when read, then its text is in issue #1 and `specs/SPEC.md` links that issue instead of a planned file. *Test: `unit/test_repo_clean`*
-- **AC-RC1.3** Given the live Markdown, when checked, then no link points at a removed path, and each old mock link names the tag `v0.58.0`. *Test: `unit/test_repo_clean`*
+- **AC-RC1** Given the repo after the build, when listed, then the deleted paths are gone: `specs/mocks/`, `specs/planned/` (its text lives in issue #1), `tests/fixtures/spec_before_split.md`, and the 9 deleted scripts in the table; no live Markdown, workflow, hook or skill names them. *Test: `unit/test_repo_clean`*
+- **AC-RC2** Given `scripts/`, when listed, then the top holds only `dev.sh` and `README.md` (plus the deck files [#110](https://github.com/murilobellatini/oncall-agent/issues/110) keeps), the rest sits in `lib/`, `hooks/`, `checks/`, `board/`, `ci/`, `generators/`, and every script has a caller (CI, hook, `dev.sh`, skill or test). *Test: `unit/test_repo_clean`, `unit/test_repo_layout`*
+- **AC-RC3** Given `src/incident_agent/journey/` and `report/`, when listed, then `journey/` has 9 modules (was 13) and `report/` keeps `schema.py` and `render.py` after [#107](https://github.com/murilobellatini/oncall-agent/issues/107); no import points at a folded module. *Test: `unit/test_repo_clean`, `unit/test_journey_cli`*
+- **AC-RC4** Given the folded checks, when run, then each rule behaves as before: docstrings, nesting and legacy names in `checks/check_code.py`; go, close and open-items gates in `checks/gates.py`; release checks, tags and notes in `ci/releases.py`. *Test: the existing test files above*
+- **AC-RC5** Final validation, all true before the card is done: the deck runs fully; `scripts/dev.sh journey` renders a page for every case at `journey/<case>/report.html`; the CLI runs a new scenario ([#108](https://github.com/murilobellatini/oncall-agent/issues/108)); the benchmark ([#115](https://github.com/murilobellatini/oncall-agent/issues/115)) runs; `scripts/dev.sh test` and `scripts/dev.sh check` are green. *Test: the commands, run by hand and in CI*
 
-### RC2 Scripts in folders
-- **AC-RC2.1** Given `scripts/`, when listed, then only `dev.sh`, `README.md`, `lib/`, `hooks/`, `checks/`, `generators/`, `board/`, `ci/` and the four exempt files (`make_deck.py`, `make_playground.py`, `check_slides.py`, `show_report.py`) are at the top. *Test: `unit/test_repo_clean`*
-- **AC-RC2.2** Given each script under `scripts/` except the four exempt files, when searched, then a caller exists in `.github/`, `scripts/hooks/`, `scripts/dev.sh`, `.claude/`, `tests/` or another script. *Test: `unit/test_repo_clean`*
-- **AC-RC2.3** Given `check_docstrings` and `check_nesting`, when merged into `scripts/checks/check_code.py`, then `dev.sh check` runs both rules and both old test files pass. *Test: `unit/test_check_docstrings`, `unit/test_check_nesting`*
-- **AC-RC2.4** Given CI, hooks, skills and docs, when the moved paths are checked, then every `scripts/` path named there exists. *Test: `unit/test_repo_layout`*
+## Audit: every script, with its caller
 
-### RC3 Nothing core lost
-- **AC-RC3.1** Given `scripts/dev.sh run`, `scenarios` and `journey`, when run, then they work as before. *Test: `unit/test_dev_script`*
-- **AC-RC3.2** Given `scripts/trace_report.py`, when run, then no criterion reads `no test found`, because `test_spec_migration` stays (trimmed) for the criteria that name it. *Test: `unit/test_trace_report`*
-- **AC-RC3.3** Given the journey report path, when checked, then `journey/<case>/report.html`, the ADRs, specs and skills exist and are unchanged. *Test: `unit/test_repo_clean`*
+Drastic rule: a file stays only if CI, a hook, `dev.sh`, a skill, a test or the deck calls it. Files that [#107](https://github.com/murilobellatini/oncall-agent/issues/107) (old report views) or [#110](https://github.com/murilobellatini/oncall-agent/issues/110) (deck, slides, playground, landing) delete are not listed here.
 
-## Mock
+### scripts/ (40 entries now, 24 after)
 
-Before, the top of `scripts/` and the tests that point at removed paths:
+| Path | Action | Caller that justifies it |
+|---|---|---|
+| `backfill_steps.py` | delete | none, one-time backfill |
+| `regen_samples.py` | delete | none; [#111](https://github.com/murilobellatini/oncall-agent/issues/111) owns the real-run command |
+| `bundle_docs.py` (+ `test_bundle_docs`, `dev.sh bundle`) | delete | only its own test and a `dev.sh` verb; NotebookLM helper |
+| `ci_cost.py` (+ `test_ci_cost` cost parts) | delete | only its test; the workflow-shape checks of `test_ci_cost` move to `test_repo_layout` |
+| `ci_explain.py` | delete | summary step in `ci.yml` and `nightly-run.yml` is dropped; the job log says the same |
+| `precheck.py` | delete | none (README only) |
+| `show_report.py` | delete | `dev.sh report` only; journey `report.html` replaces it ([#107](https://github.com/murilobellatini/oncall-agent/issues/107)) |
+| `journey.py` | fold into `dev.sh` | 10-line wrapper; `dev.sh journey` calls `python -m incident_agent.journey.cli` |
+| `make_banners.py` | fold into `generators/make_diagrams.py` | visual-docs skill, AGENTS rule; one generator, `--banners` flag, `banners.json` beside it |
+| `check_docstrings.py`, `check_nesting.py`, `check_legacy_names.py` | fold into `checks/check_code.py` | `dev.sh check` |
+| `check_go_gate.py`, `check_close_gate.py`, `check_open_items.py` | fold into `checks/gates.py` (`go`, `close`, `open`) | pre-push hook, `ci.yml`, `open-items.yml` |
+| `board_names.py`, `close_gate.py` | fold into `board/sync_board.py` | `sync_board` library, `gates.py` imports it |
+| `check_releases.py`, `release_tag.py`, `release_notes.py` | fold into `ci/releases.py` | pre-push hook, `ci.yml`, `release.yml`, deliver skill |
+| `check_commit_msg.py` | keep in `checks/` | commit-msg hook, `ci.yml` |
+| `check_links.py` | keep in `checks/` | `ci.yml`, issue, close and write-short skills |
+| `check_spec_pair.py` | keep in `checks/` | pre-push hook, `ci.yml`, spec skill |
+| `trace_report.py` | keep in `checks/` | `dev.sh check`, deliver skill |
+| `check_run.py` | keep in `checks/` | `nightly-run.yml` |
+| `merge_queue.py` | keep in `board/` | `merge-queue.yml`, board and close skills |
+| `sync_board.py` | keep in `board/` | post-merge hook, `merge-queue.yml`, board skill |
+| `set_models.py` | keep in `board/` | issue, board and pick-model skills |
+| `clean_branches.sh` | keep in `board/` | post-merge hook |
+| `make_diagrams.py`, `banners.json` | keep in `generators/` | visual-docs skill, AGENTS rule, `test_ways_diagram` |
+| `publish_pi.sh` | keep in `ci/` | `dev.sh journey --publish` |
+| `install-hooks.sh`, `hooks/*` (4) | keep in `hooks/` | git, setup, hooks skill |
+| `lib/ui.sh`, `dev.sh`, `README.md` | keep | every script, every command |
+| `make_deck.py`, `check_slides.py`, `make_playground.py` | not ours | [#110](https://github.com/murilobellatini/oncall-agent/issues/110) decides and places them |
 
-```
-specs/
-  mocks/deck-round2/mock1.html                 DELETE
-  mocks/visual-report-rollback-fails.html      DELETE
-  planned/SPEC-always-on-intake.md             DELETE (text to issue #1)
-tests/fixtures/spec_before_split.md            DELETE
-tests/unit/test_spec_migration.py              TRIM to index checks
-scripts/   (37 scripts, flat)
-  backfill_steps.py  regen_samples.py          DELETE
-  check_docstrings.py + check_nesting.py       MERGE into checks/check_code.py
-```
+Result: 9 files deleted, 12 folded into 5, the rest grouped in 6 folders. `checks/` 7 files, `board/` 4, `ci/` 2, `generators/` 2, `hooks/` 5, `lib/` 1, top 2.
 
-After:
+### journey/ (13 modules now, 9 after)
 
-```
-specs/
-  SPEC.md                  planned row becomes the issue #1 link, v0.62.0 row added
-  releases/                unchanged history (permalinks to v0.58.0 for the mock links)
-scripts/
-  README.md  dev.sh  lib/ui.sh
-  make_deck.py  make_playground.py  check_slides.py  show_report.py   (exempt until #110 and #107)
-  checks/      check_close_gate.py  check_code.py  check_commit_msg.py  check_go_gate.py
-               check_legacy_names.py  check_links.py  check_open_items.py  check_releases.py
-               check_run.py  check_spec_pair.py  trace_report.py
-  generators/  banners.json  make_banners.py  make_diagrams.py  bundle_docs.py  journey.py
-  board/       board_names.py  close_gate.py  sync_board.py  merge_queue.py  precheck.py
-               set_models.py  clean_branches.sh
-  ci/          ci_cost.py  ci_explain.py  release_tag.py  release_notes.py  publish_pi.sh
-  hooks/       commit-msg  post-merge  pre-commit  pre-push  install-hooks.sh
-tests/fixtures/report_schema2.json             unchanged
-```
+| Module | Action | Why |
+|---|---|---|
+| `markdown.py`, `cases.py` | fold into `build.py` | 30 and 60 lines, only `build` and `cli` use them |
+| `panels.py` | fold into `page.py` | only `page` imports it |
+| `fakes.py` | fold into `shared.py` | small constants and fakes; `shared` is the base module, so no cycle |
+| `build.py`, `page.py`, `chat.py`, `issue.py`, `mail.py`, `facts.py`, `shared.py`, `checks.py`, `cli.py` | keep | `dev.sh journey`, `checks.py` guards every case in CI, `assets/` is the pages' CSS and JS |
 
-### Delete, merge and keep: each file with its caller
+The four pages (chat, issue, email, report) stay four pages; no behaviour changes, same `journey/<case>/report.html`.
 
-| Path | Action | Reason | Caller |
-|---|---|---|---|
-| `specs/mocks/` (2 files) | delete | old mocks; a mock lives in the SPEC or `docs/` | none; 4 history links fixed (AC-RC1.3) |
-| `specs/planned/SPEC-always-on-intake.md` | delete, text to issue #1 | planned, not scheduled; trace report glob drops it | `specs/SPEC.md` row, `specs/releases/README.md` v0.6.0 row, `scripts/trace_report.py` |
-| `tests/fixtures/spec_before_split.md` | delete | fixture of the one-time SPEC split | `test_spec_migration` migration tests only |
-| `tests/unit/test_spec_migration.py` | trim, file kept | 3 migration tests go; index cap and no README-only folder stay | `dev.sh check` via trace report; criteria of SPEC-v0.15.0 and SPEC-v0.31.0 name it |
-| `scripts/backfill_steps.py` | delete | one-time offline backfill, already run | none |
-| `scripts/regen_samples.py` | delete | scripted samples; [#111](https://github.com/murilobellatini/oncall-agent/issues/111) replaces them with real Gemini runs and its own command | none after #111 |
-| `scripts/check_docstrings.py` + `check_nesting.py` | merge into `checks/check_code.py` | both walk the same AST paths | `dev.sh check`; their two test files keep their names |
-| `checks/check_close_gate.py` | move | close rule as a check | `ci.yml`, board and close skills |
-| `checks/check_commit_msg.py` | move | commit message rule | commit-msg hook, `ci.yml` |
-| `checks/check_go_gate.py` | move | gates 0 and 1 | pre-push hook, `ci.yml` gate job |
-| `checks/check_legacy_names.py` | move | old board names | `dev.sh check` |
-| `checks/check_links.py` | move | links before posting | `ci.yml`, issue, close and write-short skills |
-| `checks/check_open_items.py` | move | open items have owners | `ci.yml`, `open-items.yml`, pre-push hook |
-| `checks/check_releases.py` | move | versions and tags | pre-push hook, `ci.yml` |
-| `checks/check_run.py` | move | nightly scenario check | `nightly-run.yml` |
-| `checks/check_spec_pair.py` | move | PRD and SPEC pair | pre-push hook, `ci.yml`, spec skill |
-| `checks/trace_report.py` | move | criteria to tests | `dev.sh check`, deliver skill |
-| `generators/banners.json`, `make_banners.py` | move | banner generator | visual-docs skill, AGENTS.md rule |
-| `generators/make_diagrams.py` | move | diagram generator | visual-docs skill, AGENTS.md rule |
-| `generators/bundle_docs.py` | move | NotebookLM bundle | `dev.sh bundle` |
-| `generators/journey.py` | move | journey pages per case | `dev.sh journey` |
-| `board/board_names.py` | move | board column names | `sync_board`, `close_gate`, `check_go_gate`, `merge_queue` (library) |
-| `board/close_gate.py` | move | close rule library | `sync_board`, `check_close_gate`, `check_open_items` (library) |
-| `board/sync_board.py` | move | moves cards after merge | post-merge hook, `merge-queue.yml`, board skill |
-| `board/merge_queue.py` | move | one PR at a time | `merge-queue.yml`, `ci.yml`, board and close skills |
-| `board/precheck.py` | move | early exit of the queue | `test_gate_ci` (AC-X2.4); kept, the owner's rule counts tests as callers |
-| `board/set_models.py` | move | model fields on cards | issue, board and pick-model skills |
-| `board/clean_branches.sh` | move | clean after merge | post-merge hook |
-| `ci/ci_cost.py` | move | CI minutes report | `test_ci_cost`; kept, budget file |
-| `ci/ci_explain.py` | move | CI summary | `ci.yml`, `nightly-run.yml` |
-| `ci/release_tag.py` | move | release tags | `ci.yml`, `check_releases` (library) |
-| `ci/release_notes.py` | move | release notes | `release.yml`, deliver skill |
-| `ci/publish_pi.sh` | move | publish the site to the Pi | `dev.sh journey --publish`, `test_repo_layout` |
-| `hooks/install-hooks.sh` | move into `hooks/` | installs the hooks | hooks and deliver skills, `test_hooks_verbose` |
-| `make_deck.py`, `make_playground.py`, `check_slides.py` | stay, exempt | deck, slides and playground | [#110](https://github.com/murilobellatini/oncall-agent/issues/110); `make_playground` loses its caller when `regen_samples` goes |
-| `show_report.py` | stay, exempt | report view | `dev.sh report`; [#107](https://github.com/murilobellatini/oncall-agent/issues/107) |
+### report/ (14 modules now)
 
-Count: 37 scripts now, 34 after (2 deleted, 2 merged into 1). The 4 hooks and `lib/ui.sh` stay.
+[#107](https://github.com/murilobellatini/oncall-agent/issues/107) deletes the 8 old views (`web`, `markdown`, `view`, `glance`, `css`, `icons`, `export`, `page`). Here, after it: `term.py` folds into `render.py`; `limits.py`, `steps.py` and `palette.py` fold into `schema.py` (journey and checks import them). Keeps `schema.py` and `render.py`, the report contract and its text view.
 
 ## Tasks
 
-- [ ] Tests first: `tests/unit/test_repo_clean.py` with the RC checks
-- [ ] Append the always-on text to issue #1, then delete `specs/planned/` and its rows
-- [ ] Delete `specs/mocks/`, the fixture, `backfill_steps.py`, `regen_samples.py`; trim `test_spec_migration.py`
-- [ ] Merge `check_docstrings.py` and `check_nesting.py` into `checks/check_code.py`
-- [ ] Move scripts into the four folders; fix `ROOT` and `sys.path` lines; fix paths in `.github`, hooks, `dev.sh`, skills, docs and tests
-- [ ] Mock links: point at `blob/v0.58.0/...` (the last tag with the files)
+- [ ] Tests first: `tests/unit/test_repo_clean.py` with the checks above
+- [ ] Delete the 9 scripts, `specs/mocks/`, `specs/planned/` (text to issue #1) and the fixture; trim `test_spec_migration.py`, `test_ci_cost.py`
+- [ ] Fold the scripts and move the survivors into the folders; fix `ROOT`, `sys.path`, `.github`, hooks, `dev.sh`, skills, docs and tests
+- [ ] Fold the journey and report modules; fix imports
 - [ ] Rewrite `scripts/README.md` as the folder index; regenerate `docs/traceability.md`
-- [ ] `VERSION` 0.62.0, `CHANGELOG.md`, ACs name their tests
+- [ ] Final validation (AC-RC5), then `VERSION` 0.62.0, `CHANGELOG.md`, ACs name their tests
 
 ## Risks
 
-- About 100 files name `scripts/` paths. Mitigation: `unit/test_repo_layout` and a grep before the push.
-- Scripts import siblings through `sys.path` and compute `ROOT` from their own path; moving them breaks both. Each moved file gets its import fixed and a run.
-- Installed git hooks point at old paths. Re-run `scripts/hooks/install-hooks.sh` after the merge.
-- Historical criteria name `test_spec_migration`; deleting the file would turn `dev.sh check` red. The file stays.
-- Traceability loses the planned N1 to N4 rows; the counts change in `docs/traceability.md`.
-- Merge order: #111 first (it replaces the samples that `regen_samples.py` made). Overlaps: #105 edits `clean_branches.sh`, #107 touches `show_report.py`, #110 owns the exempt files.
-- The mock `deck-round2/mock1.html` is a deck mock, in `specs/mocks/`. The issue lists `specs/mocks/` for removal, so it goes; #110 is told.
+- About 100 files name `scripts/` paths. Mitigation: `test_repo_layout` and a grep before the push.
+- Folded modules break imports and `ROOT` paths. Each fold gets its old test file run unchanged.
+- Installed hooks point at old paths: re-run `scripts/hooks/install-hooks.sh` after the merge.
+- Lands last: it must follow #111, #110, #115, #108 and #107, so it never deletes a file they use. If one of them is not merged, its files are left out of the build.
+- Historical criteria name `test_spec_migration`; the file stays (trimmed).
 
 ## Effort
 
-Spec: this draft. Build: about 1 day, as the issue says.
+Spec: this draft. Build: about 1 day.

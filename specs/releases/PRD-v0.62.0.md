@@ -12,32 +12,31 @@ backfilled: false
 
 **Issue:** [#109](https://github.com/murilobellatini/oncall-agent/issues/109) | **Version:** 0.62.0 | **SPEC:** [SPEC-v0.62.0](SPEC-v0.62.0.md)
 
-**Problem:** old mocks, a planned spec in its own folder, a migration fixture and 37 scripts in one flat folder hide what the agent and the spec flow need.
-**Goal:** the tree shows only what is core. Nothing core goes, and every removed file has no caller.
+**Problem:** 40 entries in a flat `scripts/`, 13 journey modules and 14 report modules hide what the agent and the spec flow need.
+**Goal:** the bare minimum that keeps the CLI, journey report, the one deck, the benchmark, real runs, the spec-driven checks and gates, and the agent core. It lands last, as the final tidy-up.
 
 ## Scope
 
-- Delete `specs/mocks/`, `tests/fixtures/spec_before_split.md`, `scripts/backfill_steps.py` and `scripts/regen_samples.py`
-- Move the always-on intake text into issue #1, then delete `specs/planned/`
-- Merge `check_docstrings.py` and `check_nesting.py` into one check
-- Group the scripts that stay into `checks/`, `generators/`, `board/`, `ci/` and `hooks/`
-- Fix the links to removed paths
+- Delete 9 dead scripts, `specs/mocks/`, `specs/planned/` and the migration fixture
+- Fold tiny scripts into 5 (`check_code`, `gates`, `releases`, `make_diagrams`, `sync_board`) and group the rest in `checks/`, `board/`, `ci/`, `generators/`, `hooks/`
+- Fold journey modules (13 to 9) and the small report modules left after #107
+- Final validation: deck, journeys, CLI scenario, benchmark, `dev.sh test` and `check`
 
-**Out of scope:** the old report views ([#107](https://github.com/murilobellatini/oncall-agent/issues/107)), the real Gemini samples and their regenerate command ([#111](https://github.com/murilobellatini/oncall-agent/issues/111)), scenario JSON and CLI ([#108](https://github.com/murilobellatini/oncall-agent/issues/108)), journey pages and `journey/<case>/report.html`, ADRs, specs, skills, and every deck and slide file ([#110](https://github.com/murilobellatini/oncall-agent/issues/110)).
+**Out of scope:** the old report views ([#107](https://github.com/murilobellatini/oncall-agent/issues/107)), real runs ([#111](https://github.com/murilobellatini/oncall-agent/issues/111)), the deck, slides and playground files ([#110](https://github.com/murilobellatini/oncall-agent/issues/110)), the benchmark ([#115](https://github.com/murilobellatini/oncall-agent/issues/115)), scenario CLI ([#108](https://github.com/murilobellatini/oncall-agent/issues/108)), journey behaviour, ADRs, specs, skills.
 
 ## Tasks
 
 - [x] Spec drafted in a draft PR
 - [ ] Owner moves the card to In Development (gate 1)
-- [ ] Build as in the SPEC tasks, after #111 merged
+- [ ] Build as in the SPEC tasks, last: after #111, #110, #115, #108 and #107
 
 ## Spec
 
-Criteria AC-RC1.1 to AC-RC3.3 in [SPEC-v0.62.0](SPEC-v0.62.0.md).
+Criteria AC-RC1 to AC-RC5 in [SPEC-v0.62.0](SPEC-v0.62.0.md).
 
 ## Acceptance
 
-The shorter tree and the new scripts index read right (owner), and `scripts/dev.sh test` and `check` are green.
+The shorter tree reads right (owner) and the final validation in AC-RC5 is true.
 
 ## Evidence
 
