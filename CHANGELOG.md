@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.73.1 - 2026-12-05
+
+Slide 6 links to the run-it-yourself guide, and the model name fits its tile (issue #135).
+
+**What changed**
+- "Run it yourself and add a case" link in the slide 6 Next card.
+- The recommended model name wraps and shrinks instead of overflowing its tile.
+
 ## 0.73.0 - 2026-12-05
 
 One command adds a scenario end to end, from its JSON file to slide 6 (issue #133).

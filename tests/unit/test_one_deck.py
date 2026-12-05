@@ -572,3 +572,9 @@ def test_slide_six_has_a_cards_and_a_table_view_with_one_row_per_model() -> None
         assert hdr in js
     assert "i-crown" in js and "position:sticky;left:0" in css and "overflow-x:auto" in css
     assert len(_data()["models"]) == 3 and 'id="tbl"' in _slides()[7]
+
+
+def test_slide6_links_the_guide_and_the_model_tile_wraps() -> None:
+    """AC-RL1.1, AC-RL1.2: slide 6 links run-it-yourself; the model name wraps inside its tile."""
+    assert "run-it-yourself.md#create-your-own-case" in _slides()[7]
+    assert re.search(r"\.kpi\.a b\{[^}]*overflow-wrap:anywhere", _css())
