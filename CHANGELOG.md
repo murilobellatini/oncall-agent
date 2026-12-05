@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.74.1 - 2026-12-06
+
+Presentation handbook: the demo commands on one page (issue #139).
+
+**What changed**
+- Added `docs/handbook.md`: benchmark a scenario, and add a scenario with a golden, open at the top; the rest collapsed.
+- Linked it from `docs/run-it-yourself.md` and the docs index.
+
 ## 0.74.0 - 2026-12-06
 
 One report page: the journey report is the only report view (issue #107).
