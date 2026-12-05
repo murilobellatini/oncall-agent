@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.72.0 - 2026-12-05
+
+Slide 6 of the deck shows the benchmark as tiles, model cards and modals (issue #131).
+
+**What changed**
+- Three tiles: safety, reliability, recommended model. One card per model with a pass bar, a colour grid, judge dots and tokens.
+- A click opens a modal with the numbers per case, flaky metrics and run links; all numbers from `summary.json`.
+
 ## 0.67.0 - 2026-12-05
 
 Benchmark of real runs against the golden runs, with an advisory LLM judge (issue #115).

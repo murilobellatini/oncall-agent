@@ -108,4 +108,9 @@ def test_quality_tabs_are_live_or_disabled(page) -> None:
     tabs = page.locator("#qt .tab")
     assert [tabs.nth(i).is_disabled() for i in range(4)] == [False, False, True, True]
     tabs.nth(1).click()
-    assert "rollback_fails.json" in page.locator("#qp").inner_html()
+    assert "on" not in (tabs.nth(1).get_attribute("class") or "").split()
+    page.locator(".mc").nth(1).click()
+    assert "live-runs/gemini-3.1-flash-lite" in page.locator("#bd").inner_html()
+    page.click("#x")
+    page.locator(".mt").first.click()
+    assert "What this means" in page.locator("#bd").inner_text()

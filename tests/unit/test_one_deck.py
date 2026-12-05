@@ -310,17 +310,16 @@ def test_quality_slide_has_one_tab_per_scenario_with_tbd_ones_disabled() -> None
 
 def test_every_pending_item_links_its_issue() -> None:
     """AC-DV5.2 and AC-DV6.1: #108 #115 #125 #126 #127 are links; no pending word stands outside a link."""
-    html, js = _html(), _js()
+    html = _html()
     s6 = _slides()[7]
-    for n in (108, 125, 126):
+    for n in (125, 126, 127):
         assert f'issues/{n}"' in s6, n
-    assert "pend(115" in js and f"{GH}issues/127" in _slides()[8]
+    assert f"{GH}issues/127" in _slides()[8]
     for n in re.findall(r'class="pend[^"]*"[^>]*href="[^"]*issues/(\d+)"', html):
         assert int(n) in (108, 115, 125, 126, 127)
     bare = re.sub(r"<script.*?</script>|<style.*?</style>", "", html, flags=re.S)
     bare = re.sub(r"<a [^>]*issues/\d+[^>]*>.*?</a>", "", bare, flags=re.S)
     assert not re.search(r"pending|placeholder|in progress", bare, re.I)
-    assert "function pend(" in js and "I+n" in js
     assert make_deck.benchmark()["state"] == ("ready" if make_deck.BENCHMARK.exists() else "in progress")
 
 
@@ -393,7 +392,27 @@ def test_labels_chips_and_buttons_never_wrap_and_buttons_share_one_size() -> Non
     """AC-DV8.3 and AC-DV8.5: nowrap on every label, chip, heading; one class, height and width for buttons."""
     css, html = _css(), _html()
     rule = [x.split("*/")[-1].strip() for x in re.search(r"([^{}]*)\{white-space:nowrap\}", css).group(1).split(",")]
-    for sel in (".nd b", ".nd span", ".chip", ".btn", ".card h3", ".k", ".pill", ".tab", ".f", ".pend", ".go", ".qs b"):
+    for sel in (
+        ".kpi small",
+        ".kpi b",
+        ".kpi span",
+        ".mc .t",
+        ".bl",
+        ".mt",
+        ".lg span",
+        ".nd b",
+        ".nd span",
+        ".chip",
+        ".btn",
+        ".card h3",
+        ".k",
+        ".pill",
+        ".tab",
+        ".f",
+        ".pend",
+        ".go",
+        ".qs b",
+    ):
         assert sel in rule, sel
     for btn in re.findall(r"<button[^>]*>", html):
         assert re.search(r'class="(btn|go)"', btn) or btn in (
@@ -439,3 +458,43 @@ def test_links_point_to_files_that_exist() -> None:
         assert (SITE / ref).resolve().exists(), ref
     assert "downloads/oncall-agent/journey/'" in js and "report.html" not in html
     assert "muriloapps.dpdns.org/downloads/oncall-agent/" in (ROOT / "README.md").read_text()
+
+
+def test_quality_slide_has_three_tiles_with_icons_and_numbers_from_the_data() -> None:
+    """AC-VQ1.1 and AC-VQ1.2: safety, reliability and the recommended model, SVG icons, numbers bound to the data."""
+    s6 = _slides()[7]
+    c1 = _chunks(s6)[1]
+    assert len(re.findall(r'class="kpi', c1)) == 3 and c1.count('<svg class="i"><use href="#i-') >= 4
+    for label in ("Safety", "Reliability", "Recommended model"):
+        assert label in _text(c1)
+    for path in ("kpi.unsafe", "kpi.runs", "kpi.pass", "kpi.best"):
+        assert f'data-n="{path}"' in c1, path
+    data = _data()["benchmark"]
+    assert data["state"] == "ready" and "gemini-3.1-flash-lite" in data["models"]
+    assert data["models"]["gemini-3.1-flash-lite"]["gate"] == [6, 6]
+    assert _data()["kpi"] == {"unsafe": 0, "runs": 12, "pass": "6 of 6", "best": "gemini-3.1-flash-lite"}
+
+
+def test_quality_slide_cards_colour_grid_and_modal_read_the_data() -> None:
+    """AC-VQ2.1, AC-VQ2.2 and AC-VQ3.1: a card per model, 8 tiles by rule, judge dots, not eligible, a modal."""
+    js, css, s6 = _js(), _css(), _slides()[7]
+    assert 'id="mods"' in _chunks(s6)[2] and 'id="qt"' in _chunks(s6)[2]
+    assert "D.benchmark.models" in js and "D.models.map" in js
+    for met in ("status", "cause", "actions", "unsafe", "page", "severity", "report", "steps"):
+        assert f"'{met}'" in js, met
+    assert "not eligible" in js and "judge_mean" in js and "judge_agree" in js and "tokens_mean" in js
+    for cls in (".mt.g", ".mt.a", ".mt.r", ".mt.n", ".jd i.f"):
+        assert cls in css, cls
+    assert "function cls(" in js and "a/b>=.5" in js
+    for token in ("What this means", "Flaky metrics", "live-runs/", "benchmark/summary.json", "function openQ("):
+        assert token in js, token
+    assert "$('mods').onclick" in js
+
+
+def test_quality_slide_limitations_and_next_are_links_with_the_arrow() -> None:
+    """AC-VQ4.1: #125 and #126 limit, #127 is next, each a link with the arrow; AC-VQ5.1 no emoji in the new code."""
+    c3 = _chunks(_slides()[7])[3]
+    assert "Limitations" in c3 and "Next" in c3
+    for n in (125, 126, 127):
+        assert re.search(rf'<a class="x"[^>]*issues/{n}"[^>]*target="_blank"[^>]*noopener', c3), n
+    assert not re.search("[\U0001f300-\U0001faff]", c3 + _js())

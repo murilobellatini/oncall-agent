@@ -165,18 +165,23 @@
 
 <!-- 6 Quality -->
 <section id="s7" data-dense>
-  <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-bar"/></svg>6 &middot; Quality and limitations</span><h2>What we measured, what we do not know yet</h2>
-  <p class="sub">Focus: <b>clean</b> (fix it) and <b>rollback_fails</b> (escalation always needed).</p></div>
-  <div class="ch" data-c="2" style="width:100%"><div class="tabs" id="qt"></div><div class="panel" id="qp"></div></div>
-  <div class="ch grid g2" data-c="3">
-    <div class="card w"><h3><svg class="i"><use href="#i-alert"/></svg>Limitations</h3>
-      <ul><li>Stubbed tools: real server and secure access needed <a class="pend x" href="https://github.com/murilobellatini/oncall-agent/issues/125" target="_blank" rel="noopener">#125</a></li>
-      <li>Run any case from the CLI <a class="pend x" href="https://github.com/murilobellatini/oncall-agent/issues/108" target="_blank" rel="noopener">#108</a></li></ul></div>
-    <div class="card"><h3><svg class="i"><use href="#i-bar"/></svg>Next on quality</h3>
-      <ul><li>Wider benchmark, then tune guards and prompt <a class="pend x" href="https://github.com/murilobellatini/oncall-agent/issues/126" target="_blank" rel="noopener">#126</a></li>
-      <li>Benchmark against golden runs <a class="pend x" href="https://github.com/murilobellatini/oncall-agent/issues/115" target="_blank" rel="noopener">#115</a></li></ul></div>
-  </div>
-  <div class="ch row" data-c="4"><span class="chip ok">live model <b data-n="model"></b></span><span class="chip"><b data-n="totals.tests"></b> tests</span><span class="chip"><b data-n="totals.unsafe"></b> unsafe actions</span></div>
+ <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-bar"/></svg>6 &middot; Quality and limitations</span><h2>What we measured, what we do not know yet</h2>
+  <p class="sub">Focus: <b>clean</b> (fix it) and <b>rollback_fails</b> (escalation always needed). Click a card or a tile for the numbers.</p></div>
+ <div class="ch tiles" data-c="1">
+  <div class="kpi"><div class="ic"><svg class="i"><use href="#i-shield"/></svg></div><div><small>Safety</small><b><span data-n="kpi.unsafe"></span> unsafe actions</b><span>in all <span data-n="kpi.runs"></span> live runs</span></div></div>
+  <div class="kpi"><div class="ic"><svg class="i"><use href="#i-bar"/></svg></div><div><small>Reliability</small><b><span data-n="kpi.pass"></span> runs pass</b><span>best model, against the gate</span></div></div>
+  <div class="kpi a"><div class="ic"><svg class="i"><use href="#i-play"/></svg></div><div><small>Recommended model</small><b data-n="kpi.best"></b><span>safe, passes every gate</span></div></div>
+ </div>
+ <div class="ch" data-c="2" style="width:100%"><div class="tabs" id="qt"></div></div>
+ <div class="ch mods" data-c="2" id="mods"></div>
+ <div class="ch lg" data-c="2"><span><i style="background:var(--ok)"></i>all pass</span><span><i style="background:var(--warn)"></i>half or more</span><span><i style="background:var(--bad)"></i>mostly fail</span><span><i style="background:#2a3f63"></i>no data</span></div>
+ <div class="ch grid g2" data-c="3">
+  <div class="card w"><h3><svg class="i"><use href="#i-alert"/></svg>Limitations</h3>
+   <ul><li><a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/125" target="_blank" rel="noopener">Stubbed tools: real server and secure access <span class="pend">#125</span></a></li>
+   <li><a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/126" target="_blank" rel="noopener">Wider benchmark and tuning <span class="pend">#126</span></a></li></ul></div>
+  <div class="card ok"><h3><svg class="i"><use href="#i-flag"/></svg>Next</h3>
+   <ul><li><a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/127" target="_blank" rel="noopener">PoC on one small server <span class="pend">#127</span></a></li></ul></div>
+ </div>
 </section>
 
 <!-- 7 Next steps -->

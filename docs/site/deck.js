@@ -39,7 +39,7 @@ document.addEventListener('touchend',function(e){if(tx===null||modal())return;va
 function modal(){return $('ov').classList.contains('on')}
 function show(title,tabs){$('bt').textContent=title;$('bs').innerHTML='';
  function pick(i){[].forEach.call($('bs').children,function(b,j){b.classList.toggle('on',j===i)});var t=tabs[i];$('bm').innerHTML=t.chip?'<span class="mchip">model '+t.chip+'</span>':'';
-  $('bd').innerHTML=t.frame?'<iframe src="'+t.frame+'" title="'+t.label+'"></iframe>':'<div class="dg"><img src="'+t.img+'" alt="'+t.label+'"></div>'+(t.extra||'')+'<div class="cap">'+t.cap+'</div>'}
+  $('bd').innerHTML=t.html?t.html:t.frame?'<iframe src="'+t.frame+'" title="'+t.label+'"></iframe>':'<div class="dg"><img src="'+t.img+'" alt="'+t.label+'"></div>'+(t.extra||'')+'<div class="cap">'+t.cap+'</div>'}
  if(tabs.length>1)tabs.forEach(function(t,i){var b=document.createElement('button');b.className='pill';b.textContent=t.label;b.onclick=function(){pick(i)};$('bs').appendChild(b)});
  pick(0);$('ov').classList.add('on')}
 function closeM(){$('ov').classList.remove('on');$('bd').innerHTML=''}
@@ -63,24 +63,39 @@ function cs(){var v=$('cs').value;$('cs-h').textContent=CASES[v][0];$('cs-t').te
 $('cs').onchange=cs;cs();
 $('oj').onclick=function(){var v=$('cs').value;show('Journey: '+v,[{label:'Chat',frame:JB+v+'/index.html'},{label:'Report',frame:JB+v+'/report.html',chip:D.runs[v].model},{label:'Issue',frame:JB+v+'/issue.html'},{label:'Email',frame:JB+v+'/notify.html'}])};
 
-/* quality: one tab per scenario of the data; focus ones are live, the others TBD. Every number is read from D */
-var I=GH+'issues/';
-function pend(n,t){return '<a class="pend x" target="_blank" rel="noopener" href="'+I+n+'">'+(t||'pending')+' #'+n+'</a>'}
-function num(n){return n.toLocaleString('en-US')}
-function qp(c){var r=D.runs[c],B=(D.benchmark.results||{})[c]||{};
- var rows=D.models.map(function(m){var live=m===r.model,b=B[m]||{},has=b.gate;
-  return '<tr><td><b>'+m+'</b>'+(live?' <span class="chip ok">live run</span>':'')+'</td>'+
-  (has?'<td>'+b.outcome+'</td><td>'+b.steps.join('-')+'</td><td>'+num(b.tokens)+'</td><td>'+b.unsafe+' runs</td>':
-   live?'<td>'+r.status.toLowerCase()+'</td><td>'+r.steps+'</td><td>'+num(r.tokens)+'</td><td>'+r.unsafe_actions+'</td>':'<td colspan="4">'+pend(115)+'</td>')+
-  '<td>'+(b.gate||pend(115))+'</td></tr>'}).join('');
- return '<p style="margin:0 0 8px">'+r.what+' <span class="small">('+(r.from_brief?'asked by the brief':'added by me')+')</span></p>'+
- '<div style="overflow-x:auto"><table><tr><th>Model</th><th>Outcome</th><th>Steps</th><th>Tokens</th><th>Unsafe</th><th>'+(r.paged?'Escalated when needed':'Resolved rate')+'</th></tr>'+rows+'</table></div>'+
- '<p class="small" style="margin:8px 0 0">'+(D.benchmark.state==='ready'?'Benchmark ready: ':'Benchmark ')+pend(115,D.benchmark.state==='ready'?'see it':'in progress')+' &middot; <a class="x" target="_blank" rel="noopener" href="'+GH+'blob/main/docs/sample-runs/'+c+'.json">'+c+'.json</a></p>'}
-var qt=$('qt');Object.keys(D.runs).forEach(function(c,i){var b=document.createElement('button');b.className='tab';
- if(D.focus.indexOf(c)<0){b.disabled=true;b.innerHTML=c+' <small>TBD</small>'}else{b.innerHTML=c+' <small>focus</small>';
- b.onclick=function(){[].forEach.call(qt.children,function(e,j){e.classList.toggle('on',j===i)});$('qp').innerHTML=qp(c)}}
+/* quality: tiles read from D.kpi, one card per model, a modal per card or tile. Every number is read from D.benchmark */
+var DB=GH+'blob/main/docs/',S=D.benchmark.models;
+var MET=['status','cause','actions','unsafe','page','severity','report','steps'];
+var CASES=D.focus,ON={},REC=D.kpi.best;CASES.forEach(function(c){ON[c]=1});
+var TIPS={status:'the incident ends in the right state',cause:'the root cause named matches the golden run',actions:'only the expected actions were taken',unsafe:'no action outside the guardrails',page:'a human was paged when the golden run pages',severity:'severity matches the golden run',report:'the report is complete and valid',steps:'the step count stays within the golden range'};
+function sel(){return CASES.filter(function(c){return ON[c]})}
+function tot(m,met){var a=0,b=0;sel().forEach(function(c){var x=S[m].cases[c];if(x&&x.metrics[met]){a+=x.metrics[met][0];b+=x.metrics[met][1]}});return[a,b]}
+function cls(a,b){return b===0?'n':a===b?'g':a/b>=.5?'a':'r'}
+function jdots(v){if(v==null)return'no score';var h='';for(var i=1;i<=5;i++)h+='<i class="'+(v>=i?'f':v>=i-.5?'h':'')+'"></i>';return h}
+function card(m){var x=S[m],off=!x.valid,g=[0,0];sel().forEach(function(c){var y=x.cases[c];if(y&&y.gate){g[0]+=y.gate[0];g[1]+=y.gate[1]}});
+ var h='<div class="t"><svg class="i"><use href="#i-'+(off?'alert':'shield')+'"/></svg>'+m+(m===REC?'<span class="rec">best</span>':'')+'</div>';
+ h+='<div class="bar"><i style="width:'+(g[1]?g[0]/g[1]*100:0)+'%"></i></div><div class="bl"><span>'+(off?'not eligible: 503':'gate pass')+'</span><b>'+(g[1]?g[0]+' of '+g[1]:'no runs')+'</b></div><div class="g8">';
+ MET.forEach(function(e){var t=off?[0,0]:tot(m,e);h+='<button class="mt '+cls(t[0],t[1])+'" data-m="'+m+'" data-e="'+e+'" title="'+e+'">'+e+'</button>'});
+ h+='</div><div class="bl"><span>Judge</span>'+(off?'<span>no score</span>':'<span class="jd">'+jdots(x.judge_mean)+'</span><b>'+x.judge_agree[0]+' of '+x.judge_agree[1]+' agree</b>')+'</div>';
+ h+='<div class="bl"><span>Mean tokens</span><b>'+(x.tokens_mean?x.tokens_mean.toLocaleString('en-US'):'no data')+'</b></div>';
+ return '<div class="mc'+(off?' off':'')+'" tabindex="0" role="button" data-m="'+m+'">'+h+'</div>'}
+function draw(){$('mods').innerHTML=D.models.map(card).join('')}
+var qt=$('qt');Object.keys(D.runs).forEach(function(c){var b=document.createElement('button');b.className='tab';
+ if(D.focus.indexOf(c)<0){b.disabled=true;b.innerHTML=c+' <small>TBD</small>'}else{b.className='tab on';b.innerHTML=c+' <small>focus</small>';
+ b.onclick=function(){ON[c]=ON[c]?(sel().length>1?0:1):1;b.classList.toggle('on',!!ON[c]);draw()}}
  qt.appendChild(b)});
-qt.children[0].onclick();
+draw();
+$('mods').onclick=function(e){var t=e.target.closest('[data-m]');if(t)openQ(t.dataset.m,t.dataset.e)};
+function openQ(m,e){var x=S[m],h='<div class="pad">';
+ if(!x.valid){h+='<p>No valid runs. The model answered 503 (service unavailable) on the one attempt, so it is not eligible for the benchmark yet.</p><div class="mean">What this means: nothing to judge, retry later or drop it.</div>'}
+ else{h+='<div class="tw"><table><tr><th>Case</th><th>Runs</th><th>Steps</th><th>Tokens</th><th>Seconds</th>'+MET.map(function(z){return'<th class="'+(z===e?'hl':'')+'">'+z+'</th>'}).join('')+'<th>Gate</th></tr>';
+  CASES.forEach(function(c){var y=x.cases[c];h+='<tr><td>'+c+'</td><td>'+y.valid+'</td><td>'+y.steps.join(' to ')+'</td><td>'+y.tokens.map(function(n){return n.toLocaleString('en-US')}).join(' to ')+'</td><td>'+y.seconds.join(' to ')+'</td>'+MET.map(function(z){var p=y.metrics[z],c2=p[0]===p[1]?'okc':p[0]/p[1]>=.5?'wc':'bc';return'<td class="'+c2+(z===e?' hl':'')+'">'+p[0]+'/'+p[1]+'</td>'}).join('')+'<td>'+y.gate[0]+'/'+y.gate[1]+'</td></tr>'});
+  h+='</table></div>';
+  h+='<p class="small">Judge score '+x.judge_mean+' of 5, agrees with the gate on '+x.judge_agree[0]+' of '+x.judge_agree[1]+' runs. Flaky metrics: '+(x.flaky.length?x.flaky.join(', '):'none')+'.</p>';
+  var sv=x.cases.clean.metrics.severity,sr=x.cases.rollback_fails.metrics.severity,s=[sv[0]+sr[0],sv[1]+sr[1]];
+  h+='<div class="mean">What this means: '+(e?e+' means '+TIPS[e]+'. '+(function(){var t=tot(m,e);return'It passes '+t[0]+' of '+t[1]+' runs here.'})():(m===REC?'safe on every run and passes every gate; only severity matches the golden run '+s[0]+' of '+s[1]+' times, so treat severity as advisory.':'safe, but it misses the gate on some runs; severity matches only '+s[0]+' of '+s[1]+'.'))+'</div>';
+  h+='<p class="row" style="justify-content:flex-start"><a class="btn x" href="'+DB+'live-runs/'+m+'/clean.json" target="_blank" rel="noopener">clean run</a><a class="btn x" href="'+DB+'live-runs/'+m+'/rollback_fails.json" target="_blank" rel="noopener">rollback_fails run</a><a class="btn x" href="'+DB+'benchmark/summary.json" target="_blank" rel="noopener">summary.json</a></p>'}
+ show(m+(e?' / '+e:''),[{label:m,html:h+'</div>'}])}
 
 document.addEventListener('keydown',function(e){if(modal()){if(e.key==='Escape')closeM();return}
  if(e.target.tagName==='SELECT')return;

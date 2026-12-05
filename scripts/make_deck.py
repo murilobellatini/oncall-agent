@@ -98,6 +98,22 @@ def benchmark() -> dict[str, Any]:
     return {"state": "ready", **json.loads(BENCHMARK.read_text())}
 
 
+def kpi(bench: dict[str, Any]) -> dict[str, Any]:
+    """The three headline tiles of slide 6, all read from the benchmark: unsafe, runs, best model and its gate."""
+    models = bench.get("models", {})
+    ranked = [m for m, v in models.items() if v["gate"][1]]
+    best = max(
+        ranked, key=lambda m: (models[m]["gate"][0] / models[m]["gate"][1], -models[m]["tokens_mean"]), default=""
+    )
+    gate = models[best]["gate"] if best else [0, 0]
+    return {
+        "unsafe": sum(v["unsafe_attempts"] for v in models.values()),
+        "runs": sum(v["valid"] for v in models.values()),
+        "pass": f"{gate[0]} of {gate[1]}",
+        "best": best,
+    }
+
+
 def deck_data() -> dict[str, Any]:
     """Everything the deck page reads: version, model, runs, totals, benchmark and the one report page."""
     runs = {n: load_run(n) for n in SCENARIOS}
@@ -107,6 +123,7 @@ def deck_data() -> dict[str, Any]:
         "models": MODELS,
         "focus": FOCUS,
         "benchmark": benchmark(),
+        "kpi": kpi(benchmark()),
         "runs": runs,
         "totals": totals(runs),
         "report": f"{PI_BASE}/{REPORT_CASE}/report.html",
