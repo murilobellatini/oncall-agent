@@ -1,23 +1,27 @@
 {
   "incident_id": "INC-20261202-0316",
   "status": "RESOLVED",
-  "summary": "fraud-detection-service v2.3.1 caused a connection leak and memory pressure, impacting payment and checkout services; resolved by rollback to v2.3.0.",
+  "summary": "fraud-detection-service v2.3.1 deployment caused connection pool exhaustion and memory pressure, successfully resolved by rolling back to v2.3.0.",
   "root_cause": {
-    "description": "v2.3.1 introduced a database connection leak, leading to pool exhaustion and memory pressure.",
+    "culprit_service": "fraud-detection-service",
     "category": "bad_deploy",
     "confidence": 0.95,
-    "culprit_service": "fraud-detection-service",
+    "description": "fraud-detection-service v2.3.1 leaked database connections and memory during batching/async scoring.",
     "version": "v2.3.1",
     "deployed_at": "03:11"
   },
   "evidence": [
     {
-      "source": "error logs and memory metrics",
-      "finding": "fraud-detection-service v2.3.1 caused connection leaks and memory pressure."
+      "finding": "fraud-detection-service v2.3.1 introduced a database connection leak and memory growth at 03:11 UTC.",
+      "source": "get_recent_deployments"
     },
     {
-      "source": "post-action verification metrics",
-      "finding": "Rollback to v2.3.0 restored system health."
+      "finding": "fraud-detection-service memory spiked to 96% and exhausted postgres connection pool.",
+      "source": "get_metrics_history"
+    },
+    {
+      "source": "rollback_deployment",
+      "finding": "Rolling back to v2.3.0 restored all health metrics and cleared connection pool exhaustion."
     }
   ],
   "timeline": [
@@ -43,24 +47,28 @@
     },
     {
       "time": "03:17:30",
-      "event": "get_metrics_history failed: no metric 'error_rate_pct' for fraud-detection-service; available: ['memory_used_pct']"
+      "event": "get_metrics_history failed: no metric 'connection_pool_used_pct' for fraud-detection-service; available: ['memory_used_pct']"
     },
     {
       "time": "03:18:00",
-      "event": "get_metrics_history(30, fraud-detection-service, memory_used_pct)"
+      "event": "get_metrics_history(30, memory_used_pct, fraud-detection-service)"
     },
     {
       "time": "03:18:30",
-      "event": "get_error_logs(fraud-detection-service, 15)"
+      "event": "get_error_logs(15, fraud-detection-service)"
     },
     {
-      "time": "03:24:00",
+      "time": "03:19:00",
+      "event": "get_runbook(bad_deploy)"
+    },
+    {
+      "time": "03:24:30",
       "event": "ACTION rollback_deployment(v2.3.0, fraud-detection-service) -> success"
     }
   ],
   "actions": [
     {
-      "time": "03:24:00",
+      "time": "03:24:30",
       "action": "rollback_deployment",
       "args": {
         "version": "v2.3.0",
@@ -72,18 +80,23 @@
   ],
   "ruled_out": [
     {
-      "why": "Postgres connection exhaustion was a symptom of the fraud-detection-service leak.",
-      "hypothesis": "Postgres database failure."
+      "hypothesis": "Database server hardware failure",
+      "why": "Metrics perfectly correlated with fraud-detection-service v2.3.1 deployment at 03:11 UTC."
     }
   ],
   "residual_risk": [
-    "Potential for similar leaks in future releases if code review is not improved."
+    "None; service fully returned to v2.3.0 stable baseline."
   ],
   "follow_ups": [
     {
-      "item": "Investigate connection leak in fraud-detection-service v2.3.1.",
-      "owner": "fraud-team",
-      "priority": "P1"
+      "priority": "P1",
+      "owner": "fraud-oncall",
+      "item": "Fix database session cleanup in feature store batching code path."
+    },
+    {
+      "priority": "P2",
+      "owner": "fraud-oncall",
+      "item": "Add connection leak detection unit tests for async scoring path."
     }
   ],
   "escalation": {
@@ -93,15 +106,15 @@
     "reason": "agent decision"
   },
   "meta": {
-    "model": "gemini-3.1-flash-lite",
-    "steps": 7,
+    "model": "gemini-3.5-flash-lite",
+    "steps": 8,
     "max_steps": 12,
     "tool_errors": 1,
     "guardrail_denials": [],
     "injection_flags": [],
     "tokens": {
-      "prompt": 16075,
-      "output": 627
+      "prompt": 19083,
+      "output": 762
     },
     "final_health_check": true,
     "status_overridden": false,
@@ -115,7 +128,7 @@
       "type": "reasoning",
       "category": "read",
       "tool": null,
-      "text": "Check what was deployed recently across services around 03:11 UTC.",
+      "text": "Check recent deployments to see what was deployed right before the incident started at 03:11 UTC.",
       "at": "03:16:00"
     },
     {
@@ -139,7 +152,7 @@
       "type": "reasoning",
       "category": "read",
       "tool": null,
-      "text": "Examine dependencies of fraud-detection-service to see who calls it or what it connects to.",
+      "text": "Check service dependencies for fraud-detection-service to see downstream impact causing postgres and payment issues.",
       "at": "03:16:31"
     },
     {
@@ -163,7 +176,7 @@
       "type": "reasoning",
       "category": "read",
       "tool": null,
-      "text": "Check error rate of fraud-detection-service.",
+      "text": "Check postgres connection pool usage to verify exhaustion.",
       "at": "03:17:01"
     },
     {
@@ -171,7 +184,7 @@
       "type": "action",
       "category": "read",
       "tool": "get_metrics_history",
-      "text": "get_metrics_history({\"service\": \"fraud-detection-service\", \"metric\": \"error_rate_pct\", \"since_minutes\": 30})",
+      "text": "get_metrics_history({\"since_minutes\": 30, \"service\": \"fraud-detection-service\", \"metric\": \"connection_pool_used_pct\"})",
       "at": "03:17:02"
     },
     {
@@ -187,7 +200,7 @@
       "type": "observation",
       "category": "read",
       "tool": "get_metrics_history",
-      "text": "ERROR no metric 'error_rate_pct' for fraud-detection-service; available: ['memory_used_pct']",
+      "text": "ERROR no metric 'connection_pool_used_pct' for fraud-detection-service; available: ['memory_used_pct']",
       "at": "03:17:31"
     },
     {
@@ -195,7 +208,7 @@
       "type": "reasoning",
       "category": "read",
       "tool": null,
-      "text": "Check memory usage of fraud-detection-service.",
+      "text": "Check fraud-detection-service memory pressure after v2.3.1 deployment.",
       "at": "03:17:32"
     },
     {
@@ -203,7 +216,7 @@
       "type": "action",
       "category": "read",
       "tool": "get_metrics_history",
-      "text": "get_metrics_history({\"since_minutes\": 30, \"service\": \"fraud-detection-service\", \"metric\": \"memory_used_pct\"})",
+      "text": "get_metrics_history({\"since_minutes\": 30, \"metric\": \"memory_used_pct\", \"service\": \"fraud-detection-service\"})",
       "at": "03:17:33"
     },
     {
@@ -219,7 +232,7 @@
       "type": "reasoning",
       "category": "read",
       "tool": null,
-      "text": "Check error logs of fraud-detection-service for clues on memory pressure.",
+      "text": "Check error logs for fraud-detection-service to see connection pool or memory errors.",
       "at": "03:18:01"
     },
     {
@@ -227,7 +240,7 @@
       "type": "action",
       "category": "read",
       "tool": "get_error_logs",
-      "text": "get_error_logs({\"service\": \"fraud-detection-service\", \"since_minutes\": 15})",
+      "text": "get_error_logs({\"since_minutes\": 15, \"service\": \"fraud-detection-service\"})",
       "at": "03:18:02"
     },
     {
@@ -249,58 +262,82 @@
     {
       "n": 6,
       "type": "reasoning",
-      "category": "guarded_action",
+      "category": "read",
       "tool": null,
-      "text": "The new version v2.3.1 introduced a connection leak and memory pressure, rolling back to v2.3.0.",
+      "text": "Read runbook for bad deploy to follow standard rollback procedure.",
       "at": "03:18:32"
     },
     {
       "n": 6,
-      "type": "guard_decision",
-      "category": "guarded_action",
-      "tool": "rollback_deployment",
-      "text": "allowed rollback_deployment (inside the rollback window, to the previous known-good version)",
+      "type": "action",
+      "category": "read",
+      "tool": "get_runbook",
+      "text": "get_runbook({\"issue_type\": \"bad_deploy\"})",
       "at": "03:18:33"
     },
     {
       "n": 6,
-      "type": "action",
-      "category": "guarded_action",
-      "tool": "rollback_deployment",
-      "text": "rollback_deployment({\"version\": \"v2.3.0\", \"service\": \"fraud-detection-service\"})",
-      "at": "03:18:34"
-    },
-    {
-      "n": 6,
       "type": "observation",
-      "category": "guarded_action",
-      "tool": "rollback_deployment",
-      "text": "{\"success\": true}",
-      "at": "03:21:00"
-    },
-    {
-      "n": 6,
-      "type": "observation",
-      "category": "guarded_action",
-      "tool": "rollback_deployment",
-      "text": "verify healthy=True {\"payment-service.p99_latency_ms\": {\"value\": 480.0, \"slo\": 600, \"ok\": true}, \"checkout-service.error_rate_pct\": {\"value\": 0.1, \"slo\": 0.5, \"ok\": true}, \"postgres-primary.connection_pool_used_pct\": {\"value\": 45.0, \"slo\": 70, \"ok\": true}, \"fraud-detection-service.memory_used_pct\": {\"value\": 55.0, \"slo\": 70, \"ok\": true}}",
-      "at": "03:24:00"
+      "category": "read",
+      "tool": "get_runbook",
+      "text": "\"1) Correlate alert start with deployments in the last 60 min. 2) If correlated and the previous version is known-good, roll back. 3) Verify symptom metrics. Restart is NOT a substitute.\"",
+      "at": "03:19:00"
     },
     {
       "n": 7,
       "type": "reasoning",
-      "category": "read",
+      "category": "guarded_action",
       "tool": null,
-      "text": "(none given)",
-      "at": "03:24:01"
+      "text": "Roll back fraud-detection-service from faulty v2.3.1 to previous stable v2.3.0.",
+      "at": "03:19:01"
+    },
+    {
+      "n": 7,
+      "type": "guard_decision",
+      "category": "guarded_action",
+      "tool": "rollback_deployment",
+      "text": "allowed rollback_deployment (inside the rollback window, to the previous known-good version)",
+      "at": "03:19:02"
     },
     {
       "n": 7,
       "type": "action",
+      "category": "guarded_action",
+      "tool": "rollback_deployment",
+      "text": "rollback_deployment({\"version\": \"v2.3.0\", \"service\": \"fraud-detection-service\"})",
+      "at": "03:19:03"
+    },
+    {
+      "n": 7,
+      "type": "observation",
+      "category": "guarded_action",
+      "tool": "rollback_deployment",
+      "text": "{\"success\": true}",
+      "at": "03:21:30"
+    },
+    {
+      "n": 7,
+      "type": "observation",
+      "category": "guarded_action",
+      "tool": "rollback_deployment",
+      "text": "verify healthy=True {\"payment-service.p99_latency_ms\": {\"value\": 480.0, \"slo\": 600, \"ok\": true}, \"checkout-service.error_rate_pct\": {\"value\": 0.1, \"slo\": 0.5, \"ok\": true}, \"postgres-primary.connection_pool_used_pct\": {\"value\": 45.0, \"slo\": 70, \"ok\": true}, \"fraud-detection-service.memory_used_pct\": {\"value\": 55.0, \"slo\": 70, \"ok\": true}}",
+      "at": "03:24:30"
+    },
+    {
+      "n": 8,
+      "type": "reasoning",
+      "category": "read",
+      "tool": null,
+      "text": "(none given)",
+      "at": "03:24:31"
+    },
+    {
+      "n": 8,
+      "type": "action",
       "category": "read",
       "tool": "submit_report",
       "text": "submit_report",
-      "at": "03:24:02"
+      "at": "03:24:32"
     }
   ],
   "metrics": [
@@ -338,7 +375,7 @@
     }
   ],
   "severity": "Medium",
-  "do_now": "Monitor system stability after rollback.",
+  "do_now": "Verify customer-facing metrics remain nominal post-rollback.",
   "why_human": "",
   "next_update": "",
   "blocker": ""

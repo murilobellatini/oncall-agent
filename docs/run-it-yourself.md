@@ -119,12 +119,12 @@ By hand only, never under tests, CI or the deck build. The key goes in `.env` as
 
 ```bash
 scripts/dev.sh samples clean --model gemini-3.1-flash-lite   # one case, one model
-scripts/dev.sh samples                                       # four cases on the default model (gemini-3.5-flash)
+scripts/dev.sh samples                                       # four cases on the sample model (gemini-3.5-flash-lite)
 scripts/dev.sh samples --all                                 # all 12 runs, one at a time
 scripts/dev.sh samples injection --model gemini-3.5-flash --force   # redo one saved run on purpose
 ```
 
-A saved run is skipped with no model call and no cost; `--force` reruns it. Results land in `docs/live-runs/<model>/<case>.json` and `.txt`; the default model's runs are copied to `docs/sample-runs/`, which the deck and the journey pages read. The golden runs (scripted, free, the truth to compare against) are in `docs/golden/`; redo them with `scripts/dev.sh golden`.
+A saved run is skipped with no model call and no cost; `--force` reruns it. Results land in `docs/live-runs/<model>/<case>.json` and `.txt`; the sample model's runs (environment variable `GEMINI_SAMPLE_MODEL`, default `gemini-3.5-flash-lite`; one setting to switch) are copied to `docs/sample-runs/`, which the deck and the journey pages read. The golden runs (scripted, free, the truth to compare against) are in `docs/golden/`; redo them with `scripts/dev.sh golden`.
 
 ## Create your own case
 

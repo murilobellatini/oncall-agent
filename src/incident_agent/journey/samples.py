@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -17,7 +18,9 @@ from incident_agent.sim.world import World
 
 SAMPLE_CASES = ("clean", "rollback_fails", "injection", "flaky_tools")
 MODELS = ("gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite")
-DEFAULT_MODEL = MODELS[0]  # its live runs are also the docs/sample-runs the deck and the journey pages read
+# The model whose live runs are also docs/sample-runs, which the deck and the journey pages read: one setting to switch.
+# gemini-3.5-flash-lite until the quota of gemini-3.5-flash allows its runs (then GEMINI_SAMPLE_MODEL or this default).
+DEFAULT_MODEL = os.environ.get("GEMINI_SAMPLE_MODEL") or "gemini-3.5-flash-lite"
 
 
 def save_sample(name: str, llm: Any, out_dir: Path, label: str | None = None) -> IncidentReport:
