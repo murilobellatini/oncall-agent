@@ -21,6 +21,7 @@ backfilled: false
 
 ## Scope
 
+- Slide 3 shows all 4 scenarios, each with its origin (asked by the brief, or added) and outcome, read from `deck-data.js`, with a TBC note until the live runs (#111, #115)
 - One deck, 8 slides, titles of 12 words or fewer, in order:
   1. The first shift of every incident, automated
   2. The ask, as I understood it

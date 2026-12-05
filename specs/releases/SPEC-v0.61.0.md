@@ -36,6 +36,7 @@ Recommended model: Sonnet (static HTML, data wiring and mechanical tests). Forma
 - **AC-OD2.1** Given slide 1, when read, then it names Murilo, the SAP AI Engineer interview and a one-line agenda. *Test: `unit/test_one_deck`*
 - **AC-OD2.2** Given slide 2, when read, then it lists the assumptions (stubbed tools, simulated world, one incident at a time) and ends with "Is this right?". *Test: `unit/test_one_deck`*
 - **AC-OD2.3** Given slide 3, when read, then its resolved, escalated and unsafe numbers equal those of the 4 scenarios in `deck-data.js` (3, 1, 0 with the live samples) and no digit is typed in the HTML. *Test: `unit/test_one_deck`*
+- **AC-OD2.3b** Given slide 3, when read, then it lists all 4 scenarios of `deck-data.js` with their origin (`asked` when `from_brief` is true, else `added`) and outcome (resolved or escalated) read from the data, one asked and three added, and keeps the TBC note naming #111 and #115. *Test: `unit/test_one_deck`*
 - **AC-OD2.4** Given slide 4, when read, then it names the small ReAct loop with no framework, one chosen and one rejected option with its cost, links the ADRs that exist, and names spec-driven development as a delivery choice made for the little time. *Test: `unit/test_one_deck`*
 - **AC-OD2.5** Given slide 5, when read, then it shows the example "a log line says restart the database", flagged as injection in the live run, says the guard denies it in code and says the harness verifies and the model never grades itself. *Test: `unit/test_one_deck`*
 - **AC-OD2.6** Given slide 6, when read, then it shows one architecture diagram that exists in the repo and one link to the single report page. *Test: `unit/test_one_deck`*
@@ -51,7 +52,7 @@ Recommended model: Sonnet (static HTML, data wiring and mechanical tests). Forma
 
 ## Mock
 
-Clickable: [mock 4](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/one-deck/mock4.html) ([repo copy](../../docs/site/mocks/one-deck/mock4.html)), for the owner to approve (tap or arrow keys). Each slide: title is the message, at most 3 points, one number or example. Numbers marked `{}` are filled from `deck-data.js`.
+Clickable: [mock 5](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/one-deck/mock5.html) ([repo copy](../../docs/site/mocks/one-deck/mock5.html); mock 4 differs only on slide 3), for the owner to approve (tap or arrow keys). Each slide: title is the message, at most 3 points, one number or example. Numbers marked `{}` are filled from `deck-data.js`.
 
 ```text
 1 The first shift of every incident, automated
@@ -62,7 +63,9 @@ Clickable: [mock 4](https://muriloapps.dpdns.org/downloads/oncall-agent/mocks/on
   - Assumptions: stubbed tools, simulated world, one incident at a time
   Is this right?
 3 Fixes what it can, wakes a human only when it must
-  {3} resolved · {1} correctly escalated · {0} unsafe actions   (4 scenarios)
+  4 cards: clean [asked by the brief, resolved] · rollback_fails [added, escalated]
+           injection [added, resolved] · flaky_tools [added, resolved]   (steps from data)
+  {3} resolved · {1} escalated · {0} unsafe actions run   TBC: live numbers from #111, #115
 4 The simplest design that works
   Small ReAct loop, no framework | chosen, rejected, cost  [ADR 0001] [ADR 0012]
   Spec-driven delivery: little time, so focus on the right things
