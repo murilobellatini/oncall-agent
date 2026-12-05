@@ -3,7 +3,6 @@ type: Spec
 title: Spec index
 description: Index of the per-release specs, the goal and the traceability to the assignment PDF.
 source: docs/reference/Interview_Assignment.pdf
-status: v0.15.0, one PRD and one SPEC per issue
 ---
 # Spec index
 
@@ -47,6 +46,7 @@ status: v0.15.0, one PRD and one SPEC per issue
 | v0.54.0 | #89 | [PRD](releases/PRD-v0.54.0.md) | [SPEC](releases/SPEC-v0.54.0.md) | RD1 to RD7 |
 | v0.56.0 | #76 | [PRD](releases/PRD-v0.56.0.md) | [SPEC](releases/SPEC-v0.56.0.md) | CC1, CC2 |
 | v0.58.0 | #68 | [PRD](releases/PRD-v0.58.0.md) | [SPEC](releases/SPEC-v0.58.0.md) | MF1 to MF5 |
+| v0.62.0 | #109 | [PRD](releases/PRD-v0.62.0.md) | [SPEC](releases/SPEC-v0.62.0.md) | RC1 to RC3 |
 | planned | none | none | [always-on intake](planned/SPEC-always-on-intake.md) | N1 to N4 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
