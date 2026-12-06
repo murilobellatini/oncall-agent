@@ -57,7 +57,7 @@ Create the virtual environment and install the packages (add `--dev` for the che
 scripts/dev.sh setup
 ```
 
-Run one incident with the scripted fake model, no key and no cost (scenarios: clean, rollback_fails, injection, flaky_tools). The run saves `report.json`, `report.html` and `verbose.json` (the input, every tool call and what is sent to the model, no keys); add `--quiet` to skip `verbose.json`.
+Run one incident with the scripted fake model, no key and no cost (scenarios: clean, rollback_fails, injection, flaky_tools). The run saves `report.json`, `report.html` and `verbose.json` (the input, every tool call and what is sent to the model, no keys); `--verbosity quiet|normal|full` (default `normal`) sets what is printed: `quiet` is the result only and saves no `verbose.json` (`--quiet` is the same), `normal` adds the trigger, each step and tool call, `full` adds every model call, request and response.
 
 ```bash
 scripts/dev.sh run clean --offline

@@ -15,7 +15,7 @@ def test_quiet_saves_no_verbose_log(tmp_path, monkeypatch, capsys) -> None:
     """AC-VB1.2: --quiet writes no verbose.json, and the flag is in the options."""
     run_py(tmp_path, monkeypatch, capsys, "--offline", "--quiet")
     assert sorted(p.name for p in folder(tmp_path).iterdir()) == ["report.html", "report.json"]
-    assert "--quiet" in (ROOT / "run.py").read_text()
+    assert "--verbosity" in (ROOT / "run.py").read_text()
 
 
 def test_only_run_py_records() -> None:

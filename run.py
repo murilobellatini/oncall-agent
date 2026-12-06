@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from incident_agent.clock import stamped  # noqa: E402
 from incident_agent.core.agent import Agent  # noqa: E402
+from incident_agent.core.prompts import ALERTS  # noqa: E402
 from incident_agent.core.recorder import Recorder, RecordingAgent, RecordingLLM  # noqa: E402
 from incident_agent.journey.page import render_page  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
@@ -49,6 +50,17 @@ def settings_lines(
     tvalue, torigin, twarning = source_of("GEMINI_TIMEOUT", shell, dotenv)
     out = [f"  model {value or llm_model} ({origin if value else 'default'})", f"  timeout {timeout:g}s ({torigin})"]
     return out + [f"  warn    {w}" for w in (warning, twarning) if w]
+
+
+VERBOSITY = ("quiet", "normal", "full")
+
+
+def trigger_lines(world: World) -> list[str]:
+    """What starts the run: the scenario alerts and the deploy, then the start of the reasoning loop."""
+    sc = world.scenario
+    lines = ["TRIGGER: alerts fired at 03:14 UTC"] + [f"  alert  {x}" for x in ALERTS]
+    lines.append(f"  deploy {world.culprit} {sc.deploy_version} at 03:{world.deploy_min:02d} UTC")
+    return [*lines, "REASONING LOOP: the agent starts investigating, one step at a time", ""]
 
 
 def approver(name: str, args: dict) -> bool:
@@ -108,8 +120,17 @@ def main() -> int:
         metavar="TOOL",
         help="tool names that need a human y/N before running",
     )
-    opts.add_argument("--quiet", action="store_true", help="do not save verbose.json (the run saves it by default)")
+    opts.add_argument(
+        "--verbosity",
+        choices=VERBOSITY,
+        default="normal",
+        help="quiet: result only, no verbose.json; normal: trigger, reasoning, decisions, tool calls, report "
+        "(default); full: normal plus every model call, request and response",
+    )
+    opts.add_argument("--quiet", action="store_true", help="same as --verbosity quiet")
     a = ap.parse_args()
+    if a.quiet:
+        a.verbosity = "quiet"
     if a.scenario_file:
         try:
             loaded = load_file(a.scenario_file)
@@ -136,10 +157,13 @@ def main() -> int:
         print("\n".join(stamped(ln) for ln in settings_lines(shell, dotenv, a.model, llm.model, llm.timeout)))
     print(stamped(legend()), end="\n\n")
     world = World(scenarios()[a.scenario])
-    rec = None if a.quiet else Recorder(a.scenario, params(a), world)
+    if a.verbosity != "quiet":
+        print("\n".join(stamped(ln) if ln else ln for ln in trigger_lines(world)))
+    rec = None if a.verbosity == "quiet" else Recorder(a.scenario, params(a), world)
     agent = Agent(world, llm, policy, approver, progress=print)
     if rec:
-        agent = RecordingAgent(world, RecordingLLM(llm, rec), policy, approver, progress=print)
+        echo = print if a.verbosity == "full" else None
+        agent = RecordingAgent(world, RecordingLLM(llm, rec, echo), policy, approver, progress=print)
         agent.recorder = rec
     try:
         report = agent.run()

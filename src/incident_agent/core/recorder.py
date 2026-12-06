@@ -1,6 +1,6 @@
 """The verbose log of one run: input, every tool call with its return, every request sent to the model.
 
-Only `run.py` builds these (unless `--quiet`); every other caller of `Agent` stays lean. The log holds no key:
+Only `run.py` builds these (unless `--verbosity quiet`); every other caller of `Agent` stays lean. The log holds no key:
 the model client adds the key and URL itself, and a scrub removes any key value before the file is written.
 """
 
@@ -10,6 +10,7 @@ import json
 import os
 import re
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -81,9 +82,9 @@ class Recorder:
 class RecordingLLM:
     """Wraps a model client and notes what each step sends and gets back; everything else is passed through."""
 
-    def __init__(self, llm: Any, rec: Recorder) -> None:
-        """Wrap `llm`, noting into `rec`."""
-        self.llm, self.rec = llm, rec
+    def __init__(self, llm: Any, rec: Recorder, echo: Callable[[str], None] | None = None) -> None:
+        """Wrap `llm`, noting into `rec`; with `echo`, also print each request and response live (no key)."""
+        self.llm, self.rec, self.echo = llm, rec, echo
 
     def __getattr__(self, name: str) -> Any:
         """Anything but `generate` is the wrapped client's (model, timeout)."""
@@ -91,7 +92,14 @@ class RecordingLLM:
 
     def generate(self, system: str, history: list[Any], decls: list[Any], only: list[str] | None = None) -> Any:
         """Ask the model, and store the request: the full first one, then only the messages added since."""
+        n = len(self.rec.requests) + 1
+        if self.echo:
+            req = {"system": system, "history": history, "tools": [d.get("name") for d in decls], "only": only}
+            self.echo(f"--- model call {n}: request ---\n" + scrub(json.dumps(cut(req), indent=2, default=str)))
         resp = self.llm.generate(system, history, decls, only)
+        if self.echo:
+            out = {"content": resp.content, "usage": dict(resp.usage)}
+            self.echo(f"--- model call {n}: response ---\n" + scrub(json.dumps(cut(out), indent=2, default=str)))
         rec = self.rec
         rec.requests.append(
             {
