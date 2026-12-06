@@ -94,3 +94,14 @@ def test_three_missing_tags_are_made_oldest_first_only_the_last_is_latest() -> N
         ("v0.77.0", "c0.77.0", False),
         ("v0.78.0", "head", True),
     ]
+
+
+def test_a_skipped_version_is_tagged_at_the_commit_that_first_passed_it() -> None:
+    """AC-TG1.1: a squash merge jumps 0.79.0 to 0.79.3; 0.79.1 and 0.79.2 take that commit, none is an error."""
+    log = [("a1", "0.79.0\n"), ("b2", "0.79.3\n"), ("c3", "0.79.6\n")]
+    assert rt.first_commit("0.79.1", log) == "b2"
+    assert rt.first_commit("0.79.2", log) == "b2"
+    assert rt.first_commit("0.79.3", log) == "b2"
+    assert rt.first_commit("0.79.4", log) == "c3"
+    with pytest.raises(ValueError):
+        rt.first_commit("0.80.0", log)

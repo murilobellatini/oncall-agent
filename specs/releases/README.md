@@ -75,6 +75,8 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.76.2](PRD-v0.76.2.md) | Main failures reach the backlog | [SPEC](SPEC-v0.76.2.md) | n/a |
 | [v0.77.0](PRD-v0.77.0.md) | Two new skills | [SPEC](SPEC-v0.77.0.md) | n/a |
 | [v0.78.0](PRD-v0.78.0.md) | Clean merged worktrees | [SPEC](SPEC-v0.78.0.md) | n/a |
+| [v0.79.8](PRD-v0.79.8.md) | Tidy README and run guide | [SPEC](SPEC-v0.79.8.md) | n/a |
+| [v0.79.7](PRD-v0.79.7.md) | Tag versions a squash merge skipped | [SPEC](SPEC-v0.79.7.md) | n/a |
 | [v0.79.6](PRD-v0.79.6.md) | Readable help for every script | [SPEC](SPEC-v0.79.6.md) | n/a |
 | [v0.79.5](PRD-v0.79.5.md) | Nightly check finds the saved report | [SPEC](SPEC-v0.79.5.md) | n/a |
 | [v0.79.4](PRD-v0.79.4.md) | Tests run only in pre-push | [SPEC](SPEC-v0.79.4.md) | n/a |

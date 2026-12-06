@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.79.8 - 2026-12-06
+
+The README quick start uses `scripts/dev.sh` and points to the handbook, the SDD chart is collapsed, and the run guide opens by group. The branch and worktree sweep stays on a follow-up card.
+
+## 0.79.7 - 2026-12-06
+
+Main CI tags a version that no commit set (a squash merge jumped over it) at the first commit that reached a higher version, which fixes the red tag step.
+
 ## 0.79.6 - 2026-12-06
 
 Every script answers `--help` with exit 0 and a Usage line, and runs nothing; `merge_queue.py --help` no longer starts the queue. One shared test, and the run guide and handbook say so. Includes the owner's clearer help for `run.py` and `dev.sh`.

@@ -46,11 +46,19 @@ def changelog_versions(text: str) -> list[str]:
 
 
 def first_commit(version: str, history: Iterable[tuple[str, str]]) -> str:
-    """Return the first commit whose VERSION file says the version; history is (sha, VERSION text), oldest first."""
-    for sha, text in history:
-        if text.strip() == version:
+    """Return the first commit whose VERSION says the version, else the first one that says a higher version.
+
+    history is (sha, VERSION text), oldest first. A squash merge can jump over versions (0.79.0 to 0.79.3 in one
+    commit), so a skipped version is tagged at the commit that first reached it.
+    """
+    seen = [(sha, text.strip()) for sha, text in history]
+    for sha, text in seen:
+        if text == version:
             return sha
-    raise ValueError(f"no commit sets VERSION to {version}")
+    for sha, text in seen:
+        if key(text) >= key(version):
+            return sha
+    raise ValueError(f"no commit sets VERSION to {version} or higher")
 
 
 def plan(

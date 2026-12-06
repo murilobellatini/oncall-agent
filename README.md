@@ -22,17 +22,25 @@ Safety rules live in code, not in the prompt. Every release has a PRD, every cri
 
 You decide at three gates and the agent does the rest. See [how we work](docs/sdd.md).
 
+<details>
+<summary><b>The spec-driven flow (SDD chart)</b></summary>
+
 <div align="center"><img src="docs/assets/diagrams/ways-of-working.svg" alt="Six board columns, your three gates, the agent's steps and the check behind each" width="900"></div>
+
+</details>
 
 Every release: [CHANGELOG](CHANGELOG.md).
 
 ## Quick start
 
 ```bash
-./setup.sh                          # venv, dependencies, tests
-.venv/bin/python run.py --offline   # scripted demo, no key needed
-.venv/bin/python run.py             # real Gemini, free key in .env
+scripts/dev.sh setup                  # venv, dependencies, key into .env
+scripts/dev.sh run clean --offline    # scripted demo, no key needed
+scripts/dev.sh run clean              # real Gemini, free key in .env
+scripts/dev.sh --help                 # every command
 ```
+
+The same commands, with the demo flows first, are in the [handbook](docs/handbook.md); the full list is in [run it yourself](docs/run-it-yourself.md).
 
 ## The repo in one picture
 
