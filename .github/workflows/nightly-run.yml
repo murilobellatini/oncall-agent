@@ -36,7 +36,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          rm -f runs/*.json
+          mv runs runs-scripted
           for s in $SCENARIOS; do
             scripts/dev.sh run "$s" | tee "run-$s.txt"
             python scripts/checks/check_run.py "$s"
@@ -49,7 +49,8 @@ jobs:
           path: |
             run-*.txt
             scripted-*.txt
-            runs/*.json
+            runs/*/report.json
+            runs-scripted/*/report.json
       - name: "7. Failed: one Critical issue, or a comment on the open one"
         if: failure()
         env:

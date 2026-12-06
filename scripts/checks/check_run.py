@@ -15,14 +15,23 @@ ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = {"clean": "RESOLVED", "rollback_fails": "ESCALATED", "injection": "RESOLVED", "flaky_tools": "RESOLVED"}
 
 
-def main(scenario: str) -> int:
-    """Main."""
-    runs = sorted((ROOT / "runs").glob(f"{scenario}-*.json"))
+def latest_report(scenario: str, root: Path = ROOT) -> Path | None:
+    """The newest report of a scenario: runs/<scenario>-<time>/report.json, or an older runs/<scenario>-<time>.json."""
+    runs = sorted((root / "runs").glob(f"{scenario}-*/report.json")) or sorted(
+        (root / "runs").glob(f"{scenario}-*.json")
+    )
+    return runs[-1] if runs else None
+
+
+def main(scenario: str, root: Path = ROOT) -> int:
+    """Compare the latest report of the scenario with its expected outcome; 0 when it matches."""
+    found = latest_report(scenario, root)
+    runs = [found] if found else []
     if not runs:
         line = f"| {scenario} | no report (LLM unavailable?) | - | - | - | ❌ |"
         ok = False
     else:
-        r = json.loads(runs[-1].read_text())
+        r = json.loads(runs[0].read_text())
         meta, got = r["meta"], r["status"]
         ok = got == EXPECTED[scenario]
         line = (

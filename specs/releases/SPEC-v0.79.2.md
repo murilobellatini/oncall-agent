@@ -25,7 +25,7 @@ Offline unit tests: workflows are read as text, scripts take a fake `gh` and a f
 
 ### NR2 Scripted before real (#4)
 - **AC-NR2.1** Given the scripted run fails, when the workflow is read, then the real LLM step does not run (it needs the scripted step to succeed). *Test: `unit/test_nightly_run`*
-- **AC-NR2.2** Given each run, when it ends, then `check_run.py` compares it with the expected outcome and writes the summary row. *Test: `unit/test_nightly_run`*
+- **AC-NR2.2** Given each run, when it ends, then `check_run.py` finds the report the offline run saved (`runs/<scenario>-<time>/report.json`), compares it with the expected outcome and writes the summary row. *Test: `unit/test_nightly_run`*
 
 ### NR3 One Critical issue (#4)
 - **AC-NR3.1** Given a failed nightly and no open nightly issue, when the report script runs, then it creates one issue with an emoji title, Priority Critical, status In Development, and a one-shot reproduce command. *Test: `unit/test_nightly_run`*

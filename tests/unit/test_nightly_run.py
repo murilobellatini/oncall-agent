@@ -93,3 +93,19 @@ def test_green_run_never_reports() -> None:
     """AC-NR3.3: the report step runs only on failure()."""
     step = FLOW.split("Failed: one Critical issue", 1)[1]
     assert "if: failure()" in step.split("run:", 1)[0]
+
+
+def test_check_run_finds_the_report_the_offline_run_writes(tmp_path: Path) -> None:
+    """AC-NR2.2: the workflow's offline command saves runs/clean-<time>/report.json and check_run.py accepts it."""
+    import subprocess
+
+    done = subprocess.run(
+        [sys.executable, "run.py", "--scenario", "clean", "--offline"], cwd=ROOT, capture_output=True, text=True
+    )
+    assert done.returncode == 0, done.stderr
+    cr_spec = importlib.util.spec_from_file_location("check_run", ROOT / "scripts" / "checks" / "check_run.py")
+    assert cr_spec and cr_spec.loader
+    cr = importlib.util.module_from_spec(cr_spec)
+    cr_spec.loader.exec_module(cr)
+    assert cr.latest_report("clean") is not None and cr.main("clean") == 0
+    assert cr.main("clean", tmp_path) == 1  # no report in an empty folder fails, as before
