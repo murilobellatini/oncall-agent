@@ -43,7 +43,7 @@ def test_ac_or2_run_py_writes_report_json_and_journey_html(tmp_path, monkeypatch
     run_cli = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(run_cli)
     monkeypatch.setattr(run_cli, "ROOT", tmp_path)
-    monkeypatch.setattr(sys, "argv", ["run.py", "--offline", "--scenario", "clean"])
+    monkeypatch.setattr(sys, "argv", ["run.py", "--offline", "--quiet", "--scenario", "clean"])
     assert run_cli.main() == 0
     folders = list((tmp_path / "runs").iterdir())
     assert len(folders) == 1
