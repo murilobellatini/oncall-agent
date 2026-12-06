@@ -12,6 +12,7 @@ This index lists every file in `docs/` and what it holds. Pages sit here, the pu
 | [guide.md](guide.md) | Developer guide: run options, folder map, extend live |
 | [site/deck.html](site/deck.html) | The one deck, 8 slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/ci/publish_pi.sh` (`--dry-run` to check) |
 | [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
+| [sequences.md](sequences.md) | Sequence diagrams: loop, start, guard, end of a run, recorder, journey, benchmark |
 | [tools.md](tools.md) | The nine tools: what each does, returns, assumes and is guarded by |
 | [traceability.md](traceability.md) | Each acceptance criterion, its test and pass/fail (generated) |
 | [open-source.md](open-source.md) | Licence, what it is built on, credits, giving back |

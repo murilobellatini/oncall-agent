@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.81.1 - 2026-12-06
+
+New page [docs/sequences.md](docs/sequences.md) with seven sequence diagrams of the code, each checked against the source.
+
+**What changed**
+- Diagrams: agent loop, how `run.py` starts, the guard, how a run ends, the verbose recorder, the journey build, benchmark and `dev.sh add`.
+- Linked from `docs/README.md` and `docs/architecture.md`. Docs only: no change in `src/`, `run.py` or `scripts/`.
+- New test `tests/unit/test_sequence_docs.py`.
+
 ## 0.81.0 - 2026-12-06
 
 `run.py` now saves a verbose log by default, and its report page shows every field of the report, collapsed, with links to the raw files. `--quiet` gives the old output exactly.
