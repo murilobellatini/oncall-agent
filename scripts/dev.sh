@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The one place for the commands people run: setup, run, test, check, report, bundle. CI, hooks and skills call this.
+# The one place for the commands people run: setup, run, test, check, scenarios, journey, samples, golden, benchmark. CI, hooks and skills call this.
 # Usage: scripts/dev.sh <command> [args]     DEV_DRY=1 prints the commands instead of running them.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -24,8 +24,6 @@ Usage: scripts/dev.sh <command> [args]
   python <args>             run python from the venv (own or main checkout's); hooks use it
   test                      all tests, no network, no cost
   check [lint|types|trace]  lint, types and the criterion-to-test report (all three by default)
-  report [scenario]         incident report of the last saved run
-  bundle [outdir]           docs and source in one .txt file outside the repo, for NotebookLM
   scenarios [--new]         list the scenarios (name, description); --new says how to write one as JSON
   journey [case] [--scenario-file F] [--live] [--publish]   chat, report, issue and email per case; --help says more
   samples [--model M|--all] [--force] [--scenario-file F] [case ...]   live runs by hand (cents each), saved ones skipped
@@ -109,13 +107,13 @@ check() {
   if [ "$what" = all ] || [ "$what" = lint ]; then
     sr "ruff check" "$PY" -m ruff check .
     sr "ruff format" "$PY" -m ruff format --check .
-    sr docstrings "$PY" scripts/check_docstrings.py
-    sr nesting "$PY" scripts/check_nesting.py
-    sr "typed shapes" "$PY" scripts/check_typed_shapes.py
-    sr "legacy names" "$PY" scripts/check_legacy_names.py
+    sr docstrings "$PY" scripts/checks/check_code.py docstrings
+    sr nesting "$PY" scripts/checks/check_code.py nesting
+    sr "typed shapes" "$PY" scripts/checks/check_typed_shapes.py
+    sr "legacy names" "$PY" scripts/checks/check_code.py legacy
   fi
   if [ "$what" = all ] || [ "$what" = types ]; then sr mypy "$PY" -m mypy; fi
-  if [ "$what" = all ] || [ "$what" = trace ]; then sr "trace report" "$PY" scripts/trace_report.py; fi
+  if [ "$what" = all ] || [ "$what" = trace ]; then sr "trace report" "$PY" scripts/checks/trace_report.py; fi
   summary
 }
 
@@ -133,13 +131,11 @@ case "$cmd" in
   test) test_all "$@" ;;
   check) check "$@" ;;
   python) exec "$PY" "$@" ;;
-  report) go "$PY" scripts/show_report.py "$@" ;;
-  bundle) go "$PY" scripts/bundle_docs.py "$@" ;;
   scenarios) scenarios "$@" ;;
-  journey) go "$PY" scripts/journey.py "$@" ;;
-  samples) go "$PY" scripts/regen_samples.py "$@" ;;
-  golden) go "$PY" scripts/regen_golden.py "$@" ;;
-  benchmark) go "$PY" scripts/benchmark.py "$@" ;;
-  add) go "$PY" scripts/add_scenario.py "$@" ;;
+  journey) go env PYTHONPATH=src "$PY" -m incident_agent.journey.cli "$@" ;;
+  samples) go "$PY" scripts/runs/regen_samples.py "$@" ;;
+  golden) go "$PY" scripts/runs/regen_golden.py "$@" ;;
+  benchmark) go "$PY" scripts/runs/benchmark.py "$@" ;;
+  add) go "$PY" scripts/runs/add_scenario.py "$@" ;;
   *) usage >&2; exit 2 ;;
 esac

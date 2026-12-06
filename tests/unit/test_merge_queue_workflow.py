@@ -14,6 +14,6 @@ def test_workflow_triggers_lock_and_token() -> None:
         assert trigger not in text
     assert "group: merge-queue" in text
     assert re.search(r"cancel-in-progress:\s*false", text)
-    assert "secrets.BOARD_TOKEN" in text and "scripts/merge_queue.py" in text
+    assert "secrets.BOARD_TOKEN" in text and "scripts/board/merge_queue.py" in text
     ci = (FLOW.parent / "ci.yml").read_text()
-    assert "scripts/merge_queue.py" in ci and "scripts/release_tag.py --apply" in ci
+    assert "scripts/board/merge_queue.py" in ci and "scripts/ci/releases.py tag --apply" in ci

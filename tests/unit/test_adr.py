@@ -158,7 +158,7 @@ def test_journey_adr_and_mock():
     assert "Interview_Assignment.pdf" in (ADR_DIR / "0014-incident-report-journey.md").read_text()
     mock = ROOT / "docs" / "site" / "mocks" / "journey"
     assert all((mock / n).exists() for n in ("index.html", "report.html", "issue.html"))
-    assert "docs/site/mocks" in (ROOT / "scripts" / "publish_pi.sh").read_text()
+    assert "docs/site/mocks" in (ROOT / "scripts" / "ci/publish_pi.sh").read_text()
 
 
 def test_adr_0015_benchmark_in_files():

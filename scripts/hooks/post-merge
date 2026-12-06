@@ -3,7 +3,7 @@
 [ "$(git branch --show-current)" = main ] || exit 0
 . "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
 step post-merge
-if python3 scripts/sync_board.py >/dev/null 2>&1; then ok "board synced"; else warn "board sync skipped"; fi
-if scripts/clean_branches.sh; then ok "branch cleanup"; else warn "branch cleanup skipped"; fi
+if python3 scripts/board/sync_board.py >/dev/null 2>&1; then ok "board synced"; else warn "board sync skipped"; fi
+if scripts/board/clean_branches.sh; then ok "branch cleanup"; else warn "branch cleanup skipped"; fi
 summary
 exit 0

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-spec = importlib.util.spec_from_file_location("set_models", ROOT / "scripts" / "set_models.py")
+spec = importlib.util.spec_from_file_location("set_models", ROOT / "scripts" / "board/set_models.py")
 assert spec and spec.loader
 set_models = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(set_models)
@@ -102,6 +102,6 @@ def test_skills_and_docs_carry_the_fields() -> None:
         assert "Build model" in (skills / name / "SKILL.md").read_text(), name
     assert "`model` parameter" in (skills / "board" / "SKILL.md").read_text()
     assert "Models: spec" in (skills / "issue" / "SKILL.md").read_text()
-    assert "scripts/set_models.py" in (ROOT / "docs" / "run-it-yourself.md").read_text()
-    assert "scripts/set_models.py" in (ROOT / "docs" / "skills.md").read_text()
+    assert "scripts/board/set_models.py" in (ROOT / "docs" / "run-it-yourself.md").read_text()
+    assert "scripts/board/set_models.py" in (ROOT / "docs" / "skills.md").read_text()
     assert len((ROOT / "CONSTITUTION.md").read_text().split()) <= 900

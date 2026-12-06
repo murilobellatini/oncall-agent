@@ -4,10 +4,12 @@ import importlib.util
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
-from board_names import ACCEPTANCE, DONE, IN_DEVELOPMENT  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts" / "board"))
+from sync_board import ACCEPTANCE, DONE, IN_DEVELOPMENT  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("sync_board", Path(__file__).parents[2] / "scripts" / "sync_board.py")
+spec = importlib.util.spec_from_file_location(
+    "sync_board", Path(__file__).parents[2] / "scripts" / "board/sync_board.py"
+)
 assert spec and spec.loader
 sync_board = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sync_board)

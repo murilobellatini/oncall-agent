@@ -6,11 +6,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-import board_names  # noqa: E402
-from board_names import AGENT_TURN, COLUMNS, OWNER_TURN  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts" / "board"))
+import sync_board as board_names  # noqa: E402
+from sync_board import AGENT_TURN, COLUMNS, OWNER_TURN  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("make_diagrams", ROOT / "scripts" / "make_diagrams.py")
+spec = importlib.util.spec_from_file_location("make_diagrams", ROOT / "scripts" / "generators/make_diagrams.py")
 assert spec and spec.loader
 md = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(md)
@@ -56,13 +56,13 @@ def test_three_views() -> None:
 
 def test_titles_are_columns_and_no_old_name() -> None:
     """AC-W2.1: every column-like title is a column; the legacy check passes on SVG and generator."""
-    legacy_spec = importlib.util.spec_from_file_location("cl", ROOT / "scripts" / "check_legacy_names.py")
+    legacy_spec = importlib.util.spec_from_file_location("cl", ROOT / "scripts" / "checks/check_code.py")
     assert legacy_spec and legacy_spec.loader
     legacy = importlib.util.module_from_spec(legacy_spec)
     legacy_spec.loader.exec_module(legacy)
     svg = md.ways_of_working()
     assert not legacy.LEGACY.search(svg)
-    assert not legacy.LEGACY.search((ROOT / "scripts" / "make_diagrams.py").read_text())
+    assert not legacy.LEGACY.search((ROOT / "scripts" / "generators/make_diagrams.py").read_text())
     assert {c[0] for c in columns(svg)} <= set(COLUMNS)
 
 
@@ -79,9 +79,10 @@ def test_real_enforcements_exist_and_run_in_ci() -> None:
     real = [e for e in md.ENFORCEMENTS if e[3] == "real"]
     assert real
     for _column, label, ref, _status in real:
-        assert (ROOT / ref).exists(), f"{label}: {ref} is missing"
-        if Path(ref).name.startswith("check_"):
-            assert Path(ref).name in CI, f"{label}: {ref} runs nowhere"
+        path = Path(ref.split()[0])
+        assert (ROOT / path).exists(), f"{label}: {ref} is missing"
+        if path.name.startswith("check_"):
+            assert path.name in CI, f"{label}: {ref} runs nowhere"
 
 
 def test_planned_is_dashed_and_must_not_exist() -> None:
@@ -92,7 +93,7 @@ def test_planned_is_dashed_and_must_not_exist() -> None:
     assert 'stroke-dasharray="6 5"' in svg.split("Future check")[0].rsplit("<rect", 1)[1]
     for _c, _l, ref, _s in planned:
         assert not (ROOT / ref).exists()
-    bad = [(board_names.SPEC_REVIEW, "Built", "scripts/check_nesting.py", "planned")]
+    bad = [(board_names.SPEC_REVIEW, "Built", "scripts/checks/check_code.py nesting", "planned")]
     try:
         md.ways_of_working(bad)
     except ValueError as err:
@@ -104,15 +105,15 @@ def test_planned_is_dashed_and_must_not_exist() -> None:
 def test_check_list_covers_the_named_checks() -> None:
     """AC-W3.3: build gate, docstrings, link check, legacy names, spec pair, nesting."""
     refs = {e[2] for e in md.ENFORCEMENTS}
-    for script in (
-        "check_go_gate",
-        "check_docstrings",
-        "check_links",
-        "check_legacy_names",
-        "check_spec_pair",
-        "check_nesting",
+    for ref in (
+        "scripts/checks/gates.py go",
+        "scripts/checks/check_code.py docstrings",
+        "scripts/checks/check_links.py",
+        "scripts/checks/check_code.py legacy",
+        "scripts/checks/check_spec_pair.py",
+        "scripts/checks/check_code.py nesting",
     ):
-        assert f"scripts/{script}.py" in refs
+        assert ref in refs, ref
     assert all(len(e[1].split()) <= 4 for e in md.ENFORCEMENTS)
 
 
@@ -128,7 +129,9 @@ def test_banner_exists() -> None:
     """AC-W4.2: the ways banner has an icon, a title and a subtitle."""
     import json
 
-    banner = next(b for b in json.loads((ROOT / "scripts" / "banners.json").read_text()) if b["id"] == "ways")
+    banner = next(
+        b for b in json.loads((ROOT / "scripts" / "generators/banners.json").read_text()) if b["id"] == "ways"
+    )
     assert banner["icon"] and banner["title"] and banner["subtitle"]
     assert (ROOT / "docs" / "assets" / "banners" / "ways.svg").exists()
 
@@ -151,8 +154,8 @@ def test_committed_svg_is_current() -> None:
 def test_board_enforcements_run_in_a_workflow() -> None:
     """AC-W3.1: the card and issue moves shown run in a GitHub workflow, not only in the local hook."""
     flows = "".join(p.read_text() for p in (ROOT / ".github" / "workflows").glob("*.yml"))
-    assert "scripts/sync_board.py" in flows
-    assert "from close_gate import" in (ROOT / "scripts" / "sync_board.py").read_text()
+    assert "scripts/board/sync_board.py" in flows
+    assert "def unticked(" in (ROOT / "scripts" / "board/sync_board.py").read_text()
     for _col, label, ref, _status in md.ENFORCEMENTS:
-        if Path(ref).name in ("sync_board.py", "close_gate.py"):
+        if Path(ref).name in ("sync_board.py",):
             assert "sync_board.py" in flows, f"{label}: runs in no workflow"

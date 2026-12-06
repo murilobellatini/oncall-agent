@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-path = Path(__file__).parents[2] / "scripts" / "release_tag.py"
+path = Path(__file__).parents[2] / "scripts" / "ci/releases.py"
 spec = importlib.util.spec_from_file_location("release_tag", path)
 assert spec and spec.loader
 rt = importlib.util.module_from_spec(spec)

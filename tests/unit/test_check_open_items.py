@@ -5,20 +5,21 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "board"))
 
 
 def load(name: str):  # type: ignore[no-untyped-def]
     """Import one script by file name."""
-    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / "checks" / f"{name}.py")
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-close_gate = load("close_gate")
-check = load("check_open_items")
+import sync_board as close_gate  # noqa: E402
+
+check = load("gates")
 
 LINK = "[PR #75](https://github.com/murilobellatini/oncall-agent/pull/75)"
 
@@ -65,19 +66,19 @@ def test_main_reads_issues_over_rest_and_exits_one(monkeypatch, capsys) -> None:
         return body("[ ] Stuck item") if number == 61 else body("[x] fine")
 
     monkeypatch.setattr(check, "issue_body", fake)
-    assert check.main(["--text", "Closes #61 and closes #65"]) == 1
+    assert check.open_main(["--text", "Closes #61 and closes #65"]) == 1
     assert "Stuck item" in capsys.readouterr().out and calls == ["repos/issues/61", "repos/issues/65"]
-    assert check.main(["--issue", "65"]) == 0
+    assert check.open_main(["--issue", "65"]) == 0
 
 
 def test_wiring_ci_hook_and_docs() -> None:
     """AC-O3.1: CI and pre-push run it, the rule is in the constitution and templates."""
     ci = (ROOT / ".github/workflows/ci.yml").read_text()
-    assert "pull_request:" in ci and "check_open_items.py --text" in ci
+    assert "pull_request:" in ci and "gates.py open --text" in ci
     issues = (ROOT / ".github/workflows/open-items.yml").read_text()
-    assert "issues:" in issues and "check_open_items.py --issue" in issues
-    assert "check_open_items.py" in (ROOT / "scripts/hooks/pre-push").read_text()
-    assert "check_open_items.py" in (ROOT / "CONSTITUTION.md").read_text()
+    assert "issues:" in issues and "gates.py open --issue" in issues
+    assert "gates.py open" in (ROOT / "scripts/hooks/pre-push").read_text()
+    assert "gates.py" in (ROOT / "CONSTITUTION.md").read_text()
     for path in (".github/pull_request_template.md", ".github/ISSUE_TEMPLATE/backlog-request.yml"):
         assert "(owner)" in (ROOT / path).read_text()
     assert "(owner)" in (ROOT / ".claude/skills/issue/SKILL.md").read_text()

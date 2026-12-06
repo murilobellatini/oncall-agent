@@ -3,7 +3,7 @@
 . "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
 cd "$(git rev-parse --show-toplevel)" || exit 1
 step commit-msg
-python3 scripts/check_commit_msg.py "$1"; rc=$?
+python3 scripts/checks/check_commit_msg.py "$1"; rc=$?
 if [ "$rc" -eq 0 ]; then ok "subject reads at a glance"; else fail "subject must be type(scope): plain words, at most 60 characters"; fi
 summary >/dev/null
 exit "$rc"

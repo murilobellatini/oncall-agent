@@ -1,4 +1,4 @@
-"""A new git worktree runs the scripts and hooks with the main checkout's venv (SPEC-v0.75.2 WV1)."""
+"""A new git worktree runs the scripts and hooks with the main checkout's venv (SPEC-v0.76.1 WV1)."""
 
 import os
 import shutil
@@ -68,7 +68,7 @@ def test_trace_report_reuses_a_fresh_junit_file(tmp_path: Path) -> None:
     """AC-WV2.3: a junit file newer than every test and source file is reused, an older one is not."""
     import sys
 
-    sys.path.insert(0, str(ROOT / "scripts"))
+    sys.path.insert(0, str(ROOT / "scripts" / "checks"))
     from trace_report import fresh_junit
 
     (tmp_path / "tests").mkdir()

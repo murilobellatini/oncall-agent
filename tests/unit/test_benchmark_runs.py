@@ -116,7 +116,7 @@ def test_nothing_calls_the_benchmark_in_tests_ci_hooks_or_deck() -> None:
     files = [
         *(ROOT / ".github/workflows").glob("*.yml"),
         *(ROOT / "scripts/hooks").glob("*"),
-        ROOT / "scripts/make_deck.py",
+        ROOT / "scripts/deck/make_deck.py",
     ]
     texts = [test_fn.group(0), *(p.read_text() for p in files if p.is_file())]
     assert not any(re.search(r"benchmark\.py|dev\.sh benchmark|--judge", t) for t in texts)

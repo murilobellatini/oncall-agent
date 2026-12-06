@@ -34,9 +34,9 @@ def _load(name: str, rel: str):  # noqa: ANN202
     return mod
 
 
-make_deck = _load("make_deck_one", "scripts/make_deck.py")
-check_slides = _load("check_slides_one", "scripts/check_slides.py")
-make_diagrams = _load("make_diagrams_one", "scripts/make_diagrams.py")
+make_deck = _load("make_deck_one", "scripts/deck/make_deck.py")
+check_slides = _load("check_slides_one", "scripts/deck/check_slides.py")
+make_diagrams = _load("make_diagrams_one", "scripts/generators/make_diagrams.py")
 
 
 def _html() -> str:
@@ -122,7 +122,7 @@ def test_every_data_binding_resolves_and_no_result_is_typed() -> None:
 
 
 def test_every_slide_is_inside_the_budget() -> None:
-    """AC-DV1.5: `scripts/check_slides.py docs/site/deck.html` finds nothing."""
+    """AC-DV1.5: `scripts/deck/check_slides.py docs/site/deck.html` finds nothing."""
     assert check_slides.violations(DECK) == []
 
 

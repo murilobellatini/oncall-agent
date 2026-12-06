@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Branching rules, then lint, types and tests. Install once: scripts/install-hooks.sh
+# Branching rules, then lint, types and tests. Install once: scripts/hooks/install-hooks.sh
 # Rules: no direct push to main (use a feature or fix branch and a pull request); branch names feat/..., fix/..., docs/...
 . "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -31,26 +31,26 @@ scripts/dev.sh check types >/dev/null || stop "mypy failed, push blocked"
 ok "types (mypy)"
 if [ "$docs" = 1 ] && [ "$refs" -gt 0 ]; then
   scripts/dev.sh test tests/unit/test_repo_hygiene.py tests/unit/test_spec_migration.py || stop "doc checks failed, push blocked"
-  scripts/dev.sh python scripts/check_links.py || stop "links failed, push blocked"
+  scripts/dev.sh python scripts/checks/check_links.py || stop "links failed, push blocked"
   ok "docs only: full tests skipped, CI runs them"
 else
   CHROMIUM_PATH="${CHROMIUM_PATH:-$(command -v chromium)}" PWQ_OFF=1 scripts/dev.sh test || stop "tests failed, push blocked"
   ok "tests"
 fi
-scripts/dev.sh python scripts/check_releases.py || stop "releases not consistent, push blocked"
+scripts/dev.sh python scripts/ci/releases.py check || stop "releases not consistent, push blocked"
 ok "releases consistent"
 # Build gate and spec pair: only when gh is signed in and the branch already has a PR; skipped otherwise.
 body="$(gh pr view --json body -q .body 2>/dev/null)"
 if [ -n "$body" ]; then
   draft="$(gh pr view --json isDraft -q 'if .isDraft then "--draft" else "" end' 2>/dev/null)"
   # shellcheck disable=SC2086
-  scripts/dev.sh python scripts/check_go_gate.py $draft --text "$body" || stop "the card is in the wrong column, push blocked"
+  scripts/dev.sh python scripts/checks/gates.py go $draft --text "$body" || stop "the card is in the wrong column, push blocked"
   ok "card is in the right column"
-  scripts/dev.sh python scripts/check_open_items.py --text "$body" || stop "an open check has no owner, push blocked"
+  scripts/dev.sh python scripts/checks/gates.py open --text "$body" || stop "an open check has no owner, push blocked"
   ok "open checks have an owner"
   ready="--ready"; [ -n "$draft" ] && ready=""
   # shellcheck disable=SC2086
-  scripts/dev.sh python scripts/check_spec_pair.py $ready --text "$body" || stop "PRD and SPEC pair is not fine, push blocked"
+  scripts/dev.sh python scripts/checks/check_spec_pair.py $ready --text "$body" || stop "PRD and SPEC pair is not fine, push blocked"
   ok "PRD and SPEC pair"
 else
   warn "no pull request for this branch, PR gates skipped"

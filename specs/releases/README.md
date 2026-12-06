@@ -20,7 +20,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.4.2](PRD-v0.4.2.md) | Fix found by CI | [SPEC](../SPEC.md) | 23 |
 | [v0.5.0](PRD-v0.5.0.md) | PRD, slides as entry point, rename | product-level PRD | 23 |
 | [v0.5.1](PRD-v0.5.1.md) | Traceable releases and open-source docs | none (process) | 23 |
-| [v0.6.0](PRD-v0.6.0.md) | Self-contained for any AI, always-on story | [SPEC (planned)](../planned/SPEC-always-on-intake.md) | 23 |
+| [v0.6.0](PRD-v0.6.0.md) | Self-contained for any AI, always-on story | none (planned) | 23 |
 | [v0.7.0](PRD-v0.7.0.md) | Playground and a clearer agenda | none (docs) | 23 |
 | [v0.8.0](PRD-v0.8.0.md) | PRD per release and security gates | none | n/a |
 | [v0.9.0](PRD-v0.9.0.md) | A calmer pitch and self-explaining runs | none | n/a |
@@ -70,7 +70,8 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.74.0](PRD-v0.74.0.md) | One report page | [SPEC](SPEC-v0.74.0.md) | n/a |
 | [v0.75.0](PRD-v0.75.0.md) | Dataclasses and literals | [SPEC](SPEC-v0.75.0.md) | n/a |
 | [v0.75.1](PRD-v0.75.1.md) | Presentation handbook | [SPEC](SPEC-v0.75.1.md) | n/a |
-| [v0.75.2](PRD-v0.75.2.md) | Worktree venv | [SPEC](SPEC-v0.75.2.md) | n/a |
+| [v0.76.0](PRD-v0.76.0.md) | Remove what is not core | [SPEC](SPEC-v0.76.0.md) | n/a |
+| [v0.76.1](PRD-v0.76.1.md) | Worktree venv | [SPEC](SPEC-v0.76.1.md) | n/a |
 | [v0.66.0](PRD-v0.66.0.md) | Deck v2, the solution map | [SPEC](SPEC-v0.66.0.md) | n/a |
 | [v0.69.0](PRD-v0.69.0.md) | Run any scenario from the CLI | [SPEC](SPEC-v0.69.0.md) | n/a |
 | [v0.68.0](PRD-v0.68.0.md) | Protect main | [SPEC](SPEC-v0.68.0.md) | n/a |
