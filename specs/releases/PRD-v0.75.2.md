@@ -3,14 +3,14 @@ type: PRD
 title: PRD v0.75.2 Worktree venv
 release: v0.75.2
 version: 0.75.2
-issue: none
+issue: 144
 spec: SPEC-v0.75.2.md
 status: in-progress
 backfilled: false
 ---
 # PRD v0.75.2: Worktree venv
 
-**Issue:** none | **Version:** 0.75.2 | **SPEC:** [SPEC-v0.75.2](SPEC-v0.75.2.md)
+**Issue:** [#144](https://github.com/murilobellatini/oncall-agent/issues/144) | **Version:** 0.75.2 | **SPEC:** [SPEC-v0.75.2](SPEC-v0.75.2.md)
 
 **Problem:** a new git worktree has no `.venv`, so `scripts/hooks/pre-push` fails with `.venv/bin/python: No such file or directory` and the push is blocked.
 **Goal:** every worktree pushes with no manual step.

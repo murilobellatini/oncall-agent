@@ -3,13 +3,13 @@ type: Spec
 title: Spec v0.75.2 Worktree venv
 release: v0.75.2
 version: 0.75.2
-issue: none
+issue: 144
 prd: PRD-v0.75.2.md
 status: in-progress
 ---
 # SPEC v0.75.2: Worktree venv
 
-**Issue:** none | **Version:** 0.75.2 | **PRD:** [PRD-v0.75.2](PRD-v0.75.2.md)
+**Issue:** [#144](https://github.com/murilobellatini/oncall-agent/issues/144) | **Version:** 0.75.2 | **PRD:** [PRD-v0.75.2](PRD-v0.75.2.md)
 
 One resolver in `scripts/dev.sh`, one command, and the hook uses it. Effort: minutes.
 
