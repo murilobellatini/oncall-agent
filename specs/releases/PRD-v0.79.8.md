@@ -30,7 +30,7 @@ status: in-progress
 
 ## Spec
 
-Criteria TD1 in [SPEC-v0.79.8](SPEC-v0.79.8.md).
+Criteria DT1 in [SPEC-v0.79.8](SPEC-v0.79.8.md).
 
 ## Acceptance
 

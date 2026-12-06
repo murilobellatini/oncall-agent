@@ -19,10 +19,10 @@ One unit test reads the three pages as text. No network, no cost.
 
 ## Acceptance criteria
 
-### TD1 Tidy docs
-- **AC-TD1.1** Given the README quick start, then it runs through `scripts/dev.sh` as the handbook does and links the handbook and the run guide. *Test: `unit/test_docs_tidy`*
-- **AC-TD1.2** Given the README, then the SDD chart sits in a collapsed accordion. *Test: `unit/test_docs_tidy`*
-- **AC-TD1.3** Given the run guide, then it is grouped in collapsed accordions, links the handbook and keeps all 28 command blocks. *Test: `unit/test_docs_tidy`*
+### DT1 Tidy docs
+- **AC-DT1.1** Given the README quick start, then it runs through `scripts/dev.sh` as the handbook does and links the handbook and the run guide. *Test: `unit/test_docs_tidy`*
+- **AC-DT1.2** Given the README, then the SDD chart sits in a collapsed accordion. *Test: `unit/test_docs_tidy`*
+- **AC-DT1.3** Given the run guide, then it is grouped in collapsed accordions, links the handbook and keeps all 28 command blocks. *Test: `unit/test_docs_tidy`*
 
 ## Tasks
 

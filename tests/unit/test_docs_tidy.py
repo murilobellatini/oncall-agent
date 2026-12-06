@@ -9,7 +9,7 @@ HANDBOOK = (ROOT / "docs" / "handbook.md").read_text()
 
 
 def test_quick_start_uses_the_handbook_commands() -> None:
-    """AC-TD1.1: the quick start runs through scripts/dev.sh like the handbook, and points to it."""
+    """AC-DT1.1: the quick start runs through scripts/dev.sh like the handbook, and points to it."""
     start = README.split("## Quick start", 1)[1].split("## ", 1)[0]
     for command in ("scripts/dev.sh setup", "scripts/dev.sh run clean --offline"):
         assert command in start and (command in HANDBOOK or command in GUIDE), command
@@ -18,7 +18,7 @@ def test_quick_start_uses_the_handbook_commands() -> None:
 
 
 def test_sdd_chart_sits_in_a_collapsed_accordion() -> None:
-    """AC-TD1.2: the ways-of-working chart is inside <details> without `open`."""
+    """AC-DT1.2: the ways-of-working chart is inside <details> without `open`."""
     chart = README.index("ways-of-working.svg")
     opened = README.rfind("<details", 0, chart)
     assert opened != -1 and README.rfind("</details>", 0, chart) < opened
@@ -26,7 +26,7 @@ def test_sdd_chart_sits_in_a_collapsed_accordion() -> None:
 
 
 def test_run_guide_is_grouped_in_accordions_and_links_the_handbook() -> None:
-    """AC-TD1.3: each group is a collapsed <details> with a summary, the handbook is linked, 28 commands are kept."""
+    """AC-DT1.3: each group is a collapsed <details> with a summary, the handbook is linked, 28 commands are kept."""
     assert GUIDE.count("<details>") == GUIDE.count("</details>") >= 6
     assert GUIDE.count("<summary><b>") >= 6
     assert "](handbook.md)" in GUIDE

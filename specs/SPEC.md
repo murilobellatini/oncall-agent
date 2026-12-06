@@ -27,7 +27,7 @@ description: Index of the per-release specs, the goal and the traceability to th
 | v0.34.1 | #48 | [PRD](releases/PRD-v0.34.1.md) | [SPEC](releases/SPEC-v0.34.1.md) | W3 |
 | v0.33.0 | #48 | [PRD](releases/PRD-v0.33.0.md) | [SPEC](releases/SPEC-v0.33.0.md) | W1 to W5 |
 | v0.35.0 | #61 | [PRD](releases/PRD-v0.35.0.md) | [SPEC](releases/SPEC-v0.35.0.md) | DR1 to DR7 |
-| v0.36.0 | #2 | [PRD](releases/PRD-v0.36.0.md) | [SPEC](releases/SPEC-v0.36.0.md) | TD1 to TD4 |
+| v0.36.0 | #2 | [PRD](releases/PRD-v0.36.0.md) | [SPEC](releases/SPEC-v0.36.0.md) | DT1 to TD4 |
 | v0.37.0 | #65 | [PRD](releases/PRD-v0.37.0.md) | [SPEC](releases/SPEC-v0.37.0.md) | O1 to O3 |
 | v0.40.0 | #2 | [PRD](releases/PRD-v0.40.0.md) | [SPEC](releases/SPEC-v0.40.0.md) | RN1 |
 | v0.41.0 | #65 | [PRD](releases/PRD-v0.41.0.md) | [SPEC](releases/SPEC-v0.41.0.md) | X1 to X3 |
@@ -69,7 +69,7 @@ description: Index of the per-release specs, the goal and the traceability to th
 | v0.79.5 | #4 | [PRD](releases/PRD-v0.79.5.md) | [SPEC](releases/SPEC-v0.79.5.md) | NR4 |
 | v0.79.6 | #161 | [PRD](releases/PRD-v0.79.6.md) | [SPEC](releases/SPEC-v0.79.6.md) | HP1 |
 | v0.79.7 | #168 | [PRD](releases/PRD-v0.79.7.md) | [SPEC](releases/SPEC-v0.79.7.md) | TG1 |
-| v0.79.8 | #160 | [PRD](releases/PRD-v0.79.8.md) | [SPEC](releases/SPEC-v0.79.8.md) | TD1 |
+| v0.79.8 | #160 | [PRD](releases/PRD-v0.79.8.md) | [SPEC](releases/SPEC-v0.79.8.md) | DT1 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|
