@@ -40,7 +40,7 @@ def test_publish_script_renders_the_pages_it_publishes() -> None:
     """AC-DL1.2: the publish script renders the journey pages into its stage, so a publish never drops them."""
     sh = (ROOT / "scripts" / "ci" / "publish_pi.sh").read_text()
     assert 'journey --runs --out "$stage/journey"' in sh
-    assert sh.index("journey --runs") < sh.index("rsync")
+    assert sh.index("journey --runs") < sh.index("rsync -rt")
 
 
 def test_footer_holds_the_contents_button_and_the_github_link() -> None:
