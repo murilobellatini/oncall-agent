@@ -86,3 +86,40 @@ def test_phone_css_unsticks_the_model_column() -> None:
     css = (ROOT / "docs/site/deck.css").read_text()
     last = css[css.rindex("@media(max-width:700px)") :]
     assert ".crow{grid-template-columns:1fr}" in last and ".mrow{grid-template-columns:24px 1fr 1fr}" in last
+
+
+class StepGh(FakeGh):
+    """FakeGh that also names the failed step of a run and lists open cards by title."""
+
+    def __init__(self, step: str, existing: str = "[]") -> None:
+        """`step` is the failing step name, '' when unknown."""
+        super().__init__(existing)
+        self.step = step
+
+    def __call__(self, *args: str) -> str:
+        """Answer the run view, else fall back to FakeGh."""
+        if args[:2] == ("run", "view"):
+            self.calls.append(args)
+            return self.step + "\n"
+        return super().__call__(*args)
+
+
+def test_same_failed_step_with_an_open_card_only_comments() -> None:
+    """AC-TK3.1: a second run failing at the same step adds a comment, no new issue."""
+    gh = StepGh("Tag and release", '[{"number":149,"title":"Main CI failed: Tag and release"}]')
+    out = mf.run(gh, "999", "https://x/runs/999")
+    assert not any(c[:2] == ("issue", "create") for c in gh.calls)
+    comment = next(c for c in gh.calls if c[:2] == ("issue", "comment"))
+    assert "149" in comment and "https://x/runs/999" in " ".join(comment)
+    assert "#149" in out
+
+
+def test_new_failed_step_opens_one_card_named_by_the_step() -> None:
+    """AC-TK3.2: no open card for the step: one card named by the step; unknown step keeps the run id name."""
+    gh = StepGh("Tag and release")
+    mf.run(gh, "999", "https://x/runs/999")
+    create = next(c for c in gh.calls if c[:2] == ("issue", "create"))
+    assert create[3] == "Main CI failed: Tag and release"
+    gh = StepGh("")
+    mf.run(gh, "999", "https://x/runs/999")
+    assert next(c for c in gh.calls if c[:2] == ("issue", "create"))[3] == "Main CI failed: run 999"
