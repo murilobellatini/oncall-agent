@@ -24,6 +24,10 @@ Offline unit tests with a mocked `fetch`, `sleep` and `gh`: `tests/unit/test_rel
 - **AC-RC1.2** Given a release that never appears, when the bounded wait ends, then the check fails and says `still missing after N s`. *Test: `unit/test_release_race`*
 - **AC-RC1.3** Given a missing tag, when checked, then it is not waited for and fails at once. *Test: `unit/test_release_race`*
 
+### RC2 One release per tag
+- **AC-RC2.1** Given `release.yml`, when read, then a concurrency group per tag keeps the tag push and the dispatch from building the same release at once. *Test: `unit/test_release_workflows`*
+- **AC-RC2.2** Given `gh release create` loses the race (HTTP 422) and the release exists, when step 7 runs, then it passes. *Test: `unit/test_release_workflows`*
+
 ### CM1 Comment on every move
 - **AC-CM1.1** Given a move, when the last comment is missing or older than the move, then the comment counts as missing. *Test: `unit/test_comment_rule`*
 - **AC-CM2.1** Given a card in Acceptance or Spec Review, when `gates.py close` runs, then it flags a missing comment after the move. *Test: `unit/test_comment_rule`*

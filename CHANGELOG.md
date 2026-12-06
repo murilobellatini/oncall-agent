@@ -12,6 +12,7 @@ The release check waits for the releases the same run started, and every move to
 **What changed**
 - `releases.py check --remote` polls up to 5 minutes for releases of existing tags, then fails with a clear message.
 - `sync_board.py` posts a standard comment on a move to Acceptance; `gates.py close` flags a missing comment after a move or close.
+- `release.yml`: one run per tag at a time, and an existing release is not an error (fixes HTTP 422 "already exists").
 - Skills `close` and `board` state the rule.
 
 ## 0.78.1 - 2026-12-06

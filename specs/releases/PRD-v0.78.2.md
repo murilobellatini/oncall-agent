@@ -18,6 +18,7 @@ backfilled: false
 ## Scope
 
 - The remote check polls (up to 5 minutes) for the releases of tags that exist, then fails with a clear message
+- `release.yml`: one concurrency group per tag, and a release that already exists counts as done (no HTTP 422 failure)
 - `sync_board.py` posts a standard comment when it moves a card to Acceptance and no comment came after the move
 - `gates.py close` flags a card in Acceptance or Spec Review, or a closed issue, whose last comment is older than the move
 - Skills `close` and `board` state the rule and point to the constitution (no new constitution words)
@@ -32,7 +33,7 @@ backfilled: false
 
 ## Spec
 
-Criteria AC-RC1.1 to AC-CM4.1 in [SPEC-v0.78.2](SPEC-v0.78.2.md).
+Criteria AC-RC1.1 to AC-CM4.1  in [SPEC-v0.78.2](SPEC-v0.78.2.md).
 
 ## Acceptance
 
