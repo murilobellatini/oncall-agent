@@ -243,10 +243,13 @@ class RealGh:
         self.gh("pr", "comment", str(n), "--body", text)
 
     def label(self, n: int, name: str, add: bool = True) -> None:
-        """Add or remove a label, creating it first when needed."""
-        if add:
-            self.gh("label", "create", name, "--color", "D93F0B", "--force")
-        self.gh("pr", "edit", str(n), "--add-label" if add else "--remove-label", name)
+        """Add or remove a label through the REST API (the PR edit command hits the projectCards error)."""
+        path = f"repos/{{owner}}/{{repo}}/issues/{n}/labels"
+        if not add:
+            self.gh("api", "-X", "DELETE", f"{path}/{name}")
+            return
+        self.gh("label", "create", name, "--color", "D93F0B", "--force")
+        self.gh("api", "-X", "POST", path, "-f", f"labels[]={name}")
 
     def sync(self) -> None:
         """Run the board sync so merged cards move to Acceptance."""

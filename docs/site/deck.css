@@ -202,3 +202,4 @@ nav button:disabled{opacity:.35;cursor:default}
 [hidden]{display:none!important}
 .tw a.x{padding-right:0}
 .kpi.a b{font-size:clamp(16px,1.5vw,20px);white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){.cmp th:first-child,.cmp td.mn{position:static;min-width:150px}}
