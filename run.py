@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from incident_agent.clock import stamped  # noqa: E402
 from incident_agent.core.agent import Agent  # noqa: E402
+from incident_agent.core.recorder import Recorder, RecordingAgent, RecordingLLM  # noqa: E402
 from incident_agent.journey.page import render_page  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError  # noqa: E402
 from incident_agent.llm.scripted import ScriptedLLM, script_for  # noqa: E402
@@ -53,6 +54,17 @@ def settings_lines(
 def approver(name: str, args: dict) -> bool:
     """Ask the person at the terminal to approve a risky action; only a y approves."""
     return input(f"APPROVE {name}({args})? [y/N] ").strip().lower() == "y"
+
+
+def params(a: argparse.Namespace) -> dict[str, object]:
+    """The options of the run, for the verbose log."""
+    return {
+        "max_steps": a.max_steps,
+        "model": a.model,
+        "offline": a.offline,
+        "require_approval": a.require_approval,
+        "scenario_file": a.scenario_file,
+    }
 
 
 def main() -> int:
@@ -96,6 +108,7 @@ def main() -> int:
         metavar="TOOL",
         help="tool names that need a human y/N before running",
     )
+    opts.add_argument("--quiet", action="store_true", help="do not save verbose.json (the run saves it by default)")
     a = ap.parse_args()
     if a.scenario_file:
         try:
@@ -122,8 +135,14 @@ def main() -> int:
     if not a.offline:
         print("\n".join(stamped(ln) for ln in settings_lines(shell, dotenv, a.model, llm.model, llm.timeout)))
     print(stamped(legend()), end="\n\n")
+    world = World(scenarios()[a.scenario])
+    rec = None if a.quiet else Recorder(a.scenario, params(a), world)
+    agent = Agent(world, llm, policy, approver, progress=print)
+    if rec:
+        agent = RecordingAgent(world, RecordingLLM(llm, rec), policy, approver, progress=print)
+        agent.recorder = rec
     try:
-        report = Agent(World(scenarios()[a.scenario]), llm, policy, approver, progress=print).run()
+        report = agent.run()
     except LLMError as e:
         print(f"LLM unavailable: {e}", file=sys.stderr)
         return 3
@@ -131,8 +150,13 @@ def main() -> int:
     folder = ROOT / "runs" / f"{a.scenario}-{time.strftime('%Y%m%d-%H%M%S')}"
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "report.json").write_text(json.dumps(report.to_dict(), indent=2) + "\n")
-    (folder / "report.html").write_text(render_page(report))
-    for name in ("report.json", "report.html"):
+    names = ["report.json", "report.html"]
+    if rec:
+        rec.write(folder / "verbose.json")
+        names.append("verbose.json")
+    raw = ["report.json", "verbose.json"] if rec else None
+    (folder / "report.html").write_text(render_page(report, raw_files=raw))
+    for name in names:
         print(f"saved {(folder / name).relative_to(ROOT)}")
     return 0
 

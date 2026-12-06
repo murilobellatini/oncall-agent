@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.81.0 - 2026-12-06
+
+`run.py` now saves a verbose log by default, and its report page shows every field of the report, collapsed, with links to the raw files. `--quiet` gives the old output exactly.
+
+**What changed**
+- New `verbose.json` next to `report.json`: the input, every tool call with its return, and what is sent to the model at each step. Keys are scrubbed.
+- `report.html` of a `run.py` run has a section "Every field of the report", one closed block per field, and links to `report.json` and `verbose.json`.
+- Only `run.py` records (`core/recorder.py`); the benchmark, samples, journey, add and tests stay lean. The report contract and `schema_version` 3 are unchanged, and the nightly workflow is unchanged.
+- New tests `test_verbose_*`, with goldens of the old output in `tests/fixtures/golden_run/`.
+
 ## 0.80.0 - 2026-12-06
 
 Run report links in the deck open after a publish, the Table of contents and GitHub links sit in the deck footer, and the release check accepts versions a squash merge skipped, so main CI turns green.

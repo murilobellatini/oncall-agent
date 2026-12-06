@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from incident_agent.journey import evaluation_tab, facts
+from incident_agent.journey.fields import all_fields
 from incident_agent.journey.shared import asset, document, esc, foot, ic, sev_class, stepper
 from incident_agent.report.schema import STEP_CATEGORIES, IncidentReport, step_meaning
 
@@ -277,12 +278,15 @@ def quick_links(r: IncidentReport, have: dict[str, Any]) -> list[tuple[str, str]
     return [(k, facts.link_label(r, k)) for k in ("dash", "lock", "deploy") if k in have]
 
 
-def render_page(r: IncidentReport, issue_no: int | None = None, case: str | None = None) -> str:
-    """The report as one standalone HTML file (step 2 of the journey)."""
+def render_page(
+    r: IncidentReport, issue_no: int | None = None, case: str | None = None, raw_files: list[str] | None = None
+) -> str:
+    """The report as one standalone HTML file (step 2 of the journey); `raw_files` adds every field, collapsed."""
     have = panels(r)
+    fields = all_fields(r, raw_files) if raw_files else ""
     body = (
         f'<div class="wrap">{stepper("report")}{model_chip(r)}{evaluation_tab.nav()}<div id="tab-report">{top_card(r, have, issue_no)}'
-        f"{happened(r)}{did(r, have)}{why(r)}{nexts(r, have, issue_no)}{all_steps(r)}</div>"
+        f"{happened(r)}{did(r, have)}{why(r)}{nexts(r, have, issue_no)}{all_steps(r)}{fields}</div>"
         f"{evaluation_tab.panel(r, case)}{foot(r.meta)}</div>{PANEL_BOX}"
     )
     css = asset("report.css") + evaluation_tab.CSS

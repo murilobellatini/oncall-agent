@@ -77,6 +77,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.78.0](PRD-v0.78.0.md) | Clean merged worktrees | [SPEC](SPEC-v0.78.0.md) | n/a |
 | [v0.79.8](PRD-v0.79.8.md) | Tidy README and run guide | [SPEC](SPEC-v0.79.8.md) | n/a |
 | [v0.80.0](PRD-v0.80.0.md) | Deck links and footer | [SPEC](SPEC-v0.80.0.md) | n/a |
+| [v0.81.0](PRD-v0.81.0.md) | Verbose run report | [SPEC](SPEC-v0.81.0.md) | n/a |
 | [v0.79.7](PRD-v0.79.7.md) | Tag versions a squash merge skipped | [SPEC](SPEC-v0.79.7.md) | n/a |
 | [v0.79.6](PRD-v0.79.6.md) | Readable help for every script | [SPEC](SPEC-v0.79.6.md) | n/a |
 | [v0.79.5](PRD-v0.79.5.md) | Nightly check finds the saved report | [SPEC](SPEC-v0.79.5.md) | n/a |
