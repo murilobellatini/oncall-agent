@@ -5,6 +5,13 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.78.0 - 2026-12-06
+
+After a pull, the hook also removes the worktree of each merged or closed branch before deleting it.
+
+**What changed**
+- `scripts/board/clean_branches.sh`: removes a clean worktree, then safe-deletes the branch (`-d`); open PRs, dirty worktrees and branches without a PR stay. No force: a refusal is a warning.
+- Squash-merged branches that git will not safe-delete now stay with a warning instead of being force-deleted.
 ## 0.77.0 - 2026-12-06
 
 Two skills from the unmerged branch reach main: many cards in one release, and keeping an issue current.
