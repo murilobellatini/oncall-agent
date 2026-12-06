@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.78.1 - 2026-12-06
+
+Main CI creates the release tags again, and one failure opens one card.
+
+**What changed**
+- `ci.yml`: the tag step uses `BOARD_TOKEN` (fallback `GITHUB_TOKEN`), which may tag commits that changed workflows.
+- `release.yml`: scripts come from `main`, the tag's VERSION and PRD are read with `git show`, an existing release is skipped.
+- `scripts/ci/main_failure.py`: the card is named by the failing step; the same step on an open card gets a comment.
 ## 0.78.0 - 2026-12-06
 
 After a pull, the hook also removes the worktree of each merged or closed branch before deleting it.

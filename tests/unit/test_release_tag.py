@@ -82,3 +82,15 @@ def test_sh_error_shows_the_command_output() -> None:
     """A failing command raises with its stderr, so the log says why (AC-RT7.2)."""
     with pytest.raises(RuntimeError, match="nope"):
         rt.sh("sh", "-c", "echo nope >&2; exit 3")
+
+
+def test_three_missing_tags_are_made_oldest_first_only_the_last_is_latest() -> None:
+    """v0.76.0 to v0.78.0 are tagged in order, each at its own commit (AC-TK1.2)."""
+    versions = ["0.78.0", "0.77.0", "0.76.0", "0.75.1"]
+    have = {"v0.75.1"}
+    steps = rt.plan(versions, "0.78.0", have, have, of, "head")
+    assert [(s.tag, s.commit, s.latest) for s in steps] == [
+        ("v0.76.0", "c0.76.0", False),
+        ("v0.77.0", "c0.77.0", False),
+        ("v0.78.0", "head", True),
+    ]

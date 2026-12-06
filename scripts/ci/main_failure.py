@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Open one backlog card when the CI run on main fails, once per run id.
+"""Open one backlog card when the CI run on main fails, once per failing step.
 
 Usage: python scripts/ci/main_failure.py <run id> <run url>
-Creates the issue (run link, Priority 2 High, Package Delivery, Status Backlog) unless an issue already names the
-run id. Needs gh with the repo and project scopes (BOARD_TOKEN in CI).
+Creates the issue (run link, Priority 2 High, Package Delivery, Status Backlog) unless an open card names the
+failing step (it then gets a comment) or, when the step is unknown, the run id. Needs gh with the repo and
+project scopes (BOARD_TOKEN in CI).
 """
 
 from __future__ import annotations
@@ -26,9 +27,26 @@ def real_gh(*args: str) -> str:
     return done.stdout
 
 
-def title_of(run_id: str) -> str:
-    """Return the issue title, which carries the run id for the dedupe."""
-    return f"Main CI failed: run {run_id}"
+def title_of(run_id: str, step: str = "") -> str:
+    """Return the issue title: named by the failing step (one cause, one card), else by the run id."""
+    return f"Main CI failed: {step or f'run {run_id}'}"
+
+
+def failed_step(gh: Gh, run_id: str) -> str:
+    """Return the name of the first failed step of the run, or '' when it cannot be told."""
+    try:
+        out = gh(
+            "run",
+            "view",
+            run_id,
+            "--json",
+            "jobs",
+            "--jq",
+            '[.jobs[].steps[] | select(.conclusion == "failure") | .name][0] // ""',
+        )
+    except RuntimeError:
+        return ""
+    return out.strip()
 
 
 def body_of(run_id: str, url: str) -> str:
@@ -41,12 +59,15 @@ def body_of(run_id: str, url: str) -> str:
     )
 
 
-def exists(gh: Gh, run_id: str) -> int | None:
-    """Return the number of an issue (any state) whose title names the run id, else None."""
-    found = json.loads(
-        gh("issue", "list", "--state", "all", "--search", f'"run {run_id}" in:title', "--json", "number,title")
-    )
-    return next((i["number"] for i in found if title_of(run_id) == i["title"]), None)
+def exists(gh: Gh, run_id: str, step: str = "") -> int | None:
+    """Return the number of the card for this failure, else None.
+
+    With a failed step: an open card with that title. Without: an issue of any state naming the run id.
+    """
+    title = title_of(run_id, step)
+    state, query = ("open", f'"{step}" in:title') if step else ("all", f'"run {run_id}" in:title')
+    found = json.loads(gh("issue", "list", "--state", state, "--search", query, "--json", "number,title"))
+    return next((i["number"] for i in found if title == i["title"]), None)
 
 
 def option(fields: list[dict], name: str, value: str) -> tuple[str, str]:
@@ -78,10 +99,13 @@ def place(gh: Gh, url: str) -> None:
 
 def run(gh: Gh, run_id: str, url: str) -> str:
     """Create the card for a failed run unless one exists; return one line."""
-    known = exists(gh, run_id)
+    step = failed_step(gh, run_id)
+    known = exists(gh, run_id, step)
     if known:
+        if step:
+            gh("issue", "comment", str(known), "--body", f"Failed again at the same step: [run {run_id}]({url}).")
         return f"main failure: run {run_id} already has #{known}"
-    made = gh("issue", "create", "--title", title_of(run_id), "--body", body_of(run_id, url)).strip()
+    made = gh("issue", "create", "--title", title_of(run_id, step), "--body", body_of(run_id, url)).strip()
     place(gh, made)
     return f"main failure: opened {made}"
 
