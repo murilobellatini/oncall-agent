@@ -1,14 +1,19 @@
-name: "Nightly: the agent handles four incidents for real"
-# Paused until Dec 8 to save minutes: the cron is removed (restore `schedule: - cron: "14 3 * * *"`), on demand from the Actions tab.
-# One job loops the scenarios (one billed minute, not four); each result is compared with the outcome we expect.
+name: "Nightly: the agent handles the clean incident"
+# Lean on purpose: only `clean` runs, to spare the model rate limits. To turn a scenario on, add it to SCENARIOS below.
+# Order: the scripted run first; the real LLM run starts only when it passed. A failure opens one Critical issue
+# (In Development), or adds a comment to the open one. The cron is removed until Dec 8 (restore `schedule: - cron: "14 3 * * *"`).
 on:
   workflow_dispatch:
 
+env:
+  SCENARIOS: "clean"  # skipped for now, on later: rollback_fails injection flaky_tools
+  GEMINI_MODEL: gemini-3.5-flash
+
 jobs:
   run:
-    name: "Scenarios: clean, rollback_fails, injection, flaky_tools"
+    name: "Scripted, then real: clean"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - name: "1. Check out the code"
         uses: actions/checkout@v4
@@ -19,21 +24,34 @@ jobs:
           cache: pip
       - name: "3. Install the runtime package (requests)"
         run: pip install -r requirements.txt
-      - name: "4. Let the agent handle each incident (real Gemini) and compare with the expected outcome"
+      - name: "4. Scripted run (no model call), compared with the expected outcome"
+        id: scripted
+        run: |
+          for s in $SCENARIOS; do
+            scripts/dev.sh run "$s" --offline | tee "scripted-$s.txt"
+            python scripts/checks/check_run.py "$s"
+          done
+      - name: "5. Real LLM run (only when the scripted run passed), compared with the expected outcome"
+        id: real
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          fail=0
-          for s in clean rollback_fails injection flaky_tools; do
-            scripts/dev.sh run "$s" | tee "run-$s.txt" || fail=1
-            python scripts/checks/check_run.py "$s" || fail=1
+          rm -f runs/*.json
+          for s in $SCENARIOS; do
+            scripts/dev.sh run "$s" | tee "run-$s.txt"
+            python scripts/checks/check_run.py "$s"
           done
-          exit $fail
-      - name: "5. Keep the console output and the JSON reports"
+      - name: "6. Keep the console output and the JSON reports"
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: run-scenarios
           path: |
             run-*.txt
+            scripted-*.txt
             runs/*.json
+      - name: "7. Failed: one Critical issue, or a comment on the open one"
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: python3 scripts/ci/nightly_issue.py "${{ github.run_id }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "${{ steps.scripted.outcome == 'success' && 'real LLM' || 'scripted' }}"

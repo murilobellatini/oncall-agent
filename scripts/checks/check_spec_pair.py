@@ -73,7 +73,8 @@ def problems(text: str, files: list[str], root: Path, version: str, ready: bool)
     missing = [f"specs: #{n} has no {k}-v*.md in this PR" for k in ("PRD", "SPEC") if not found[k]]
     if missing:
         return missing
-    prd, pv = found["PRD"][0]
+    # A bundle PR carries one pair per issue: take the pair of the issue the PR closes in plain words.
+    prd, pv = next((f for f in found["PRD"] if header(root / f[0]).get("issue") == str(n)), found["PRD"][0])
     spec, sv = next((s for s in found["SPEC"] if s[1] == pv), found["SPEC"][0])
     if pv != sv:
         return [f"specs: {Path(prd).name} and {Path(spec).name} differ in version"]

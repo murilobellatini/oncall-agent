@@ -18,6 +18,10 @@ on:
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
 
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -62,4 +66,8 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then echo "release $TAG exists, skipping"; exit 0; fi
           title="$(git show "$TAG:specs/releases/PRD-$TAG.md" | grep -m1 '^# PRD' | sed 's/^# PRD //; s/^v[0-9.]*: /&/')"
           latest=""; [ "${{ inputs.latest }}" = "false" ] || latest="--latest"
-          gh release create "$TAG" --title "$title" --notes-file notes.md $latest
+          # A tag push and the dispatch of the tag step can both start this job: the second one waits (concurrency),
+          # and if create still loses a race, a release that exists is done, not an error.
+          gh release create "$TAG" --title "$title" --notes-file notes.md $latest || {
+            gh release view "$TAG" >/dev/null 2>&1 && echo "release $TAG was created by another run" || exit 1
+          }

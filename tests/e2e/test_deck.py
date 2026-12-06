@@ -167,7 +167,11 @@ def test_every_link_in_every_modal_and_slide_state_is_allowed(page) -> None:
     external = {h for h in hrefs if h.startswith("http")}
     assert external
     for h in external:
-        assert h.startswith(GH) or h.startswith("https://muriloapps.dpdns.org/downloads/oncall-agent/"), h
+        assert (
+            h == GH.rstrip("/")
+            or h.startswith(GH)
+            or h.startswith("https://muriloapps.dpdns.org/downloads/oncall-agent/")
+        ), h
         if "blob/main/" in h:
             assert (ROOT / h.split("blob/main/")[1].split("#")[0]).exists(), h
 
@@ -180,3 +184,35 @@ def test_open_the_architecture_button_and_tile_open_the_same_modal(page) -> None
         page.click(sel)
         assert page.locator("#bt").inner_text() == "Architecture"
         assert page.locator("#bs .pill").count() == 4
+
+
+def test_five_slides_are_centered_with_the_link_row_below_the_content(page) -> None:
+    """AC-AL1.2: at 1280x720 the kicker and title are centered, the link row is centered below the content."""
+    if page.viewport_size["width"] < 1000:
+        pytest.skip("the alignment is a laptop layout")
+    mid = page.viewport_size["width"] / 2
+    for n in (3, 5, 7, 8, 9):
+        page.goto("about:blank")
+        page.goto(PAGE + f"#{n}.99")
+        box = page.evaluate(
+            """() => { const s = document.querySelector('section.on'), r = e => e.getBoundingClientRect();
+            const c = e => r(e).left + r(e).width / 2, links = s.querySelector('.ch.links');
+            const rest = [...s.querySelectorAll('.ch')].filter(e => e !== links && !e.closest('.links'));
+            return {k: c(s.querySelector('.k')), h: c(s.querySelector('h2')), l: c(links),
+              linksTop: r(links).top, contentBottom: Math.max(...rest.map(e => r(e).bottom)),
+              top: r(s.querySelector('.k')).top - 48, bottom: (innerHeight - 56) - r(links).bottom} }"""
+        )
+        assert abs(box["k"] - mid) < 4 and abs(box["h"] - mid) < 4 and abs(box["l"] - mid) < 4, (n, box)
+        assert box["linksTop"] >= box["contentBottom"] - 1, (n, box)
+        assert abs(box["top"] - box["bottom"]) < 40, (n, box)
+
+
+def test_table_of_contents_button_returns_to_the_agenda_with_every_item_shown(page) -> None:
+    """AC-AL1.4: on each of the five slides the button opens the contents view with all seven items displayed."""
+    for n in (3, 5, 7, 8, 9):
+        page.goto("about:blank")
+        page.goto(PAGE + f"#{n}.99")
+        page.click("section.on .links button[data-all]")
+        assert page.evaluate("document.querySelector('section.on').id") == "s1", n
+        assert page.locator("section.on ol.ag li.ch.on").count() == 7, n
+        assert page.locator("section.on ol.ag li.ch").count() == 7
