@@ -50,5 +50,5 @@ Each case is a scenario in `sim/` plus expected outcome plus guardrails, specifi
 
 ## Try it, safely
 
-- Today: run it locally in one command (`./setup.sh`, then `run.py --offline`, or with a free Gemini key).
+- Today: run it locally in one command (`scripts/dev.sh setup`, then `run.py --offline`, or with a free Gemini key).
 - Next: a live demo page behind Google sign-in, opened to chosen people later. Needs its own PRD and a mock first.

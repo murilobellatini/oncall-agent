@@ -89,7 +89,7 @@ description: Each acceptance criterion, the test that proves it, and the latest 
 | AC5.1 | Report has status, summary, root cause, evidence, timeline, actions with outcomes, ruled out, residual risk, follow-ups, escalation, meta | `scenarios/test_clean` | ✅ pass |
 | AC5.2 | Timeline, actions, status and escalation come from the harness, never from the model | `scenarios/test_safety_floors` | ✅ pass |
 | AC7.1 | Default run calls the real Gemini API; `--offline` is for tests and backup only | `unit/test_gemini` | ✅ pass |
-| AC7.2 | `./setup.sh` then `python run.py` works from a clean clone | `manual (checked each release)` | 🖐 manual |
+| AC7.2 | `scripts/dev.sh setup` then `python run.py` works from a clean clone | `manual (checked each release)` | 🖐 manual |
 | AC7.3 | Four scenarios run: clean, rollback_fails, injection, flaky_tools | `scenarios/test_clean` | ✅ pass |
 | AC4.1 | Paging is denied before a safe fix was attempted, except in the last 2 steps | `unit/test_contract` | ✅ pass |
 | AC6.1 | `get_service_dependencies` returns `list[str]`; `get_runbook` returns `str` | `unit/test_contract` | ✅ pass |
@@ -254,7 +254,7 @@ description: Each acceptance criterion, the test that proves it, and the latest 
 | AC-Y2.6 | Given a saved run, when `dev.sh report` runs, then it prints that run's incident report; with no run it says to run a scenario first | `unit/test_dev_script` | ✅ pass |
 | AC-Y2.5 | Given `dev.sh run clean --offline`, when run, then it ends with status RESOLVED and saves a report in `runs/` | `unit/test_dev_script` | ✅ pass |
 | AC-Y3.1 | Given `ci.yml` and `nightly-run.yml`, when read, then the test, lint, type, traceability and scenario steps call `scripts/dev.sh` and none repeats `pytest`, `ruff`, `mypy`, or `run.py` itself | `unit/test_dev_reuse` | ✅ pass |
-| AC-Y3.2 | Given `scripts/hooks/pre-push` and `setup.sh`, when read, then they call `dev.sh` for the shared commands | `unit/test_dev_reuse` | ✅ pass |
+| AC-Y3.2 | Given `scripts/hooks/pre-push`, when read, then it calls `dev.sh` for the shared commands | `unit/test_dev_reuse` | ✅ pass |
 | AC-Y3.3 | Given the skills and `AGENTS.md`, when read, then they name `scripts/dev.sh test` and `scripts/dev.sh check`, not the raw commands | `unit/test_dev_reuse` | ✅ pass |
 | AC-Y5.1 | Given the guide, when read, then it lists setup, run, test, check, report, bundle, sync the board, clean branches, run the merge queue and publish the deck, one fenced block and one plain line each, and every script it names exists | `unit/test_dev_guide` | ✅ pass |
 | AC-Y5.2 | Given `README.md`, when read, then it links to `docs/run-it-yourself.md` | `unit/test_dev_guide` | ✅ pass |

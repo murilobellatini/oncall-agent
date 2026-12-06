@@ -70,6 +70,7 @@ description: Index of the per-release specs, the goal and the traceability to th
 | v0.79.6 | #161 | [PRD](releases/PRD-v0.79.6.md) | [SPEC](releases/SPEC-v0.79.6.md) | HP1 |
 | v0.79.7 | #168 | [PRD](releases/PRD-v0.79.7.md) | [SPEC](releases/SPEC-v0.79.7.md) | TG1 |
 | v0.79.8 | #160 | [PRD](releases/PRD-v0.79.8.md) | [SPEC](releases/SPEC-v0.79.8.md) | DT1 |
+| v0.80.0 | #150 | [PRD](releases/PRD-v0.80.0.md) | [SPEC](releases/SPEC-v0.80.0.md) | DL1, DL2, SK1 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|

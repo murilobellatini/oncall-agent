@@ -208,11 +208,11 @@ def test_five_slides_are_centered_with_the_link_row_below_the_content(page) -> N
 
 
 def test_table_of_contents_button_returns_to_the_agenda_with_every_item_shown(page) -> None:
-    """AC-AL1.4: on each of the five slides the button opens the contents view with all seven items displayed."""
+    """AC-DL2.2: from each of the five slides the footer button shows the contents with all seven items."""
     for n in (3, 5, 7, 8, 9):
         page.goto("about:blank")
         page.goto(PAGE + f"#{n}.99")
-        page.click("section.on .links button[data-all]")
+        page.click("nav #toc")
         assert page.evaluate("document.querySelector('section.on').id") == "s1", n
         assert page.locator("section.on ol.ag li.ch.on").count() == 7, n
         assert page.locator("section.on ol.ag li.ch").count() == 7
