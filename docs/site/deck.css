@@ -115,7 +115,7 @@ nav button:disabled{opacity:.35;cursor:default}
 #bd .extra{display:block;text-align:center;padding:8px 12px;border-top:1px dashed var(--ok);font-size:13px;color:var(--mute)}
 #bd .extra b{color:var(--ink)}
 #bd .cap{padding:8px 14px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
-@media(max-width:700px){.g3,.qs{grid-template-columns:1fr}.g5{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.ar{display:none}.flow{flex-wrap:wrap;gap:8px}.nd{flex:1 1 40%}.loop{flex:1 1 100%}.tag{display:none}.dots{display:none}.dg img{max-height:none}#bd .dg img{max-height:none;max-width:none;width:760px;margin:0}table{font-size:12px}th,td{padding:5px 6px}}
+@media(max-width:700px){.g3,.qs{grid-template-columns:1fr}.g5{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.ar{display:none}.flow{flex-wrap:wrap;gap:8px}.nd{flex:1 1 40%}.loop{flex:1 1 100%}.tag{display:none}.dots{display:none}.dg img{max-height:none}#bd .dg img{max-height:none;max-width:none;width:760px;margin:0}table{font-size:12px}th,td{padding:5px 6px}.cmp th:first-child,.cmp td.mn{position:static;min-width:150px}}
 /* round 3: no line breaks inside labels, one button size, centred cards */
 .kpi small,.kpi b,.kpi span,.mc .t,.bl,.mq,.lg span,.nd b,.nd span,.chip,.btn,.card h3,.k,.qs div,.qs b,.pill,.tab,.f,.legend span,.pend,.go{white-space:nowrap}
 .card{display:flex;flex-direction:column;justify-content:center}

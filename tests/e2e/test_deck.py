@@ -125,3 +125,18 @@ def test_quality_table_view_has_a_row_per_model_and_header_tips(page) -> None:
     assert "passes only if" in page.locator("#tip").inner_text()
     page.locator("#tbl tbody tr").nth(1).click()
     assert "What this means" in page.locator("#bd").inner_text()
+
+
+def test_gate_header_is_not_covered_when_the_table_is_scrolled(page) -> None:
+    """AC-MF2.1: on a phone, after a sideways scroll the Gate header is the top element at its centre."""
+    if page.viewport_size["width"] > 700:
+        pytest.skip("the sticky Model column is kept on wide screens")
+    page.goto(PAGE + "#8.99")
+    page.locator("#vw .tab").nth(1).click()
+    page.locator(".tw").evaluate("e => { e.scrollLeft = 120 }")
+    covered = page.locator("#tbl th[data-g=gate]").evaluate(
+        "e => { const r = e.getBoundingClientRect();"
+        " const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);"
+        " return !(e === t || e.contains(t)) }"
+    )
+    assert not covered

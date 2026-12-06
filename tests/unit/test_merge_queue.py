@@ -257,3 +257,26 @@ def test_a_draft_with_no_checks_is_never_eligible() -> None:
     cards = {5: (mq.IN_DEVELOPMENT, None)}
     draft = {"number": 1, "isDraft": True, "body": "Closes #5", "labels": [], "statusCheckRollup": []}
     assert mq.eligible([draft], cards) == []
+
+
+def real_calls(add: bool) -> list[tuple]:
+    """Run RealGh.label with a recording gh and return the calls."""
+    calls: list[tuple] = []
+    real = mq.RealGh()
+    real.gh = lambda *a: calls.append(a) or ""  # type: ignore[method-assign]
+    real.label(7, "needs-fix", add)
+    return calls
+
+
+def test_label_add_uses_the_rest_api_not_pr_edit() -> None:
+    """AC-MF1.1: adding needs-fix is a POST to the issue labels, never `gh pr edit`."""
+    calls = real_calls(True)
+    assert not any(c[:2] == ("pr", "edit") for c in calls)
+    post = next(c for c in calls if c[0] == "api")
+    assert "POST" in post and "repos/{owner}/{repo}/issues/7/labels" in post and "labels[]=needs-fix" in post
+
+
+def test_label_remove_uses_the_rest_api_delete() -> None:
+    """AC-MF1.2: removing needs-fix is a DELETE on that label."""
+    calls = real_calls(False)
+    assert calls == [("api", "-X", "DELETE", "repos/{owner}/{repo}/issues/7/labels/needs-fix")]
