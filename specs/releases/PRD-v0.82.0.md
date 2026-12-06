@@ -26,7 +26,7 @@ status: in-progress
 ## Tasks
 
 - [x] Test first: `tests/unit/test_verbosity.py`
-- [x] Flag, trigger lines, live echo in `core/recorder.py`
+- [x] Flag, trigger lines, live echo, all in `run.py`
 - [x] Docs, `VERSION` 0.82.0, `CHANGELOG.md`
 
 ## Spec

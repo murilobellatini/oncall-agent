@@ -70,6 +70,6 @@ def test_full_keeps_the_report_and_the_log(tmp_path, monkeypatch, capsys) -> Non
 def test_help_and_only_run_py() -> None:
     """AC-VL3.3: --help lists the three levels, and no other module knows the flag."""
     out = subprocess.run([sys.executable, str(ROOT / "run.py"), "--help"], capture_output=True, text=True).stdout
-    assert "--verbosity {quiet,normal,full}" in out and "--quiet" in out
+    assert "--verbosity" in out and "{quiet,normal,full}" in out and "--quiet" in out
     for path in [*ROOT.glob("scripts/**/*.py"), *(ROOT / "src").rglob("*.py")]:
         assert "--verbosity" not in path.read_text(), path

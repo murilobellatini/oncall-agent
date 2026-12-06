@@ -73,8 +73,8 @@ description: Index of the per-release specs, the goal and the traceability to th
 | v0.80.0 | #150 | [PRD](releases/PRD-v0.80.0.md) | [SPEC](releases/SPEC-v0.80.0.md) | DL1, DL2, SK1 |
 | v0.81.0 | #175 | [PRD](releases/PRD-v0.81.0.md) | [SPEC](releases/SPEC-v0.81.0.md) | VB1 to VB3, VN1 to VN3 |
 | v0.81.1 | #177 | [PRD](releases/PRD-v0.81.1.md) | [SPEC](releases/SPEC-v0.81.1.md) | SD1 |
+| v0.82.0 | #179 | [PRD](releases/PRD-v0.82.0.md) | [SPEC](releases/SPEC-v0.82.0.md) | VL1 to VL3 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|
-| Investigates with the tools and names the root cause; acts where safe, escalates if it cannot resolve; real LLM calls, tools as listed | S1 to S4, S6, S7 |
-| Produces IncidentReport (own schema), prints reasoning and decision per step; explain architecture, assumptions, tradeoffs, report | S5, AC1.2, `docs/architecture.md`, `docs/adr/` |
+| Investigates with the tools and names the root cause; acts where safe, escalates if it cannot resolve; real LLM calls, tools as listed; Produces IncidentReport (own schema), prints reasoning and decision per step; explain architecture, assumptions, tradeoffs, report | S1 to S4, S6, S7, S5, AC1.2, `docs/architecture.md`, `docs/adr/` |
