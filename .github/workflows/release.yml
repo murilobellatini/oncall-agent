@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: ${{ inputs.tag || github.ref }}
+          ref: main
       - name: "2. Install Python 3.12 and cache packages"
         uses: actions/setup-python@v5
         with:
@@ -41,8 +41,9 @@ jobs:
         run: pip install -r requirements.txt
       - name: "4. Check the tag matches VERSION and a PRD exists"
         run: |
-          test "v$(cat VERSION)" = "$TAG" || { echo "tag $TAG does not match VERSION $(cat VERSION)"; exit 1; }
-          test -f "specs/releases/PRD-$TAG.md" || { echo "missing specs/releases/PRD-$TAG.md"; exit 1; }
+          # The code is main's (old tags keep old script paths); the tag's own files are read with git show.
+          test "v$(git show "$TAG:VERSION")" = "$TAG" || { echo "tag $TAG does not match its VERSION"; exit 1; }
+          git cat-file -e "$TAG:specs/releases/PRD-$TAG.md" || { echo "missing specs/releases/PRD-$TAG.md"; exit 1; }
       - name: "5. Run all tests"
         if: inputs.tests == 'true'
         run: python -m pytest -q --ignore=tests/e2e
@@ -58,6 +59,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          title="$(grep -m1 '^# PRD' "specs/releases/PRD-$TAG.md" | sed 's/^# PRD //; s/^v[0-9.]*: /&/')"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "release $TAG exists, skipping"; exit 0; fi
+          title="$(git show "$TAG:specs/releases/PRD-$TAG.md" | grep -m1 '^# PRD' | sed 's/^# PRD //; s/^v[0-9.]*: /&/')"
           latest=""; [ "${{ inputs.latest }}" = "false" ] || latest="--latest"
           gh release create "$TAG" --title "$title" --notes-file notes.md $latest

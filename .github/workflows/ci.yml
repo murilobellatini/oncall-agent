@@ -122,7 +122,7 @@ jobs:
       - name: "Tag and release what is missing (main)"
         if: github.event_name == 'push'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN || secrets.GITHUB_TOKEN }}
         run: python3 scripts/ci/releases.py tag --apply
       - name: "PRD, SPEC, indexes, tags and releases agree (main or by hand)"
         if: env.HEAVY == 'true'
