@@ -28,9 +28,9 @@ Offline unit tests: workflows are read as text, scripts take a fake `gh` and a f
 - **AC-NR2.2** Given each run, when it ends, then `check_run.py` compares it with the expected outcome and writes the summary row. *Test: `unit/test_nightly_run`*
 
 ### NR3 One Critical issue (#4)
-- **AC-NR3.1** Given a failed nightly and no open nightly issue, when the report script runs, then it creates one issue with an emoji title, Priority Critical, status In Development, and a one-shot reproduce command. *Test: `unit/test_nightly_issue`*
-- **AC-NR3.2** Given a failed nightly and an open nightly issue, when the script runs, then it adds a comment with the result and creates nothing. *Test: `unit/test_nightly_issue`*
-- **AC-NR3.3** Given a green nightly, then nothing is created or commented. *Test: `unit/test_nightly_issue`*
+- **AC-NR3.1** Given a failed nightly and no open nightly issue, when the report script runs, then it creates one issue with an emoji title, Priority Critical, status In Development, and a one-shot reproduce command. *Test: `unit/test_nightly_run`*
+- **AC-NR3.2** Given a failed nightly and an open nightly issue, when the script runs, then it adds a comment with the result and creates nothing. *Test: `unit/test_nightly_run`*
+- **AC-NR3.3** Given a green nightly, then nothing is created or commented. *Test: `unit/test_nightly_run`*
 
 ## Tasks
 
