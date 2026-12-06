@@ -14,29 +14,30 @@ One step of the loop in [agent.py](../src/incident_agent/core/agent.py): the mod
 sequenceDiagram
     participant run as run.py
     participant Agent
-    participant GeminiClient
+    participant Model as GeminiClient
     participant Guard
-    participant TOOLS
+    participant Tools as TOOLS
     participant World
     run->>Agent: run()
-    Agent->>GeminiClient: system prompt and the brief
+    Agent->>Model: system prompt and the brief
     loop up to max_steps
-        GeminiClient-->>Agent: reasoning and one tool call
+        Model-->>Agent: reasoning and one tool call
         Agent->>Guard: check(tool, args)
         alt denied
             Guard-->>Agent: reason
-            Agent->>GeminiClient: GUARDRAIL_DENIED
+            Agent->>Model: GUARDRAIL_DENIED
         else allowed
-            Agent->>TOOLS: run the tool
-            TOOLS->>World: read or change
-            Note over Agent,TOOLS: one retry after a timeout
+            Agent->>Tools: run the tool
+            Tools->>World: read or change
+            Tools-->>Agent: result, one retry after a timeout
             opt the tool changes something
                 Agent->>World: advance 3 min, read the 4 alert metrics
+                World-->>Agent: healthy or not
             end
-            Agent->>GeminiClient: result and verification
+            Agent->>Model: result and verification
         end
     end
-    GeminiClient-->>Agent: submit_report
+    Model-->>Agent: submit_report
     Agent->>Agent: _finalize sets status, page, timeline
     Agent-->>run: IncidentReport
     Note over run: saves report.json, report.html, verbose.json
@@ -138,17 +139,27 @@ sequenceDiagram
     participant run as run.py
     participant RecordingAgent
     participant RecordingLLM
-    participant GeminiClient
+    participant Model as GeminiClient
+    participant Tools as TOOLS
     participant Recorder
-    run->>Recorder: input, system, first data, tool names
-    RecordingAgent->>RecordingLLM: generate(system, history)
-    RecordingLLM->>GeminiClient: generate
-    GeminiClient-->>RecordingLLM: response
-    RecordingLLM->>Recorder: request, full first, then only new messages
-    RecordingAgent->>RecordingAgent: _call(tool)
-    RecordingAgent->>Recorder: tool name, args, return or error
-    run->>Recorder: write(verbose.json)
-    Note over Recorder: scrub removes every key value, next to report.json
+    participant verbose as verbose.json
+    run->>Recorder: Recorder(scenario, params, world)
+    run->>RecordingAgent: RecordingLLM(llm, recorder)
+    run->>RecordingAgent: run()
+    loop each step
+        RecordingAgent->>RecordingLLM: generate(system, history, decls)
+        RecordingLLM->>Model: generate (the real client)
+        Model-->>RecordingLLM: response
+        RecordingLLM->>Recorder: request, full first then only new messages
+        RecordingLLM-->>RecordingAgent: response
+        RecordingAgent->>RecordingAgent: _call(name, args)
+        RecordingAgent->>Tools: the tool (World inside)
+        Tools-->>RecordingAgent: return or error
+        RecordingAgent->>Recorder: tool name, args, return
+    end
+    RecordingAgent-->>run: IncidentReport
+    run->>Recorder: write(path)
+    Recorder->>verbose: scrub keys, save next to report.json
 ```
 
 ## 6. The journey build

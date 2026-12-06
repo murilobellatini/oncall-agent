@@ -8,14 +8,18 @@ PAGE = ROOT / "docs" / "sequences.md"
 BLOCKS = re.findall(r"```mermaid\n(sequenceDiagram.*?)```", PAGE.read_text(), re.S)
 
 
+def _short(line: str) -> str:
+    """The name in a participant line: the alias when there is one; a dotted module keeps its first or last part."""
+    name = line.split(" as ")[-1].strip()
+    if name.endswith((".py", ".sh")):
+        return name.split(".")[0]
+    return name if name.endswith(".json") else name.split(".")[-1]
+
+
 def _names() -> set[str]:
-    """Every participant name: the alias when there is one, else the id; a dotted module keeps its last part."""
-    found = set()
-    for block in BLOCKS:
-        for line in re.findall(r"^\s*participant (.+)$", block, re.M):
-            name = line.split(" as ")[-1].strip()
-            found.add(name.split(".")[0] if name.endswith((".py", ".sh")) else name.split(".")[-1])
-    return found
+    """Every participant name of every diagram."""
+    lines = [ln for block in BLOCKS for ln in re.findall(r"^\s*participant (.+)$", block, re.M)]
+    return {_short(ln) for ln in lines}
 
 
 def _code() -> str:
