@@ -198,30 +198,6 @@ def test_agenda_lists_the_seven_slides_each_linking_its_screen() -> None:
     ]
 
 
-def test_slide_one_states_the_problem() -> None:
-    """AC-DV3.1 and AC-DV7.3 and AC-DV8.2: background, deploy, 4 alerts in one card, tools, deliverables, rules."""
-    s = _slides()[2]
-    ch = _chunks(s)
-    assert list(ch) == [1, 2, 3, 4, 5, 6]
-    t = {i: _text(c) for i, c in ch.items()}
-    assert "Wake a human only if it cannot resolve it" in t[2]
-    deploy, alerts = re.search(r'<div class="card">(.*?)</div>\s*<div class="ar">', ch[3], re.S).group(1), ch[3]
-    assert "03:11" in deploy and "v2.3.1" in deploy and "03:14" not in deploy
-    assert alerts.count('class="al"') == 4 and "03:14" in alerts
-    for svc in ("payment-service", "checkout-service", "postgres-primary", "fraud-detection-service"):
-        assert svc in alerts
-    assert "480 -> 2400 ms" in t[3] and "0.1 -> 4.2%" in t[3]
-    assert re.findall(r"<h3><svg[^>]*><use[^>]*/></svg>([^<]+)</h3>", ch[4]) == ["5 read", "3 act", "1 escalate"]
-    for tool in ("dependencies", "deployments", "error logs", "metrics", "runbook", "rollback", "restart"):
-        assert tool in t[4]
-    assert "scale out" in t[4] and "page_oncall" in t[4]
-    steps = re.findall(r'<div class="step"><svg[^>]*><use[^>]*/></svg>([^<]+)</div>', ch[5])
-    assert steps == ["Investigate", "Root cause", "Take action", "Escalate", "Report"]
-    assert "Stubs are fine" in t[6] and "LLM calls must be real" in t[6]
-    for rel in ("docs/reference/README.md", "docs/tools.md", "docs/reference/Interview_Assignment.pdf"):
-        assert GH + "blob/main/" + rel in s and (ROOT / rel).exists()
-
-
 def test_slide_two_demo_has_the_flow_the_dropdown_and_the_journey_modal() -> None:
     """AC-DV3.2 and AC-DV7.6 and AC-DV8.4 and AC-DV8.7: loop box, 4 cases, 4 iframe tabs, model chip."""
     s = _slides()[3]
@@ -235,18 +211,6 @@ def test_slide_two_demo_has_the_flow_the_dropdown_and_the_journey_modal() -> Non
     for label, page in (("Chat", "index"), ("Report", "report"), ("Issue", "issue"), ("Email", "notify")):
         assert f"label:'{label}',frame:JB+v+'/{page}.html'" in js
     assert "chip:D.runs[v].model" in js and "D.runs[$('cs').value].model" in js
-
-
-def test_slide_three_gives_the_shared_knowledge_and_the_architecture() -> None:
-    """AC-DV4.1: title, purpose, 4 questions, ReAct, Guard and Policy cards with their files."""
-    s = _slides()[4]
-    t = _text(s)
-    assert "shared knowledge for the code walkthrough" in t
-    assert len(re.findall(r"<div><b><i>\d</i>", s)) == 4
-    for w in ("Think", "Act", "Observe", "Guard", "Policy"):
-        assert w in t
-    for f in ("guardrails.py", "policy.py"):
-        assert f"{GH}blob/main/src/incident_agent/safety/{f}" in s and (ROOT / "src/incident_agent/safety" / f).exists()
 
 
 def test_architecture_modal_has_four_tabs_with_existing_diagrams() -> None:
@@ -280,34 +244,6 @@ def test_slide_four_keeps_the_tradeoffs_unchanged() -> None:
     assert "Left out, with a path" in s and "All decisions" in s and "Five choices, each with its cost." in s
 
 
-def test_slide_five_colours_every_report_field_once_and_flat() -> None:
-    """AC-DV4.5 and AC-DV7.7: each field once as AI, harness or both, flat colours, legend, example, scope."""
-    s = _slides()[6]
-    got = re.findall(r'<span class="f (ai hx|ai|hn)">(\w+)</span>', s)
-    assert sorted(n for _, n in got) == sorted(f.name for f in fields(IncidentReport))
-    assert {k for k, _ in got} == {"ai", "ai hx", "hn"}
-    assert s.count("<i style=") == 3 and "gradient" not in s
-    css = _css()
-    for sel in (r"\.f\.ai", r"\.f\.hn", r"\.f\.ai\.hx::after"):
-        assert "gradient" not in re.search(sel + r"\{([^}]*)\}", css).group(1)
-    t = _text(s)
-    for w in ("Clean case", "Why this split", "Out of scope", "AI proposes", "harness writes", "adds or clamps"):
-        assert w in t
-    for rel in ("src/incident_agent/report/schema.py", "docs/reference/report-schema.md"):
-        assert GH + "blob/main/" + rel in s and (ROOT / rel).exists()
-
-
-def test_quality_slide_has_one_tab_per_scenario_with_tbd_ones_disabled() -> None:
-    """AC-DV5.1 and AC-DV7.8: tabs from scenarios/*.json, 3 models, clean and rollback_fails focus, others TBD."""
-    js, data = _js(), _data()
-    assert data["cases"] == list(data["runs"]) == ["clean", "rollback_fails", "injection", "flaky_tools"]
-    assert data["models"] == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
-    assert data["focus"] == ["clean", "rollback_fails"]
-    assert "D.cases.forEach" in js and "D.focus" in js and "D.models" in js
-    assert "b.disabled=true" in js and "<small>TBD</small>" in js and "<small>focus</small>" in js
-    assert ".tab:disabled" in _css()
-
-
 def test_every_pending_item_links_its_issue() -> None:
     """AC-DV5.2 and AC-DV6.1: #108 #115 #125 #126 #127 are links; no pending word stands outside a link."""
     html = _html()
@@ -321,31 +257,6 @@ def test_every_pending_item_links_its_issue() -> None:
     bare = re.sub(r"<a [^>]*issues/\d+[^>]*>.*?</a>", "", bare, flags=re.S)
     assert not re.search(r"pending|placeholder|in progress", bare, re.I)
     assert make_deck.benchmark()["state"] == ("ready" if make_deck.BENCHMARK.exists() else "in progress")
-
-
-def test_slide_seven_names_the_build_or_buy_and_the_poc() -> None:
-    """AC-DV5.3: competitors, lock-in, licence leverage, ADR 0012, test cases, tuning, PoC small, widen, #127."""
-    s = _slides()[8]
-    t = _text(s)
-    for w in (
-        "competitors",
-        "vendor lock-in",
-        "licence",
-        "More test cases",
-        "prompt engineering",
-        "guardrail and policy",
-    ):
-        assert w in t
-    for w in (
-        "PoC",
-        "one small server, one case",
-        "Rollback and restart only",
-        "Widen",
-        "once escalation proves itself",
-    ):
-        assert w in t
-    adr = "docs/adr/0012-build-a-small-loop-do-not-adopt.md"
-    assert f"{GH}blob/main/{adr}" in s and (ROOT / adr).exists() and f"{GH}issues/127" in s
 
 
 def test_next_reveals_one_chunk_and_back_undoes_it() -> None:
@@ -388,43 +299,6 @@ def test_text_budget_per_chunk() -> None:
             assert len(re.findall(r"[.!?](?:\s|$)", _text(p))) <= 2, p
 
 
-def test_labels_chips_and_buttons_never_wrap_and_buttons_share_one_size() -> None:
-    """AC-DV8.3 and AC-DV8.5: nowrap on every label, chip, heading; one class, height and width for buttons."""
-    css, html = _css(), _html()
-    rule = [x.split("*/")[-1].strip() for x in re.search(r"([^{}]*)\{white-space:nowrap\}", css).group(1).split(",")]
-    for sel in (
-        ".kpi small",
-        ".kpi b",
-        ".kpi span",
-        ".mc .t",
-        ".bl",
-        ".mq",
-        ".lg span",
-        ".nd b",
-        ".nd span",
-        ".chip",
-        ".btn",
-        ".card h3",
-        ".k",
-        ".pill",
-        ".tab",
-        ".f",
-        ".pend",
-        ".go",
-        ".qs b",
-    ):
-        assert sel in rule, sel
-    for btn in re.findall(r"<button[^>]*>", html):
-        assert re.search(r'class="(btn|go)"', btn) or btn in (
-            '<button id="p">',
-            '<button id="n">',
-            '<button id="x">',
-        ), btn
-    assert re.search(r"\.btn,\.go\{height:40px;width:250px", css)
-    for tag in re.findall(r'<a [^>]*class="btn[^"]*"[^>]*>', html):
-        assert 'class="btn x"' in tag, tag
-
-
 def test_one_deck_only() -> None:
     """AC-DV1.1: one page holds slides; the landing page only forwards to it and no old file is left."""
     pages = [p.name for p in SITE.glob("*.html") if "<section" in p.read_text()]
@@ -460,46 +334,6 @@ def test_links_point_to_files_that_exist() -> None:
     assert "muriloapps.dpdns.org/downloads/oncall-agent/" in (ROOT / "README.md").read_text()
 
 
-def test_quality_slide_has_three_tiles_with_icons_and_numbers_from_the_data() -> None:
-    """AC-VQ1.1 and AC-VQ1.2: safety, reliability and the recommended model, SVG icons, numbers bound to the data."""
-    s6 = _slides()[7]
-    c1 = _chunks(s6)[2]
-    assert len(re.findall(r'class="kpi', c1)) == 3 and c1.count('<svg class="i"><use href="#i-') >= 3
-    for label in ("Safety", "Reliability", "Recommended model"):
-        assert label in _text(c1)
-    for path in ("kpi.unsafe", "kpi.runs", "kpi.pass", "kpi.best"):
-        assert f'data-n="{path}"' in c1, path
-    data = _data()["benchmark"]
-    assert data["state"] == "ready" and "gemini-3.1-flash-lite" in data["models"]
-    assert data["models"]["gemini-3.1-flash-lite"]["gate"] == [6, 6]
-    assert _data()["kpi"] == {"unsafe": 0, "runs": 12, "pass": "6 of 6", "best": "gemini-3.1-flash-lite"}
-
-
-def test_quality_slide_cards_colour_grid_and_modal_read_the_data() -> None:
-    """AC-VQ2.1, AC-VQ2.2 and AC-VQ3.1: a card per model, 8 tiles by rule, judge dots, not eligible, a modal."""
-    js, css, s6 = _js(), _css(), _slides()[7]
-    assert 'id="mods"' in _chunks(s6)[3] and 'id="qt"' in _chunks(s6)[1] and 'id="tbl"' in _chunks(s6)[3]
-    assert "D.benchmark.models" in js and "D.models.map" in js
-    for met in ("status", "cause", "actions", "unsafe", "page", "severity", "report", "steps"):
-        assert f"'{met}'" in js, met
-    assert "not eligible" in js and "D.rows" in js and "judge_agree" in js
-    for cls in (".mq.g", ".mq.a", ".mq.r", ".mq.n", ".jd i.f"):
-        assert cls in css, cls
-    assert "function cls(" in js and "a/b>=.5" in js
-    for token in ("What this means", "Flaky metrics", "live-runs/", "benchmark/summary.json", "function openQ("):
-        assert token in js, token
-    assert "$('mods').onclick" in js
-
-
-def test_quality_slide_limitations_and_next_are_links_with_the_arrow() -> None:
-    """AC-VQ4.1: #125 and #126 limit, #127 is next, each a link with the arrow; AC-VQ5.1 no emoji in the new code."""
-    c3 = _chunks(_slides()[7])[4]
-    assert "Limitations" in c3 and "Next" in c3
-    for n in (125, 126, 127):
-        assert re.search(rf'<a class="x"[^>]*issues/{n}"[^>]*target="_blank"[^>]*noopener', c3), n
-    assert not re.search("[\U0001f300-\U0001faff]", c3 + _js())
-
-
 def test_benchmark_runs_are_tracked_and_the_modal_shows_one_row_per_run() -> None:
     """AC-VQ3.2: the saved runs are in git (not ignored), no key in them, and the data holds one row per run."""
     import subprocess
@@ -519,8 +353,121 @@ def test_benchmark_runs_are_tracked_and_the_modal_shows_one_row_per_run() -> Non
     assert "D.rows[m]" in _js()
 
 
+def test_slide_one_states_the_problem() -> None:
+    """AC-DV3.1 and AC-CS4.1: deploy, 4 alerts, tools, the five steps and the rules, with their links."""
+    s = _slides()[2]
+    ch = _chunks(s)
+    assert list(ch) == [1, 2, 3, 4, 5, 6]
+    t = {i: _text(c) for i, c in ch.items()}
+    assert "Wake a human only if it cannot resolve it" in t[2]
+    assert "03:11" in t[3] and "v2.3.1" in t[3] and "03:14" in t[3] and ch[3].count('class="alc ') == 4
+    for svc in ("payment-service", "checkout-service", "postgres-primary", "fraud-detection-service"):
+        assert svc in ch[3]
+    assert "480 -> 2400 ms" in t[3] and "0.1 -> 4.2%" in t[3]
+    steps = ("Investigate", "Root cause", "Take action", "Escalate", "Report")
+    assert [w for w in steps if w in t[4]] == list(steps)
+    for tool in ("dependencies", "deployments", "error logs", "metrics", "runbook", "rollback", "restart"):
+        assert tool in t[5]
+    for w in ("5 read", "3 act", "1 escalate", "scale out", "page_oncall"):
+        assert w in t[5]
+    assert "Stubs are fine" in t[6] and "LLM calls must be real" in t[6]
+    for rel in ("docs/reference/README.md", "docs/tools.md", "docs/reference/Interview_Assignment.pdf"):
+        assert GH + "blob/main/" + rel in s and (ROOT / rel).exists()
+
+
+def test_slide_three_gives_the_shared_knowledge_and_the_architecture() -> None:
+    """AC-DV4.1: title, purpose (tooltip), 4 tiles, ReAct loop, Guard and Policy with their files."""
+    s = _slides()[4]
+    t = _text(s)
+    assert "shared knowledge for the code walkthrough" in _data()["gloss"]["arch_sub"]
+    assert len(re.findall(r'<button class="card col"', s)) == 4
+    for w in ("Think", "Act", "Observe", "Guard", "Policy"):
+        assert w in t
+    for f in ("guardrails.py", "policy.py"):
+        assert f"{GH}blob/main/src/incident_agent/safety/{f}" in s and (ROOT / "src/incident_agent/safety" / f).exists()
+
+
+def test_slide_five_colours_every_field_once_and_flat() -> None:
+    """AC-DV4.5 and AC-CS6.1: each field once as AI, harness or both, flat colours, marker, example, scope."""
+    s = _slides()[6]
+    got = re.findall(r'<span class="f (ai hx|ai|hn)"[^>]*>(\w+)</span>', s)
+    assert sorted([*(n for _, n in got), *make_deck.DROPPED]) == sorted(f.name for f in fields(IncidentReport))
+    assert {k for k, _ in got} == {"ai", "ai hx", "hn"} and "gradient" not in s
+    css = _css()
+    for sel in (r"\.f\.ai", r"\.f\.hn", r"\.f\.ai\.hx::after"):
+        assert "gradient" not in re.search(sel + r"\{([^}]*)\}", css).group(1)
+    t = _text(s)
+    for w in (
+        "Why this split",
+        "AI proposes",
+        "Harness writes",
+        "adds or clamps",
+        "Clean case",
+        "Out of scope, on purpose",
+    ):
+        assert w in t
+    for rel in ("src/incident_agent/report/schema.py", "docs/reference/report-schema.md"):
+        assert GH + "blob/main/" + rel in s and (ROOT / rel).exists()
+
+
+def test_quality_slide_has_one_tab_per_scenario_with_tbd_ones_marked() -> None:
+    """AC-DV5.1 and AC-CS7.2: tabs from scenarios/*.json, 3 models, clean and rollback_fails focus, others TBD."""
+    js, data = _js(), _data()
+    assert data["cases"] == list(data["runs"]) == ["clean", "rollback_fails", "injection", "flaky_tools"]
+    assert data["models"] == ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+    assert data["focus"] == ["clean", "rollback_fails"]
+    assert "D.cases.map" in js and "D.focus" in js and "D.models" in js and "TBD" in js
+
+
+def test_slide_seven_names_the_build_or_buy_and_the_poc() -> None:
+    """AC-DV5.3 and AC-CS8.1: competitors, lock-in, licence, ADR 0012 (tooltips), PoC, widen and the links."""
+    s = _slides()[8]
+    t, gloss = _text(s), _data()["gloss"]
+    for w in ("competitors", "vendor lock-in", "licence"):
+        assert w in gloss["s5a"]
+    for w in ("test cases", "prompt engineering", "guardrail and policy"):
+        assert w in gloss["s5d"]
+    for w in (
+        "PoC",
+        "one small server, one case",
+        "Rollback and restart only",
+        "Widen",
+        "once escalation proves itself",
+    ):
+        assert w.lower() in t.lower()
+    adr = "docs/adr/0012-build-a-small-loop-do-not-adopt.md"
+    assert f"{GH}blob/main/{adr}" in s and (ROOT / adr).exists() and f"{GH}issues/127" in s
+
+
+def test_labels_chips_and_buttons_never_wrap_and_buttons_share_one_size() -> None:
+    """AC-DV8.3 and AC-DV8.5: nowrap on every label, chip, heading; one class and height for buttons."""
+    css, html = _css(), _html()
+    rule = [x.split("*/")[-1].strip() for x in re.search(r"([^{}]*)\{white-space:nowrap\}", css).group(1).split(",")]
+    for sel in (".mq", ".nd b", ".nd span", ".chip", ".btn", ".card h3", ".k", ".pill", ".f", ".pend", ".go"):
+        assert sel in rule, sel
+    for btn in re.findall(r"<button[^>]*>", html):
+        assert re.search(r'class="(btn|go|card col)"', btn) or btn in (
+            '<button id="p">',
+            '<button id="n">',
+            '<button id="x">',
+        ), btn
+    assert re.search(r"\.btn,\.go\{height:40px", css)
+    for tag in re.findall(r'<a [^>]*class="btn[^"]*"[^>]*>', html):
+        assert 'class="btn x"' in tag, tag
+
+
+def test_quality_slide_limitations_and_next_are_links_with_the_arrow() -> None:
+    """AC-VQ4.1: #125 and #126 limit, #127 is next, each a link with the arrow; no emoji in the new code."""
+    c3 = _chunks(_slides()[7])[3]
+    assert "Limitations" in c3 and "Next" in c3
+    for n in (125, 126, 127):
+        assert re.search(rf'<a class="x"[^>]*issues/{n}"[^>]*target="_blank"[^>]*noopener', c3), n
+    assert "run-it-yourself.md#create-your-own-case" in c3
+    assert not re.search("[\U0001f300-\U0001faff]", c3 + _js())
+
+
 def test_every_label_has_a_glossary_tooltip_that_works_by_hover_focus_and_tap() -> None:
-    """AC-VQ6.1: one glossary in make_deck; every label, header and badge of slide 6 and its modal carries data-g."""
+    """AC-VQ6.1: one glossary in make_deck; every label, pill and badge of slide 6 and its modal carries data-g."""
     gloss, js, s6 = _data()["gloss"], _js(), _slides()[7]
     assert gloss == make_deck.GLOSSARY
     for key in (
@@ -539,42 +486,8 @@ def test_every_label_has_a_glossary_tooltip_that_works_by_hover_focus_and_tap() 
         assert gloss[key], key
     for key in ("seconds", "judge", "agree", "best", "safety", "reliability", "model", "case", "run"):
         assert gloss[key], key
-    used = (
-        set(re.findall(r'data-g="(\w+)"', s6))
-        | set(re.findall(r"th\('(\w+)'", js))
-        | set(re.findall(r"tg\('(\w+)'", js))
-    )
+    used = set(re.findall(r'data-g="(\w+)"', s6)) | set(re.findall(r"(?:tg|pill)\('(\w+)'", js))
     assert used and used <= set(gloss), used - set(gloss)
     for ev in ("'mouseover'", "'focusin'", "'click'"):
         assert f"document.addEventListener({ev}" in js
     assert 'id="tip"' in _html() and "#tip.on" in _css()
-
-
-def test_slide_six_has_a_cards_and_a_table_view_with_one_row_per_model() -> None:
-    """AC-VQ7.1: a switch between cards and table; the table has a row per model, sticky model column, crowns."""
-    js, css = _js(), _css()
-    assert "[['cards','i-grid','Cards'],['table','i-table','Table']]" in js
-    assert "D.models.forEach" in js.replace("ms.forEach", "D.models.forEach") and "<tr class=" in js
-    for hdr in (
-        "gate",
-        "status",
-        "cause",
-        "actions",
-        "unsafe",
-        "page",
-        "severity",
-        "report",
-        "tokens",
-        "seconds",
-        "judge",
-        "agree",
-    ):
-        assert hdr in js
-    assert "i-crown" in js and "position:sticky;left:0" in css and "overflow-x:auto" in css
-    assert len(_data()["models"]) == 3 and 'id="tbl"' in _slides()[7]
-
-
-def test_slide6_links_the_guide_and_the_model_tile_wraps() -> None:
-    """AC-RL1.1, AC-RL1.2: slide 6 links run-it-yourself; the model name wraps inside its tile."""
-    assert "run-it-yourself.md#create-your-own-case" in _slides()[7]
-    assert re.search(r"\.kpi\.a b\{[^}]*overflow-wrap:anywhere", _css())

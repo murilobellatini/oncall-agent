@@ -8,7 +8,9 @@ import pytest
 
 pw = pytest.importorskip("playwright.sync_api")
 
-PAGE = (Path(__file__).resolve().parents[2] / "docs" / "site" / "deck.html").as_uri()
+ROOT = Path(__file__).resolve().parents[2]
+PAGE = (ROOT / "docs" / "site" / "deck.html").as_uri()
+GH = "https://github.com/murilobellatini/oncall-agent/"
 
 
 @pytest.fixture(scope="module")
@@ -82,7 +84,7 @@ def test_next_reveals_one_chunk_at_a_time_and_back_undoes_it(page) -> None:
 def test_architecture_modal_switches_its_four_tabs(page) -> None:
     """AC-DV4.2: the architecture modal opens with 4 tabs, each shows a diagram, Escape closes it."""
     page.goto(PAGE + "#5.99")
-    page.click("[data-modal=arch]")
+    page.click("button.btn[data-modal=arch]")
     assert page.locator("#bs .pill").all_inner_texts() == ["ReAct loop", "Containers", "Tools and sim", "Deployment"]
     page.click("#bs .pill >> nth=1")
     assert "c4-containers.svg" in page.get_attribute("#bd img", "src")
@@ -102,41 +104,79 @@ def test_demo_case_switch_opens_the_journey_of_that_case(page) -> None:
     assert "/journey/clean/report.html" in page.get_attribute("#bd iframe", "src")
 
 
-def test_quality_tabs_are_live_or_disabled(page) -> None:
-    """AC-DV7.8: clean and rollback_fails switch, injection and flaky_tools are disabled TBD."""
+def test_quality_tabs_switch_the_numbers_and_tbd_ones_link_148(page) -> None:
+    """AC-CS7.2: the metrics follow the selected case; injection and flaky_tools are TBD with a #148 chip."""
     page.goto(PAGE + "#8.99")
-    tabs = page.locator("#qt .tab")
-    assert [tabs.nth(i).is_disabled() for i in range(4)] == [False, False, True, True]
-    tabs.nth(1).click()
-    assert "on" not in (tabs.nth(1).get_attribute("class") or "").split()
-    page.locator(".mc").nth(1).click()
-    assert "live-runs/gemini-3.1-flash-lite" in page.locator("#bd").inner_html()
-    page.click("#x")
-    page.locator(".mq").first.click()
-    assert "What this means" in page.locator("#bd").inner_text()
+    tabs = page.locator("#qt .case")
+    assert tabs.all_inner_texts()[:3] == ["All cases", "clean", "rollback_fails"]
+    assert "TBD" in tabs.nth(3).inner_text() and "TBD" in tabs.nth(4).inner_text()
+    assert page.locator("#qt a.pend").evaluate_all("els => els.map(e => e.href)") == [GH + "issues/148"] * 2
+    first = page.locator("#mods .qm").nth(1).inner_text()
+    tabs.nth(2).click()
+    assert "on" in (page.locator("#qt .case").nth(2).get_attribute("class") or "").split()
+    assert page.locator("#mods .qm").nth(1).inner_text() != first
+    assert "2 of 3" in page.locator("#mods").inner_text()
+    tabs.nth(3).click()
+    assert "no data yet" in page.locator("#mods").inner_text()
 
 
-def test_quality_table_view_has_a_row_per_model_and_header_tips(page) -> None:
-    """AC-VQ7.1: the switch shows the table; one row per model, headers have a tooltip, a row opens the modal."""
+def test_quality_full_table_modal_has_the_gate_box_and_collapsed_sections(page) -> None:
+    """AC-CS7.3: pills on one line inside a dotted gate box, run report links, Cases and How start collapsed."""
     page.goto(PAGE + "#8.99")
-    page.locator("#vw .tab").nth(1).click()
-    assert page.locator("#tbl tbody tr").count() == 3
-    page.locator("#tbl th[data-g=gate]").click()
-    assert "passes only if" in page.locator("#tip").inner_text()
-    page.locator("#tbl tbody tr").nth(1).click()
-    assert "What this means" in page.locator("#bd").inner_text()
-
-
-def test_gate_header_is_not_covered_when_the_table_is_scrolled(page) -> None:
-    """AC-MF2.1: on a phone, after a sideways scroll the Gate header is the top element at its centre."""
-    if page.viewport_size["width"] > 700:
-        pytest.skip("the sticky Model column is kept on wide screens")
-    page.goto(PAGE + "#8.99")
-    page.locator("#vw .tab").nth(1).click()
-    page.locator(".tw").evaluate("e => { e.scrollLeft = 120 }")
-    covered = page.locator("#tbl th[data-g=gate]").evaluate(
-        "e => { const r = e.getBoundingClientRect();"
-        " const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);"
-        " return !(e === t || e.contains(t)) }"
+    page.click("#full")
+    assert page.locator("#howc details.sec[open]").count() == 0 and page.locator("#howc details.sec").count() == 2
+    page.locator("#howc #qt, #howc .cases").first.locator(".case").nth(2).click()
+    assert page.locator("#howc details.mdl[open]").count() == 2
+    box = page.locator("#howc .crow .gbox").first
+    assert box.locator(".mq").all_inner_texts() == ["status", "cause", "actions", "unsafe", "page"]
+    tops = (
+        page.locator("#howc .crow")
+        .first.locator(".mq")
+        .evaluate_all("els => els.map(e => Math.round(e.getBoundingClientRect().top))")
     )
-    assert not covered
+    assert len(set(tops)) == 1 and len(tops) == 8
+    assert page.locator("#howc .crow a.x").count() >= 6
+    page.locator("#howc .crow .mq").first.click()
+    assert "Resolved or escalated" in page.locator("#tip").inner_text()
+
+
+def test_every_link_in_every_modal_and_slide_state_is_allowed(page) -> None:
+    """AC-CS2.1: open each modal and tab, collect every href, each is https on an allowed host and a known path."""
+    hrefs: set[str] = set()
+
+    def grab() -> None:
+        """Add every link on the page to the set."""
+        hrefs.update(page.evaluate("[...document.querySelectorAll('a[href]')].map(a => a.href)"))
+
+    for n in (3, 5, 7, 8, 9):
+        page.goto(PAGE + f"#{n}.99")
+        grab()
+    for name in ("arch", "trust", "clean", "dropped", "scope"):
+        page.goto("about:blank")
+        page.goto(PAGE + "#7.99" if name != "arch" else PAGE + "#5.99")
+        page.evaluate(f"document.querySelector('[data-modal={name}]').click()")
+        grab()
+        for i in range(page.locator("#bs .pill").count()):
+            page.locator("#bs .pill").nth(i).click()
+            grab()
+    page.goto("about:blank")
+    page.goto(PAGE + "#8.99")
+    page.click("#full")
+    page.evaluate("document.querySelectorAll('details').forEach(d => d.open = true)")
+    grab()
+    external = {h for h in hrefs if h.startswith("http")}
+    assert external
+    for h in external:
+        assert h.startswith(GH) or h.startswith("https://muriloapps.dpdns.org/downloads/oncall-agent/"), h
+        if "blob/main/" in h:
+            assert (ROOT / h.split("blob/main/")[1].split("#")[0]).exists(), h
+
+
+def test_open_the_architecture_button_and_tile_open_the_same_modal(page) -> None:
+    """AC-CS3.1: the button and the Architecture tile both open the four-tab architecture modal."""
+    for sel in ("button.btn[data-modal=arch]", ".card.col[data-modal=arch]"):
+        page.goto("about:blank")
+        page.goto(PAGE + "#5.99")
+        page.click(sel)
+        assert page.locator("#bt").inner_text() == "Architecture"
+        assert page.locator("#bs .pill").count() == 4

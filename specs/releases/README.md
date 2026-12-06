@@ -75,6 +75,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.76.2](PRD-v0.76.2.md) | Main failures reach the backlog | [SPEC](SPEC-v0.76.2.md) | n/a |
 | [v0.77.0](PRD-v0.77.0.md) | Two new skills | [SPEC](SPEC-v0.77.0.md) | n/a |
 | [v0.78.0](PRD-v0.78.0.md) | Clean merged worktrees | [SPEC](SPEC-v0.78.0.md) | n/a |
+| [v0.79.0](PRD-v0.79.0.md) | Deck in a consulting style | [SPEC](SPEC-v0.79.0.md) | n/a |
 | [v0.66.0](PRD-v0.66.0.md) | Deck v2, the solution map | [SPEC](SPEC-v0.66.0.md) | n/a |
 | [v0.69.0](PRD-v0.69.0.md) | Run any scenario from the CLI | [SPEC](SPEC-v0.69.0.md) | n/a |
 | [v0.68.0](PRD-v0.68.0.md) | Protect main | [SPEC](SPEC-v0.68.0.md) | n/a |

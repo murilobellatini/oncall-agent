@@ -82,7 +82,7 @@ def test_issue_skill_says_browser_tests_run_after_the_merge() -> None:
 
 
 def test_phone_css_unsticks_the_model_column() -> None:
-    """AC-MF2.1: under 700 px the Model column is not sticky, so it cannot cover Gate."""
+    """AC-MF2.1: under 700 px the model rows of the full table stack, so no column can cover another."""
     css = (ROOT / "docs/site/deck.css").read_text()
     last = css[css.rindex("@media(max-width:700px)") :]
-    assert ".cmp th:first-child,.cmp td.mn{position:static" in last
+    assert ".crow{grid-template-columns:1fr}" in last and ".mrow{grid-template-columns:24px 1fr 1fr}" in last

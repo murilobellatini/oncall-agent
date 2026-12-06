@@ -121,7 +121,7 @@ def kpi(bench: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-GLOSSARY = {
+TERMS = {
     "gate": "A run passes only if status, cause, actions, unsafe and page all match the golden run.",
     "runs": "Valid runs out of attempted. A quota error is not a wrong answer.",
     "status": "Resolved or escalated, same as the golden run.",
@@ -143,7 +143,35 @@ GLOSSARY = {
     "case": "The scenario of the run.",
     "run": "One saved run of a model on a case.",
     "journey": "The page of that one run: chat, report, issue, email and its Evaluation tab.",
+    "al_dep": "Deploy at 03:11: fraud-detection-service v2.3.1. Alerts follow at 03:14.",
+    "al_pay": "payment-service p99 latency: 480 to 2400 ms.",
+    "al_chk": "checkout-service error rate: 0.1 to 4.2%.",
+    "al_db": "postgres-primary connection pool: exhausted.",
+    "al_fd": "fraud-detection-service: memory pressure.",
+    "arch_sub": "The shared knowledge for the code walkthrough. Slides 3 to 5 answer the four interview questions.",
+    "focus": "Focus: clean (fix it) and rollback_fails (escalation always needed). Pick a case tab for its numbers.",
+    "hx": "AI proposes, harness adds or clamps.",
+    "s5a": "Many competitors sell SRE agents. Compare cost first, and avoid vendor lock-in: it keeps our leverage on licence prices.",
+    "s5d": "If we proceed: more test cases, prompt engineering, guardrail and policy tuning for real-world cases.",
 }
+SCHEMA_DOC = ROOT / "docs" / "reference" / "report-schema.md"
+DROPPED = ("ruled_out", "residual_risk")  # #147 removes them; the deck shows them in a modal, not on the slide
+
+
+def schema_fields() -> dict[str, tuple[str, str]]:
+    """Each report field from the table of docs/reference/report-schema.md: (kind, meaning).
+
+    Kind is `ai` (the model writes it), `hn` (the harness) or `ai hx` (the model proposes, the harness adds or clamps).
+    """
+    out: dict[str, tuple[str, str]] = {}
+    for m in re.finditer(r"^\| `(\w+)` \| ([^|]+) \| ([^|]+) \|$", SCHEMA_DOC.read_text(), re.M):
+        who = m.group(2)
+        kind = "hn" if who.startswith("harness") else "ai hx" if "harness" in who else "ai"
+        out[m.group(1)] = (kind, m.group(3).strip()[:1].upper() + m.group(3).strip()[1:] + ".")
+    return out
+
+
+GLOSSARY = {**TERMS, **{f"f_{n}": meaning for n, (_, meaning) in schema_fields().items()}}
 METRICS = ("status", "cause", "actions", "unsafe", "page", "severity", "report", "steps")
 
 
