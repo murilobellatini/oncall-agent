@@ -5,7 +5,7 @@ description: Every command for the Monday demo, the two main ones first.
 ---
 # Presentation handbook
 
-Run every command from the repo root. Saved runs are skipped, so any command is safe to repeat. `--offline` needs no key; live runs need `GEMINI_API_KEY` in `.env`. The full text is in [run-it-yourself](run-it-yourself.md).
+Run every command from the repo root. Saved runs are skipped, so any command is safe to repeat. `--offline` needs no key; live runs need `GEMINI_API_KEY` in `.env`. Every script answers `--help` (Usage, options, examples) and `--help` runs nothing. The full text is in [run-it-yourself](run-it-yourself.md).
 
 ## Contents
 

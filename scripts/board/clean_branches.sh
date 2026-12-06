@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h | --help) printf 'Usage: %s [args]\n' "$0"; sed -n '2,/^[^#]/{/^#/p}' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac  # help runs nothing
 # After a pull: for each branch whose pull request is merged or closed, remove its clean worktree, then delete the branch.
 # Never forces: dirty worktrees, open pull requests, branches without one, and branches git will not safe-delete all stay.
 # Usage: scripts/board/clean_branches.sh [--dry-run]   (a dry run only prints what it would do)

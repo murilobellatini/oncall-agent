@@ -5,6 +5,18 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.79.6 - 2026-12-06
+
+Every script answers `--help` with exit 0 and a Usage line, and runs nothing; `merge_queue.py --help` no longer starts the queue. One shared test, and the run guide and handbook say so. Includes the owner's clearer help for `run.py` and `dev.sh`.
+
+## 0.79.5 - 2026-12-06
+
+The nightly check finds the report the offline run saved (`runs/<scenario>-<time>/report.json`), which fixes the failed manual run and issue #167.
+
+## 0.79.4 - 2026-12-06
+
+Tests and checks run only in the pre-push hook: never run `scripts/dev.sh test` or `check` by hand before pushing; commit often, push once. Tests never make a live model call (key removed, network blocked, proven by a test); the real model runs only in the nightly, described in `docs/nightly.md` (every night, until the owner turns it off). A Critical incident opened by CI is fixed before any other card (skill `board` step 0, AGENTS.md).
+
 ## 0.79.3 - 2026-12-06
 
 Main CI fails a PR whose version already has a tag or belongs to another open PR, and a README banner that shows another version. Race and comment fixes from PR #159: tags use `BOARD_TOKEN`, the release check waits for the releases it started, one release per tag, and every close or move to Acceptance leaves a comment.

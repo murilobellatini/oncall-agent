@@ -22,7 +22,7 @@ def body_of(run_id: str, url: str, stage: str) -> str:
     """Return the issue body in the backlog shape, with the one-shot command to reproduce."""
     return (
         f"The nightly run failed at the {stage} stage, see the [failed run]({url}). "
-        "Later failures are added here as comments.\n\n"
+        "Later failures are added here as comments. Fix it first, before any other card: [how the nightly works](https://github.com/murilobellatini/oncall-agent/blob/main/docs/nightly.md).\n\n"
         f"**Reproduce in one shot**\n```\n{REPRODUCE}\n```\n\n"
         "**Requirements**\n- Find the cause in the run log and fix it.\n\n"
         "**Check before closing**\n- [ ] The next nightly run is green: "
@@ -64,4 +64,7 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"} & set(sys.argv[1:]):  # help runs nothing: print the Usage block and stop
+        print((__doc__ or "").strip())
+        sys.exit(0)
     sys.exit(main(sys.argv[1:]))

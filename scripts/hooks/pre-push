@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h | --help) printf 'Usage: %s [args]\n' "$0"; sed -n '2,/^[^#]/{/^#/p}' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac  # help runs nothing
 # Branching rules, then lint, types and tests. Install once: scripts/hooks/install-hooks.sh
 # Rules: no direct push to main (use a feature or fix branch and a pull request); branch names feat/..., fix/..., docs/...
 . "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"

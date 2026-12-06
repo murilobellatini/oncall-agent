@@ -22,8 +22,8 @@ Work on `feat/<topic>` or `fix/<topic>` from `main`. Commit subjects follow `typ
 
 ## Loop per slice
 1. Write the test for the next acceptance criterion, then the code (small, `CONSTITUTION.md`).
-2. Test in batches: write the code for the slice, then run only the tests it touches, once, not after every edit. The full suite runs in the pre-push hook (`hooks` skill). Never in parallel with other heavy jobs.
-   Commit as often as you like (local, free). Push once, when the work is ready for CI, because a push runs the tests and starts CI.
+2. Tests and checks run only in the pre-push hook (`hooks` skill). Never run `scripts/dev.sh test` or `check` by hand before pushing.
+   Commit as often as you like (local, free). Push once, when the work is ready for CI; fix and push again only if pre-push fails.
 3. Bump `VERSION`, add a `CHANGELOG.md` line, tag `vX.Y.Z`, commit with Conventional Commits, push, then `gh release create vX.Y.Z --notes "$(python scripts/ci/releases.py notes vX.Y.Z)"`: notes link the PRD, spec and traceability report at that tag.
 4. Tell the owner in the status format: one bold topic line, a small table `What | Status`, one **Next:** line, one question.
 5. Include a "what you can test now" list: the exact command or link, one line each, so the owner is never stuck.

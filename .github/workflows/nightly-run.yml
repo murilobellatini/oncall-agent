@@ -1,8 +1,11 @@
 name: "Nightly: the agent handles the clean incident"
 # Lean on purpose: only `clean` runs, to spare the model rate limits. To turn a scenario on, add it to SCENARIOS below.
 # Order: the scripted run first; the real LLM run starts only when it passed. A failure opens one Critical issue
-# (In Development), or adds a comment to the open one. The cron is removed until Dec 8 (restore `schedule: - cron: "14 3 * * *"`).
+# (In Development), or adds a comment to the open one. Runs every night until the owner turns it off (delete the
+# `schedule:` lines, or disable the workflow in the Actions tab); by hand any time: `gh workflow run nightly-run.yml`.
 on:
+  schedule:
+    - cron: "14 3 * * *"
   workflow_dispatch:
 
 env:
@@ -36,7 +39,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          rm -f runs/*.json
+          mv runs runs-scripted
           for s in $SCENARIOS; do
             scripts/dev.sh run "$s" | tee "run-$s.txt"
             python scripts/checks/check_run.py "$s"
@@ -49,7 +52,8 @@ jobs:
           path: |
             run-*.txt
             scripted-*.txt
-            runs/*.json
+            runs/*/report.json
+            runs-scripted/*/report.json
       - name: "7. Failed: one Critical issue, or a comment on the open one"
         if: failure()
         env:

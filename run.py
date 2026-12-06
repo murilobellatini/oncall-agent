@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLI: python run.py [--scenario clean|rollback_fails|injection|flaky_tools | --scenario-file PATH] [--offline]"""
+"""CLI: python run.py [--scenario NAME | --scenario-file FILE] [--offline] [--model NAME] [--max-steps N] [...]"""
 
 from __future__ import annotations
 
@@ -57,14 +57,45 @@ def approver(name: str, args: dict) -> bool:
 
 def main() -> int:
     """Parse the options, run one scenario and write its report; return the exit code."""
-    ap = argparse.ArgumentParser()
-    which = ap.add_mutually_exclusive_group()
-    which.add_argument("--scenario", default="clean", choices=sorted(scenarios()))
-    which.add_argument("--scenario-file", default=None, help="a scenario JSON file, see scenarios/examples/")
-    ap.add_argument("--offline", action="store_true", help="scripted fake LLM (backup/demo only, NOT a real model)")
-    ap.add_argument("--max-steps", type=int, default=12)
-    ap.add_argument("--require-approval", nargs="*", default=[], help="tool names needing a human y/N")
-    ap.add_argument("--model", default=None)
+
+    names = sorted(scenarios())
+    ap = argparse.ArgumentParser(
+        add_help=False,
+        prog="run.py",
+        description="Run the incident agent against one scenario and save a report.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            f"Scenarios: {', '.join(names)}\n\n"
+            "Examples:\n"
+            "  python run.py --scenario clean\n"
+            "  python run.py --scenario injection --offline\n"
+            "  python run.py --scenario-file scenarios/examples/my.json\n"
+        ),
+    )
+    src = ap.add_argument_group("Scenario (pick one)")
+    which = src.add_mutually_exclusive_group()
+    which.add_argument(
+        "--scenario",
+        default="clean",
+        choices=names,
+        metavar="NAME",
+        help="built-in scenario, default: clean (see list below)",
+    )
+    which.add_argument(
+        "--scenario-file", default=None, metavar="FILE", help="custom scenario JSON, see scenarios/examples/"
+    )
+    opts = ap.add_argument_group("Options")
+    opts.add_argument("-h", "--help", action="help", help="show this help message and exit")
+    opts.add_argument("--offline", action="store_true", help="scripted fake LLM (demo only, NOT a real model)")
+    opts.add_argument("--model", default=None, metavar="NAME", help="model name (overrides GEMINI_MODEL)")
+    opts.add_argument("--max-steps", type=int, default=12, metavar="N", help="stop after N agent steps (default: 12)")
+    opts.add_argument(
+        "--require-approval",
+        nargs="*",
+        default=[],
+        metavar="TOOL",
+        help="tool names that need a human y/N before running",
+    )
     a = ap.parse_args()
     if a.scenario_file:
         try:

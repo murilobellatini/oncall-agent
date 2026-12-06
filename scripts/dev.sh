@@ -19,17 +19,45 @@ go() { if [ "${DEV_DRY:-0}" = 1 ]; then echo "+ $*"; else "$@"; fi; }
 usage() {
   cat <<'USAGE'
 Usage: scripts/dev.sh <command> [args]
-  setup [envfile] [--dev]   venv, packages, key into .env (see .env.example)
-  run <scenario> [--offline]   one incident; --offline needs no key; or --scenario-file my.json (see scenarios --new)
-  python <args>             run python from the venv (own or main checkout's); hooks use it
-  test                      all tests, no network, no cost
-  check [lint|types|trace]  lint, types and the criterion-to-test report (all three by default)
-  scenarios [--new]         list the scenarios (name, description); --new says how to write one as JSON
-  journey [case] [--scenario-file F] [--live] [--publish]   chat, report, issue and email per case; --help says more
-  samples [--model M|--all] [--force] [--scenario-file F] [case ...]   live runs by hand (cents each), saved ones skipped
-  golden [case --from run.json]   redo the scripted golden runs offline (free), or make one from a run (owner approves)
-  benchmark [--model M] [--case C|--scenario-file F] [--runs N] [--force] [--judge]   real runs vs golden by hand (cents), saved ones skipped
-  add <file-or-name> [--model M] [--runs N] [--live] [--judge] [--publish] [--force] [--dry-run]   scenario to journey, benchmark and slide 6, offline and free by default
+
+Dev tool for the incident agent: set up, test, run and evaluate incident scenarios.
+
+Setup:
+  setup [envfile] [--dev]       Set up venv, packages, and .env key (see .env.example)
+  python <args>                 Run Python inside the project venv
+
+Testing (Free & Offline):
+  test                          Run all offline tests
+  check [lint|types|trace]      Run lint, type checks, and test report
+  scenarios [--new]             List scenarios (or show how to create one)
+  run <scenario> [options]      Run one incident
+
+Evaluation (Paid / Live API):
+  golden [case] [--from F]      Redo offline golden runs (free), or make one from a run
+  journey [case] [options]      Generate chat, report, issue, and email per case
+  samples [case ...] [options]  Run live models by hand (cents each)
+  benchmark [options]           Compare real runs against golden runs (cents)
+  add <file|name> [options]     Add a scenario to journey, benchmark, and slide 6
+
+Options:
+  --offline           run: no API key needed
+  --scenario-file F   run, journey, samples, benchmark: use your own scenario JSON
+  --from F            golden: make a golden run from a saved run (e.g. run.json)
+  --model M           samples, benchmark, add: pick one model
+  --all               samples: all models
+  --case C            benchmark: one case only
+  --runs N            benchmark, add: runs per case
+  --live              journey, add: use a real model (costs money)
+  --judge             benchmark, add: score runs with a judge
+  --publish           journey, add: publish the result
+  --force             samples, benchmark, add: redo saved runs
+  --dry-run           add: show what would happen, change nothing
+
+Examples:
+  scripts/dev.sh run clean --offline
+  scripts/dev.sh run --scenario-file my.json
+  scripts/dev.sh benchmark --model M --runs 3
+
 USAGE
   echo "Scenarios: $(scenario_names)"
 }
@@ -137,5 +165,6 @@ case "$cmd" in
   golden) go "$PY" scripts/runs/regen_golden.py "$@" ;;
   benchmark) go "$PY" scripts/runs/benchmark.py "$@" ;;
   add) go "$PY" scripts/runs/add_scenario.py "$@" ;;
+  -h|--help|help) usage ;;
   *) usage >&2; exit 2 ;;
 esac

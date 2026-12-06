@@ -305,4 +305,7 @@ def _run(steps: list[tuple[str, Callable[[], tuple[str, str, bool]]]], a: Add, o
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"} & set(sys.argv[1:]):  # help runs nothing: print the Usage block and stop
+        print((__doc__ or "").strip())
+        sys.exit(0)
     sys.exit(main(sys.argv[1:]))
