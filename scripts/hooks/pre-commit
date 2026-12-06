@@ -7,10 +7,10 @@ step pre-commit
 files=$(git diff --cached --name-only --diff-filter=ACM -- '*.py')
 if [ -n "$files" ]; then
   # shellcheck disable=SC2086
-  .venv/bin/ruff check --force-exclude -q $files || stop "ruff check (fix: .venv/bin/ruff check --fix . && .venv/bin/ruff format .)"
+  scripts/dev.sh python -m ruff check --force-exclude -q $files || stop "ruff check (fix: scripts/dev.sh python -m ruff check --fix . && scripts/dev.sh python -m ruff format .)"
   ok "ruff check"
   # shellcheck disable=SC2086
-  .venv/bin/ruff format --force-exclude --check -q $files || stop "ruff format (fix: .venv/bin/ruff format .)"
+  scripts/dev.sh python -m ruff format --force-exclude --check -q $files || stop "ruff format (fix: scripts/dev.sh python -m ruff format .)"
   ok "ruff format"
 else
   ok "ruff: no staged python"

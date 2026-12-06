@@ -17,11 +17,29 @@ ROOT = Path(__file__).resolve().parent.parent
 AC = re.compile(r"\*\*(AC[A-Z-]*[\d.]+)\*\*\s*(.*?)\s*\*Test: `?([^`*]+)`?")
 
 
+def fresh_junit(root: Path = ROOT) -> Path | None:
+    """The junit file `dev.sh test` left, when no test or source file is newer, so the suite need not run twice."""
+    xml = root / ".junit.xml"
+    if not xml.exists():
+        return None
+    newest = max(
+        (
+            p.stat().st_mtime
+            for d in ("tests", "src")
+            for p in (root / d).rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts
+        ),
+        default=0,
+    )
+    return xml if xml.stat().st_mtime >= newest else None
+
+
 def run_tests() -> dict[str, bool]:
     """Pass/fail per test file (a file passes only if all its tests pass)."""
     with tempfile.TemporaryDirectory() as tmp:
-        xml = Path(tmp) / "r.xml"
-        subprocess.run([sys.executable, "-m", "pytest", "-q", f"--junitxml={xml}"], cwd=ROOT, capture_output=True)
+        xml = fresh_junit() or Path(tmp) / "r.xml"
+        if not xml.exists() or xml.parent == Path(tmp):
+            subprocess.run([sys.executable, "-m", "pytest", "-q", f"--junitxml={xml}"], cwd=ROOT, capture_output=True)
         files: dict[str, bool] = {}
         for case in ET.parse(xml).getroot().iter("testcase"):  # noqa: S314 - our own pytest junit file
             key = case.get("classname", "").replace(".", "/").removeprefix("tests/")
