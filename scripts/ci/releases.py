@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import NamedTuple
@@ -190,6 +191,36 @@ def remote_problems(versions: list[str], current: str, tags: set[str], releases:
     return bad
 
 
+def await_releases(
+    versions: list[str],
+    current: str,
+    tags: set[str],
+    fetch: Callable[[], set[str]],
+    sleep: Callable[[float], object],
+    tries: int = 20,
+    delay: int = 15,
+) -> set[str]:
+    """Return the release names once every tag below `current` has one, polling at most `tries` times.
+
+    The tag step starts the Release workflows and the check runs right after, so a release may still be
+    building. Only releases of tags that exist are waited for; a missing tag fails at once.
+    """
+
+    def pending(have: set[str]) -> list[str]:
+        """Return the tags below current that exist but have no release yet."""
+        return [f"v{v}" for v in versions if v != current and f"v{v}" in tags and f"v{v}" not in have]
+
+    have = fetch()
+    for _ in range(tries):
+        if not pending(have):
+            return have
+        sleep(delay)
+        have = fetch()
+    if pending(have):
+        print(f"releases: still missing after {tries * delay} s: {', '.join(pending(have))}")
+    return have
+
+
 def run(root: Path, version: str, log: str, tags: set[str], releases: set[str] | None, base: str | None) -> int:
     """Run every rule, print the problems and a verdict, return the exit code."""
     versions = sorted(set(changelog_versions(log)) | {version}, key=key, reverse=True)
@@ -222,7 +253,11 @@ def check_main(argv: list[str]) -> int:
     else:
         tags = set(subprocess.run(["git", "tag"], cwd=ROOT, capture_output=True, text=True).stdout.split())
     log, version = (ROOT / "CHANGELOG.md").read_text(), (ROOT / "VERSION").read_text().strip()
-    return run(ROOT, version, log, tags, release_names() if remote else None, base_version(ref))
+    releases = None
+    if remote:
+        versions = changelog_versions(log)
+        releases = await_releases(versions, version, tags, release_names, time.sleep)
+    return run(ROOT, version, log, tags, releases, base_version(ref))
 
 
 # ---- notes: the release body

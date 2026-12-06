@@ -19,6 +19,7 @@ import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 
 # ---- board and column names: the one source (the constitution says what they mean)
 
@@ -72,10 +73,41 @@ def owner_items(card: dict) -> list[str]:
     return unticked(card["body"])[1]
 
 
+def comment_missing(last_comment: str, moved_at: str) -> bool:
+    """True when a move left no comment: none at all, or the last one is older than the move (UTC strings)."""
+    return bool(moved_at) and (not last_comment or last_comment < moved_at)
+
+
+def standard_comment(pr_urls: list[str]) -> str:
+    """Return the comment posted when a card moves to Acceptance: what was done, the PR, what the owner does."""
+    prs = ", ".join(pr_urls) or "no pull request"
+    return (
+        f"Done and merged: {prs}. The card moved to Acceptance.\n\n"
+        "To move to Done: tick the owner items under `Check before closing`.\n"
+        "To push back: move the card to In Development and comment a few remarks."
+    )
+
+
+def comment_on_move(
+    gh: Callable[..., object], number: int, moved_at: str, last_comment: str, pr_urls: list[str]
+) -> None:
+    """Post the standard comment after a move to Acceptance, unless a comment already came after the move."""
+    if comment_missing(last_comment, moved_at):
+        gh("issue", "comment", str(number), "--body", standard_comment(pr_urls))
+
+
 def problems(card: dict) -> list[str]:
-    """Return one message per broken close rule for a card (keys: number, status, state, comments, body)."""
+    """Return one message per broken close rule for a card (keys: number, status, state, comments, body).
+
+    Optional keys `moved_at` and `last_comment` add the comment rule: every move to Acceptance or Spec Review
+    (and every close) leaves a comment after the move (constitution: every close has a reason comment).
+    """
     n, status, closed = card["number"], card["status"], card["state"] == "CLOSED"
     bad = []
+    if (status in (ACCEPTANCE, SPEC_REVIEW) or closed) and comment_missing(
+        card.get("last_comment", ""), card.get("moved_at", "")
+    ):
+        bad.append(f"#{n}: moved to {status} without a comment after the move (what was done, PR, owner next)")
     if closed and status not in (ACCEPTANCE, DONE):
         bad.append(f"#{n}: closed, card in {status}, expected Acceptance or Done")
     if closed and status != DONE and not card["comments"]:
@@ -139,6 +171,17 @@ def last_events(number: int) -> tuple[str, str]:
     return (max(moved, default=""), max(closed, default=""))
 
 
+def last_comment_time(number: int) -> str:
+    """Return the time of the last comment of one issue over REST; "" if none."""
+    rows = gh_json("api", f"repos/{REPO}/issues/{number}/comments?per_page=100")
+    return max((r["created_at"] for r in rows), default="")  # type: ignore[union-attr]
+
+
+def gh_run(*args: str) -> object:
+    """Run a gh command (no output needed)."""
+    return subprocess.run(["gh", *args], check=True, capture_output=True)
+
+
 def move_item(item_id: str, project_id: str, field_id: str, option_id: str) -> None:
     """Set the Status of one board item."""
     cmd = ["gh", "project", "item-edit", "--id", item_id, "--project-id", project_id]
@@ -163,7 +206,7 @@ def board_cards() -> list[dict]:
     """Return one dict per board card that is an issue: number, status, state, comments, body."""
     items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
     issues = rest_issues()
-    return [
+    cards = [
         {
             "number": n,
             "status": item.get("status", ""),
@@ -174,6 +217,11 @@ def board_cards() -> list[dict]:
         for item in items["items"]  # type: ignore[index]
         if (n := item["content"].get("number")) in issues
     ]
+    for c in cards:  # the comment rule needs the time of the last move and of the last comment
+        if c["status"] in (ACCEPTANCE, SPEC_REVIEW):
+            c["moved_at"] = last_events(c["number"])[0]
+            c["last_comment"] = last_comment_time(c["number"])
+    return cards
 
 
 def main(argv: list[str]) -> int:
@@ -181,7 +229,7 @@ def main(argv: list[str]) -> int:
     dry = "--dry-run" in argv
     items = gh_json("project", "item-list", str(PROJECT), "--owner", OWNER, "--format", "json", "--limit", "200")
     issues = rest_issues()
-    prs = gh_json("pr", "list", "--state", "all", "--limit", "200", "--json", "state,body,mergedAt")
+    prs = gh_json("pr", "list", "--state", "all", "--limit", "200", "--json", "state,body,mergedAt,url")
     closing: dict[int, list[dict]] = {}
     for pr in prs:  # type: ignore[union-attr]
         for number in re.findall(r"(?i)\bcloses #(\d+)", pr["body"] or ""):
@@ -211,6 +259,9 @@ def main(argv: list[str]) -> int:
             print(f"#{number}: {item['status']} -> {new_status}")
         if new_status and not dry:
             move_item(item["id"], project_id, status_field["id"], options[new_status])
+        if new_status == ACCEPTANCE and not dry:
+            urls = [p["url"] for p in closing.get(number, []) if p["state"] == "MERGED"]
+            comment_on_move(gh_run, number, moved_at, last_comment_time(number), urls)
         if close:
             print(f"#{number}: Done, closing the issue")
         if close and not dry:

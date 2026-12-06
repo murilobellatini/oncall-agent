@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.78.2 - 2026-12-06
+
+The release check waits for the releases the same run started, and every move to Acceptance leaves a comment.
+
+**What changed**
+- `releases.py check --remote` polls up to 5 minutes for releases of existing tags, then fails with a clear message.
+- `sync_board.py` posts a standard comment on a move to Acceptance; `gates.py close` flags a missing comment after a move or close.
+- Skills `close` and `board` state the rule.
+
 ## 0.78.1 - 2026-12-06
 
 Main CI creates the release tags again, and one failure opens one card.

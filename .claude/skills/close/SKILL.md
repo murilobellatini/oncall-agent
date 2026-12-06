@@ -7,6 +7,8 @@ description: Land a pull request and close its issue: merge on green, tick the c
 
 Nothing is left half-open. Rules: `CONSTITUTION.md` (Work flow, Close only via Acceptance). Write every comment with `write-short`.
 
+Comment on every move: every close and every move to Acceptance or Spec Review leaves a short comment (what was done, PR link, what the owner does next); `CONSTITUTION.md` (Close only via Acceptance) says every close has a reason comment. `sync_board.py` posts a standard one if you did not, and `gates.py close` flags a card without one.
+
 ## Steps
 1. **Queue.** Run `gh pr checks <n> --watch` until green, then `python scripts/board/merge_queue.py --enqueue <n>` and stop: the merge queue squash-merges in order (you may wait, you need not). Never run `gh pr merge` yourself.
 2. **Tick.** Before Acceptance, run every item in `Check before closing` that a command can verify. Tick it `[x]` in the issue body with evidence in a few words, e.g. `(Checked: 4 branches deleted)`. Link the merged PR inside the issue text. Leave only what needs the owner's eyes unticked and end those with a clickable link to exactly what to check and then `(owner)` (`scripts/checks/gates.py open` fails any other open item); `scripts/checks/gates.py close` lists what is left.
