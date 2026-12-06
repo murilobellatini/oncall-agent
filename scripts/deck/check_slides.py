@@ -5,7 +5,7 @@ Budgets per section (static HTML only; text filled in by the page script is not 
 words, cards or tiles, link chips, images, collapsible blocks, and the length of the headline.
 A section marked `data-dense` may hold up to 120 words, 8 cards and 8 link chips (DENSE); nothing else moves.
 
-Usage: python scripts/check_slides.py [path]
+Usage: python scripts/deck/check_slides.py [path]
 """
 
 from __future__ import annotations
@@ -89,9 +89,7 @@ def violations(path: Path) -> list[str]:
 def main() -> int:
     """Main."""
     path = (
-        Path(sys.argv[1])
-        if len(sys.argv) > 1
-        else Path(__file__).resolve().parent.parent / "docs" / "site" / "deck.html"
+        Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2] / "docs" / "site" / "deck.html"
     )
     bad = violations(path)
     print("\n".join(bad) if bad else f"all slides inside the budget {BUDGET}")

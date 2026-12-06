@@ -20,9 +20,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "runs"))
+sys.path.insert(0, str(ROOT / "scripts" / "deck"))
 
 from incident_agent.core.agent import Agent  # noqa: E402
 from incident_agent.evaluation import config, summary  # noqa: E402

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Merge ready PRs one at a time, first in first out; hand conflicts and red PRs back for a fix.
 
-Usage: python scripts/merge_queue.py [--dry-run | --enqueue <pr> | --needs-fix]
+Usage: python scripts/board/merge_queue.py [--dry-run | --enqueue <pr> | --needs-fix]
 Rules and design: specs/releases/SPEC-v0.23.0.md. The queue never resolves, rebases or force pushes:
 it only updates a branch with main, squash-merges a green PR, labels `needs-fix` and comments.
 Needs gh with repo and project scopes (BOARD_TOKEN in CI).
@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from board_names import IN_DEVELOPMENT  # noqa: E402
+from sync_board import IN_DEVELOPMENT  # noqa: E402
 
 OWNER = "murilobellatini"
 PROJECT = 1
@@ -111,7 +111,7 @@ def hand_back(gh: object, pr: dict, cause: str, dry: bool) -> str:
         gh.comment(  # type: ignore[attr-defined]
             n,
             f"{MARKER}\nThe queue could not merge this PR: {cause}. Fix it on top of main, push, "
-            f"then run `python scripts/merge_queue.py --enqueue {n}`.",
+            f"then run `python scripts/board/merge_queue.py --enqueue {n}`.",
         )
     return f"queue: #{n} {cause}, labelled {FIX}"
 

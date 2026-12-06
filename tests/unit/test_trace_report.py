@@ -3,7 +3,7 @@
 import importlib.util
 from pathlib import Path
 
-path = Path(__file__).parents[2] / "scripts" / "trace_report.py"
+path = Path(__file__).parents[2] / "scripts" / "checks/trace_report.py"
 spec = importlib.util.spec_from_file_location("trace_report", path)
 assert spec and spec.loader
 trace = importlib.util.module_from_spec(spec)
@@ -11,17 +11,16 @@ spec.loader.exec_module(trace)
 
 
 def tree(root: Path) -> None:
-    """Write two release specs and a planned one."""
+    """Write three release specs, one with a planned test."""
     (root / "specs" / "releases").mkdir(parents=True)
-    (root / "specs" / "planned").mkdir()
     (root / "specs" / "releases" / "SPEC-v1.0.0.md").write_text(
         "- **AC1.1** a. *Test: `unit/test_a`*\n\n## Tasks\n- [x] one\n- [ ] two\n"
     )
     (root / "specs" / "releases" / "SPEC-v1.1.0.md").write_text("- **AC-B1.1** b. *Test: manual*\n## Tasks\n- [x] x\n")
-    (root / "specs" / "planned" / "SPEC-later.md").write_text("- **AC-N1.1** n. *Test: planned*\n")
+    (root / "specs" / "releases" / "SPEC-v1.2.0.md").write_text("- **AC-N1.1** n. *Test: planned*\n")
 
 
-def test_rows_read_all_release_and_planned_files(tmp_path: Path) -> None:
+def test_rows_read_all_release_files(tmp_path: Path) -> None:
     """Every AC of every file shows with its status (AC-R2.3)."""
     tree(tmp_path)
     got = {r[0]: r[3] for r in trace.rows({"unit/test_a": True}, tmp_path)}

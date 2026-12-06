@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Generate high-level SVG diagrams (no dependencies) into docs/assets/diagrams/. Same visual language as the banners.
+"""Generate the SVG diagrams (docs/assets/diagrams/) and, with --banners, the section banners (docs/assets/banners/).
 
-Usage: python scripts/make_diagrams.py
+Usage: python scripts/generators/make_diagrams.py [--banners]
+Banners come from banners.json beside this file (re-run after editing it or VERSION); no dependencies.
 """
 
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 import sys
 from html import escape
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent))
-from board_names import (  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "board"))
+from sync_board import (  # noqa: E402
     ACCEPTANCE,
     AGENT_TURN,
     BACKLOG,
@@ -26,8 +28,9 @@ from board_names import (  # noqa: E402
     SPECIFICATION,
 )
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs" / "assets" / "diagrams"
+BANNER_OUT = ROOT / "docs" / "assets" / "banners"
 W = 1280
 ACC, OK, BAD, WARN, MUTE = "#5ab0ff", "#4cd08a", "#ff7b72", "#e3b341", "#7f9bbf"
 FONT = "'Segoe UI',Helvetica,Arial,sans-serif"
@@ -821,23 +824,23 @@ ORANGE = "#f0883e"
 # (column, short label of at most 4 words, file that proves it, real or planned)
 ENFORCEMENTS: list[tuple[str, str, str, str]] = [
     (BACKLOG, "Issue template", ".claude/skills/issue/SKILL.md", "real"),
-    (BACKLOG, "Board fields", "scripts/sync_board.py", "real"),
-    (SPECIFICATION, "Link check", "scripts/check_links.py", "real"),
-    (SPECIFICATION, "Spec and PRD pair", "scripts/check_spec_pair.py", "real"),
-    (SPEC_REVIEW, "Draft PR gate", "scripts/check_go_gate.py", "real"),
-    (SPEC_REVIEW, "No deep nesting", "scripts/check_nesting.py", "real"),
-    (IN_DEVELOPMENT, "Build gate", "scripts/check_go_gate.py", "real"),
+    (BACKLOG, "Board fields", "scripts/board/sync_board.py", "real"),
+    (SPECIFICATION, "Link check", "scripts/checks/check_links.py", "real"),
+    (SPECIFICATION, "Spec and PRD pair", "scripts/checks/check_spec_pair.py", "real"),
+    (SPEC_REVIEW, "Draft PR gate", "scripts/checks/gates.py go", "real"),
+    (SPEC_REVIEW, "No deep nesting", "scripts/checks/check_code.py nesting", "real"),
+    (IN_DEVELOPMENT, "Build gate", "scripts/checks/gates.py go", "real"),
     (IN_DEVELOPMENT, "Tests", "tests/unit", "real"),
-    (IN_DEVELOPMENT, "Docstrings", "scripts/check_docstrings.py", "real"),
-    (IN_DEVELOPMENT, "Legacy names", "scripts/check_legacy_names.py", "real"),
+    (IN_DEVELOPMENT, "Docstrings", "scripts/checks/check_code.py docstrings", "real"),
+    (IN_DEVELOPMENT, "Legacy names", "scripts/checks/check_code.py legacy", "real"),
     (IN_DEVELOPMENT, "Ruff", "scripts/hooks/pre-push", "real"),
     (IN_DEVELOPMENT, "Mypy", "scripts/hooks/pre-push", "real"),
-    (IN_DEVELOPMENT, "Secrets", "scripts/ci_explain.py", "real"),
-    (IN_DEVELOPMENT, "Audit", "scripts/ci_explain.py", "real"),
-    (IN_DEVELOPMENT, "PR title", "scripts/check_commit_msg.py", "real"),
-    (IN_DEVELOPMENT, "Close gate", "scripts/check_close_gate.py", "real"),
-    (ACCEPTANCE, "Card moves itself", "scripts/sync_board.py", "real"),
-    (DONE, "Issue closes itself", "scripts/close_gate.py", "real"),
+    (IN_DEVELOPMENT, "Secrets", ".github/workflows/ci.yml", "real"),
+    (IN_DEVELOPMENT, "Audit", ".github/workflows/ci.yml", "real"),
+    (IN_DEVELOPMENT, "PR title", "scripts/checks/check_commit_msg.py", "real"),
+    (IN_DEVELOPMENT, "Close gate", "scripts/checks/gates.py close", "real"),
+    (ACCEPTANCE, "Card moves itself", "scripts/board/sync_board.py", "real"),
+    (DONE, "Issue closes itself", "scripts/board/sync_board.py", "real"),
 ]
 CHECK_LINE_CHARS = 26
 
@@ -858,9 +861,9 @@ def _check_lines(items: list[tuple[str, str, str, str]]) -> list[tuple[str, bool
 
 
 def _validate(enforcements: list[tuple[str, str, str, str]]) -> None:
-    """A planned check whose file already exists must change to real."""
+    """A planned check whose file already exists must change to real; a ref may carry a subcommand after the file."""
     for _col, label, ref, status in enforcements:
-        if status == "planned" and (ROOT / ref).exists():
+        if status == "planned" and (ROOT / ref.split()[0]).exists():
             raise ValueError(f"{label}: {ref} already exists, mark it real")
 
 
@@ -979,9 +982,74 @@ DIAGRAMS = (
 )
 
 
-def main() -> None:
-    """Main."""
+BANNER_ACCENT = "#5ab0ff"
+
+# 24x24 stroke icons (Lucide-style paths)
+ICONS: dict[str, list[str]] = {
+    "shield": ["M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z", "M9 12l2 2 4-4"],
+    "alert": ["M12 3l10 18H2z", "M12 10v5", "M12 18h.01"],
+    "layers": ["M12 3l9 5-9 5-9-5z", "M3 13l9 5 9-5"],
+    "loop": ["M4 12a8 8 0 0 1 14-5.3L20 9", "M20 4v5h-5", "M20 12a8 8 0 0 1-14 5.3L4 15", "M4 20v-5h5"],
+    "check": ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M8 12l3 3 5-6"],
+    "file": ["M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z", "M14 3v5h5", "M9 13h6", "M9 17h6"],
+    "bell": ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10 21a2 2 0 0 0 4 0"],
+    "search": ["M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z", "M16 16l5 5"],
+    "wrench": ["M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"],
+    "clipboard": [
+        "M9 4h6v3H9z",
+        "M7 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1",
+        "M8 12h8",
+        "M8 16h5",
+    ],
+}
+
+
+def banner_svg(b: dict, version: str) -> str:
+    """One banner. 'large' is the hero; others are slim section headers."""
+    large = b.get("size") == "large"
+    w, h = 1280, 300 if large else 170
+    icon = "".join(f'<path d="{d}"/>' for d in ICONS[b["icon"]])
+    isz = 120 if large else 78
+    grid = "".join(f'<path d="M{x} 0V{h}" />' for x in range(640, w, 64))
+    tag = (
+        (
+            f'<text x="{w - 48}" y="{h - 30}" text-anchor="end" font-size="16" fill="#7f9bbf" letter-spacing="2">'
+            f"AI-NATIVE · SPEC-DRIVEN · v{escape(version)}</text>"
+        )
+        if large
+        else ""
+    )
+    tsz, ssz = (54, 24) if large else (38, 20)
+    ty = h / 2 - (6 if large else 2)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(b["title"])}">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1c36"/><stop offset="1" stop-color="#14396b"/></linearGradient></defs>
+<rect width="{w}" height="{h}" rx="18" fill="url(#g)"/>
+<g stroke="#ffffff" stroke-opacity=".05" stroke-width="1">{grid}</g>
+<rect x="40" y="{(h - isz - 28) / 2}" width="{isz + 28}" height="{isz + 28}" rx="22" fill="#ffffff" fill-opacity=".07" stroke="{BANNER_ACCENT}" stroke-opacity=".6"/>
+<g transform="translate({40 + 14} {(h - isz - 28) / 2 + 14}) scale({isz / 24})" fill="none" stroke="{BANNER_ACCENT}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{icon}</g>
+<g font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+<text x="{40 + isz + 28 + 32}" y="{ty}" font-size="{tsz}" font-weight="700" fill="#ffffff">{escape(b["title"])}</text>
+<text x="{40 + isz + 28 + 32}" y="{ty + tsz * 0.9}" font-size="{ssz}" fill="#a9c1e0">{escape(b["subtitle"])}</text>
+{tag}</g>
+</svg>
+'''
+
+
+def make_banners() -> None:
+    """Write one SVG banner per entry of banners.json."""
+    version = (ROOT / "VERSION").read_text().strip()
+    BANNER_OUT.mkdir(parents=True, exist_ok=True)
+    for b in json.loads((Path(__file__).parent / "banners.json").read_text()):
+        (BANNER_OUT / f"{b['id']}.svg").write_text(banner_svg(b, version))
+        print("wrote", f"docs/assets/banners/{b['id']}.svg")
+
+
+def main(argv: list[str]) -> None:
+    """Write the diagrams, or the banners with --banners."""
     global DARK
+    if "--banners" in argv:
+        make_banners()
+        return
     for dark in (False, True):
         DARK = dark
         out = OUT / "dark" if dark else OUT
@@ -992,4 +1060,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

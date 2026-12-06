@@ -26,6 +26,6 @@ Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skil
 ## Rules
 
 - Never push to main directly; work on a branch and open a PR.
-- Keep each slide inside the budget: `python scripts/check_slides.py`.
-- Regenerate banners and diagrams with `scripts/make_banners.py` and `scripts/make_diagrams.py`.
+- Keep each slide inside the budget: `python scripts/deck/check_slides.py`.
+- Regenerate banners and diagrams with `scripts/generators/make_diagrams.py --banners` and `scripts/generators/make_diagrams.py`.
 - Propose a breaking change to a contract before making it.

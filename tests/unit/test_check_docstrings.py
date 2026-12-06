@@ -4,7 +4,7 @@ import importlib.util
 from pathlib import Path
 
 spec = importlib.util.spec_from_file_location(
-    "check_docstrings", Path(__file__).parents[2] / "scripts" / "check_docstrings.py"
+    "check_docstrings", Path(__file__).parents[2] / "scripts" / "checks/check_code.py"
 )
 assert spec and spec.loader
 check_docstrings = importlib.util.module_from_spec(spec)
@@ -37,5 +37,5 @@ def test_main_exit_codes(tmp_path: Path) -> None:
     bad, good = tmp_path / "bad.py", tmp_path / "good.py"
     bad.write_text("def f():\n    pass\n")
     good.write_text('def f():\n    """Doc."""\n')
-    assert check_docstrings.main([str(bad)]) == 1
-    assert check_docstrings.main([str(good)]) == 0
+    assert check_docstrings.docstrings_main([str(bad)]) == 1
+    assert check_docstrings.docstrings_main([str(good)]) == 0

@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.76.0 - 2026-12-06
+
+Remove what is not core: dead scripts, old mocks and the planned spec are gone (issue #109).
+
+**What changed**
+- Deleted `backfill_steps`, `bundle_docs`, `precheck`, `show_report`, the `journey.py` wrapper, `specs/mocks/`, `specs/planned/` (its text is in issue #1) and the migration fixture.
+- `dev.sh report` and `dev.sh bundle` are gone; `dev.sh journey` runs the journey module.
+- Not yet: `ci_cost`, `ci_explain`, the script folders and the journey and report folds.
+
 ## 0.75.0 - 2026-12-06
 
 Dataclasses and literals: fixed words are enums, report parts are dataclasses, a check keeps it so (issue #106).

@@ -1,17 +1,159 @@
 """IncidentReport schema. Split of trust: the model writes the judgment fields,
-the harness writes the facts (timeline, actions, status, escalation, meta)."""
+the harness writes the facts (timeline, actions, status, escalation, meta).
+
+Also includes: writing limits (from limits.py), step types (from steps.py), and report colours (from palette.py).
+"""
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
-from incident_agent.report import limits
 from incident_agent.safety.severity import LEVELS as SEVERITIES
-from incident_agent.words import RootCategory, values
+from incident_agent.words import RootCategory, StepCategory, StepType, values
 
 CATEGORIES = values(RootCategory)
+
+# Writing limits (from limits.py)
+WHAT_HAPPENED = 280  # characters, the report summary
+WHAT_AGENT_DID = 280  # characters, the generated list of actions
+WHY_HUMAN = 200  # characters
+NEXT_STEP = 100  # characters each
+NEXT_STEPS_MAX = 5
+DO_NOW = 100  # characters
+ISSUE_TITLE_WORDS = 6
+EMAIL_SUBJECT = 60  # characters
+EMAIL_BULLETS = 3
+# words that add length and no information; the issue text must not hold them (AC-JW5)
+FILLER = ("basically", "actually", "simply", "just", "very", "really", "obviously", "kindly", "please note")
+
+# Step type and category names (from steps.py)
+TYPES = {
+    StepType.REASONING: "reasoning",
+    StepType.ACTION: "action",
+    StepType.OBSERVATION: "observation",
+    StepType.GUARD_DECISION: "guard decision",
+}
+STEP_CATEGORIES = {
+    StepCategory.READ: "read",
+    StepCategory.GUARDED_ACTION: "guarded action",
+    StepCategory.FAILSAFE: "failsafe",
+}
+
+# Report colour palette (from palette.py)
+COLOURS = {
+    "failure": "#ff7b72",
+    "guard": "#e3b341",
+    "success": "#4cd08a",
+    "reasoning": "#5ab0ff",
+    "action": "#b392f0",
+    "observation": "#9db5d4",
+}
+# the report page is light: neutrals, then per meaning a readable text colour (INK) and a soft tint (SOFT)
+NEUTRALS = {
+    "bg": "#f4f6fa",
+    "card": "#ffffff",
+    "line": "#e2e7f0",
+    "ink": "#0f1b33",
+    "mute": "#5b6b86",
+    "track": "#edf0f6",
+}
+INK = {
+    "failure": "#c4281c",
+    "guard": "#a85d00",
+    "success": "#127a55",
+    "reasoning": "#1f5eff",
+    "action": "#6d3fd1",
+    "observation": "#5b6b86",
+}
+SOFT = {
+    "failure": "#fdecea",
+    "guard": "#fff3df",
+    "success": "#e4f5ee",
+    "reasoning": "#e8efff",
+    "action": "#efe9fb",
+    "observation": "#edf0f6",
+}
+STEP_MEANING = {
+    StepType.REASONING: "reasoning",
+    StepType.ACTION: "action",
+    StepType.OBSERVATION: "observation",
+    StepType.GUARD_DECISION: "guard",
+}
+# the deck's CSS variable -> the meaning it must equal
+DECK_VARS = {
+    "--ok": "success",
+    "--warn": "guard",
+    "--bad": "failure",
+    "--acc": "reasoning",
+    "--vio": "action",
+    "--mute": "observation",
+}
+FAILED = re.compile(r"^(ERROR|BAD ARGUMENTS|verify healthy=False)")
 _S, _N, _A, _O = "STRING", "NUMBER", "ARRAY", "OBJECT"
+
+
+def rule_text() -> str:
+    """The writing rule as the agent's prompt states it."""
+    return (
+        "Writing style: short. Each text starts with one lead sentence, plain words, no filler. "
+        f"Limits in characters: summary {WHAT_HAPPENED}, why_human {WHY_HUMAN}, do_now {DO_NOW}, "
+        f"each follow-up item {NEXT_STEP}, at most {NEXT_STEPS_MAX} follow-ups."
+    )
+
+
+def step_meaning(step: dict[str, Any]) -> str:
+    """The meaning (colour name) of one typed step: a failed observation or a denied guard decision is a failure."""
+    text = step.get("text", "")
+    if step["type"] == "observation" and FAILED.match(text):
+        return "failure"
+    if step["type"] == StepType.GUARD_DECISION and text.startswith("denied"):
+        return "failure"
+    return STEP_MEANING[step["type"]]
+
+
+def css_vars() -> str:
+    """The `:root` block of CSS variables for the report page."""
+    pairs = {**NEUTRALS, **COLOURS}
+    pairs |= {f"{k}-ink": v for k, v in INK.items()} | {f"{k}-soft": v for k, v in SOFT.items()}
+    return ":root{" + ";".join(f"--{k}:{v}" for k, v in pairs.items()) + "}"
+
+
+@dataclass
+class Step:
+    """A step: what it was (type), how risky its call was (category), the text and the tool (or None)."""
+
+    n: int
+    type: StepType | str
+    category: StepCategory | str
+    text: str
+    tool: str | None = None
+    final: bool = False  # the harness acts after the loop: logged as [final], not saved in JSON
+    at: str = ""  # UTC HH:MM:SS from the simulated clock, written by the harness only (schema 3)
+
+    def __post_init__(self) -> None:
+        """Turn type and category into their enums; fail on purpose for a word that is not one."""
+        try:
+            self.type, self.category = StepType(self.type), StepCategory(self.category)
+        except ValueError:
+            raise ValueError(f"invalid step type/category: {self.type!r}/{self.category!r}") from None
+
+    def to_dict(self) -> dict[str, Any]:
+        """The JSON form used in the report."""
+        return {
+            "n": self.n,
+            "type": str(self.type),
+            "category": str(self.category),
+            "tool": self.tool,
+            "text": self.text,
+            "at": self.at,
+        }
+
+    def line(self) -> str:
+        """The log line: [step NN] <type>, <category>: <text>."""
+        label = "final" if self.final else f"step {self.n:02d}"
+        return f"[{label}] {TYPES[StepType(self.type)]}, {STEP_CATEGORIES[StepCategory(self.category)]}: {self.text}"
 
 
 def _obj(**props: dict[str, Any]) -> dict[str, Any]:
@@ -43,8 +185,8 @@ SUBMIT_REPORT_SPEC: dict[str, Any] = {
 # proposed by the model, all optional: the harness clamps severity and fills the rest (schema 3)
 SUBMIT_REPORT_SPEC["parameters"]["properties"] |= {
     "severity": {"type": _S, "description": "one of " + ", ".join(SEVERITIES)},
-    "do_now": {"type": _S, "description": f"one line, at most {limits.DO_NOW} characters"},
-    "why_human": {"type": _S, "description": f"why a human is needed, at most {limits.WHY_HUMAN} characters"},
+    "do_now": {"type": _S, "description": f"one line, at most {DO_NOW} characters"},
+    "why_human": {"type": _S, "description": f"why a human is needed, at most {WHY_HUMAN} characters"},
 }
 
 
@@ -115,13 +257,13 @@ def _limit_errors(a: dict[str, Any]) -> list[str]:
     errs = []
     if a.get("severity") not in (None, "", *SEVERITIES):
         errs.append(f"severity must be one of {SEVERITIES}")
-    for key, limit in (("summary", limits.WHAT_HAPPENED), ("why_human", limits.WHY_HUMAN), ("do_now", limits.DO_NOW)):
+    for key, limit in (("summary", WHAT_HAPPENED), ("why_human", WHY_HUMAN), ("do_now", DO_NOW)):
         if len(str(a.get(key) or "")) > limit:
             errs.append(f"{key} must be at most {limit} characters")
     raw = a.get("follow_ups")
     follow: list[Any] = raw if isinstance(raw, list) else []
-    if len(follow) > limits.NEXT_STEPS_MAX:
-        errs.append(f"follow_ups must have at most {limits.NEXT_STEPS_MAX} items")
-    if any(len(str(f.get("item", ""))) > limits.NEXT_STEP for f in follow if isinstance(f, dict)):
-        errs.append(f"each follow_ups item must be at most {limits.NEXT_STEP} characters")
+    if len(follow) > NEXT_STEPS_MAX:
+        errs.append(f"follow_ups must have at most {NEXT_STEPS_MAX} items")
+    if any(len(str(f.get("item", ""))) > NEXT_STEP for f in follow if isinstance(f, dict)):
+        errs.append(f"each follow_ups item must be at most {NEXT_STEP} characters")
     return errs

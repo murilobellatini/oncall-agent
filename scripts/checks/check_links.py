@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that repo links in a text (issue, pull request, comment) really exist.
 
-Usage: python scripts/check_links.py --text "..."      or   python scripts/check_links.py <file>
+Usage: python scripts/checks/check_links.py --text "..."      or   python scripts/checks/check_links.py <file>
 Rule: a link to a file must name a branch that has the file. Files that exist only on a
 branch are linked as blob/<branch>/<path> until merged; blob/main works only after the merge.
 Checks files, folders, issues and pull requests of this repo through the GitHub API (needs gh).

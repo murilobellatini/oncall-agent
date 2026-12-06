@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail on new untyped dict-list shapes and bare magic strings in the typed layers.
 
-Usage: python scripts/check_typed_shapes.py [--list]   (--list ignores the allowlist and prints every hit)
+Usage: python scripts/checks/check_typed_shapes.py [--list]   (--list ignores the allowlist and prints every hit)
 Rules, stated once in CONSTITUTION.md ("Typed words and shapes"):
 - shape: a `list[dict[...]]` annotation; use a dataclass.
 - word: a string equal to a fixed word of `src/incident_agent/words.py` (RESOLVED, P1 ...); use the enum.
@@ -18,7 +18,7 @@ import sys
 from enum import StrEnum
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 PKG = ROOT / "src" / "incident_agent"
 LAYERS = ("core", "safety", "sim", "tools", "report", "llm")
 WORDS_FILE = PKG / "words.py"

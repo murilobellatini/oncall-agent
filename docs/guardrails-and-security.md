@@ -22,7 +22,7 @@ The agent is protected at runtime by guardrails in code, and the code itself is 
 | OKF test | every markdown file has `type` and a title or description | tests |
 | Isolation | no network and no real key in tests | `tests/conftest.py` |
 | Traceability | each acceptance criterion maps to a passing test | CI summary |
-| Digestible slides | at most 55 words, 4 cards, 4 links, 1 image per slide | tests, `scripts/check_slides.py` |
+| Digestible slides | at most 55 words, 4 cards, 4 links, 1 image per slide | tests, `scripts/deck/check_slides.py` |
 | Readable history | commit subjects and PR titles: `type(scope): plain words`, 60 characters | commit-msg hook, CI `commits` |
 | Branching | no direct push to main, branch names `feat/`, `fix/` and so on | pre-push hook |
 | Release workflow | the tag must match VERSION and a PRD must exist; then tests and the GitHub release | CI `release` |

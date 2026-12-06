@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from incident_agent.journey import cases, cli
+from incident_agent.journey import build, cases, cli
 from incident_agent.sim.scenarios import Scenario, scenarios
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,7 +36,9 @@ def test_live_without_key_stops_with_the_free_key_link(tmp_path):
 
 def test_live_runs_a_case_that_is_not_a_sample(tmp_path, monkeypatch):
     """AC-JK2: with a key a new case runs the (here stubbed) model and gets its own outputs."""
-    monkeypatch.setattr(cases, "scenarios", lambda: {**scenarios(), "fresh": Scenario("fresh", "new")})
+    fresh = {**scenarios(), "fresh": Scenario("fresh", "new")}
+    monkeypatch.setattr(cases, "scenarios", lambda: fresh)
+    monkeypatch.setattr(build, "scenarios", lambda: fresh)
     calls = []
 
     def fake_live(name, key):  # noqa: ANN001, ANN202
@@ -73,7 +75,7 @@ def test_publish_calls_the_script_and_prints_each_link(tmp_path):
 
 def test_publish_script_takes_the_journey_folder_without_sudo():
     """AC-JK4: the script copies build/journey next to the mock and never calls sudo."""
-    text = (ROOT / "scripts" / "publish_pi.sh").read_text()
+    text = (ROOT / "scripts" / "ci" / "publish_pi.sh").read_text()
     assert "build/journey" in text and "sudo -n" not in text
     assert (ROOT / "scripts" / "dev.sh").read_text().count("journey)") == 1
 

@@ -53,7 +53,7 @@ jobs:
           playwright install --with-deps chromium
           python -m pytest tests/e2e -q
       - name: "6. Write the release notes"
-        run: python scripts/release_notes.py "$TAG" > notes.md
+        run: python scripts/ci/releases.py notes "$TAG" > notes.md
       - name: "7. Publish the GitHub release"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

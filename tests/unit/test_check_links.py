@@ -3,7 +3,9 @@
 import importlib.util
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("check_links", Path(__file__).parents[2] / "scripts" / "check_links.py")
+spec = importlib.util.spec_from_file_location(
+    "check_links", Path(__file__).parents[2] / "scripts" / "checks/check_links.py"
+)
 assert spec and spec.loader
 check_links = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check_links)

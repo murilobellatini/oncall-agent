@@ -19,20 +19,17 @@ jobs:
           cache: pip
       - name: "3. Install the runtime package (requests)"
         run: pip install -r requirements.txt
-      - name: "4. Explain this run in the summary"
-        run: python scripts/ci_explain.py nightly
-      - name: "5. Let the agent handle each incident (real Gemini) and compare with the expected outcome"
+      - name: "4. Let the agent handle each incident (real Gemini) and compare with the expected outcome"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           fail=0
           for s in clean rollback_fails injection flaky_tools; do
-            python scripts/ci_explain.py "scenario:$s"
             scripts/dev.sh run "$s" | tee "run-$s.txt" || fail=1
-            python scripts/check_run.py "$s" || fail=1
+            python scripts/checks/check_run.py "$s" || fail=1
           done
           exit $fail
-      - name: "6. Keep the console output and the JSON reports"
+      - name: "5. Keep the console output and the JSON reports"
         uses: actions/upload-artifact@v4
         if: always()
         with:

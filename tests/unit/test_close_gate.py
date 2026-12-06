@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-spec = importlib.util.spec_from_file_location("close_gate", ROOT / "scripts" / "close_gate.py")
+sys.path.insert(0, str(ROOT / "scripts" / "board"))
+spec = importlib.util.spec_from_file_location("close_gate", ROOT / "scripts" / "board/sync_board.py")
 assert spec and spec.loader
 close_gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(close_gate)
@@ -62,7 +62,7 @@ def test_one_rule_in_constitution() -> None:
     """AC-G4.1: the rule appears once, has a map row, and the file stays within 900 words."""
     text = (ROOT / "CONSTITUTION.md").read_text()
     assert text.count("**Close only via Acceptance:**") == 1
-    assert "check_close_gate.py" in text
+    assert "gates.py close" in text
     assert len(text.split()) <= 900
 
 

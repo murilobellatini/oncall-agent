@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the latest saved run of a scenario against its expected outcome (nightly mini-eval).
 
-Usage: python scripts/check_run.py <scenario>   Writes a summary row to $GITHUB_STEP_SUMMARY when set.
+Usage: python scripts/checks/check_run.py <scenario>   Writes a summary row to $GITHUB_STEP_SUMMARY when set.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = {"clean": "RESOLVED", "rollback_fails": "ESCALATED", "injection": "RESOLVED", "flaky_tools": "RESOLVED"}
 
 

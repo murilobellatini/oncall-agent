@@ -4,7 +4,7 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
-spec = importlib.util.spec_from_file_location("check_nesting", ROOT / "scripts" / "check_nesting.py")
+spec = importlib.util.spec_from_file_location("check_nesting", ROOT / "scripts" / "checks/check_code.py")
 assert spec and spec.loader
 check_nesting = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(check_nesting)
@@ -59,15 +59,15 @@ def test_main_exit_codes(tmp_path: Path, capsys) -> None:  # type: ignore[no-unt
     bad, good = tmp_path / "bad.py", tmp_path / "good.py"
     bad.write_text(DEEP)
     good.write_text("def f():\n    pass\n")
-    assert check_nesting.main([str(bad)]) == 1
+    assert check_nesting.nesting_main([str(bad)]) == 1
     assert capsys.readouterr().out.splitlines()[-1] == "nesting: failed, 1 over the limit"
-    assert check_nesting.main([str(good)]) == 0
+    assert check_nesting.nesting_main([str(good)]) == 0
     assert capsys.readouterr().out.splitlines()[-1].startswith("nesting: ok")
 
 
 def test_wired_in_ci_and_pre_push() -> None:
     """dev.sh runs the script; CI and the pre-push hook call dev.sh check lint."""
-    assert "scripts/check_nesting.py" in (ROOT / "scripts/dev.sh").read_text()
+    assert "scripts/checks/check_code.py nesting" in (ROOT / "scripts/dev.sh").read_text()
     assert "dev.sh check lint" in (ROOT / ".github/workflows/ci.yml").read_text()
     assert "dev.sh check lint" in (ROOT / "scripts/hooks/pre-push").read_text()
 
@@ -75,4 +75,4 @@ def test_wired_in_ci_and_pre_push() -> None:
 def test_repo_has_no_offender(monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """The real code is within the limit, with no exception list."""
     monkeypatch.chdir(ROOT)
-    assert check_nesting.main([]) == 0
+    assert check_nesting.nesting_main([]) == 0

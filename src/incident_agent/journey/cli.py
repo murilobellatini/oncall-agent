@@ -9,8 +9,7 @@ import sys
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
-from incident_agent.journey import cases
-from incident_agent.journey.build import Journey, build_case
+from incident_agent.journey.build import FREE_KEY, ROOT, Journey, build_case, case_names, report_for, run_live
 from incident_agent.journey.checks import case_problems
 from incident_agent.journey.runs import render_runs
 from incident_agent.report.schema import IncidentReport
@@ -26,11 +25,11 @@ With no case it renders every case: the committed sample runs and every scenario
 
   <case>        a scenario name (see: scripts/dev.sh scenarios)
   --scenario-file PATH  your own scenario as a JSON file (see scenarios/examples/); runs offline, or live with --live
-  --live        run the real model for the named case(s); needs GEMINI_API_KEY (free key: {cases.FREE_KEY})
+  --live        run the real model for the named case(s); needs GEMINI_API_KEY (free key: {FREE_KEY})
   --scripted    run every scenario fresh with its script, not from the committed sample (what CI adds)
   --offline     the default, spelled out: no key, no cost (only --live calls the real model)
   --runs        also render a page for every saved benchmark run into <out>/runs/<model>/<case>/<n>/ (skips pages already there; --force redoes them)
-  --publish     copy build/journey/ to the Pi site with scripts/publish_pi.sh (no sudo) and print each report link
+  --publish     copy build/journey/ to the Pi site with scripts/ci/publish_pi.sh (no sudo) and print each report link
   --dry-run     with --publish: stage and print the links, publish nothing
   --out DIR     write somewhere else (default build/journey)
   --help        this text
@@ -69,16 +68,16 @@ def _say(line: str) -> None:
 
 def _publish(root: Path, dry: bool) -> bool:
     """Run the sudo-free publish script of the repo."""
-    cmd = [str(root / "scripts" / "publish_pi.sh"), *(["--dry-run"] if dry else [])]
+    cmd = [str(root / "scripts" / "ci" / "publish_pi.sh"), *(["--dry-run"] if dry else [])]
     return subprocess.run(cmd, cwd=root, check=False).returncode == 0  # noqa: S603
 
 
 def main(
     argv: list[str],
-    root: Path = cases.ROOT,
+    root: Path = ROOT,
     env: Mapping[str, str] | None = None,
     publish: Callable[[Path, bool], bool] = _publish,
-    live: Callable[[str, str], IncidentReport] = cases.run_live,
+    live: Callable[[str, str], IncidentReport] = run_live,
     out: Callable[[str], None] = _say,
 ) -> int:
     """Run the command; returns the exit code (0 all ok, 1 a case failed, 2 bad usage)."""
@@ -93,16 +92,16 @@ def main(
         return 2
     flags = {a for a in argv if a.startswith("--")}
     names = [a for a in argv if not a.startswith("--") and a != _opt(argv, "--out")] + files
-    unknown = [n for n in names if n not in cases.case_names()]
+    unknown = [n for n in names if n not in case_names()]
     if unknown:
-        out(f"unknown case {unknown[0]!r}. Valid: {' '.join(cases.case_names())}")
+        out(f"unknown case {unknown[0]!r}. Valid: {' '.join(case_names())}")
         return 2
     key = _key(root, env)
     if "--live" in flags and not names:
         out("--live needs a case name: scripts/dev.sh journey <case> --live")
         return 2
     if "--live" in flags and not key:
-        out(f"No GEMINI_API_KEY. Free key: {cases.FREE_KEY}  then: echo 'GEMINI_API_KEY=your-key' > .env")
+        out(f"No GEMINI_API_KEY. Free key: {FREE_KEY}  then: echo 'GEMINI_API_KEY=your-key' > .env")
         return 1
     folder = Path(_opt(argv, "--out") or root / "build" / "journey")
     publishing = bool(flags & {"--publish", "--dry-run"})
@@ -110,11 +109,9 @@ def main(
     if flags & {"--runs", "--publish"}:
         render_runs(root / "docs" / "benchmark", folder, "--force" in flags, out)
     failed = 0
-    for name in names or cases.case_names():
+    for name in names or case_names():
         report = (
-            live(name, key)
-            if "--live" in flags
-            else cases.report_for(name, scripted="--scripted" in flags or name in files)
+            live(name, key) if "--live" in flags else report_for(name, scripted="--scripted" in flags or name in files)
         )
         j = build_case(report, name)
         problems = case_problems(report, j)
@@ -124,7 +121,7 @@ def main(
         for p in problems:
             out(f"          {p}")
         failed += bool(problems)
-    total = len(names or cases.case_names())
+    total = len(names or case_names())
     out(f"{total} cases: {total - failed} ok, {failed} failed")
     if publishing and not publish(root, "--dry-run" in flags):
         out("publish failed")

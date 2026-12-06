@@ -5,7 +5,7 @@ By hand only: a few cents per run, key from `.env`, never under tests, CI or the
 (no model call, no cost); --force reruns it. The default model's runs are also copied to docs/sample-runs/, which the
 deck and the journey pages read. Each run is pinned to its model; a model with no answer is recorded as failed.
 
-Usage: python scripts/regen_samples.py [--model M | --all] [--force] [--scenario-file PATH] [case ...]
+Usage: python scripts/runs/regen_samples.py [--model M | --all] [--force] [--scenario-file PATH] [case ...]
 (or: scripts/dev.sh samples ...)
 """
 
@@ -15,7 +15,7 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from incident_agent.journey.samples import DEFAULT_MODEL, MODELS, SAMPLE_CASES, regen_live  # noqa: E402
 from incident_agent.llm.gemini import GeminiClient, LLMError, env_keys  # noqa: E402

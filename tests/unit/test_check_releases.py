@@ -4,7 +4,7 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
-spec = importlib.util.spec_from_file_location("check_releases", ROOT / "scripts" / "check_releases.py")
+spec = importlib.util.spec_from_file_location("check_releases", ROOT / "scripts" / "ci/releases.py")
 assert spec and spec.loader
 cr = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cr)

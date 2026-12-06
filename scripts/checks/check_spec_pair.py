@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail unless a pull request carries one PRD and one SPEC for the issue it closes, agreeing on issue and version.
 
-Usage: python scripts/check_spec_pair.py --text "<PR body>" --files "<files>" [--ready] [--issue-text "<body>"]
+Usage: python scripts/checks/check_spec_pair.py --text "<PR body>" --files "<files>" [--ready] [--issue-text "<body>"]
 `--files` defaults to `git diff --name-only origin/main`. Rules and messages: specs/releases/SPEC-v0.15.0.md (c).
 """
 
@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 CLOSING = re.compile(r"(?i)\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|refs?)\s+#(\d+)")
 FILE = re.compile(r"specs/releases/(PRD|SPEC)-v(\d+\.\d+\.\d+)\.md$")
 AC_LINE = re.compile(r"^- \*\*(AC[A-Z-]*[\d.]+)\*\*(.*)$", re.M)

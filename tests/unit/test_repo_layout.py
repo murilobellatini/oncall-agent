@@ -26,7 +26,7 @@ def tracked() -> list[str]:
 
 def load(name: str):  # noqa: ANN201
     """Import a script by file name."""
-    spec = util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    spec = util.spec_from_file_location(name, ROOT / "scripts" / name)
     assert spec and spec.loader
     mod = util.module_from_spec(spec)
     sys.modules[name] = mod
@@ -131,14 +131,14 @@ def test_paths_named_in_tooling_exist() -> None:
     """AC-TD2.2: every docs/, specs/, src/, tests/ or scripts/ path named in scripts, CI, hooks and config exists."""
     config = {"pytest.ini", "mypy.ini", "ruff.toml", "setup.sh"}
     files = [p for p in tracked() if p.startswith(("scripts/", ".github/")) or p in config]
-    skip = {"scripts/bundle_docs.py", "scripts/check_legacy_names.py"}
+    skip = {"scripts/checks/check_code.py legacy"}
     files = [p for p in files if p not in skip and not p.endswith(".json")]
     assert [bad for rel in files for bad in missing_paths(rel)] == []
 
 
 def test_publish_script_copies_only_existing_site_files() -> None:
     """AC-TD2.3: every source of publish_pi.sh exists, and docs/reference is never copied."""
-    script = (ROOT / "scripts" / "publish_pi.sh").read_text()
+    script = (ROOT / "scripts" / "ci/publish_pi.sh").read_text()
     copied = re.findall(r"docs/(?:site|assets)/[\w./-]+", script)
     assert copied and all((ROOT / c).exists() for c in copied)
     assert not re.search(r"^(cp|rsync).*docs/reference", script, re.M)
@@ -147,7 +147,7 @@ def test_publish_script_copies_only_existing_site_files() -> None:
 
 def test_publish_dry_run_flattens_to_the_same_site() -> None:
     """AC-TD2.3: the staged copy keeps the published layout: index.html, deck.html and diagrams/ at the root."""
-    done = subprocess.run(["bash", "scripts/publish_pi.sh", "--dry-run"], cwd=ROOT, capture_output=True, text=True)
+    done = subprocess.run(["bash", "scripts/ci/publish_pi.sh", "--dry-run"], cwd=ROOT, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     stage = Path(done.stdout.split("staged in ")[1].split(":")[0])
     try:
@@ -213,9 +213,9 @@ def stale_diagrams(diagrams) -> list[tuple[bool, str]]:  # noqa: ANN001
 
 def test_generators_write_to_assets_and_match_the_committed_files() -> None:
     """AC-TD4.1: the generators target docs/assets and reproduce the committed images."""
-    diagrams, banners = load("make_diagrams"), load("make_banners")
+    diagrams, banners = load("generators/make_diagrams.py"), load("generators/make_diagrams.py")
     assert diagrams.OUT == ROOT / "docs" / "assets" / "diagrams"
-    assert banners.OUT == ROOT / "docs" / "assets" / "banners"
+    assert banners.BANNER_OUT == ROOT / "docs" / "assets" / "banners"
     assert stale_diagrams(diagrams) == []
 
 
@@ -247,3 +247,94 @@ def test_no_doc_links_the_old_github_readme_and_the_index_is_linked() -> None:
     texts = {f: (ROOT / f).read_text() for f in ("README.md", "AGENTS.md", "docs/README.md")}
     assert [f for f, t in texts.items() if ".github/README.md" in t] == []
     assert ".github/INDEX.md" in texts["README.md"]
+
+
+FLOWS = ROOT / ".github" / "workflows"
+CI = FLOWS / "ci.yml"
+
+
+def workflows() -> dict[str, dict]:
+    """Read every workflow by name (PyYAML reads the key `on` as True)."""
+    import yaml
+
+    return {p.stem: yaml.safe_load(p.read_text()) for p in sorted(FLOWS.glob("*.yml"))}
+
+
+def triggers(wf: dict) -> dict:
+    """Return the trigger map of a workflow."""
+    on = wf.get("on", wf.get(True)) or {}
+    return {on: None} if isinstance(on, str) else dict.fromkeys(on) if isinstance(on, list) else on
+
+
+def ci_steps() -> list[dict]:
+    """Return the steps of the one ci.yml job."""
+    return workflows()["ci"]["jobs"]["ci"]["steps"]
+
+
+def step_with(text: str) -> dict:
+    """Return the ci.yml step whose run line holds `text`."""
+    return next(s for s in ci_steps() if text in s.get("run", ""))
+
+
+def test_ci_is_one_job_skipped_for_drafts_and_heavy_checks_stay_off_prs() -> None:
+    """AC-K1.1: one job, skipped for drafts; e2e, pip-audit and gitleaks run only off pull requests."""
+    ci = workflows()["ci"]
+    assert list(ci["jobs"]) == ["ci"] and "pull_request" in triggers(ci)
+    assert "github.event.pull_request.draft == false" in ci["jobs"]["ci"]["if"]
+    assert "schedule" not in triggers(ci)
+    for needle in ("pip-audit", "gitleaks"):
+        assert step_with(needle)["if"] == "env.HEAVY == 'true'"
+    assert "env.HEAVY != 'true'" in step_with("--ignore=tests/e2e")["if"]
+    assert "playwright install" in step_with("playwright install")["run"]
+    assert "HEAVY: ${{ github.event_name != 'pull_request' }}" in CI.read_text()
+
+
+def test_text_edit_skips_install_lint_types_and_tests() -> None:
+    """AC-K1.3: on an edited PR text the install, lint, types and test steps are skipped."""
+    assert "CODE: ${{ github.event.action != 'edited' }}" in CI.read_text()
+    for name in ("Install Python", "Install runtime", "Lint and format", "Types (mypy", "Tests, no network"):
+        step = next(s for s in ci_steps() if s["name"].startswith(name))
+        assert "env.CODE == 'true'" in step["if"], name
+
+
+def test_a_schedule_is_refused() -> None:
+    """AC-K2.3: no workflow has a schedule, so CI minutes are only spent on pushes and pull requests."""
+    assert all("schedule" not in triggers(wf) for wf in workflows().values())
+
+
+def test_folded_workflows_keep_their_scripts_and_flags() -> None:
+    """AC-K3.1: ci.yml runs the folded scripts with the same flags; --draft only on drafts."""
+    text = CI.read_text()
+    for needle in (
+        "gates.py open --text",
+        "gates.py close --text",
+        "check_spec_pair.py $READY --text",
+        "releases.py check --base",
+        "check_links.py --text",
+        "check_commit_msg.py --text",
+        "gates.py go $DRAFT --text",
+    ):
+        assert needle in text, needle
+    assert "DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}" in text
+    assert "READY: ${{ github.event.pull_request.draft && '' || '--ready' }}" in text
+    assert not (FLOWS / "close-gate.yml").exists()
+    issue = workflows()["open-items"]
+    assert triggers(issue) == {"issues": {"types": ["edited"]}}
+    assert "Check before closing" in issue["jobs"]["open-items"]["if"]
+
+
+def test_nightly_is_paused_but_manual() -> None:
+    """AC-K4.1: nightly-run keeps workflow_dispatch and has no schedule; one job loops the scenarios."""
+    nightly = workflows()["nightly-run"]
+    assert "workflow_dispatch" in triggers(nightly) and "schedule" not in triggers(nightly)
+    assert len(nightly["jobs"]) == 1
+
+
+def test_dependabot_is_paused_with_both_ecosystems() -> None:
+    """AC-K4.2: dependabot.yml keeps pip and github-actions with open-pull-requests-limit 0."""
+    import yaml
+
+    data = yaml.safe_load((ROOT / ".github" / "dependabot.yml").read_text())
+    eco = {u["package-ecosystem"]: u for u in data["updates"]}
+    assert set(eco) == {"pip", "github-actions"}
+    assert all(u["open-pull-requests-limit"] == 0 for u in eco.values())

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Delete local branches whose pull request is merged or closed. Run from the repo root.
-# Usage: scripts/clean_branches.sh [--dry-run]   (a dry run only prints what it would delete)
+# Usage: scripts/board/clean_branches.sh [--dry-run]   (a dry run only prints what it would delete)
 set -euo pipefail
-. "$(dirname "$0")/lib/ui.sh"
+. "$(dirname "$0")/../lib/ui.sh"
 dry=${1:-}
 step clean branches
 if git fetch --prune 2>/dev/null; then ok "fetch and prune"; else fail "fetch and prune"; fi

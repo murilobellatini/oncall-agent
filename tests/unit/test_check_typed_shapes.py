@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / "scripts" / "checks"))
 
 import check_typed_shapes as cts  # noqa: E402
 
@@ -42,12 +42,12 @@ def test_ac_dl6_an_allowlisted_file_passes_and_a_stale_entry_fails(tmp_path: Pat
 def test_ac_dl7_the_repo_passes_and_dev_sh_runs_the_check() -> None:
     """AC-DL7: no hit in the real code, and the lint step of dev.sh names the script."""
     assert cts.check_repo() == []
-    assert "scripts/check_typed_shapes.py" in (ROOT / "scripts" / "dev.sh").read_text()
+    assert "scripts/checks/check_typed_shapes.py" in (ROOT / "scripts" / "dev.sh").read_text()
 
 
 def test_ac_dl8_run_py_is_read_by_the_docstring_check() -> None:
-    """AC-DL8: check_docstrings reads run.py by default and finds nothing missing."""
-    import check_docstrings as cd
+    """AC-DL8: the docstring check reads run.py by default and finds nothing missing."""
+    import check_code as cd
 
     assert "run.py" in cd.DEFAULT_DIRS
     assert cd.missing_in_paths([ROOT / "run.py"]) == []

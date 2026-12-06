@@ -9,7 +9,7 @@ Every number in the deck comes from here: the report JSON of each real run gives
 work; the totals add the test count (`def test_` in tests/) and the released versions (CHANGELOG.md). Nothing is typed
 twice in the page. Re-run it after the sample runs change and before a release.
 
-Usage: python scripts/make_deck.py
+Usage: python scripts/deck/make_deck.py
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from incident_agent.evaluation import compare as cmp  # noqa: E402
 from incident_agent.evaluation import config  # noqa: E402

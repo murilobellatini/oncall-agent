@@ -8,7 +8,7 @@ description: Versioned git hooks that stop red tests from being pushed. Use when
 Hooks live in the repo (`scripts/hooks/`), so every clone and every AI tool gets the same gate. Do not bypass them with `--no-verify`.
 
 ## Steps
-1. **Install once per clone:** `scripts/install-hooks.sh`. It makes the hooks executable and sets `core.hooksPath` to `scripts/hooks`.
+1. **Install once per clone:** `scripts/hooks/install-hooks.sh`. It makes the hooks executable and sets `core.hooksPath` to `scripts/hooks`.
 2. **What runs:** `scripts/hooks/pre-push` runs `scripts/dev.sh check` and `scripts/dev.sh test` (the same commands CI runs). Any failure blocks the push.
 3. **Rhythm:** while building, run only the tests the change touches, once per batch. Commit often, push once per slice. The pre-push hook is the single full gate.
 4. **Hook fails:** read the failing test, fix the cause, push again. Never edit the hook to make it pass.

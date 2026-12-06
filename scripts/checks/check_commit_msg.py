@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check that a commit subject (or pull request title) is readable at a glance.
 
-Usage: python scripts/check_commit_msg.py <file-with-message>   (commit-msg hook)
-       python scripts/check_commit_msg.py --text "feat(x): plain words"
+Usage: python scripts/checks/check_commit_msg.py <file-with-message>   (commit-msg hook)
+       python scripts/checks/check_commit_msg.py --text "feat(x): plain words"
 Rule: type(scope): plain words, at most 60 characters, lowercase start, no full stop.
 """
 

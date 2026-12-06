@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
-spec = importlib.util.spec_from_file_location("check_legacy_names", ROOT / "scripts" / "check_legacy_names.py")
+spec = importlib.util.spec_from_file_location("check_legacy_names", ROOT / "scripts" / "checks/check_code.py")
 assert spec and spec.loader
 legacy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(legacy)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Put the model on every card: the board fields "Spec model" and "Build model" follow the `Models:` line of the issue.
 
-Usage: python scripts/set_models.py [--dry-run]
+Usage: python scripts/board/set_models.py [--dry-run]
 Creates the two single-select fields (Haiku, Sonnet, Opus) when missing, reads `Models: spec X, build Y` in every
 open issue and sets the card fields that differ. Safe to run again. Needs gh with the project scope.
 """

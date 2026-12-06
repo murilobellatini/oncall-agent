@@ -111,6 +111,6 @@ def test_no_judge_in_tests_or_ci() -> None:
     """AC-BM7.6: the test command and CI never pass --judge or make a real judge client."""
     texts = [p.read_text() for p in (ROOT / ".github/workflows").glob("*.yml")]
     texts.append((ROOT / "scripts/dev.sh").read_text().split("test_all()")[1].split("cmd=")[0])
-    assert not any("--judge" in t or "scripts/benchmark.py" in t for t in texts)
+    assert not any("--judge" in t or "scripts/runs/benchmark.py" in t for t in texts)
     src = (Path(__file__).parent).glob("test_*.py")
     assert not any(("Gemini" + "Client(") in p.read_text() for p in src if p.name.startswith("test_benchmark"))
