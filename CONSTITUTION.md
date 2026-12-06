@@ -32,15 +32,15 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 
 - **Backlog first:** every ask becomes an issue on the board with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
 - **Columns and gates:** Backlog, Specification, Spec Review, In Development, Acceptance, Done.
-- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR; a ready PR for another card is not merged.
+- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR.
 - **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge (`scripts/board/sync_board.py`).
-- **Small isolated PRs:** one concern per PR, in its own worktree.
+- **Small PRs:** one concern per PR, in its own worktree.
 - **Pre-push only:** tests and checks run only in the pre-push hook. Never run `scripts/dev.sh test` or `check` by hand before pushing; commit often, push once, fix and push again only if it fails.
-- **Merge queue:** an agent is done at a green, queued PR. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
+- **Merge queue:** an agent is done at a green, queued PR; it need not wait. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
 - **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, the owner moves it to Done. Every close has a reason comment. The agent ticks `Check before closing` items with proof; open ones end `(owner)` with a link.
-- **Pushback:** Acceptance back to In Development, with remarks.
-- **Sub-agents by default:** the main chat plans and never builds; every build, spec and fix goes to a sub-agent on the card's `Build model` (`Spec model` for a spec); Opus gets 3 loops, then hands its plan to a smaller model.
-- **Clean up after merge:** delete the branch and remove the worktree.
+- **Pushback:** Acceptance back to In Development.
+- **Sub-agents by default:** the main chat plans and never builds; every build, spec and fix goes to a sub-agent on the card's `Build model` (`Spec model` for a spec); an Opus agent gets at most 3 loops, then hands its plan to a smaller model.
+- **Clean up:** after the merge, delete the branch and worktree.
 
 ## Enforcement map
 
