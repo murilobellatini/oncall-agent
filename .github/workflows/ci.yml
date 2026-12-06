@@ -104,6 +104,11 @@ jobs:
       - name: "Releases consistent (PRD, SPEC, indexes, CHANGELOG, VERSION bump)"
         if: github.event_name == 'pull_request'
         run: python3 scripts/ci/releases.py check --base "origin/${{ github.event.pull_request.base.ref }}"
+      - name: "Version is free (no tag, no other open PR) and the README banner shows it"
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/ci/version_clash.py check ${{ github.event.pull_request.number }} --base "origin/${{ github.event.pull_request.base.ref }}"
       - name: "Open items (ticked, or (owner) with a link)"
         if: github.event_name == 'pull_request'
         env:

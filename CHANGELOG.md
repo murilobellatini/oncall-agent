@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.79.3 - 2026-12-06
+
+Main CI fails a PR whose version already has a tag or belongs to another open PR, and a README banner that shows another version. Race and comment fixes from PR #159: tags use `BOARD_TOKEN`, the release check waits for the releases it started, one release per tag, and every close or move to Acceptance leaves a comment.
+
+## 0.79.2 - 2026-12-06
+
+The nightly run is lean: only the clean scenario, scripted before the real model run, with `GEMINI_MODEL` set. A failure opens one Critical issue in In Development with a one-shot reproduce command; later failures add a comment to it.
+
 ## 0.79.1 - 2026-12-06
 
 The five restyled deck slides use the alignment of slide 4: centered header and content, and one centered row of links, chips and buttons below the content. Each link row also has a GitHub icon link to the code and a Table of contents button that opens the agenda with every item shown.

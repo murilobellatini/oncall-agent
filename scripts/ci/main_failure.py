@@ -76,12 +76,12 @@ def option(fields: list[dict], name: str, value: str) -> tuple[str, str]:
     return field["id"], next(o["id"] for o in field["options"] if o["name"] == value)
 
 
-def place(gh: Gh, url: str) -> None:
+def place(gh: Gh, url: str, status: str = "Backlog", priority: str = "2 High") -> None:
     """Add the issue to the board and set Status, Priority and Package."""
     item = json.loads(gh("project", "item-add", PROJECT, "--owner", OWNER, "--url", url, "--format", "json"))["id"]
     listed = json.loads(gh("project", "field-list", PROJECT, "--owner", OWNER, "--format", "json"))
     project_id = json.loads(gh("project", "view", PROJECT, "--owner", OWNER, "--format", "json")).get("id", "")
-    for name, value in (("Status", "Backlog"), ("Priority", "2 High"), ("Package", "Delivery")):
+    for name, value in (("Status", status), ("Priority", priority), ("Package", "Delivery")):
         fid, oid = option(listed["fields"], name, value)
         gh(
             "project",

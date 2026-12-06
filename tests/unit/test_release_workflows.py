@@ -48,3 +48,33 @@ def test_release_step_skips_an_existing_release() -> None:
     """A release that exists is skipped, not an error (AC-TK2.2)."""
     step = _step((FLOWS / "release.yml").read_text(), "7. Publish")
     assert 'gh release view "$TAG"' in step and step.index("gh release view") < step.index("gh release create")
+
+
+def test_one_release_per_tag_at_a_time() -> None:
+    """The tag push and the dispatch of the tag step share a concurrency group per tag (AC-RC2.1)."""
+    text = (FLOWS / "release.yml").read_text()
+    assert "group: release-${{ inputs.tag || github.ref_name }}" in text and "cancel-in-progress: false" in text
+
+
+def test_publish_step_passes_when_create_loses_the_race(tmp_path: Path) -> None:
+    """With a stub gh whose create fails (HTTP 422) but whose view then succeeds, step 7 exits 0 (AC-RC2.2)."""
+    import subprocess
+
+    step = _step((FLOWS / "release.yml").read_text(), "7. Publish").split("run: |\n", 1)[1]
+    script = tmp_path / "step.sh"
+    script.write_text(step.replace("${{ inputs.latest }}", "true"))
+    (tmp_path / "PRD-v1.md").parent.mkdir(exist_ok=True)
+    stub = tmp_path / "gh"
+    state = tmp_path / "created"
+    stub.write_text(
+        f'#!/bin/bash\ncase "$2" in\n view) [ -e {state} ] && exit 0 || exit 1;;\n'
+        f' create) touch {state}; echo "HTTP 422: tag_name already exists" >&2; exit 1;;\nesac\n'
+    )
+    stub.chmod(0o755)
+    git = tmp_path / "git"
+    git.write_text("#!/bin/bash\necho '# PRD v1: Title'\n")
+    git.chmod(0o755)
+    env = {"PATH": f"{tmp_path}:/usr/bin:/bin", "TAG": "v1"}
+    done = subprocess.run(["bash", str(script)], cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert "created by another run" in done.stdout
