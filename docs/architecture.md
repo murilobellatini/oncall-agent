@@ -4,7 +4,7 @@ title: Architecture
 ---
 # Architecture
 
-The agent is one loop with a guard in front of every tool and a harness that checks the result. Diagrams render on GitHub; the one deck is [deck.html](site/deck.html).
+The agent is one loop with a guard in front of every tool and a harness that checks the result. Diagrams render on GitHub; the one deck is [deck.html](site/deck.html). Who talks to whom, step by step: [sequences.md](sequences.md).
 
 ![architecture](assets/banners/architecture.svg)
 
