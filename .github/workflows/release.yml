@@ -46,7 +46,9 @@ jobs:
       - name: "4. Check the tag matches VERSION and a PRD exists"
         run: |
           # The code is main's (old tags keep old script paths); the tag's own files are read with git show.
-          test "v$(git show "$TAG:VERSION")" = "$TAG" || { echo "tag $TAG does not match its VERSION"; exit 1; }
+          # A squash merge can jump over versions: a skipped version is tagged at the first commit with a higher VERSION.
+          have="$(git show "$TAG:VERSION")"
+          [ "$(printf '%s\n%s\n' "${TAG#v}" "$have" | sort -V | head -1)" = "${TAG#v}" ] || { echo "tag $TAG is above its VERSION $have"; exit 1; }
           git cat-file -e "$TAG:specs/releases/PRD-$TAG.md" || { echo "missing specs/releases/PRD-$TAG.md"; exit 1; }
       - name: "5. Run all tests"
         if: inputs.tests == 'true'

@@ -78,3 +78,14 @@ def test_publish_step_passes_when_create_loses_the_race(tmp_path: Path) -> None:
     done = subprocess.run(["bash", str(script)], cwd=tmp_path, env=env, capture_output=True, text=True)
     assert done.returncode == 0, done.stderr
     assert "created by another run" in done.stdout
+
+
+def test_release_check_accepts_a_skipped_version() -> None:
+    """AC-SK1.1: the tag check passes when the tag's VERSION is equal or higher, and fails when it is lower."""
+    import subprocess
+
+    check = _step((FLOWS / "release.yml").read_text(), "4. Check the tag")
+    line = next(ln.strip() for ln in check.splitlines() if ln.strip().startswith("[ "))
+    for tag, have, ok in (("v0.79.7", "0.79.8", True), ("v0.79.8", "0.79.8", True), ("v0.79.9", "0.79.8", False)):
+        script = f"TAG={tag}; have={have}; {line}"
+        assert (subprocess.run(["bash", "-c", script], capture_output=True).returncode == 0) is ok, (tag, have)

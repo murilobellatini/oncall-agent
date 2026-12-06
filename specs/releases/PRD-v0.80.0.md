@@ -18,6 +18,7 @@ status: in-progress
 
 - The publish script renders the journey and run pages itself, so a publish from any folder keeps them
 - Table of contents button and GitHub link in the footer, removed from the slides
+- Bundled from #168: the release check accepts equal or higher `VERSION`, so main CI is green again
 
 **Out of scope:** publishing the deck (the owner runs it).
 
@@ -29,7 +30,7 @@ status: in-progress
 
 ## Spec
 
-Criteria DL1 and DL2 in [SPEC-v0.80.0](SPEC-v0.80.0.md).
+Criteria DL1, DL2 and SK1 in [SPEC-v0.80.0](SPEC-v0.80.0.md).
 
 ## Acceptance
 

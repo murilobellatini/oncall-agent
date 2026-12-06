@@ -9,7 +9,7 @@ status: in-progress
 ---
 # SPEC v0.80.0: Deck links and footer
 
-**Issue:** [#150](https://github.com/murilobellatini/oncall-agent/issues/150) | **Version:** 0.80.0 | **PRD:** [PRD-v0.80.0](PRD-v0.80.0.md)
+**Issues:** [#150](https://github.com/murilobellatini/oncall-agent/issues/150), [#168](https://github.com/murilobellatini/oncall-agent/issues/168) (bundled) | **Version:** 0.80.0 | **PRD:** [PRD-v0.80.0](PRD-v0.80.0.md)
 
 Recommended model: Sonnet.
 
@@ -19,7 +19,7 @@ Recommended model: Sonnet.
 
 ## Test strategy
 
-Unit tests render the saved runs into a temp folder and map every deck link to a file; one reads the footer from `deck.html`. A browser test (local) presses the footer button. No network, no cost, no live model.
+The release check runs the workflow line in bash with fake values. Unit tests render the saved runs into a temp folder and map every deck link to a file; one reads the footer from `deck.html`. A browser test (local) presses the footer button. No network, no cost, no live model.
 
 ## Acceptance criteria
 
@@ -31,6 +31,9 @@ Unit tests render the saved runs into a temp folder and map every deck link to a
 - **AC-DL2.1** Given the deck, then the footer holds the Table of contents button and the GitHub link, and no slide has either. *Test: `unit/test_deck_links`*
 - **AC-DL2.2** Given any of the five slides, when the footer button is pressed, then the agenda opens with all items shown. *Test: `manual`, browser test `e2e/test_deck` runs locally*
 - **AC-DL2.3** Given the slides, then each is inside its budget. *Test: `unit/test_slides_digestible`*
+
+### SK1 Skipped versions (#168)
+- **AC-SK1.1** Given a tag and the VERSION at its commit, when step 4 of `release.yml` runs, then it passes when VERSION is equal or higher and fails when it is lower. *Test: `unit/test_release_workflows`*
 
 ## Tasks
 
