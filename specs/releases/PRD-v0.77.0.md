@@ -5,7 +5,7 @@ release: v0.77.0
 version: 0.77.0
 issue: 122
 spec: SPEC-v0.77.0.md
-status: draft
+status: in-progress
 backfilled: false
 ---
 # PRD v0.77.0: Two new skills
@@ -26,11 +26,11 @@ backfilled: false
 
 ## Tasks
 
-- [ ] Tests first (SPEC criteria)
-- [ ] Copy the two skills from `feat/bundle-release`
-- [ ] Index rows in `docs/skills.md` and `AGENTS.md`
-- [ ] Pointer in skill `issue`
-- [ ] VERSION and CHANGELOG entry
+- [x] Tests first (SPEC criteria)
+- [x] Copy the two skills from `feat/bundle-release`
+- [x] Index rows in `docs/skills.md` and `AGENTS.md`
+- [x] Pointer in skill `issue`
+- [x] VERSION and CHANGELOG entry
 
 ## Spec
 

@@ -5,7 +5,7 @@ release: v0.77.0
 version: 0.77.0
 issue: 122
 prd: PRD-v0.77.0.md
-status: draft
+status: in-progress
 ---
 # SPEC v0.77.0: Two new skills
 
@@ -31,8 +31,8 @@ One new unit file `tests/unit/test_skill_index.py` reads the repo files (no netw
 
 ## Tasks
 
-- [ ] Test first: `tests/unit/test_skill_index.py` fails on main
-- [ ] Copy both SKILL.md files from `feat/bundle-release`
-- [ ] Two rows in `docs/skills.md`, two names in `AGENTS.md`
-- [ ] One pointer line in `.claude/skills/issue/SKILL.md`
-- [ ] VERSION `0.77.0`, CHANGELOG entry
+- [x] Test first: `tests/unit/test_skill_index.py` fails on main
+- [x] Copy both SKILL.md files from `feat/bundle-release`
+- [x] Two rows in `docs/skills.md`, two names in `AGENTS.md`
+- [x] One pointer line in `.claude/skills/issue/SKILL.md`
+- [x] VERSION `0.77.0`, CHANGELOG entry

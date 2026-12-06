@@ -31,3 +31,4 @@ Browser tests run only after the merge (a push to `main`); a red `main` run open
    - `gh project item-edit` for Status, Priority, Package, Waiting on. Ids: `gh project field-list 1 --owner murilobellatini --format json`.
 8. **Links and PRD.** Links sit inside the body text. Name the PRD (`specs/releases/PRD-vX.Y.Z.md`) or write "No PRD: <why>". Set the `PRD` field when one exists. Run `scripts/checks/check_links.py` before creating.
 9. **Check.** Read the card back; Priority, Package, Status and both model fields are set. Report the link in one line.
+10. **Existing issue.** When the owner asks to change an existing issue, follow skill `issue-update` in the same turn.
