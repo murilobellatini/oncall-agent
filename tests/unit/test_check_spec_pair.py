@@ -133,3 +133,17 @@ def test_other_spec_files_in_the_diff_are_ignored(tmp_path: Path) -> None:
     make(tmp_path)
     write(tmp_path, "SPEC-v1.0.0.md", issue=1, version="1.0.0")
     assert run(tmp_path, files=f"{PRD} {SPEC} specs/releases/SPEC-v1.0.0.md") == []
+
+
+def test_bundle_pr_checks_the_pair_of_the_closed_issue(tmp_path: Path) -> None:
+    """A PR with several pairs is judged on the pair whose issue it closes, not on the first one."""
+    rel = tmp_path / "specs" / "releases"
+    rel.mkdir(parents=True)
+    for v, n in (("0.1.0", 1), ("0.1.1", 2)):
+        for kind, other in (("PRD", "SPEC"), ("SPEC", "PRD")):
+            key = "spec" if kind == "PRD" else "prd"
+            (rel / f"{kind}-v{v}.md").write_text(
+                f"---\nissue: {n}\nversion: {v}\n{key}: {other}-v{v}.md\n---\n- **AC-X1.1** a. *Test: `unit/test_x`*\n"
+            )
+    files = [f"specs/releases/{k}-v{v}.md" for v in ("0.1.0", "0.1.1") for k in ("PRD", "SPEC")]
+    assert pair.problems("Closes #2", files, tmp_path, "0.1.1", True) == []
