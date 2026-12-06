@@ -29,11 +29,10 @@ def test_workflows_call_dev_sh() -> None:
 
 
 def test_hook_and_setup_call_dev_sh() -> None:
-    """AC-Y3.2: the pre-push hook and setup.sh use dev.sh for the shared commands."""
+    """AC-Y3.2: the pre-push hook uses dev.sh for the shared commands."""
     hook = read("scripts/hooks/pre-push")
     assert "dev.sh check lint" in hook and "dev.sh test" in hook
     assert ".venv/bin/ruff" not in hook and ".venv/bin/mypy" not in hook and "-m pytest" not in hook
-    assert "scripts/dev.sh" in read("setup.sh") and "setup" in read("setup.sh")
 
 
 def test_skills_and_agents_name_dev_sh() -> None:

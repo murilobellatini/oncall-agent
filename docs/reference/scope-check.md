@@ -17,4 +17,4 @@ description: Source requirements against the solution.
 | Stubs realistic | OK | |
 | Explain architecture, assumptions, tradeoffs, report | OK | README, docs/adr/ |
 | Extend live | OK | README "Extend live" |
-| Runnable submission | OK | ./setup.sh |
+| Runnable submission | OK | scripts/dev.sh setup |

@@ -23,7 +23,7 @@ Checklist, each with where it is met:
 - Produces an IncidentReport (own schema): 12 fields.
 - Prints reasoning and decision at every step: a rationale is a required argument of every tool call.
 - Real LLM calls: Gemini over HTTPS, no mocks.
-- Working runnable submission: `./setup.sh` then `run.py`.
+- Working runnable submission: `scripts/dev.sh setup` then `run.py`.
 Footer: "A working, runnable submission is required. Live walkthrough, 1.5 hours max."
 
 ## Slide 2: The use case and what goes wrong

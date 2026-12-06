@@ -129,7 +129,7 @@ def missing_paths(rel: str) -> list[tuple[str, str]]:
 
 def test_paths_named_in_tooling_exist() -> None:
     """AC-TD2.2: every docs/, specs/, src/, tests/ or scripts/ path named in scripts, CI, hooks and config exists."""
-    config = {"pytest.ini", "mypy.ini", "ruff.toml", "setup.sh"}
+    config = {"pytest.ini", "mypy.ini", "ruff.toml"}
     files = [p for p in tracked() if p.startswith(("scripts/", ".github/")) or p in config]
     skip = {"scripts/checks/check_code.py legacy"}
     files = [p for p in files if p not in skip and not p.endswith(".json")]
