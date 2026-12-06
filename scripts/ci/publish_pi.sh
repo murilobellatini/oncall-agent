@@ -17,6 +17,9 @@ ok "copy site files"
 cp -r docs/assets/diagrams docs/assets/banners "$stage/"
 ok "copy diagrams and banners"
 if [ -d build/journey ]; then cp -r build/journey "$stage/"; ok "copy journey reports"; fi   # scripts/dev.sh journey --publish
+# The deck links every saved run (journey/runs/<model>/<case>/<n>/report.html): render what is missing here, offline and free,
+# so a publish never drops them, whichever folder it runs from (rsync --delete removes what the stage lacks).
+if scripts/dev.sh journey --runs --out "$stage/journey" >/dev/null; then ok "render journey and run pages"; else fail "render journey and run pages"; fi
 if [ -d docs/site/mocks ]; then cp -r docs/site/mocks "$stage/"; ok "copy mocks"; fi   # e.g. mocks/journey/ (ADR 0014)
 sed -i 's#\.\./assets/##g' "$stage/index.html" "$stage/deck.html" "$stage/deck.js"
 ok "fix image paths"

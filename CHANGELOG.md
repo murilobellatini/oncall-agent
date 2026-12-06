@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.80.0 - 2026-12-06
+
+Run report links in the deck open after a publish, and the Table of contents and GitHub links sit in the deck footer.
+
+**What changed**
+- `scripts/ci/publish_pi.sh` renders the journey and run pages into the stage, so a publish from any folder keeps them (before, only a folder with a fresh `build/journey` did, and the rest wiped them).
+- Table of contents button and GitHub link moved from five slides to the footer; slide budgets unchanged.
+- New `tests/unit/test_deck_links.py`: every `page` URL of the deck data is a file the journey build produces.
+
 ## 0.79.8 - 2026-12-06
 
 The README quick start uses `scripts/dev.sh` and points to the handbook, the SDD chart is collapsed, and the run guide opens by group. The branch and worktree sweep stays on a follow-up card.
