@@ -72,7 +72,7 @@ sequenceDiagram
         settings-->>run: origin and a warning if the shell hides .env
     end
     run->>World: World(scenario)
-    opt not --quiet
+    opt not --verbosity quiet
         run->>Recorder: Recorder, RecordingAgent
     end
     run->>run: agent.run()

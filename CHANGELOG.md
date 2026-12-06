@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.82.0 - 2026-12-07
+
+`run.py` has one flag for how much it prints: `--verbosity quiet|normal|full`, default `normal`.
+
+**What changed**
+- `normal` (default) prints the trigger (alerts and deploy), a line announcing the reasoning loop, the reasoning and decision of every step, each tool call and result, and the final IncidentReport.
+- `quiet` is the old `--quiet` output byte for byte, with no `verbose.json`; `--quiet` stays as an alias.
+- `full` adds every model call, request and response, printed live.
+- Only `run.py` has the flag. New test `tests/unit/test_verbosity.py`.
+
 ## 0.81.1 - 2026-12-06
 
 New page [docs/sequences.md](docs/sequences.md) with seven sequence diagrams of the code, each checked against the source.
