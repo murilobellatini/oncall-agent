@@ -94,23 +94,23 @@ Unit tests only, no network, no cost: `tests/unit/test_ci_cost.py` reads `.githu
 ## Acceptance criteria
 
 ### K1 One job, small bill
-- **AC-K1.1** Given `ci.yml`, when read, then it has one job on `pull_request`, skipped for drafts, and the heavy steps (e2e, pip-audit, gitleaks) run only on push, schedule or manual. *Test: `unit/test_ci_cost`*
-- **AC-K1.2** Given the budget file, when `scripts/ci_cost.py` sums the PR path (every workflow on `pull_request`), then it is 5 billed minutes or less, and a draft PR path is 0. *Test: `unit/test_ci_cost`*
-- **AC-K1.3** Given `ci.yml` on a PR event, when the PR text is edited, then install, lint, types and tests are skipped and only the text checks run. *Test: `unit/test_ci_cost`*
+- **AC-K1.1** Given `ci.yml`, when read, then it has one job on `pull_request`, skipped for drafts, and the heavy steps (e2e, pip-audit, gitleaks) run only on push, schedule or manual. *Test: removed (script deleted in v0.76.0, #109)*
+- **AC-K1.2** Given the budget file, when `scripts/ci_cost.py` sums the PR path (every workflow on `pull_request`), then it is 5 billed minutes or less, and a draft PR path is 0. *Test: removed (script deleted in v0.76.0, #109)*
+- **AC-K1.3** Given `ci.yml` on a PR event, when the PR text is edited, then install, lint, types and tests are skipped and only the text checks run. *Test: removed (script deleted in v0.76.0, #109)*
 
 ### K2 Report
-- **AC-K2.1** Given the workflows, when `scripts/ci_cost.py` runs, then it prints per workflow the triggers, jobs, expected billed minutes and whether it runs on pull requests. *Test: `unit/test_ci_cost`*
-- **AC-K2.2** Given a workflow on `pull_request` with no reason in the budget file, or a job missing from it, when the test runs, then it fails. *Test: `unit/test_ci_cost`*
-- **AC-K2.3** Given any workflow, when read, then there is no `schedule` trigger unless the budget file allows it (nightly and Dependabot paused until Dec 8). *Test: `unit/test_ci_cost`*
+- **AC-K2.1** Given the workflows, when `scripts/ci_cost.py` runs, then it prints per workflow the triggers, jobs, expected billed minutes and whether it runs on pull requests. *Test: removed (script deleted in v0.76.0, #109)*
+- **AC-K2.2** Given a workflow on `pull_request` with no reason in the budget file, or a job missing from it, when the test runs, then it fails. *Test: removed (script deleted in v0.76.0, #109)*
+- **AC-K2.3** Given any workflow, when read, then there is no `schedule` trigger unless the budget file allows it (nightly and Dependabot paused until Dec 8). *Test: removed (script deleted in v0.76.0, #109)*
 
 ### K3 Folded workflows keep their rules
-- **AC-K3.1** Given `ci.yml`, when read, then it runs the open-items, close-gate, spec-pair, releases, links, title and build-gate scripts with the same flags as before, and the build gate passes `--draft` only on drafts. *Test: `unit/test_ci_cost`*
+- **AC-K3.1** Given `ci.yml`, when read, then it runs the open-items, close-gate, spec-pair, releases, links, title and build-gate scripts with the same flags as before, and the build gate passes `--draft` only on drafts. *Test: removed (script deleted in v0.76.0, #109)*
 - **AC-K3.2** Given a rollup with a cancelled `ci` run followed by a green one, when `checks_state` reads it, then it is green, and a draft with no checks is never eligible for the queue. *Test: `unit/test_merge_queue`*
 - **AC-K3.3** Given `merge-queue.yml`, when read, then it has no `workflow_run` or `schedule`, only `workflow_dispatch`; `ci.yml` runs the queue step on a ready PR and the tag step on main. *Test: `unit/test_merge_queue_workflow`, `unit/test_release_workflows`*
 
 ### K4 Paused, not removed
-- **AC-K4.1** Given `nightly-run.yml`, when read, then it keeps `workflow_dispatch` and has no `schedule`. *Test: `unit/test_ci_cost`*
-- **AC-K4.2** Given `dependabot.yml`, when read, then both ecosystems keep their entry with `open-pull-requests-limit: 0`. *Test: `unit/test_ci_cost`*
+- **AC-K4.1** Given `nightly-run.yml`, when read, then it keeps `workflow_dispatch` and has no `schedule`. *Test: removed (script deleted in v0.76.0, #109)*
+- **AC-K4.2** Given `dependabot.yml`, when read, then both ecosystems keep their entry with `open-pull-requests-limit: 0`. *Test: removed (script deleted in v0.76.0, #109)*
 
 ## Mock
 

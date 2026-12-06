@@ -62,8 +62,8 @@ Not in the script: Playwright, gitleaks, pip-audit, the commit and gate checks. 
 ### Y5 All must-know commands in one place
 - **AC-Y5.1** Given the guide, when read, then it lists setup, run, test, check, report, bundle, sync the board, clean branches, run the merge queue and publish the deck, one fenced block and one plain line each, and every script it names exists. *Test: `unit/test_dev_guide`*
 - **AC-Y5.2** Given `README.md`, when read, then it links to `docs/run-it-yourself.md`. *Test: `unit/test_dev_guide`*
-- **AC-Y5.3** Given the repo, when `bundle_docs.py` runs, then it writes one file `oncall-agent-solution-v<VERSION>.txt` whose title carries the version and which holds every doc, spec, skill, source file and workflow. *Test: `unit/test_bundle_docs`*
-- **AC-Y5.4** Given no output folder, when it runs, then it writes to a temp folder outside the repo, adds nothing to the repo, and leaves out `.venv`, `.git`, `.env` and caches. *Test: `unit/test_bundle_docs`*
+- **AC-Y5.3** Given the repo, when `bundle_docs.py` runs, then it writes one file `oncall-agent-solution-v<VERSION>.txt` whose title carries the version and which holds every doc, spec, skill, source file and workflow. *Test: removed (script deleted in v0.76.0, #109)*
+- **AC-Y5.4** Given no output folder, when it runs, then it writes to a temp folder outside the repo, adds nothing to the repo, and leaves out `.venv`, `.git`, `.env` and caches. *Test: removed (script deleted in v0.76.0, #109)*
 - **AC-Y5.5** Given `dev.sh bundle`, when run, then it calls `bundle_docs.py` and prints the file path. *Test: `unit/test_dev_script`*
 
 ### Y4 The deck
