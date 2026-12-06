@@ -172,8 +172,8 @@ def test_run_pages_render_once_and_the_same_way(root: Path, tmp_path: Path) -> N
 def test_slide6_links_each_run_row_to_its_journey_and_opens_from_a_hash() -> None:
     """AC-AD2.4: the modal row has the external-link arrow to the run page; #quality/<case>/<model> opens it."""
     js = (ROOT / "docs" / "site" / "deck.js").read_text()
-    assert '<a class="x" href="\'+r.page+\'"' in js and "th('journey','Journey')" in js
-    assert "#quality" in js and "openQ(hm[2])" in js and "D.cases.forEach" in js
+    assert '<a class="x" href="\'+r.page+\'"' in js
+    assert "#quality" in js and "openFull()" in js and "D.cases.map" in js
     assert "No golden for" in js and "scripts/dev.sh golden" in js
     data = deck.slide6()
     assert all(r["page"] for m in data["rows"].values() for rs in m.values() for r in rs)

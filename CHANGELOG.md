@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.79.0 - 2026-12-06
+
+Five deck slides (problem, architecture, report, quality, next steps) in a consulting style: framed rows, a house for the architecture, field names with tooltips, one number per model that follows the case tabs, four equal stage cards. Nothing lost: a before list from main is tested, every link is checked, and four broken architecture captions now point to the right path.
+
+**What changed**
+- Quality numbers are computed from the saved benchmark runs for the selected case; the full table has collapsible models, a dotted gate box and run report links.
+- Report field meanings come from `docs/reference/report-schema.md`.
+- New `tests/unit/test_deck_consulting.py` and browser tests for links and modals.
+
 ## 0.78.1 - 2026-12-06
 
 Main CI creates the release tags again, and one failure opens one card.
