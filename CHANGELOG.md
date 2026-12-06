@@ -5,6 +5,10 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.79.9 - 2026-12-06
+
+The release workflow accepts a tag whose commit has an equal or higher VERSION, so versions a squash merge skipped get their release and main CI turns green.
+
 ## 0.79.8 - 2026-12-06
 
 The README quick start uses `scripts/dev.sh` and points to the handbook, the SDD chart is collapsed, and the run guide opens by group. The branch and worktree sweep stays on a follow-up card.
