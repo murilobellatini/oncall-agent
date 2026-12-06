@@ -167,7 +167,11 @@ def test_every_link_in_every_modal_and_slide_state_is_allowed(page) -> None:
     external = {h for h in hrefs if h.startswith("http")}
     assert external
     for h in external:
-        assert h.startswith(GH) or h.startswith("https://muriloapps.dpdns.org/downloads/oncall-agent/"), h
+        assert (
+            h == GH.rstrip("/")
+            or h.startswith(GH)
+            or h.startswith("https://muriloapps.dpdns.org/downloads/oncall-agent/")
+        ), h
         if "blob/main/" in h:
             assert (ROOT / h.split("blob/main/")[1].split("#")[0]).exists(), h
 
