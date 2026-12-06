@@ -7,7 +7,7 @@ description: Every release with its changes.
 
 ## 0.79.1 - 2026-12-06
 
-The five restyled deck slides use the alignment of slide 4: centered header and content, and one centered row of links, chips and buttons below the content.
+The five restyled deck slides use the alignment of slide 4: centered header and content, and one centered row of links, chips and buttons below the content. Each link row also has a GitHub icon link to the code and a Table of contents button that opens the agenda with every item shown.
 
 ## 0.79.0 - 2026-12-06
 

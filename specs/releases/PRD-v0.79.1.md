@@ -31,7 +31,7 @@ backfilled: false
 
 ## Spec
 
-Criteria AC-AL1.1 to AC-AL1.2 in [SPEC-v0.79.1](SPEC-v0.79.1.md).
+Criteria AC-AL1.1 to AC-AL1.4 in [SPEC-v0.79.1](SPEC-v0.79.1.md).
 
 ## Acceptance
 

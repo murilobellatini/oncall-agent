@@ -23,6 +23,10 @@ A unit test reads the styles and the markup; a browser test (Playwright, 1280x72
 - **AC-AL1.1** Given slides 1, 3, 5, 6 and 7, then the styles center the header and the content, and the last chunk of each slide is one link and button row. *Test: `unit/test_deck_consulting`*
 - **AC-AL1.2** Given the deck at 1280x720, then the kicker, title and link row are centered on the page, the link row is below the content, and the space above and below the block is balanced. *Test: `e2e/test_deck`*
 
+### AL2 Code link and contents button
+- **AC-AL1.3** Given slides 1, 3, 5, 6 and 7, then each link row has a GitHub icon link to the code (the repo, or the matching `src/incident_agent` folder) and a Table of contents button. *Test: `unit/test_deck_consulting`*
+- **AC-AL1.4** Given any of the five slides, when the Table of contents button is pressed, then the agenda opens with all its items already displayed. *Test: `e2e/test_deck`*
+
 ## Tasks
 
 - [x] Tests first

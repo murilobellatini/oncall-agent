@@ -27,7 +27,7 @@ function next(){if(k<maxC(at))k++;else if(at<slides.length-1){at++;k=1}render()}
 function back(){if(k>1)k--;else if(at>0){at--;k=maxC(at)}render()}
 function go(i){set(i,1)}
 $('p').onclick=back;$('n').onclick=next;$('gob').onclick=function(e){e.stopPropagation();set(1,1)};
-[].forEach.call(document.querySelectorAll('[data-go]'),function(a){a.onclick=function(e){e.preventDefault();e.stopPropagation();set(+a.dataset.go-1,1)}});
+[].forEach.call(document.querySelectorAll('[data-go]'),function(a){a.onclick=function(e){e.preventDefault();e.stopPropagation();var i=+a.dataset.go-1;set(i,a.hasAttribute('data-all')?maxC(i):1)}});
 document.getElementById('m').addEventListener('click',function(e){if(modal()||e.target.closest('a,button,select,input,label,iframe,[data-g],[data-case]'))return;next()});
 var wl=0;
 document.addEventListener('wheel',function(e){if(modal())return;var t=Date.now();if(t-wl<600||Math.abs(e.deltaY)<20)return;wl=t;if(e.deltaY>0)next();else back()},{passive:true});

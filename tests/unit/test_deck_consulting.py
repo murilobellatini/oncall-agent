@@ -60,7 +60,7 @@ def after_links() -> set[str]:
 
 def _local(url: str) -> Path | None:
     """The repo file behind a blob/main link, None for any other link."""
-    m = re.match(re.escape(GH) + r"blob/main/([^#?]+)", url)
+    m = re.match(re.escape(GH) + r"(?:blob|tree)/main/([^#?]+)", url)
     return ROOT / m.group(1) if m else None
 
 
@@ -235,7 +235,8 @@ def test_next_steps_has_four_equal_stage_cards_with_links() -> None:
         "Rollback and restart only",
         "Widen",
     ]
-    assert "<button" not in s and "Why" not in _text(s)
+    assert "data-modal" not in s.split("<button")[0] and "Why" not in _text(s)
+    assert re.findall(r"<button[^>]*>", s) == ['<button class="btn" data-go="2" data-all>']
     for key in ("s5a", "s5d"):
         assert f'data-g="{key}"' in s and DATA["gloss"][key]
     assert "vendor lock-in" in DATA["gloss"]["s5a"] and "more test cases" in DATA["gloss"]["s5d"]
@@ -265,3 +266,21 @@ def test_titles_are_centered_and_every_link_row_closes_its_slide() -> None:
         assert row, sid  # the last chunk of the slide is the centered link and button row
         assert 'class="ch row links"' in s and s.count("ch row links") == 1
         assert "<a " in row.group(1) or "<button" in row.group(1)
+
+
+def test_every_slide_has_a_code_link_and_a_table_of_contents_button() -> None:
+    """AC-AL1.3: the link row of each slide has a GitHub icon link to the code and a Table of contents button."""
+    js = (SITE / "deck.js").read_text()
+    assert 'id="i-github"' in (SITE / "deck.html").read_text()
+    assert "hasAttribute('data-all')?maxC(i):1" in js
+    for sid in FIVE:
+        row = re.search(r'<div class="ch row links".*?</div>\n', _section(sid), re.S).group(0)
+        assert (
+            '<button class="btn" data-go="2" data-all><svg class="i"><use href="#i-list"/></svg>Table of contents'
+            in row
+        )
+        repo = "https://github.com/murilobellatini/oncall-agent"
+        code = re.findall(
+            rf'<a class="chip x" href="({repo}[^"]*)"[^>]*><svg class="i"><use href="#i-github"/></svg>Code</a>', row
+        )
+        assert len(code) == 1 and code[0] in after_links(), sid
