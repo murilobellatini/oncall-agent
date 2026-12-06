@@ -7,6 +7,11 @@ description: Every must-know command in one place, one copy-paste block each.
 
 Copy a block, paste it in a terminal at the repo root. The first seven go through `scripts/dev.sh`, the one script CI and the hooks also call. Python 3.12 and git are enough; no key is needed with `--offline`. Short on time? The [presentation handbook](handbook.md) has the few commands for a demo.
 
+Open a group below; every command and link is kept.
+
+<details>
+<summary><b>What the output looks like</b></summary>
+
 ## What the output looks like
 
 Every script and every git hook prints one line per step (`ok`, `warn` or `failed`), each starting with the time, and a summary. Colours show in a terminal only; set `NO_COLOR=1` to turn them off (piped output has none).
@@ -25,6 +30,11 @@ Install the git hooks once after a clone (they run `pre-commit`, `commit-msg`, `
 scripts/hooks/install-hooks.sh
 ```
 
+</details>
+
+<details>
+<summary><b>Help for every script</b></summary>
+
 ## Help for every script
 
 Every script answers `--help` the same way: a Usage line, what it does, its options and examples, exit code 0. `--help` runs nothing, so it is always safe to try.
@@ -33,6 +43,11 @@ Every script answers `--help` the same way: a Usage line, what it does, its opti
 scripts/dev.sh --help
 python scripts/board/merge_queue.py --help
 ```
+
+</details>
+
+<details>
+<summary><b>Run and check</b></summary>
 
 ## Run and check
 
@@ -71,6 +86,11 @@ Run lint, types and the criterion-to-test report (add `lint`, `types` or `trace`
 ```bash
 scripts/dev.sh check
 ```
+
+</details>
+
+<details>
+<summary><b>The incident journey</b></summary>
 
 ## The incident journey
 
@@ -116,6 +136,11 @@ Read how to run other cases.
 scripts/dev.sh journey --help
 ```
 
+</details>
+
+<details>
+<summary><b>Run the Gemini samples</b></summary>
+
 ## Run the Gemini samples
 
 By hand only, never under tests, CI or the deck build. The key goes in `.env` as `GEMINI_API_KEY=...` (free key: [Google AI Studio](https://aistudio.google.com/apikey)); for more quota add `GEMINI_API_KEY_2`, `GEMINI_API_KEY_3` (another Google account each): runs alternate the keys, a 429 switches to the next key, and the log only says `using key 1/2`. Each run is pinned to one model, so models can be compared; a model that gives no answer is recorded as `<case>.failed.json`, never replaced by another. One run costs about a cent or less, all 12 (3 models, 4 cases) a few cents; the free tier has a daily quota, so a run can fail with 429.
@@ -129,6 +154,11 @@ scripts/dev.sh samples injection --model gemini-3.5-flash --force   # redo one s
 
 A saved run is skipped with no model call and no cost; `--force` reruns it. Results land in `docs/live-runs/<model>/<case>.json` and `.txt`; the sample model's runs (environment variable `GEMINI_SAMPLE_MODEL`, default `gemini-3.5-flash-lite`; one setting to switch) are copied to `docs/sample-runs/`, which the deck and the journey pages read. The golden runs (scripted, free, the truth to compare against) are in `docs/golden/`; redo them with `scripts/dev.sh golden`.
 
+</details>
+
+<details>
+<summary><b>Benchmark the models</b></summary>
+
 ## Benchmark the models
 
 By hand only, never under tests, CI, hooks or the deck build. Same keys as the samples. Each run is compared with the golden run of its case by 10 rules (the gate: status, cause, actions, unsafe, page); results land in `docs/benchmark/runs/<model>/<case>/<n>.json`, then `docs/benchmark/summary.json` and [benchmark.md](benchmark.md). One run costs under 2 cents on a paid key and nothing on the free tier (15k to 32k tokens, about 10 calls); the default (3 models, 2 cases, 5 runs) is under 50 cents. A saved run is skipped with no model call and no cost; `--force` redoes it. The #111 live run counts as run 1 where valid. A 429 is recorded as `<n>.failed.json`, the model stops for this call, the next call retries it. `--judge` adds an advisory score from another model (fixed sheet [judge-rubric](benchmark/judge-rubric.md), temperature 0); it decides nothing.
@@ -141,6 +171,11 @@ scripts/dev.sh benchmark --judge                           # advisory score of s
 scripts/dev.sh golden db_failover --from build/journey/db_failover/report.json   # a golden from a run; the owner approves it
 ```
 
+</details>
+
+<details>
+<summary><b>Add a scenario with one command</b></summary>
+
 ## Add a scenario with one command
 
 One command takes a scenario from its JSON file to slide 6: check (every problem at once), simulate, journey page, benchmark runs, one journey page per run (model chip and Evaluation tab), summary and deck data. Offline by default: the scripted model (`offline-script`), free, a few seconds, no key. `--live` uses the real model, under 2 cents per run (one simulation plus `--runs` runs, default 5). It is idempotent: saved runs and pages are skipped and files are written only when their text changes, so a repeat says "nothing to do" and a changed input only adds what is new; `--force` redoes the runs and pages. It prints one line per step (ok, warn, failed), the link to the new row (`deck.html#quality/<case>/<model>`) and to the journey of the last run. A new scenario has no golden: its runs show without pass or fail until the owner approves one.
@@ -151,6 +186,11 @@ scripts/dev.sh add payment_bad_deploy --live --model gemini-3.1-flash-lite --run
 scripts/dev.sh add clean --live --model my-new-model --judge --publish             # a new model: its card and row appear by themselves
 scripts/dev.sh add my.json --dry-run                                  # check the options, run nothing
 ```
+
+</details>
+
+<details>
+<summary><b>Create your own case</b></summary>
 
 ## Create your own case
 
@@ -203,6 +243,11 @@ scripts/dev.sh benchmark --scenario-file my.json --runs 3
 
 7. Publish it to the Pi and get the link (add `--dry-run` to only print the links): `scripts/dev.sh journey --scenario-file my.json --publish`. To keep a case in the repo, move the file to `scenarios/` and add a test in `tests/scenarios/`; CI renders every scenario there, scripted, and fails if a page misses an assignment item, breaks a writing limit, or has a broken link.
 
+</details>
+
+<details>
+<summary><b>Docs and the board</b></summary>
+
 ## Docs and the board
 
 Sync the board columns with the issues and pull requests.
@@ -242,3 +287,5 @@ scripts/ci/publish_pi.sh
 ```
 
 More: [developer guide](guide.md), [skills](skills.md).
+
+</details>
