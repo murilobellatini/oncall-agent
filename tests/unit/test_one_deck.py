@@ -450,7 +450,7 @@ def test_labels_chips_and_buttons_never_wrap_and_buttons_share_one_size() -> Non
             '<button id="p">',
             '<button id="n">',
             '<button id="x">',
-            '<button class="fl" id="toc" data-go="2" data-all>',
+            '<button class="tl1" id="toc" data-go="2" data-all>',
         ), btn
     assert re.search(r"\.btn,\.go\{height:40px", css)
     for tag in re.findall(r'<a [^>]*class="btn[^"]*"[^>]*>', html):
