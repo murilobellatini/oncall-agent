@@ -25,7 +25,7 @@ Unit tests with a fake `gh` runner (`tests/unit/test_main_failure.py`, `tests/un
 - **AC-MF1.3** Given any script or workflow, when read, then none calls `gh pr edit`. *Test: `unit/test_main_failure`*
 
 ### MF2 Phone layout
-- **AC-MF2.1** Given a 390 px screen and the table scrolled sideways, when the "Gate" header is checked, then it is the top element at its centre, so it can be clicked. *Test: `e2e/test_deck`*
+- **AC-MF2.1** Given a 390 px screen and the table scrolled sideways, when the "Gate" header is checked, then it is the top element at its centre, so it can be clicked. *Test: `unit/test_main_failure`, `e2e/test_deck`*
 
 ### MF3 Failure card
 - **AC-MF3.1** Given a failed run on `main`, when the step runs, then it creates one issue with the run link and sets Priority 2 and Package Delivery. *Test: `unit/test_main_failure`*

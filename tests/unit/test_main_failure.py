@@ -79,3 +79,10 @@ def test_issue_skill_says_browser_tests_run_after_the_merge() -> None:
     """AC-MF4.1: the issue skill tells that browser tests run only on main."""
     skill = (ROOT / ".claude/skills/issue/SKILL.md").read_text().lower()
     assert "browser tests run only after the merge" in skill
+
+
+def test_phone_css_unsticks_the_model_column() -> None:
+    """AC-MF2.1: under 700 px the Model column is not sticky, so it cannot cover Gate."""
+    css = (ROOT / "docs/site/deck.css").read_text()
+    last = css[css.rindex("@media(max-width:700px)") :]
+    assert ".cmp th:first-child,.cmp td.mn{position:static" in last

@@ -624,7 +624,7 @@ description: Each acceptance criterion, the test that proves it, and the latest 
 | AC-MF1.1 | Given the queue adds `needs-fix`, when it calls gh, then it uses `gh api` POST on the issue labels and never `gh pr edit` | `unit/test_merge_queue` | ✅ pass |
 | AC-MF1.2 | Given the queue removes `needs-fix`, when it calls gh, then it uses `gh api` DELETE on that label | `unit/test_merge_queue` | ✅ pass |
 | AC-MF1.3 | Given any script or workflow, when read, then none calls `gh pr edit` | `unit/test_main_failure` | ✅ pass |
-| AC-MF2.1 | Given a 390 px screen and the table scrolled sideways, when the "Gate" header is checked, then it is the top element at its centre, so it can be clicked | `e2e/test_deck` | ✅ pass |
+| AC-MF2.1 | Given a 390 px screen and the table scrolled sideways, when the "Gate" header is checked, then it is the top element at its centre, so it can be clicked | `unit/test_main_failure` | ✅ pass |
 | AC-MF3.1 | Given a failed run on `main`, when the step runs, then it creates one issue with the run link and sets Priority 2 and Package Delivery | `unit/test_main_failure` | ✅ pass |
 | AC-MF3.2 | Given an open issue already names the run id, when the step runs again, then it creates nothing | `unit/test_main_failure` | ✅ pass |
 | AC-MF3.3 | Given `ci.yml`, when read, then the step runs only on a failed push to `main` | `unit/test_main_failure` | ✅ pass |
