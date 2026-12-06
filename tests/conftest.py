@@ -1,5 +1,6 @@
 """Shared fixtures. Isolation: no API key and no network in any test (zero cost, enforced)."""
 
+import os
 import socket
 
 import pytest
@@ -10,17 +11,35 @@ from incident_agent.sim import scenarios as scenario_module
 from incident_agent.sim.scenarios import scenarios
 from incident_agent.sim.world import World
 
+NO_NETWORK = (
+    "tests never reach the network or a model (no cost): use ScriptedLLM, the offline script; "
+    "the real model runs only in the nightly workflow"
+)
+LOOPBACK = ("127.0.0.1", "::1", "localhost")
+
 
 @pytest.fixture(autouse=True)
 def isolate(monkeypatch):
-    """Remove the real key and block sockets, so a test can never reach a paid API."""
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    """Remove every real key and block anything but this machine, so a test never costs money."""
+    for name in [n for n in os.environ if n.startswith("GEMINI_API_KEY")]:
+        monkeypatch.delenv(name, raising=False)
+    real_connect, real_lookup = socket.socket.connect, socket.getaddrinfo
 
-    def blocked(*a, **k):
-        """Blocked."""
-        raise RuntimeError("network is blocked in tests")
+    def connect(self, address, *a, **k):
+        """Allow this machine (browser tests) and unix sockets; refuse everything else with a clear message."""
+        host = address[0] if isinstance(address, tuple) else None
+        if host is not None and host not in LOOPBACK:
+            raise RuntimeError(f"network is blocked in tests: {host}. {NO_NETWORK}")
+        return real_connect(self, address, *a, **k)
 
-    monkeypatch.setattr(socket.socket, "connect", blocked)
+    def lookup(host, *a, **k):
+        """Refuse a name lookup of any host that is not this machine."""
+        if host not in LOOPBACK and host is not None:
+            raise RuntimeError(f"network is blocked in tests: {host}. {NO_NETWORK}")
+        return real_lookup(host, *a, **k)
+
+    monkeypatch.setattr(socket.socket, "connect", connect)
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
 
 
 @pytest.fixture(autouse=True)

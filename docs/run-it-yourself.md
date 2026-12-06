@@ -25,6 +25,15 @@ Install the git hooks once after a clone (they run `pre-commit`, `commit-msg`, `
 scripts/hooks/install-hooks.sh
 ```
 
+## Help for every script
+
+Every script answers `--help` the same way: a Usage line, what it does, its options and examples, exit code 0. `--help` runs nothing, so it is always safe to try.
+
+```bash
+scripts/dev.sh --help
+python scripts/board/merge_queue.py --help
+```
+
 ## Run and check
 
 Create the virtual environment and install the packages (add `--dev` for the check tools).

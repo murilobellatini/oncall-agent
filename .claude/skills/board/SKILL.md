@@ -26,6 +26,7 @@ Names, owners and gates: `CONSTITUTION.md` (Work flow). Yours to act on:
 
 Comment on every move: a move to Acceptance or Spec Review (and every close) needs a short comment after the move: what was done, PR link, what the owner does next (`CONSTITUTION.md`, Close only via Acceptance). `sync_board.py` posts it for Acceptance; for Spec Review you post it.
 
+0. **Critical incidents first.** List open issues opened by CI with `Priority` Critical (for example "Nightly run failed", see `docs/nightly.md`) and fix them before any other card, whoever is working. A repeat failure is a comment on the open issue, never a second one.
 1. **Sync.** At session start, after every merge and every ~30 minutes in a long session (`/loop 30m`), run `python scripts/board/sync_board.py`. Then run `python scripts/checks/gates.py close`: it lists closed issues outside Acceptance, closes without a reason and unticked checks.
 2. **List.** `gh project item-list 1 --owner murilobellatini --format json`. Work only on cards in Specification or In Development, by `Priority`.
 3. **Build.** One sub-agent and one worktree per card, started with the card's `Build model` as the `model` parameter (`Spec model` for the spec); an Opus agent gets at most 3 loops (`pick-model`). Write the PRD and SPEC items (skill `spec`), build (skill `deliver`), open a PR with `Closes #n`, fill the `PRD` field.

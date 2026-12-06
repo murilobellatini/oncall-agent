@@ -19,6 +19,9 @@ status: in-progress
 - One line in [CONSTITUTION.md](https://github.com/murilobellatini/oncall-agent/blob/main/CONSTITUTION.md) (word cap kept) and AGENTS.md step 5 and Rules
 - Skill `deliver` step 2 states the rule; `close` has no manual run
 - A unit test guards the rule
+- Tests never make a live model call (key removed, network blocked, tests prove it); the real model runs only in the nightly
+- Critical incidents opened by CI are fixed first (skill `board` step 0, AGENTS.md)
+- [docs/nightly.md](https://github.com/murilobellatini/oncall-agent/blob/main/docs/nightly.md): when it runs, failure, who reacts, re-run; runs every night until the owner turns it off
 
 **Out of scope:** changing the hook itself.
 
@@ -30,7 +33,7 @@ status: in-progress
 
 ## Spec
 
-Criteria PP1 in [SPEC-v0.79.4](SPEC-v0.79.4.md).
+Criteria PP1 to PP4 in [SPEC-v0.79.4](SPEC-v0.79.4.md).
 
 ## Acceptance
 

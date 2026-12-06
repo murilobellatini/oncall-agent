@@ -25,6 +25,8 @@ Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skil
 
 ## Rules
 
+- A Critical incident opened by CI (such as "Nightly run failed", see `docs/nightly.md`) is fixed first, before any other card.
+- The live model runs only in the nightly workflow, never in tests, pre-push or PR CI.
 - Never push to main directly; work on a branch and open a PR.
 - Never run `scripts/dev.sh test` or `check` by hand before pushing: commit often, push once, let pre-push run them.
 - Keep each slide inside the budget: `python scripts/deck/check_slides.py`.

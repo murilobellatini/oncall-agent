@@ -298,8 +298,8 @@ def test_text_edit_skips_install_lint_types_and_tests() -> None:
 
 
 def test_a_schedule_is_refused() -> None:
-    """AC-K2.3: no workflow has a schedule, so CI minutes are only spent on pushes and pull requests."""
-    assert all("schedule" not in triggers(wf) for wf in workflows().values())
+    """AC-K2.3: only the nightly has a schedule, so CI minutes are spent on pushes, pull requests and one nightly."""
+    assert all("schedule" not in triggers(wf) for name, wf in workflows().items() if name != "nightly-run")
 
 
 def test_folded_workflows_keep_their_scripts_and_flags() -> None:
@@ -323,10 +323,10 @@ def test_folded_workflows_keep_their_scripts_and_flags() -> None:
     assert "Check before closing" in issue["jobs"]["open-items"]["if"]
 
 
-def test_nightly_is_paused_but_manual() -> None:
-    """AC-K4.1: nightly-run keeps workflow_dispatch and has no schedule; one job loops the scenarios."""
+def test_nightly_runs_every_night_and_by_hand() -> None:
+    """AC-K4.1: nightly-run has a schedule (every night until the owner turns it off) and workflow_dispatch."""
     nightly = workflows()["nightly-run"]
-    assert "workflow_dispatch" in triggers(nightly) and "schedule" not in triggers(nightly)
+    assert "workflow_dispatch" in triggers(nightly) and "schedule" in triggers(nightly)
     assert len(nightly["jobs"]) == 1
 
 

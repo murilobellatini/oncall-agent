@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h | --help) printf 'Usage: %s [args]\n' "$0"; sed -n '2,/^[^#]/{/^#/p}' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac  # help runs nothing
 # Commit subjects must read at a glance: type(scope): plain words, at most 60 characters.
 . "$(cd "$(dirname "$0")" && pwd)/../lib/ui.sh"
 cd "$(git rev-parse --show-toplevel)" || exit 1

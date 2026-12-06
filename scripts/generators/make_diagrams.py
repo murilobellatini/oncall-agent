@@ -1060,4 +1060,7 @@ def main(argv: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    if {"-h", "--help"} & set(sys.argv[1:]):  # help runs nothing: print the Usage block and stop
+        print((__doc__ or "").strip())
+        sys.exit(0)
     main(sys.argv[1:])

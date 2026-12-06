@@ -17,6 +17,7 @@ This index lists every file in `docs/` and what it holds. Pages sit here, the pu
 | [open-source.md](open-source.md) | Licence, what it is built on, credits, giving back |
 | [guardrails-and-security.md](guardrails-and-security.md) | Quality and security gates from commit to runtime |
 | [skills.md](skills.md) | The six work-process skills any AI tool can follow |
+| [nightly.md](nightly.md) | The nightly run: when the live model runs, what a failure opens, who reacts |
 | [sdd.md](sdd.md) | How I work: owner decides, AI drafts and builds; lifecycle, traceability, isolation |
 | [metrics-explained.md](metrics-explained.md) | What p99, error rate, pool and memory mean; what healthy means |
 | [adr/](adr/README.md) | One short record per decision: what was rejected and why |

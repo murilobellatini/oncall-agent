@@ -23,7 +23,7 @@ Usage: scripts/dev.sh <command> [args]
 Dev tool for the incident agent: set up, test, run and evaluate incident scenarios.
 
 Setup:
-  setup [envfile] [--dev]       Set up venv, packages, and .env key
+  setup [envfile] [--dev]       Set up venv, packages, and .env key (see .env.example)
   python <args>                 Run Python inside the project venv
 
 Testing (Free & Offline):
@@ -165,5 +165,6 @@ case "$cmd" in
   golden) go "$PY" scripts/runs/regen_golden.py "$@" ;;
   benchmark) go "$PY" scripts/runs/benchmark.py "$@" ;;
   add) go "$PY" scripts/runs/add_scenario.py "$@" ;;
+  -h|--help|help) usage ;;
   *) usage >&2; exit 2 ;;
 esac

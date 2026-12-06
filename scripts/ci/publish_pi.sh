@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+case "${1:-}" in -h | --help) printf 'Usage: %s [args]\n' "$0"; sed -n '2,/^[^#]/{/^#/p}' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;; esac  # help runs nothing
 # Publish ONLY the one deck (docs/site + diagrams + banners) and the journey reports to the Pi site. Never docs/reference.
 # Result: https://muriloapps.dpdns.org/downloads/oncall-agent/   (Pi-specific; run after changing docs/site or docs/assets)
 # The site pages name images as ../assets/..; the published folder is flat, so the prefix is dropped on the copy.
