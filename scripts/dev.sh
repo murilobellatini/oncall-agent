@@ -4,7 +4,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="${PYTHON:-}"
-[ -n "$PY" ] || { [ -x .venv/bin/python ] && PY=.venv/bin/python || PY=python3; }
+# A new git worktree has no .venv: use its own, else the main checkout's, else python3.
+main_root="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
+if [ -z "$PY" ]; then
+  PY=python3
+  for d in . "$main_root"; do [ -x "$d/.venv/bin/python" ] && { PY="$d/.venv/bin/python"; break; }; done
+fi
 ENV_FILE="${DEV_ENV_FILE:-.env}"
 
 . scripts/lib/ui.sh
@@ -16,6 +21,7 @@ usage() {
 Usage: scripts/dev.sh <command> [args]
   setup [envfile] [--dev]   venv, packages, key into .env (see .env.example)
   run <scenario> [--offline]   one incident; --offline needs no key; or --scenario-file my.json (see scenarios --new)
+  python <args>             run python from the venv (own or main checkout's); hooks use it
   test                      all tests, no network, no cost
   check [lint|types|trace]  lint, types and the criterion-to-test report (all three by default)
   scenarios [--new]         list the scenarios (name, description); --new says how to write one as JSON
@@ -113,7 +119,7 @@ check() {
 
 test_all() {
   step test
-  SR_LAST=1 sr pytest "$PY" -m pytest -q "$@"
+  SR_LAST=1 sr pytest "$PY" -m pytest -q --junitxml=.junit.xml "$@"
   summary
 }
 
@@ -124,6 +130,7 @@ case "$cmd" in
   run) run "$@" ;;
   test) test_all "$@" ;;
   check) check "$@" ;;
+  python) exec "$PY" "$@" ;;
   scenarios) scenarios "$@" ;;
   journey) go env PYTHONPATH=src "$PY" -m incident_agent.journey.cli "$@" ;;
   samples) go "$PY" scripts/runs/regen_samples.py "$@" ;;

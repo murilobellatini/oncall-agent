@@ -38,7 +38,7 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
 - **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, the owner moves it to Done. Every close has a reason comment. The agent ticks verified `Check before closing` items with proof; open ones end `(owner)` with a link.
 - **Pushback:** Acceptance back to In Development, with remarks.
-- **Sub-agents by default:** the main chat plans; waiting and independent tasks go to a sub-agent, on the model `pick-model` chooses; an Opus agent gets at most 3 loops, then hands its plan to a smaller model.
+- **Sub-agents by default:** the main chat never builds: it plans; every build, spec and fix goes to a sub-agent on the card's `Build model` (`Spec model` for a spec); an Opus agent gets at most 3 loops, then hands its plan to a smaller model.
 - **Clean up after merge:** delete the branch and remove the worktree.
 
 ## Enforcement map

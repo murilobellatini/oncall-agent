@@ -5,6 +5,17 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.76.1 - 2026-12-06
+
+A new git worktree pushes without a manual venv step, and a push costs less.
+
+**What changed**
+- `scripts/dev.sh` uses its own `.venv`, else the main checkout's, else `python3`; new `dev.sh python <args>`.
+- `scripts/hooks/pre-push` calls python only through `dev.sh python`, so it no longer fails with `.venv/bin/python: No such file`.
+- A push that changes only `*.md`, `specs/` and `docs/` skips the full tests (hygiene tests and links still run); CI runs everything.
+- `dev.sh test` saves `.junit.xml`; `check trace` reuses it when fresh, so one `test` plus one `check` runs pytest once.
+- Skill `deliver`: commit often, push once.
+
 ## 0.76.0 - 2026-12-06
 
 Remove what is not core: dead scripts, old mocks and the planned spec are gone (issue #109).

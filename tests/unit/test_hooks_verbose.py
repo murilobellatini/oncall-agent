@@ -34,11 +34,13 @@ def make_repo(tmp: Path) -> Path:
         (r / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / f, r / f)
     shutil.copytree(HOOKS, r / "scripts" / "hooks")
-    stub(r / ".venv/bin/ruff", '[ "$STUB_FAIL" = ruff ] && exit 1; exit 0')
-    stub(r / ".venv/bin/python", '[ "$STUB_FAIL" = "$(basename "$1" .py)" ] && exit 1; exit 0')
+    stub(r / ".venv/bin/python", '[ -n "$STUB_FAIL" ] && [ "$STUB_FAIL" = "$(basename "$1" .py)" ] && exit 1; exit 0')
     stub(
         r / "scripts/dev.sh",
-        '[ -n "$STUB_FAIL" ] && { [ "$STUB_FAIL" = "$2" ] || [ "$STUB_FAIL" = "$1" ]; } && exit 1; exit 0',
+        'echo "$*" >> dev.log\n'
+        '[ -n "$STUB_FAIL" ] && { [ "$STUB_FAIL" = "$2" ] || [ "$STUB_FAIL" = "$1" ]'
+        ' || [ "$STUB_FAIL" = "$3" ]; } && exit 1\n'
+        '[ -n "$STUB_FAIL" ] && [ "$STUB_FAIL" = "$(basename "$2" .py)" ] && exit 1\nexit 0',
     )
     stub(r / "scripts/board/clean_branches.sh", 'echo "1 steps: 1 ok, 0 warn, 0 failed"')
     stub(r / "gl/gitleaks", '[ "$STUB_FAIL" = gitleaks ] && exit 1; exit 0')
@@ -177,3 +179,31 @@ def test_run_guide_covers_the_verbose_output() -> None:
         "sudo chown -R $USER /var/www/html/downloads/oncall-agent",
     ):
         assert needle in guide, needle
+
+
+def commit_files(repo: Path, *names: str) -> str:
+    """Commit the named files (and the repo's stubs on the first call) and return the new sha."""
+    for n in names:
+        (repo / n).parent.mkdir(parents=True, exist_ok=True)
+        (repo / n).write_text(n + "\n")
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "add", "-A"], check=True)
+    subprocess.run([*git, "commit", "-qm", "c"], check=True)
+    return subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+
+
+def test_docs_only_push_skips_the_full_tests_but_code_push_runs_them(tmp_path: Path) -> None:
+    """AC-WV2.1, AC-WV2.2: docs, specs and *.md only run the cheap checks; any other file runs all tests."""
+    r = make_repo(tmp_path)
+    base = commit_files(r, "src/a.py")
+    docs = commit_files(r, "docs/x.html", "specs/y.txt", "README.md")
+    code = commit_files(r, "src/b.py")
+    stdin = lambda new, old: f"refs/heads/feat/x {new} refs/heads/feat/x {old}\n"  # noqa: E731
+    got = run("pre-push", r, stdin=stdin(docs, base))
+    log = (r / "dev.log").read_text()
+    assert got.returncode == 0 and "docs only: full tests skipped" in got.stdout
+    assert "test_repo_hygiene" in log and "check_links" in log
+    (r / "dev.log").unlink()
+    got = run("pre-push", r, stdin=stdin(code, docs))
+    assert got.returncode == 0 and "docs only" not in got.stdout
+    assert any(ln.strip() == "test" for ln in (r / "dev.log").read_text().splitlines())
