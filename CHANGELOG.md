@@ -5,6 +5,10 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.79.4 - 2026-12-06
+
+Tests and checks run only in the pre-push hook: the constitution, AGENTS.md and the skill `deliver` say never to run `scripts/dev.sh test` or `check` by hand before pushing; commit often, push once. A unit test guards the rule.
+
 ## 0.79.3 - 2026-12-06
 
 Main CI fails a PR whose version already has a tag or belongs to another open PR, and a README banner that shows another version. Race and comment fixes from PR #159: tags use `BOARD_TOKEN`, the release check waits for the releases it started, one release per tag, and every close or move to Acceptance leaves a comment.

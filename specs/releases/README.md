@@ -75,6 +75,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.76.2](PRD-v0.76.2.md) | Main failures reach the backlog | [SPEC](SPEC-v0.76.2.md) | n/a |
 | [v0.77.0](PRD-v0.77.0.md) | Two new skills | [SPEC](SPEC-v0.77.0.md) | n/a |
 | [v0.78.0](PRD-v0.78.0.md) | Clean merged worktrees | [SPEC](SPEC-v0.78.0.md) | n/a |
+| [v0.79.4](PRD-v0.79.4.md) | Tests run only in pre-push | [SPEC](SPEC-v0.79.4.md) | n/a |
 | [v0.79.3](PRD-v0.79.3.md) | Main CI: versions, banner, tags and comments | [SPEC](SPEC-v0.79.3.md) | n/a |
 | [v0.79.2](PRD-v0.79.2.md) | Lean, reported nightly run | [SPEC](SPEC-v0.79.2.md) | n/a |
 | [v0.79.1](PRD-v0.79.1.md) | Deck alignment | [SPEC](SPEC-v0.79.1.md) | n/a |

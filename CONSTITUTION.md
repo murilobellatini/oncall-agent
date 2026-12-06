@@ -13,8 +13,8 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Readable code:** at most 2 levels of nesting, early returns, one job per function, no repeated logic; extract a named method.
 - **Docstrings everywhere:** every function, method and class says in plain words what it does.
 - **Typed words and shapes:** fixed words are `StrEnum`s of `words.py`, known shapes are dataclasses.
-- **Zero-cost tests:** everything runs locally with fakes, never the real LLM or a paid API.
-- **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risky actions.
+- **Zero-cost tests:** everything runs locally with fakes, never a real LLM or paid API.
+- **Security, proportionate:** validate server side at every boundary, least privilege, human approval for risk.
 - **No secrets:** never in code, git or output. `.env` is git-ignored.
 - **Safety in code:** guardrails live in `safety/`, never only in a prompt. The harness verifies outcomes; the model never grades itself.
 - **Low token use:** small one-job files, no dead code.
@@ -26,19 +26,20 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 - **Digestible slides:** one idea per slide, inside a word, card, link and image budget.
 - **Decisions as ADRs:** every decision is an ADR in `docs/adr/`; the skill `decide` writes it.
 - **Links checked:** `scripts/checks/check_links.py`.
-- **Spec first:** one PRD and one SPEC per issue, same issue and version, reviewed in a draft PR before the build. Every criterion names its test.
+- **Spec first:** one PRD and one SPEC per issue, same issue and version, reviewed in a draft PR first. Every criterion names its test.
 
 ## Work flow
 
-- **Backlog first:** every ask becomes an issue on the board "OnCall Agent Delivery Tracker" with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
+- **Backlog first:** every ask becomes an issue on the board with its own PRD. `Priority` ranks the work; `Waiting on` says why a card is stuck.
 - **Columns and gates:** Backlog, Specification, Spec Review, In Development, Acceptance, Done.
-- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR. A ready PR for a card not in In Development is not merged.
+- **The owner's gates:** only the owner moves a card into Specification, In Development (gate 1: spec approved, the only build trigger) and Done (gate 2: accepted). Before gate 1, agents write only specs, in a draft PR; a ready PR for another card is not merged.
 - **Agent moves:** Specification to Spec Review when the draft is ready; In Development to Acceptance after the merge (`scripts/board/sync_board.py`).
 - **Small isolated PRs:** one concern per PR, in its own worktree.
-- **Merge queue:** an agent is done at a green, queued PR; it may wait but need not. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
-- **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, the owner moves it to Done. Every close has a reason comment. The agent ticks verified `Check before closing` items with proof; open ones end `(owner)` with a link.
+- **Pre-push only:** tests and checks run only in the pre-push hook. Never run `scripts/dev.sh test` or `check` by hand before pushing; commit often, push once, fix and push again only if it fails.
+- **Merge queue:** an agent is done at a green, queued PR. The queue squash-merges one PR at a time, never red; a conflict is labelled `needs-fix`.
+- **Close only via Acceptance:** an agent never closes, drops or merges an issue outright: the card moves to Acceptance, the owner moves it to Done. Every close has a reason comment. The agent ticks `Check before closing` items with proof; open ones end `(owner)` with a link.
 - **Pushback:** Acceptance back to In Development, with remarks.
-- **Sub-agents by default:** the main chat never builds: it plans; every build, spec and fix goes to a sub-agent on the card's `Build model` (`Spec model` for a spec); an Opus agent gets at most 3 loops, then hands its plan to a smaller model.
+- **Sub-agents by default:** the main chat plans and never builds; every build, spec and fix goes to a sub-agent on the card's `Build model` (`Spec model` for a spec); Opus gets 3 loops, then hands its plan to a smaller model.
 - **Clean up after merge:** delete the branch and remove the worktree.
 
 ## Enforcement map
@@ -72,5 +73,5 @@ These rules apply to every human and AI contribution. Each rule lives here once,
 Trunk-based: `main` is always releasable. Every change reaches `main` through a green-CI pull request, squashed into one commit.
 
 - **Branches:** `feat/`, `fix/`, `docs/`, `ci/`, `chore/`, `refactor/` or `test/`, then a lowercase dashed topic.
-- **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf. The squash commit takes the PR title.
-- **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. Pre-1.0, breaking bumps minor. CI tags each `CHANGELOG` version; never tag by hand.
+- **Commits and PR titles:** `type(scope): plain words`, at most 60 characters, no full stop. Types: feat, fix, docs, ci, chore, refactor, test, perf.
+- **Versions (SemVer):** `feat` is minor, `fix` is patch, breaking is major and proposed first. CI tags each `CHANGELOG` version; never tag by hand.

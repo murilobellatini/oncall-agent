@@ -51,7 +51,7 @@ Run the same incident with the real model (needs `GEMINI_API_KEY` in `.env`, a f
 scripts/dev.sh run rollback_fails
 ```
 
-Run all tests, no network, no cost.
+Run all tests, no network, no cost. For debugging by hand only: before a push, the pre-push hook runs them, so do not run them first.
 
 ```bash
 scripts/dev.sh test
