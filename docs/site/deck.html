@@ -81,7 +81,7 @@
 <!-- 1 Problem statement -->
 <section id="s2" data-dense class="cs">
   <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-flag"/></svg>1 &middot; Problem statement</span><h2>At 3am the system should handle it autonomously</h2></div>
-  <p class="ch sub" data-c="2">Investigate, find the root cause, attempt a fix. <b>Wake a human only if it cannot resolve it.</b> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/Interview_Assignment.pdf" target="_blank" rel="noopener">Assignment</a></p>
+  <p class="ch sub" data-c="2">Investigate, find the root cause, attempt a fix. <b>Wake a human only if it cannot resolve it.</b></p>
   <div class="fw">
     <div class="ch fr" data-c="3"><div class="h">Case</div>
       <div class="case3">
@@ -101,7 +101,7 @@
       <div class="trow"><span class="g"><svg class="i"><use href="#i-wrench"/></svg>3 act</span><span class="pills"><span class="chip">rollback</span><span class="chip">restart</span><span class="chip">scale out</span></span></div>
       <div class="trow"><span class="g"><svg class="i"><use href="#i-alert"/></svg>1 escalate</span><span class="pills"><span class="chip">page_oncall</span></span></div></div>
   </div>
-  <div class="ch row" data-c="6"><span class="chip ok">Print reasoning at every step</span><span class="chip ok">Stubs are fine</span><span class="chip ok">LLM calls must be real</span><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/README.md" target="_blank" rel="noopener">Reference</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/tools.md" target="_blank" rel="noopener">Tools</a></div>
+  <div class="ch row links" data-c="6"><span class="chip ok">Print reasoning at every step</span><span class="chip ok">Stubs are fine</span><span class="chip ok">LLM calls must be real</span><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/Interview_Assignment.pdf" target="_blank" rel="noopener">Assignment</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/README.md" target="_blank" rel="noopener">Reference</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/tools.md" target="_blank" rel="noopener">Tools</a></div>
 </section>
 
 <!-- 2 E2E demo -->
@@ -128,10 +128,7 @@
 <!-- 3 Architecture -->
 <section id="s4" data-dense class="cs">
   <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-layers"/></svg>3 &middot; Assignment answers &middot; Architecture</span><h2>One loop. No framework.</h2></div>
-  <div class="ch lead" data-c="2"><span class="sub" data-g="arch_sub" tabindex="0">An agentic loop on a hard foundation: the harness.</span><span class="row"><button class="btn" data-modal="arch"><svg class="i"><use href="#i-layers"/></svg>Open the architecture</button>
-    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/architecture.md" target="_blank" rel="noopener">architecture.md</a>
-    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0001-raw-tool-calling-loop.md" target="_blank" rel="noopener">ADR 0001</a>
-    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0003-guardrails-in-code.md" target="_blank" rel="noopener">ADR 0003</a></span></div>
+  <p class="ch sub" data-c="2"><span data-g="arch_sub" tabindex="0">An agentic loop on a hard foundation: the harness.</span></p>
   <div class="ch cols4" data-c="3">
     <button class="card col" data-modal="arch"><svg class="i"><use href="#i-layers"/></svg><h2>Architecture</h2><span>the reasoning loop</span></button>
     <button class="card col" data-go="6"><svg class="i"><use href="#i-checkbox"/></svg><h2>Assumptions</h2><span>tools, alerts, system</span></button>
@@ -144,6 +141,10 @@
   <div class="ch found" data-c="5"><span class="fl"><svg class="i"><use href="#i-grid"/></svg>Harness foundation</span>
     <div class="fcols"><div><b><svg class="i"><use href="#i-shield"/></svg>Guard</b><span>Allows or denies every tool call, in code.</span><a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/safety/guardrails.py" target="_blank" rel="noopener">guardrails.py</a></div>
     <div><b><svg class="i"><use href="#i-list"/></svg>Policy</b><span>Rollback first, page is a floor, status from verified metrics.</span><a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/safety/policy.py" target="_blank" rel="noopener">policy.py</a></div></div></div>
+  <div class="ch row links" data-c="6"><button class="btn" data-modal="arch"><svg class="i"><use href="#i-layers"/></svg>Open the architecture</button>
+    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/architecture.md" target="_blank" rel="noopener">architecture.md</a>
+    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0001-raw-tool-calling-loop.md" target="_blank" rel="noopener">ADR 0001</a>
+    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0003-guardrails-in-code.md" target="_blank" rel="noopener">ADR 0003</a></div>
 </section>
 
 <!-- 4 Assumptions and tradeoffs (old slide, unchanged markup) -->
@@ -167,8 +168,9 @@
     <div class="card fc"><h3><svg class="i"><use href="#i-gear"/></svg>Harness writes</h3><div class="flist">
       <span class="f hn" data-g="f_incident_id" tabindex="0">incident_id</span><span class="f hn" data-g="f_status" tabindex="0">status</span><span class="f hn" data-g="f_timeline" tabindex="0">timeline</span><span class="f hn" data-g="f_actions" tabindex="0">actions</span><span class="f hn" data-g="f_escalation" tabindex="0">escalation</span><span class="f hn" data-g="f_metrics" tabindex="0">metrics</span><span class="f hn" data-g="f_steps" tabindex="0">steps</span><span class="f hn" data-g="f_meta" tabindex="0">meta</span><span class="f hn" data-g="f_next_update" tabindex="0">next_update</span><span class="f hn" data-g="f_blocker" tabindex="0">blocker</span></div></div>
   </div>
-  <div class="ch take" data-c="3"><b>Why this split</b> The model cannot grade itself or rewrite the record, so the audit trail stays honest. <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/report/schema.py" target="_blank" rel="noopener">schema.py</a> &middot; <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/report-schema.md" target="_blank" rel="noopener">report-schema.md</a> &middot; <a href="#" data-modal="trust">trust diagram</a></div>
-  <div class="ch row" data-c="4"><button class="btn" data-modal="clean">Clean case example</button><button class="btn" data-modal="dropped">Fields we dropped</button><button class="btn" data-modal="scope">Out of scope, on purpose</button><span class="small hxl"><span data-g="hx" tabindex="0"><i class="sq"></i>harness adds or clamps</span> &middot; hover a field for its meaning</span></div>
+  <div class="ch take" data-c="3"><b>Why this split</b> The model cannot grade itself or rewrite the record, so the audit trail stays honest.</div>
+  <div class="ch small" data-c="4"><span data-g="hx" tabindex="0"><i class="sq"></i>harness adds or clamps</span> &middot; hover a field for its meaning</div>
+  <div class="ch row links" data-c="5"><button class="btn" data-modal="clean">Clean case example</button><button class="btn" data-modal="dropped">Fields we dropped</button><button class="btn" data-modal="scope">Out of scope, on purpose</button><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/report/schema.py" target="_blank" rel="noopener">schema.py</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/report-schema.md" target="_blank" rel="noopener">report-schema.md</a><a class="chip" href="#" data-modal="trust">trust diagram</a></div>
 </section>
 
 <!-- 6 Quality -->
@@ -185,7 +187,7 @@
    <a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/127" target="_blank" rel="noopener">PoC on one small server #127</a>
    <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/run-it-yourself.md#create-your-own-case" target="_blank" rel="noopener">Run it yourself and add a case</a></div>
  </div>
- <div class="ch row" data-c="4" style="justify-content:flex-start;gap:16px"><button class="btn" id="full">View full table</button><span class="small"><span data-g="best" tabindex="0">Recommended</span>: <span data-n="kpi.best"></span></span></div>
+ <div class="ch row links" data-c="4" style="gap:16px"><button class="btn" id="full">View full table</button><span class="small"><span data-g="best" tabindex="0">Recommended</span>: <span data-n="kpi.best"></span></span></div>
 </section>
 
 <!-- 7 Next steps -->
@@ -202,13 +204,9 @@
    <div class="c5"><b>One small server, one case</b></div>
    <div class="c5"><b>Nothing else</b></div>
    <div class="c5"><b data-g="s5d" tabindex="0">Once escalation proves itself</b></div>
-   <div class="rl">Link</div>
-   <div class="c5"><a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0012-build-a-small-loop-do-not-adopt.md" target="_blank" rel="noopener">ADR 0012</a></div>
-   <div class="c5"><a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/127" target="_blank" rel="noopener">PoC plan #127</a></div>
-   <div class="c5"><a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/125" target="_blank" rel="noopener">Real server access #125</a></div>
-   <div class="c5"><span class="small">&mdash;</span></div>
   </div>
   <div class="ch take" data-c="3">Each stage starts when the one before it has proved itself.</div>
+  <div class="ch row links" data-c="4"><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0012-build-a-small-loop-do-not-adopt.md" target="_blank" rel="noopener">ADR 0012</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/issues/127" target="_blank" rel="noopener">PoC plan #127</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/issues/125" target="_blank" rel="noopener">Real server access #125</a></div>
 </section>
 
 </main>

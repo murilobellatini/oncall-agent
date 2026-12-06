@@ -251,3 +251,17 @@ def test_glossary_holds_the_tooltips_of_the_five_slides() -> None:
     used = set(re.findall(r'data-g="(\w+)"', " ".join(_section(s) for s in FIVE) + JS))
     used |= set(re.findall(r"tg\('(\w+)'", JS))
     assert used and used <= set(DATA["gloss"]), used - set(DATA["gloss"])
+
+
+def test_titles_are_centered_and_every_link_row_closes_its_slide() -> None:
+    """AC-AL1.1: like slide 4, the header is centered, the content is centered, and the links sit in the last chunk."""
+    css = (SITE / "deck.css").read_text()
+    assert re.search(r"\.cs\{[^}]*align-items:center;text-align:center;justify-content:safe center", css)
+    assert re.search(r"\.cs \.hd\{align-items:center", css) and re.search(r"\.cs \.row\{justify-content:center", css)
+    for sid in FIVE:
+        s = _section(sid)
+        last = max(int(c) for c in re.findall(r'data-c="(\d+)"', s))
+        row = re.search(rf'<div class="ch row links" data-c="{last}"[^>]*>(.*?)</div>\n', s, re.S)
+        assert row, sid  # the last chunk of the slide is the centered link and button row
+        assert 'class="ch row links"' in s and s.count("ch row links") == 1
+        assert "<a " in row.group(1) or "<button" in row.group(1)

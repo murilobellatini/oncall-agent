@@ -5,6 +5,10 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.79.1 - 2026-12-06
+
+The five restyled deck slides use the alignment of slide 4: centered header and content, and one centered row of links, chips and buttons below the content.
+
 ## 0.79.0 - 2026-12-06
 
 Five deck slides (problem, architecture, report, quality, next steps) in a consulting style: framed rows, a house for the architecture, field names with tooltips, one number per model that follows the case tabs, four equal stage cards. Nothing lost: a before list from main is tested, every link is checked, and four broken architecture captions now point to the right path.
