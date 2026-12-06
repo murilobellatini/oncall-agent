@@ -93,18 +93,18 @@ Fakes only: `ScriptedLLM` offline, a fake HTTP client for the Gemini body, temp 
 Nothing outside `--verbose` may change. Each point has its test.
 
 **(a) Flag off is identical.**
-- **AC-NR1.1** Given the four default scenarios offline and the file `scenarios/examples/payment-bad-deploy.json`, when `run.py` runs without `--verbose`, then `report.json` equals the committed golden byte for byte (`docs/golden/<case>.json`; for the file, a new `tests/fixtures/golden_payment-bad-deploy.json`), and the printed output equals `docs/golden/<case>.txt` with clock stamps and tool seconds masked. *Test: `unit/test_verbose_noreg`*
-- **AC-NR1.2** Given the same five runs, then the folder holds exactly `report.json` and `report.html`, and `report.html` equals what `render_page(report)` gives. *Test: `unit/test_verbose_noreg`*
-- **AC-NR1.3** Given the same five runs with `--verbose`, then `report.json` is still the golden byte for byte: the switch adds files, never changes the report. *Test: `unit/test_verbose_noreg`*
+- **AC-VN1.1** Given the four default scenarios offline and the file `scenarios/examples/payment-bad-deploy.json`, when `run.py` runs without `--verbose`, then `report.json` equals the committed golden byte for byte (`docs/golden/<case>.json`; for the file, a new `tests/fixtures/golden_payment-bad-deploy.json`), and the printed output equals `docs/golden/<case>.txt` with clock stamps and tool seconds masked. *Test: `unit/test_verbose_noreg`*
+- **AC-VN1.2** Given the same five runs, then the folder holds exactly `report.json` and `report.html`, and `report.html` equals what `render_page(report)` gives. *Test: `unit/test_verbose_noreg`*
+- **AC-VN1.3** Given the same five runs with `--verbose`, then `report.json` is still the golden byte for byte: the switch adds files, never changes the report. *Test: `unit/test_verbose_noreg`*
 
 **(b) Other tools tolerate the new file.**
-- **AC-NR2.1** Given a run folder that also holds `verbose.json`, then the benchmark (`saved_runs`, `run_all`), samples, `render_runs`, journey build, `scripts/dev.sh add` and the deck data build give the same result as without it. *Test: `unit/test_verbose_noreg`*
-- **AC-NR2.2** Given the evaluation compare on a report with and without a `verbose.json` next to it, then the output is equal. *Test: `unit/test_verbose_noreg`*
-- **AC-NR2.3** Given the contract, then `schema_version` is 3, the keys of `IncidentReport.to_dict()` are those of [report-schema.md](https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/report-schema.md), and `from_dict` ignores `verbose.json`. *Test: `unit/test_report_contract` and `unit/test_verbose_noreg`*
+- **AC-VN2.1** Given a run folder that also holds `verbose.json`, then the benchmark (`saved_runs`, `run_all`), samples, `render_runs`, journey build, `scripts/dev.sh add` and the deck data build give the same result as without it. *Test: `unit/test_verbose_noreg`*
+- **AC-VN2.2** Given the evaluation compare on a report with and without a `verbose.json` next to it, then the output is equal. *Test: `unit/test_verbose_noreg`*
+- **AC-VN2.3** Given the contract, then `schema_version` is 3, the keys of `IncidentReport.to_dict()` are those of [report-schema.md](https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/report-schema.md), and `from_dict` ignores `verbose.json`. *Test: `unit/test_report_contract` and `unit/test_verbose_noreg`*
 
 **(c) The nightly keeps working.**
-- **AC-NR3.1** Given `.github/workflows/nightly-run.yml`, then the scripted step is still before the real step, neither passes `--verbose`, there are two `check_run.py` calls and the failure step calls `nightly_issue.py`. *Test: `unit/test_nightly_run` (existing, kept green) and `unit/test_verbose_noreg`*
-- **AC-NR3.2** Given the offline run the workflow uses (`dev.sh run clean --offline`) in a temp folder, then `check_run.py clean` finds `runs/clean-*/report.json` and passes, and `nightly_issue.py` with a fake `gh` behaves as before. *Test: `unit/test_verbose_noreg` and `unit/test_nightly_run`*
+- **AC-VN3.1** Given `.github/workflows/nightly-run.yml`, then the scripted step is still before the real step, neither passes `--verbose`, there are two `check_run.py` calls and the failure step calls `nightly_issue.py`. *Test: `unit/test_nightly_run` (existing, kept green) and `unit/test_verbose_noreg`*
+- **AC-VN3.2** Given the offline run the workflow uses (`dev.sh run clean --offline`) in a temp folder, then `check_run.py clean` finds `runs/clean-*/report.json` and passes, and `nightly_issue.py` with a fake `gh` behaves as before. *Test: `unit/test_verbose_noreg` and `unit/test_nightly_run`*
 
 ## Confirm after the merge
 

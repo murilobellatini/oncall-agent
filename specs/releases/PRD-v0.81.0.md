@@ -32,7 +32,7 @@ status: draft
 
 ## Spec
 
-Criteria VB1 to VB3 and NR1 to NR3 in [SPEC-v0.81.0](SPEC-v0.81.0.md).
+Criteria VB1 to VB3 and VN1 to VN3 in [SPEC-v0.81.0](SPEC-v0.81.0.md).
 
 ## Acceptance
 
