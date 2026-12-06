@@ -25,4 +25,4 @@ jobs:
       - name: "2. Check this issue"
         env:
           ISSUE: ${{ github.event.issue.number }}
-        run: python3 scripts/check_open_items.py --issue "$ISSUE"
+        run: python3 scripts/checks/gates.py open --issue "$ISSUE"

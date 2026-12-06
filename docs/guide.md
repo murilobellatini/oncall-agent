@@ -98,7 +98,7 @@ Each version is tagged and has a [release ↗](https://github.com/murilobellatin
 
 ![ai tools](assets/diagrams/ai-tools.svg)
 
-The repo carries its own process, so any AI coding tool can pick it up: `AGENTS.md` is the single source (Codex reads it directly), and Claude Code, GitHub Copilot, Cursor and Gemini CLI each point to it. Six skills hold the work process: `spec`, `deliver`, `mock`, `decide`, `hooks`, `visual-docs` (index in [docs/skills.md](skills.md)). In Claude Code, `/spec <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/install-hooks.sh` once to block pushes with failing tests.
+The repo carries its own process, so any AI coding tool can pick it up: `AGENTS.md` is the single source (Codex reads it directly), and Claude Code, GitHub Copilot, Cursor and Gemini CLI each point to it. Six skills hold the work process: `spec`, `deliver`, `mock`, `decide`, `hooks`, `visual-docs` (index in [docs/skills.md](skills.md)). In Claude Code, `/spec <idea>` starts `spec`; Copilot has the same prompt. Run `scripts/hooks/install-hooks.sh` once to block pushes with failing tests.
 
 ## Open source
 

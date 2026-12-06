@@ -33,9 +33,7 @@ def test_dry_run_prints_each_command_and_runs_none() -> None:
         (("check",), "ruff check"),
         (("check", "types"), "mypy"),
         (("check", "trace"), "trace_report.py"),
-        (("report",), "show_report.py"),
         (("run", "clean", "--offline"), "run.py --scenario clean --offline"),
-        (("bundle",), "bundle_docs.py"),
         (("setup",), "pip install"),
     ):
         got = dev(*args, DEV_DRY="1")
@@ -55,38 +53,28 @@ def test_run_without_key_says_how_to_get_one() -> None:
     assert got.returncode == 1 and "--offline" in got.stderr and "aistudio" in got.stderr
 
 
-def test_offline_run_resolves_and_report_shows_it() -> None:
-    """AC-Y2.5 and AC-Y2.6: the scripted run resolves, saves a report, and `report` prints it."""
+def test_offline_run_resolves() -> None:
+    """AC-Y2.5: the scripted run resolves, saves a report."""
     got = dev("run", "clean", "--offline")
     assert got.returncode == 0 and "STATUS: RESOLVED" in got.stdout and "saved runs/clean-" in got.stdout
-    rep = dev("report", "clean")
-    assert rep.returncode == 0 and "STATUS: RESOLVED" in rep.stdout
-
-
-def test_report_without_a_run_says_to_run_first(tmp_path: Path) -> None:
-    """AC-Y2.6: no saved run: a hint and exit 1."""
-    got = subprocess.run(
-        ["python3", str(ROOT / "scripts" / "show_report.py"), "--runs-dir", str(tmp_path)],
-        capture_output=True,
-        text=True,
-    )
-    assert got.returncode == 1 and "Run one first" in got.stdout
-
-
-def test_bundle_prints_the_file_path(tmp_path: Path) -> None:
-    """AC-Y5.5: dev.sh bundle writes the .txt and prints its path."""
-    got = dev("bundle", str(tmp_path))
-    version = (ROOT / "VERSION").read_text().strip()
-    assert got.returncode == 0 and f"oncall-agent-solution-v{version}.txt" in got.stdout
-    assert (tmp_path / f"oncall-agent-solution-v{version}.txt").exists()
 
 
 def test_dry_commands_are_the_same_as_before() -> None:
     """AC-UI2.5: the commands a dry check prints are exactly the ones main ran."""
     got = dev("check", DEV_DRY="1")
     cmds = [ln for ln in got.stdout.splitlines() if ln.startswith("+ ")]
-    tail = ["-m ruff check .", "-m ruff format --check .", "scripts/check_docstrings.py", "scripts/check_nesting.py"]
-    tail += ["scripts/check_typed_shapes.py", "scripts/check_legacy_names.py", "-m mypy", "scripts/trace_report.py"]
+    tail = [
+        "-m ruff check .",
+        "-m ruff format --check .",
+        "scripts/checks/check_code.py docstrings",
+        "scripts/checks/check_code.py nesting",
+    ]
+    tail += [
+        "scripts/checks/check_typed_shapes.py",
+        "scripts/checks/check_code.py legacy",
+        "-m mypy",
+        "scripts/checks/trace_report.py",
+    ]
     assert len(cmds) == 8 and all(c.endswith(t) for c, t in zip(cmds, tail, strict=True))
 
 

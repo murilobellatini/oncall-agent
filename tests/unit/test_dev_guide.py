@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "docs" / "run-it-yourself.md"
-DEV_COMMANDS = ("setup", "run", "test", "check", "report", "bundle")
-OTHER_SCRIPTS = ("sync_board.py", "clean_branches.sh", "merge_queue.py", "publish_pi.sh")
+DEV_COMMANDS = ("setup", "run", "test", "check")
+OTHER_SCRIPTS = ("board/sync_board.py", "board/clean_branches.sh", "board/merge_queue.py", "ci/publish_pi.sh")
 
 
 def blocks() -> list[str]:

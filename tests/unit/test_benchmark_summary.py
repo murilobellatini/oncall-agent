@@ -79,7 +79,7 @@ def test_table_and_deck_data(tmp_path: Path) -> None:
     )
     md = (tmp_path / "benchmark.md").read_text()
     assert f"Recommended model: {A}" in md and "Rule:" in md and "| Model |" in md and "not " in md
-    spec = importlib.util.spec_from_file_location("make_deck", ROOT / "scripts" / "make_deck.py")
+    spec = importlib.util.spec_from_file_location("make_deck", ROOT / "scripts" / "deck/make_deck.py")
     assert spec and spec.loader
     deck = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(deck)

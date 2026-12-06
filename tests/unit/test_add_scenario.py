@@ -29,8 +29,8 @@ def _load(name: str, rel: str):
     return mod
 
 
-add = _load("add_scenario_t", "scripts/add_scenario.py")
-deck = _load("make_deck_add", "scripts/make_deck.py")
+add = _load("add_scenario_t", "scripts/runs/add_scenario.py")
+deck = _load("make_deck_add", "scripts/deck/make_deck.py")
 
 
 @pytest.fixture
@@ -180,10 +180,10 @@ def test_slide6_links_each_run_row_to_its_journey_and_opens_from_a_hash() -> Non
 
 
 def test_dev_sh_add_calls_the_script_and_the_guide_has_its_block() -> None:
-    """AC-AD3.2: `scripts/dev.sh add` runs scripts/add_scenario.py; the guide shows the command, cost and rule."""
+    """AC-AD3.2: `scripts/dev.sh add` runs scripts/runs/add_scenario.py; the guide shows the command, cost and rule."""
     env = {"DEV_DRY": "1", "PATH": "/usr/bin:/bin"}
     out = subprocess.run(["scripts/dev.sh", "add", "x.json"], cwd=ROOT, env=env, capture_output=True, text=True)
-    assert "scripts/add_scenario.py x.json" in out.stdout
+    assert "scripts/runs/add_scenario.py x.json" in out.stdout
     guide = (ROOT / "docs" / "run-it-yourself.md").read_text()
     assert (
         "scripts/dev.sh add" in guide

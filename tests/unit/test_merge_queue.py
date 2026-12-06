@@ -4,10 +4,12 @@ import importlib.util
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
-from board_names import IN_DEVELOPMENT, SPEC_REVIEW  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts" / "board"))
+from sync_board import IN_DEVELOPMENT, SPEC_REVIEW  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("merge_queue", Path(__file__).parents[2] / "scripts" / "merge_queue.py")
+spec = importlib.util.spec_from_file_location(
+    "merge_queue", Path(__file__).parents[2] / "scripts" / "board/merge_queue.py"
+)
 assert spec and spec.loader
 mq = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mq)

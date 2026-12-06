@@ -30,7 +30,7 @@ def make_repo(tmp: Path) -> Path:
     r.mkdir()
     git = ["git", "-C", str(r)]
     subprocess.run([*git, "init", "-q", "-b", "feat/x"], check=True)
-    for f in ("scripts/lib/ui.sh", "scripts/check_commit_msg.py"):
+    for f in ("scripts/lib/ui.sh", "scripts/checks/check_commit_msg.py"):
         (r / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / f, r / f)
     shutil.copytree(HOOKS, r / "scripts" / "hooks")
@@ -40,7 +40,7 @@ def make_repo(tmp: Path) -> Path:
         r / "scripts/dev.sh",
         '[ -n "$STUB_FAIL" ] && { [ "$STUB_FAIL" = "$2" ] || [ "$STUB_FAIL" = "$1" ]; } && exit 1; exit 0',
     )
-    stub(r / "scripts/clean_branches.sh", 'echo "1 steps: 1 ok, 0 warn, 0 failed"')
+    stub(r / "scripts/board/clean_branches.sh", 'echo "1 steps: 1 ok, 0 warn, 0 failed"')
     stub(r / "gl/gitleaks", '[ "$STUB_FAIL" = gitleaks ] && exit 1; exit 0')
     stub(r / "bin/gh", '[ -n "$STUB_PR" ] && echo "$STUB_PR" || exit 1')
     return r
@@ -72,7 +72,7 @@ def push(branch: str = "feat/x") -> str:
 
 def test_every_entry_point_sources_the_helper() -> None:
     """AC-UI4.1: install-hooks.sh and the four hooks source scripts/lib/ui.sh."""
-    for f in [ROOT / "scripts" / "install-hooks.sh", *HOOKS.iterdir()]:
+    for f in [ROOT / "scripts" / "hooks/install-hooks.sh", *HOOKS.iterdir()]:
         assert "lib/ui.sh" in f.read_text(), f.name
 
 
@@ -126,7 +126,7 @@ def test_pre_push_lines_and_exit_codes(tmp_path: Path) -> None:
         (push(), {"STUB_FAIL": "lint"}),
         (push(), {"STUB_FAIL": "types"}),
         (push(), {"STUB_FAIL": "test"}),
-        (push(), {"STUB_FAIL": "check_releases"}),
+        (push(), {"STUB_FAIL": "releases"}),
         (push(), {"STUB_FAIL": "check_spec_pair", "STUB_PR": "body"}),
     ]:
         bad = run("pre-push", r, stdin=stdin, **fail_env)
@@ -148,7 +148,7 @@ def test_install_hooks_sets_the_hooks_path(tmp_path: Path) -> None:
     """AC-UI4.2: two ok lines, a summary, core.hooksPath set, exit 0."""
     r = make_repo(tmp_path)
     got = subprocess.run(
-        [str(ROOT / "scripts" / "install-hooks.sh")], capture_output=True, text=True, cwd=r, env={**os.environ}
+        [str(ROOT / "scripts" / "hooks/install-hooks.sh")], capture_output=True, text=True, cwd=r, env={**os.environ}
     )
     assert got.returncode == 0, got.stdout
     assert (
@@ -170,7 +170,7 @@ def test_run_guide_covers_the_verbose_output() -> None:
     """AC-UI4.5: the guide names install-hooks.sh, NO_COLOR, one line per step, scenarios and the chown setup."""
     guide = (ROOT / "docs" / "run-it-yourself.md").read_text()
     for needle in (
-        "scripts/install-hooks.sh",
+        "scripts/hooks/install-hooks.sh",
         "NO_COLOR",
         "one line per step",
         "scripts/dev.sh scenarios",

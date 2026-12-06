@@ -20,7 +20,7 @@ Cheap where the work is mechanical, strong where a mistake is costly. Models: Ha
    - **Sonnet:** the default for specs and builds with tests (scripts, templates, workflows, a new check).
    - **Opus:** ambiguous, a contract or safety change, or a design the owner will defend (ADR, schema, guardrails).
    - Two or more "high" on ambiguity, blast radius or novelty: go up one tier. Strong checks and a copy of a pattern: go down one.
-4. **Say it** in one line, and set the card: add `Models: spec X, build Y` to the issue and run `python scripts/set_models.py` to fill the board fields `Spec model` and `Build model`: `Spec: Sonnet. Build: Haiku. Why: ...`. Write the build model in the SPEC (`Recommended model:`).
+4. **Say it** in one line, and set the card: add `Models: spec X, build Y` to the issue and run `python scripts/board/set_models.py` to fill the board fields `Spec model` and `Build model`: `Spec: Sonnet. Build: Haiku. Why: ...`. Write the build model in the SPEC (`Recommended model:`).
 5. **Run** every sub-agent with the card's field as that model (the `model` parameter: `Spec model` for the spec, `Build model` for the build). The owner can overrule.
 6. **Double check while building.** Move up one tier and tell the owner when any of these happens:
    - the same test fails twice after a fix,

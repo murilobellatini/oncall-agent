@@ -5,12 +5,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts"))
-from board_names import ACCEPTANCE, BACKLOG, IN_DEVELOPMENT, SPEC_REVIEW, SPECIFICATION  # noqa: E402
+sys.path.insert(0, str(Path(__file__).parents[2] / "scripts" / "board"))
+from sync_board import ACCEPTANCE, BACKLOG, IN_DEVELOPMENT, SPEC_REVIEW, SPECIFICATION  # noqa: E402
 
-spec = importlib.util.spec_from_file_location(
-    "check_go_gate", Path(__file__).parents[2] / "scripts" / "check_go_gate.py"
-)
+spec = importlib.util.spec_from_file_location("gates", Path(__file__).parents[2] / "scripts" / "checks/gates.py")
 assert spec and spec.loader
 gate = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gate)
@@ -50,7 +48,7 @@ def test_gh_failure_shows_exit_code_and_stderr(monkeypatch, capsys) -> None:  # 
     """A failing gh call prints its exit code and stderr and returns 1, no traceback."""
     failed = subprocess.CompletedProcess([], 4, stdout="", stderr="bad credentials\n")
     monkeypatch.setattr(gate.subprocess, "run", lambda *a, **k: failed)
-    assert gate.main(["--issue", "21"]) == 1
+    assert gate.go_main(["--issue", "21"]) == 1
     assert "gh failed (exit 4): bad credentials" in capsys.readouterr().out
 
 
@@ -71,5 +69,5 @@ def test_ready_pr_still_needs_in_development() -> None:
 def test_draft_flag_is_read_from_the_command_line(monkeypatch, capsys) -> None:  # type: ignore[no-untyped-def]
     """--draft switches the gate to the specification rule (AC-R4.1)."""
     monkeypatch.setattr(gate, "board_statuses", lambda: {47: SPEC_REVIEW})
-    assert gate.main(["--issue", "47", "--draft"]) == 0
-    assert gate.main(["--issue", "47"]) == 1
+    assert gate.go_main(["--issue", "47", "--draft"]) == 0
+    assert gate.go_main(["--issue", "47"]) == 1

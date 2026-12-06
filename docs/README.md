@@ -10,7 +10,7 @@ This index lists every file in `docs/` and what it holds. Pages sit here, the pu
 |---|---|
 | [handbook.md](handbook.md) | Presentation handbook: benchmark a scenario, add one with a golden, show a run |
 | [guide.md](guide.md) | Developer guide: run options, folder map, extend live |
-| [site/deck.html](site/deck.html) | The one deck, 8 slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/publish_pi.sh` (`--dry-run` to check) |
+| [site/deck.html](site/deck.html) | The one deck, 8 slides. Rendered: [open ↗](https://muriloapps.dpdns.org/downloads/oncall-agent/ "Opens an external site"); refresh with `scripts/ci/publish_pi.sh` (`--dry-run` to check) |
 | [architecture.md](architecture.md) | Diagrams: layers, loop, status decision, scenarios |
 | [tools.md](tools.md) | The nine tools: what each does, returns, assumes and is guarded by |
 | [traceability.md](traceability.md) | Each acceptance criterion, its test and pass/fail (generated) |
@@ -25,5 +25,5 @@ This index lists every file in `docs/` and what it holds. Pages sit here, the pu
 | [interview/INTERVIEW_PLAYBOOK.md](interview/INTERVIEW_PLAYBOOK.md) | Walkthrough script, curveballs, questions to ask |
 | [sample-runs/](sample-runs/) | Real Gemini runs per scenario (`scripts/dev.sh samples` redoes them) |
 | [reference/](reference/) | Source documents: assignment PDF, job posting, scope check |
-| [assets/](assets/) | Generated images: `banners/` and `diagrams/` (`scripts/make_banners.py`, `scripts/make_diagrams.py`) |
-| [site/](site/) | What the Pi serves: the one deck (`scripts/publish_pi.sh`) |
+| [assets/](assets/) | Generated images: `banners/` and `diagrams/` (`scripts/generators/make_diagrams.py --banners`, `scripts/generators/make_diagrams.py`) |
+| [site/](site/) | What the Pi serves: the one deck (`scripts/ci/publish_pi.sh`) |

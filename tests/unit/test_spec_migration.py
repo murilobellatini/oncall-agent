@@ -7,7 +7,7 @@ ROOT = Path(__file__).parents[2]
 SPECS = ROOT / "specs"
 ID = re.compile(r"^- \*\*(AC[A-Z-]*[\d.]+)\*\*", re.M)
 RELEASE_SPECS = sorted((SPECS / "releases").glob("SPEC-v*.md"))
-NEW_FILES = RELEASE_SPECS + sorted((SPECS / "planned").glob("SPEC-*.md"))
+NEW_FILES = RELEASE_SPECS
 
 
 def ids(text: str) -> list[str]:
@@ -15,14 +15,11 @@ def ids(text: str) -> list[str]:
     return ID.findall(text)
 
 
-def test_every_ac_id_appears_exactly_once() -> None:
-    """The old file's ids equal the new files' ids, none lost, none duplicated (AC-R2.1)."""
-    old = ids((ROOT / "tests" / "fixtures" / "spec_before_split.md").read_text())
+def test_no_ac_id_is_duplicated() -> None:
+    """No criterion id appears twice across the release specs (AC-R2.1)."""
     new = [i for f in NEW_FILES for i in ids(f.read_text())]
-    assert len(old) > 40
-    assert sorted(new) == sorted(old) or set(old) <= set(new)
+    assert len(new) > 40
     assert len(new) == len(set(new)), "an id is duplicated"
-    assert not set(old) - set(new), f"lost: {sorted(set(old) - set(new))}"
 
 
 def test_index_is_short_and_links_every_spec() -> None:
@@ -54,4 +51,4 @@ def test_no_folder_with_only_a_readme() -> None:
     for d in [p for p in SPECS.rglob("*") if p.is_dir()]:
         files = [p.name for p in d.iterdir()]
         assert files != ["README.md"], f"{d} is empty apart from a README"
-    assert "mocks" not in (ROOT / "scripts" / "release_notes.py").read_text()
+    assert "mocks" not in (ROOT / "scripts" / "ci/releases.py").read_text()

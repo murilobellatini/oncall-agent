@@ -37,7 +37,7 @@ Isolation is code, not a promise: `tests/conftest.py` removes the API key and bl
 
 ![stats](assets/diagrams/sdd-stats.svg)
 
-The numbers are counted from the repo by `scripts/make_diagrams.py` each time it runs, not typed by hand.
+The numbers are counted from the repo by `scripts/generators/make_diagrams.py` each time it runs, not typed by hand.
 
 ## Use it with your own AI tool
 

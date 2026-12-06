@@ -3,7 +3,9 @@
 from importlib import util
 from pathlib import Path
 
-spec = util.spec_from_file_location("ccm", Path(__file__).resolve().parents[2] / "scripts" / "check_commit_msg.py")
+spec = util.spec_from_file_location(
+    "ccm", Path(__file__).resolve().parents[2] / "scripts" / "checks/check_commit_msg.py"
+)
 assert spec and spec.loader
 ccm = util.module_from_spec(spec)
 spec.loader.exec_module(ccm)

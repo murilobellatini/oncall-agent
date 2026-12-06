@@ -131,7 +131,6 @@ No key, no cost. Scenarios: clean, rollback_fails, injection, flaky_tools, payme
 
 ```bash
 scripts/dev.sh run clean --offline
-scripts/dev.sh report                      # report of the last saved run
 scripts/dev.sh journey                     # every case into build/journey/<case>/, each checked
 scripts/dev.sh journey rollback_fails      # one case
 scripts/dev.sh journey rollback_fails --live    # real model
@@ -167,7 +166,7 @@ Every run gives four linked outputs, all rendered from the report fields. A solv
 
 ```bash
 scripts/dev.sh setup            # venv and packages (add --dev for check tools)
-scripts/install-hooks.sh        # once after a clone: pre-commit, commit-msg, pre-push, post-merge
+scripts/hooks/install-hooks.sh        # once after a clone: pre-commit, commit-msg, pre-push, post-merge
 scripts/dev.sh test             # all tests, no network, no cost
 scripts/dev.sh check            # lint, types, criterion-to-test report (add lint, types or trace for one)
 ```
@@ -230,11 +229,10 @@ scripts/dev.sh golden db_failover --from build/journey/db_failover/report.json  
 <summary>Docs and board</summary>
 
 ```bash
-scripts/dev.sh bundle              # all docs and source in one .txt for NotebookLM
-python scripts/sync_board.py       # sync board columns with issues and PRs
-python scripts/merge_queue.py      # squash-merge queued green PRs (--dry-run to only look)
-scripts/clean_branches.sh          # delete merged or closed local branches (--dry-run)
-python scripts/set_models.py       # set Spec model and Build model on every card (--dry-run)
+python scripts/board/sync_board.py       # sync board columns with issues and PRs
+python scripts/board/merge_queue.py      # squash-merge queued green PRs (--dry-run to only look)
+scripts/board/clean_branches.sh          # delete merged or closed local branches (--dry-run)
+python scripts/board/set_models.py       # set Spec model and Build model on every card (--dry-run)
 ```
 </details>
 
@@ -250,7 +248,7 @@ sudo chown -R $USER /var/www/html/downloads/oncall-agent
 Then publish (`--dry-run` only stages the files in a temp folder).
 
 ```bash
-scripts/publish_pi.sh
+scripts/ci/publish_pi.sh
 ```
 </details>
 

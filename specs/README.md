@@ -11,7 +11,7 @@ No feature enters without a PRD, a spec with acceptance criteria, tasks and a te
 
 1. **Source** in `docs/reference/` (assignment PDF, job posting). Never edited.
 2. **PRD** per issue: why and what, in a draft PR the owner reviews before any build. It is the release PRD, with `issue: n` in its front matter and a link to the issue. The owner approves it with the mock.
-3. **SPEC**: one file per issue and version, `specs/releases/SPEC-vX.Y.Z.md`, with the same issue and version as the PRD. Every criterion names the test that proves it. No test, no "done". CI runs `scripts/check_spec_pair.py`.
+3. **SPEC**: one file per issue and version, `specs/releases/SPEC-vX.Y.Z.md`, with the same issue and version as the PRD. Every criterion names the test that proves it. No test, no "done". CI runs `scripts/checks/check_spec_pair.py`.
 4. **TASKS**: a checklist in the PRD and in the SPEC, ticked as they are built; the traceability report shows done of total per release.
 5. **Release**: version bump in `VERSION`, entry in `CHANGELOG.md`, git tag `vX.Y.Z`.
 6. **Scope check**: `docs/reference/scope-check.md` compares source vs solution before every release.

@@ -126,7 +126,7 @@ def test_nothing_live_runs_under_test_check_ci_or_deck() -> None:
     for fn in ("check()", "test_all()"):
         body = dev.split(fn, 1)[1].split("\n}\n", 1)[0]
         assert "regen_samples" not in body and "samples" not in body, fn
-    for path in [*(ROOT / ".github" / "workflows").glob("*.yml"), ROOT / "scripts" / "make_deck.py"]:
+    for path in [*(ROOT / ".github" / "workflows").glob("*.yml"), ROOT / "scripts" / "deck/make_deck.py"]:
         text = path.read_text()
         assert "regen_samples" not in text and "dev.sh samples" not in text, path.name
     assert "GEMINI_API_KEY" in (ROOT / "tests" / "conftest.py").read_text()
@@ -174,7 +174,7 @@ def test_model_and_all_flags_choose_the_models() -> None:
     """AC-LS12: `--model M` runs one model, `--all` the three, none by default beyond the default model."""
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("regen_samples", ROOT / "scripts" / "regen_samples.py")
+    spec = importlib.util.spec_from_file_location("regen_samples", ROOT / "scripts" / "runs/regen_samples.py")
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

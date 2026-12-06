@@ -4,8 +4,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
-from close_gate import stuck_items  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts" / "board"))
+from sync_board import stuck_items  # noqa: E402
 
 SKILLS = ["write-short", "issue", "close"]
 

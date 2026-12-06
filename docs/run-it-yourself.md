@@ -22,7 +22,7 @@ Every script and every git hook prints one line per step (`ok`, `warn` or `faile
 Install the git hooks once after a clone (they run `pre-commit`, `commit-msg`, `pre-push` and `post-merge`):
 
 ```bash
-scripts/install-hooks.sh
+scripts/hooks/install-hooks.sh
 ```
 
 ## Run and check
@@ -49,12 +49,6 @@ Run the same incident with the real model (needs `GEMINI_API_KEY` in `.env`, a f
 
 ```bash
 scripts/dev.sh run rollback_fails
-```
-
-Print the incident report of the last saved run.
-
-```bash
-scripts/dev.sh report
 ```
 
 Run all tests, no network, no cost.
@@ -202,34 +196,28 @@ scripts/dev.sh benchmark --scenario-file my.json --runs 3
 
 ## Docs and the board
 
-Put all docs and source in one `.txt` file outside the repo for NotebookLM; it is named with the version.
-
-```bash
-scripts/dev.sh bundle
-```
-
 Sync the board columns with the issues and pull requests.
 
 ```bash
-python scripts/sync_board.py
+python scripts/board/sync_board.py
 ```
 
 Delete local branches whose pull request is merged or closed (add `--dry-run` to only look).
 
 ```bash
-scripts/clean_branches.sh
+scripts/board/clean_branches.sh
 ```
 
 Run the merge queue: squash-merge the queued green pull requests, one at a time (add `--dry-run` to only look).
 
 ```bash
-python scripts/merge_queue.py
+python scripts/board/merge_queue.py
 ```
 
 Set the model on every card: creates the board fields `Spec model` and `Build model` if missing, then copies each open issue's `Models: spec X, build Y` line into them (add `--dry-run` to only look).
 
 ```bash
-python scripts/set_models.py
+python scripts/board/set_models.py
 ```
 
 Publish the slides and the deck to the Pi site (only the owner, after a deck merge). It needs no sudo. If the folder is not writable it stops and prints the one-time setup, run it once:
@@ -241,7 +229,7 @@ sudo chown -R $USER /var/www/html/downloads/oncall-agent
 Then publish (add `--dry-run` to only stage the files in a temp folder).
 
 ```bash
-scripts/publish_pi.sh
+scripts/ci/publish_pi.sh
 ```
 
 More: [developer guide](guide.md), [skills](skills.md).

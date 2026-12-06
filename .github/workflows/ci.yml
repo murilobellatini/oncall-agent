@@ -43,8 +43,6 @@ jobs:
       - name: "Install runtime and quality tools"
         if: env.CODE == 'true'
         run: pip install -r requirements-dev.txt
-      - name: "Explain this job in the run summary"
-        run: python3 scripts/ci_explain.py ci
       - name: "Lint and format (ruff)"
         if: env.CODE == 'true'
         run: scripts/dev.sh check lint
@@ -82,42 +80,42 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           TITLE: ${{ github.event.pull_request.title }}
-        run: python3 scripts/check_commit_msg.py --text "$TITLE"
+        run: python3 scripts/checks/check_commit_msg.py --text "$TITLE"
       - name: "Links in the description work"
         if: github.event_name == 'pull_request'
         env:
           BODY: ${{ github.event.pull_request.body }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/check_links.py --text "$BODY"
+        run: python3 scripts/checks/check_links.py --text "$BODY"
       - name: "Build gate (card in In Development; a draft may be in Specification or Spec Review)"
         if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
           BODY: ${{ github.event.pull_request.body }}
           DRAFT: ${{ github.event.pull_request.draft && '--draft' || '' }}
-        run: python3 scripts/check_go_gate.py $DRAFT --text "$BODY"
+        run: python3 scripts/checks/gates.py go $DRAFT --text "$BODY"
       - name: "Spec pair (one PRD and one SPEC for the closed issue)"
         if: github.event_name == 'pull_request'
         env:
           BODY: ${{ github.event.pull_request.body }}
           READY: ${{ github.event.pull_request.draft && '' || '--ready' }}
           BASE: ${{ github.event.pull_request.base.ref }}
-        run: python3 scripts/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
+        run: python3 scripts/checks/check_spec_pair.py $READY --text "$BODY" --files "$(git diff --name-only "origin/$BASE...HEAD" | tr '\n' ' ')"
       - name: "Releases consistent (PRD, SPEC, indexes, CHANGELOG, VERSION bump)"
         if: github.event_name == 'pull_request'
-        run: python3 scripts/check_releases.py --base "origin/${{ github.event.pull_request.base.ref }}"
+        run: python3 scripts/ci/releases.py check --base "origin/${{ github.event.pull_request.base.ref }}"
       - name: "Open items (ticked, or (owner) with a link)"
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           BODY: ${{ github.event.pull_request.body }}
-        run: python3 scripts/check_open_items.py --text "$BODY"
+        run: python3 scripts/checks/gates.py open --text "$BODY"
       - name: "Close gate (closed issues sit in Acceptance or Done, with a reason and ticks)"
         if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
           BODY: ${{ github.event.pull_request.body }}
-        run: python3 scripts/check_close_gate.py --text "$BODY"
+        run: python3 scripts/checks/gates.py close --text "$BODY"
       - name: "Say when a board check is skipped"
         if: env.BOARD_TOKEN == ''
         run: 'echo "::notice::Build gate, close gate, merge queue and board sync skipped, add the secret BOARD_TOKEN (repo and project scopes)."'
@@ -125,19 +123,19 @@ jobs:
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/release_tag.py --apply
+        run: python3 scripts/ci/releases.py tag --apply
       - name: "PRD, SPEC, indexes, tags and releases agree (main or by hand)"
         if: env.HEAVY == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 scripts/check_releases.py --remote
+        run: python3 scripts/ci/releases.py check --remote
       - name: "Sync the board (main)"
         if: github.event_name == 'push' && env.BOARD_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
-        run: python3 scripts/sync_board.py
+        run: python3 scripts/board/sync_board.py
       - name: "Merge queue: merge the next green PR"
         if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
-        run: python3 scripts/merge_queue.py --self ${{ github.event.pull_request.number }}
+        run: python3 scripts/board/merge_queue.py --self ${{ github.event.pull_request.number }}

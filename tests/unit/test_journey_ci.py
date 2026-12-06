@@ -37,7 +37,7 @@ def test_scenario_that_breaks_a_rule_fails_ci(tmp_path, monkeypatch):
     """AC-JI3: a case with an action that has no reasoning makes the command exit 1 and print AC-JO3."""
     real = cases.run_scripted("clean")
     real.steps = [s for s in real.steps if s["type"] != "reasoning"]
-    monkeypatch.setattr(cases, "report_for", lambda name, **kw: real)
+    monkeypatch.setattr(cli, "report_for", lambda name, **kw: real)
     lines: list[str] = []
     code = cli.main(["clean", "--out", str(tmp_path)], root=tmp_path, env={}, out=lines.append)
     assert code == 1 and any("AC-JO3" in x for x in lines) and any("failed" in x for x in lines)

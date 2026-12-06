@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 UI = ROOT / "scripts" / "lib" / "ui.sh"
-SCRIPTS = ("dev.sh", "clean_branches.sh", "publish_pi.sh")
+SCRIPTS = ("dev.sh", "board/clean_branches.sh", "ci/publish_pi.sh")
 ESC = "\x1b["
 DEST = "/var/www/html/downloads/oncall-agent"
 
@@ -83,8 +83,8 @@ def test_dry_runs_print_one_line_per_step_and_a_summary(tmp_path: Path) -> None:
     path = fake_bin(tmp_path)
     outs = [
         run_script("dev.sh", "check", DEV_DRY="1"),
-        run_script("clean_branches.sh", "--dry-run", PATH=path),
-        run_script("publish_pi.sh", "--dry-run"),
+        run_script("board/clean_branches.sh", "--dry-run", PATH=path),
+        run_script("ci/publish_pi.sh", "--dry-run"),
     ]
     for got in outs:
         lines = plain(got.stdout)
@@ -118,7 +118,7 @@ def test_colour_on_a_terminal_unless_no_color() -> None:
 
 def test_publish_never_calls_sudo_and_uses_rsync() -> None:
     """AC-UI2.6: rsync -rt --delete and chmod a+rX into the Pi folder; sudo only inside the chown hint."""
-    text = (ROOT / "scripts" / "publish_pi.sh").read_text()
+    text = (ROOT / "scripts" / "ci/publish_pi.sh").read_text()
     code = [ln for ln in text.splitlines() if not ln.lstrip().startswith("#")]
     assert all("chown" in ln for ln in code if "sudo" in ln)
     assert "rsync -rt --delete" in text and "chmod -R a+rX" in text or "chmod a+rX" in text
@@ -127,15 +127,15 @@ def test_publish_never_calls_sudo_and_uses_rsync() -> None:
 
 def test_publish_stops_clearly_when_the_folder_is_not_writable(tmp_path: Path) -> None:
     """AC-UI2.7: failed, a message and the exact chown command, exit not 0, nothing published."""
-    got = run_script("publish_pi.sh", PUBLISH_DEST="/proc/nope/oncall-agent")
+    got = run_script("ci/publish_pi.sh", PUBLISH_DEST="/proc/nope/oncall-agent")
     assert got.returncode != 0 and "  failed " in got.stdout and "not writable" in got.stdout
     assert "sudo chown -R $USER /proc/nope/oncall-agent" in got.stdout
-    assert "sudo chown -R \\$USER $dest" in (ROOT / "scripts" / "publish_pi.sh").read_text()  # default is DEST
+    assert "sudo chown -R \\$USER $dest" in (ROOT / "scripts" / "ci/publish_pi.sh").read_text()  # default is DEST
 
 
 def test_publish_dry_run_needs_no_write_access() -> None:
     """AC-UI2.8: staged in a temp folder, ok, exit 0, even with an unwritable target."""
-    got = run_script("publish_pi.sh", "--dry-run", PUBLISH_DEST="/proc/nope/oncall-agent")
+    got = run_script("ci/publish_pi.sh", "--dry-run", PUBLISH_DEST="/proc/nope/oncall-agent")
     assert (
         got.returncode == 0 and "nothing published" in got.stdout and "failed" not in got.stdout.replace("0 failed", "")
     )
@@ -146,7 +146,7 @@ def test_publish_copies_into_a_writable_folder(tmp_path: Path) -> None:
     dest = tmp_path / "site"
     (dest).mkdir()
     (dest / "stale.txt").write_text("old")
-    got = run_script("publish_pi.sh", PUBLISH_DEST=str(dest))
+    got = run_script("ci/publish_pi.sh", PUBLISH_DEST=str(dest))
     assert got.returncode == 0, got.stdout + got.stderr
     assert (dest / "index.html").exists() and not (dest / "stale.txt").exists()
     assert (dest / "index.html").stat().st_mode & stat.S_IROTH
