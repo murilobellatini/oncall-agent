@@ -118,7 +118,7 @@ SUBFOLDERS = {
         "check_typed_shapes.py", "gates.py", "trace_report.py",
     },
     "board": {"clean_branches.sh", "merge_queue.py", "set_models.py", "sync_board.py"},
-    "ci": {"publish_pi.sh", "releases.py"},
+    "ci": {"main_failure.py", "publish_pi.sh", "releases.py"},
     "generators": {"banners.json", "make_diagrams.py"},
     "deck": {"check_slides.py", "make_deck.py"},
     "runs": {"add_scenario.py", "benchmark.py", "regen_golden.py", "regen_samples.py"},

@@ -16,6 +16,8 @@ Every ask becomes an issue on the board. Rules: `CONSTITUTION.md` (Work flow). A
 | Done | closed as Done |
 | Dropped | closed as Not planned or Duplicate |
 
+Browser tests run only after the merge (a push to `main`); a red `main` run opens a backlog card by itself (`scripts/ci/main_failure.py`).
+
 ## Steps
 1. **Title and body.** Use the `backlog-request` template and the shape of the example in `write-short`: title under 6 words, lead paragraph, `**Requirements**`, `**Check before closing**` (smallest list; `close` ticks what it can; an open item is a clickable link to what to check, then `(owner)` (see `write-short`), else `scripts/checks/gates.py open` fails), PRD line.
 2. **Priority** (required): 1 Critical, 2 High, 3 Medium, 4 Low. Infer it from the ask, the deadline (Interview Dec 7) and other cards. Unsure? Ask in one line.

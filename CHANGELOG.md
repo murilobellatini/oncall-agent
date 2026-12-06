@@ -5,6 +5,16 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.76.2 - 2026-12-06
+
+A red CI run on `main` now opens a backlog card, and two bugs behind recent red runs are fixed.
+
+**What changed**
+- New CI step and `scripts/ci/main_failure.py`: a failed run on `main` opens one issue (run link, Priority 2, Package Delivery), once per run id.
+- The merge queue adds and removes `needs-fix` through `gh api` (REST), because `gh pr edit` fails with gh 2.46 on the `projectCards` error.
+- On a phone the sticky "Model" column no longer covers the "Gate" header in the deck table.
+- Skill `issue`: browser tests run only after the merge.
+
 ## 0.76.1 - 2026-12-06
 
 A new git worktree pushes without a manual venv step, and a push costs less.

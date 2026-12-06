@@ -134,6 +134,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
         run: python3 scripts/board/sync_board.py
+      - name: "Open a backlog card when main fails"
+        if: failure() && github.event_name == 'push' && env.BOARD_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ secrets.BOARD_TOKEN }}
+        run: python3 scripts/ci/main_failure.py "${{ github.run_id }}" "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
       - name: "Merge queue: merge the next green PR"
         if: github.event_name == 'pull_request' && env.BOARD_TOKEN != ''
         env:
