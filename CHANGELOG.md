@@ -5,6 +5,15 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.77.0 - 2026-12-06
+
+Two skills from the unmerged branch reach main: many cards in one release, and keeping an issue current.
+
+**What changed**
+- Skills `bundle-release` and `issue-update` in `.claude/skills/`, with rows in `docs/skills.md` and the list in `AGENTS.md`.
+- Skill `issue` hands over to `issue-update` when the owner asks to change an existing issue.
+- New test `tests/unit/test_skill_index.py` checks that every skill folder is indexed.
+
 ## 0.76.2 - 2026-12-06
 
 A red CI run on `main` now opens a backlog card, and two bugs behind recent red runs are fixed.

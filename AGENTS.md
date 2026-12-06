@@ -9,7 +9,7 @@ This repo is spec-driven: Murilo decides what ships, the AI drafts specs, builds
 
 ## Workflow
 
-Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `write-short`, `pick-model`.
+Rules live in `CONSTITUTION.md`, once. Steps live in the skills in `.claude/skills/` (index: `docs/skills.md`): `issue`, `board`, `spec`, `mock`, `decide`, `deliver`, `close`, `hooks`, `visual-docs`, `write-short`, `pick-model`, `bundle-release`, `issue-update`.
 
 1. New ask: skill `issue`. Build only cards the owner moved to In Development: skill `board`.
 2. Read `CONSTITUTION.md` and the SPEC of your issue (`specs/releases/`; `specs/SPEC.md` is the index).
