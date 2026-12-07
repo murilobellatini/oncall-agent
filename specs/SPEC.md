@@ -74,6 +74,7 @@ description: Index of the per-release specs, the goal and the traceability to th
 | v0.81.1 | #177 | [PRD](releases/PRD-v0.81.1.md) | [SPEC](releases/SPEC-v0.81.1.md) | SD1 |
 | v0.82.0 | #179 | [PRD](releases/PRD-v0.82.0.md) | [SPEC](releases/SPEC-v0.82.0.md) | VL1 to VL3 |
 | v0.82.1 | #184 | [PRD](releases/PRD-v0.82.1.md) | [SPEC](releases/SPEC-v0.82.1.md) | RF1 to RF5 |
+| v0.82.2 | #150 | [PRD](releases/PRD-v0.82.2.md) | [SPEC](releases/SPEC-v0.82.2.md) | PD1 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|

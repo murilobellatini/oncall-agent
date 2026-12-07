@@ -143,19 +143,20 @@ def test_c4_has_labelled_arrows_and_names_every_resource() -> None:
         assert (ROOT / rel).exists(), rel
 
 
-def test_c4_shows_the_person_paged_and_who_triggers_the_page() -> None:
-    """AC-DR4.2: the person paged, the code (not the report) triggers the page, and how the code checks it."""
+def test_c4_shows_the_page_as_a_sim_record_and_who_triggers_it() -> None:
+    """AC-DR4.2, AC-PD1.1: the page is a record in the sim world (no person), the code triggers it."""
     text = _text(_svg("c4-containers"))
     for word in (
-        "Person paged",
-        "pages with",
-        "The code pages, not the report",
+        "page records",
+        "No one is paged for real",
+        "The code decides to page, not the report",
         "healthy",
         "confidence at least 0.7",
         "fix verified",
         "record",
     ):
         assert word in text, word
+    assert "Person paged" not in text and "pages with" not in text
     assert Policy().min_confidence == 0.7
 
 
