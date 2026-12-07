@@ -5,6 +5,14 @@ description: Every release with its changes.
 ---
 # Changelog
 
+## 0.82.1 - 2026-12-07
+
+Deck review fixes: plain words, a header link, a clean-first demo and a three-step slide 7.
+
+**What changed**
+- Safety tile removed; slide 2 opens on the clean case; the empty model row reads "no data (quota)".
+- GitHub chip moved to the header; slide 7 is three step cards; jargon swapped on slides 3 to 5 and the trade-offs diagram.
+
 ## 0.82.0 - 2026-12-07
 
 `run.py` has one flag for how much it prints: `--verbosity quiet|normal|full`, default `normal`.

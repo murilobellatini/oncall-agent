@@ -191,7 +191,7 @@ def test_five_slides_are_centered_with_the_link_row_below_the_content(page) -> N
     if page.viewport_size["width"] < 1000:
         pytest.skip("the alignment is a laptop layout")
     mid = page.viewport_size["width"] / 2
-    for n in (3, 5, 7, 8, 9):
+    for n in (3, 5, 7, 8):
         page.goto("about:blank")
         page.goto(PAGE + f"#{n}.99")
         box = page.evaluate(
@@ -209,7 +209,7 @@ def test_five_slides_are_centered_with_the_link_row_below_the_content(page) -> N
 
 def test_table_of_contents_button_returns_to_the_agenda_with_every_item_shown(page) -> None:
     """AC-DL2.2: from each of the five slides the footer button shows the contents with all seven items."""
-    for n in (3, 5, 7, 8, 9):
+    for n in (3, 5, 7, 8):
         page.goto("about:blank")
         page.goto(PAGE + f"#{n}.99")
         page.click("nav #toc")

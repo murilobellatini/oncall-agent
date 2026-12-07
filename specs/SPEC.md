@@ -3,7 +3,6 @@ type: Spec
 title: Spec index
 description: Index of the per-release specs, the goal and the traceability to the assignment PDF.
 ---
-# Spec index
 **Goal:** at 03:14 UTC, four alerts fire after `fraud-detection-service v2.3.1`. The agent resolves it without waking a human, or pages one with a full report. **Users:** the on-call engineer (sleeps unless needed) and the team that owns the incident afterwards. **Success:** 4 alerts back inside their limits within about 10 simulated minutes, no human paged, a report an engineer can trust. **Out of scope:** real infrastructure, concurrent incidents, learning from past incidents, sub-agents.
 | Version | Issue | PRD | SPEC | Covers |
 |---|---|---|---|---|
@@ -74,6 +73,7 @@ description: Index of the per-release specs, the goal and the traceability to th
 | v0.81.0 | #175 | [PRD](releases/PRD-v0.81.0.md) | [SPEC](releases/SPEC-v0.81.0.md) | VB1 to VB3, VN1 to VN3 |
 | v0.81.1 | #177 | [PRD](releases/PRD-v0.81.1.md) | [SPEC](releases/SPEC-v0.81.1.md) | SD1 |
 | v0.82.0 | #179 | [PRD](releases/PRD-v0.82.0.md) | [SPEC](releases/SPEC-v0.82.0.md) | VL1 to VL3 |
+| v0.82.1 | #184 | [PRD](releases/PRD-v0.82.1.md) | [SPEC](releases/SPEC-v0.82.1.md) | RF1 to RF5 |
 ## Traceability to the PDF
 | PDF requirement | Stories |
 |---|---|

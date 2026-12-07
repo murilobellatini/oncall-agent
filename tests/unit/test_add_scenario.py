@@ -174,7 +174,7 @@ def test_slide6_links_each_run_row_to_its_journey_and_opens_from_a_hash() -> Non
     js = (ROOT / "docs" / "site" / "deck.js").read_text()
     assert '<a class="x" href="\'+r.page+\'"' in js
     assert "#quality" in js and "openFull()" in js and "D.cases.map" in js
-    assert "No golden for" in js and "scripts/dev.sh golden" in js
+    assert "No approved answer for" in js and "scripts/dev.sh golden" in js
     data = deck.slide6()
     assert all(r["page"] for m in data["rows"].values() for rs in m.values() for r in rs)
 
