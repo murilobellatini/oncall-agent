@@ -234,10 +234,10 @@ def test_deployment_names_exist_in_the_workflow_and_a_wrong_name_fails() -> None
     assert deployment_name_problems(svg_text + " ubuntu-latest flaky_tools", "name: x", run_py)
 
 
-def test_the_person_paged_is_simulated_and_gets_the_report() -> None:
-    """AC-DR4.8: the recipient is simulated, page_oncall writes a record to the sim world, the page."""
+def test_the_page_is_a_sim_record_and_no_one_is_paged() -> None:
+    """AC-DR4.8, AC-PD1.1: page_oncall writes a record to the sim world; no one is paged for real."""
     text = _text(_svg("c4-containers"))
-    for word in ("simulated", "page_oncall writes a record to the sim world", "delivers the incident report"):
+    for word in ("page_oncall only writes a record to the sim world", "The report goes to the Pi"):
         assert word in text, word
     acts = (ROOT / "src/incident_agent/tools/action_tools.py").read_text()
     assert "w.pages.append" in acts and "PD-" in acts

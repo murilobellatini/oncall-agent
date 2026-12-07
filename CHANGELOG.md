@@ -7,7 +7,7 @@ description: Every release with its changes.
 
 ## 0.82.2 - 2026-12-07
 
-The containers diagram no longer shows a person being paged: a page only writes a record to the sim world, and the report goes to the Pi.
+The containers diagram no longer shows a person being paged: a page only writes a record to the sim world, and the report goes to the Pi. The slide 5 clean case example is now two links out (report and scenario), and the publish dry run no longer fails on a pipe.
 
 ## 0.82.1 - 2026-12-07
 

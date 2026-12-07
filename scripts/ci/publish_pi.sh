@@ -26,7 +26,7 @@ ok "fix image paths"
 if [ "$dry" = 1 ]; then
   ok "stage in a temp folder, nothing published (dry run)"
   echo "          staged in $stage:"
-  (cd "$stage" && find . -type f | sort | head -20 | sed 's/^/          /')
+  (cd "$stage" && find . -type f | sort | sed -n '1,20p' | sed 's/^/          /')
   summary; exit
 fi
 [ -d "$dest" ] || mkdir -p "$dest" 2>/dev/null || true

@@ -183,9 +183,12 @@ def test_report_slide_lists_field_names_in_two_equal_lists_with_tooltips() -> No
 
 
 def test_report_slide_dropped_fields_link_to_147_and_modals_exist() -> None:
-    """AC-CS6.2: the dropped fields modal names both fields and links #147; clean case and out of scope are modals."""
-    for name in ("clean", "dropped", "scope"):
+    """AC-CS6.2: dropped fields modal links #147; out of scope is a modal; clean case is two links out."""
+    for name in ("dropped", "scope"):
         assert f'data-modal="{name}"' in _section("s6") and f" {name}:['" in JS
+    for rel in ("docs/sample-runs/clean.json", "scenarios/clean.json"):
+        assert f"blob/main/{rel}" in _section("s6") and (ROOT / rel).exists()
+    assert 'data-modal="clean"' not in _section("s6")
     dropped = re.search(r" dropped:\[(.*?)\n scope:", JS, re.S).group(1)
     assert "ruled_out" in dropped and "residual_risk" in dropped and "GH+'issues/147" in dropped
 
