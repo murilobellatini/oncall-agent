@@ -151,7 +151,7 @@ def test_every_link_in_every_modal_and_slide_state_is_allowed(page) -> None:
     for n in (3, 5, 7, 8, 9):
         page.goto(PAGE + f"#{n}.99")
         grab()
-    for name in ("arch", "trust", "clean", "dropped", "scope"):
+    for name in ("arch", "trust", "dropped", "scope"):
         page.goto("about:blank")
         page.goto(PAGE + "#7.99" if name != "arch" else PAGE + "#5.99")
         page.evaluate(f"document.querySelector('[data-modal={name}]').click()")

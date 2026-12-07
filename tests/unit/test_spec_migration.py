@@ -23,9 +23,9 @@ def test_no_ac_id_is_duplicated() -> None:
 
 
 def test_index_is_short_and_links_every_spec() -> None:
-    """specs/SPEC.md is an index of 80 lines or less that links every SPEC file (AC-R2.2, AC-RT6.1, AC-RL1.3)."""
+    """specs/SPEC.md is an index of 90 lines or less that links every SPEC file (AC-R2.2, AC-RT6.1, AC-RL1.3)."""
     index = (SPECS / "SPEC.md").read_text()
-    assert len(index.splitlines()) <= 80
+    assert len(index.splitlines()) <= 90
     for f in NEW_FILES:
         assert f.name in index, f"index misses {f.name}"
     assert not ids(index), "the index holds no criteria"

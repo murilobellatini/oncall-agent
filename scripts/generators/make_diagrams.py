@@ -288,7 +288,6 @@ def c4() -> str:
     b += nbox(20, r1, 190, h, "You on the CLI", "terminal: run.py", outside=True)
     b += nbox(20, r2, 190, h, "Nightly schedule", "GitHub Actions cron", outside=True)
     b += nbox(550, 20, 180, 70, "Gemini API", "Google, HTTPS", outside=True)
-    b += nbox(1090, r1, 170, h, "Person paged", "simulated recipient", outside=True)
     b += nbox(1090, r2, 170, h, "The Pi", "hosts deck, journeys", outside=True)
     b += nbox(cols[0], r1, w, h, "run.py", "entry point, reads .env", WARN)
     b += nbox(cols[1], r1, w, h, "core/agent.py", "the loop: ask, check", ACC)
@@ -304,27 +303,26 @@ def c4() -> str:
     b += edge([(640, 170), (640, 90)], "asks, tool calls (HTTPS)", 652, 134, ACC, "start")
     b += edge([(640, 254), (640, 320)], "each call: allow or deny", 652, 292, OK, "start")
     b += edge([(640, 404), (640, 470)], "only if allowed", 652, 442, OK, "start")
-    b += edge([(730, 512), (830, 512)], "reads, writes", 780, 502)
+    b += edge([(730, 512), (830, 512)], "reads, writes,|page records", 780, 480)
     b += edge([(920, 254), (920, 320)], "status, page", 932, 292, OK, "start")
-    b += edge([(1010, 212), (1090, 212)], "pages with|the report", 1050, 178, BAD)
     b += edge([(1010, 362), (1090, 362)], "saved JSON|publish_pi.sh", 1050, 346)
     b += txt(
         640,
         628,
-        "The code pages, not the report: metrics healthy, confidence at least 0.7, fix verified. The report is a record.",
+        "The code decides to page, not the report: metrics healthy, confidence at least 0.7, fix verified. The report is a record.",
         15,
         "#ffffff",
     )
     b += txt(
         640,
         654,
-        "The person paged is simulated: page_oncall writes a record to the sim world, and the page delivers the incident report.",
+        "No one is paged for real: page_oncall only writes a record to the sim world. The report goes to the Pi.",
         15,
     )
     return svg(
         680,
         b,
-        "C4 container view with labelled arrows: triggers start run.py, the agent asks Gemini, safety checks each tool call, the final check pages the simulated person",
+        "C4 container view with labelled arrows: triggers start run.py, the agent asks Gemini, safety checks each tool call, page_oncall writes a record to the sim world and the report goes to the Pi",
     )
 
 
