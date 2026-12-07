@@ -1,0 +1,7 @@
+{
+  "model": "gemini-3-flash-preview",
+  "case": "rollback_fails",
+  "n": 3,
+  "error": "all models failed: gemini-3-flash-preview: HTTP 429: {\n  \"error\": {\n    \"code\": 429,\n    \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error,",
+  "ran_at": "2026-12-07T09:10:08Z"
+}
