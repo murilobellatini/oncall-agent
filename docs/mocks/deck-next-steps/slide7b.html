@@ -1,0 +1,32 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+:root{--bg:#07142a;--card:#0f2547;--line:#24406b;--ink:#f2f6fc;--mute:#9db5d4;--acc:#5ab0ff;--ok:#4cd08a;--warn:#e3b341}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Segoe UI',system-ui,sans-serif;width:1280px;height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.k{color:var(--acc);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:46px;margin:0;font-weight:800}
+.row{display:flex;gap:18px;align-items:stretch;width:1120px}
+.card{display:flex;flex-direction:column;flex:1;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:20px 22px;text-align:left}
+.n{color:var(--c);font-weight:800;font-size:13px;letter-spacing:.12em}
+.card h2{margin:4px 0 10px;font-size:26px}
+.card ul{margin:0;padding-left:18px;color:var(--ink);font-size:16px}.card li{margin:5px 0}
+.exit{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.exit b{color:var(--c)}
+.iss{margin:12px 0 14px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap}.iss a{color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.ar{align-self:center;color:var(--mute);font-size:28px}
+.foot{color:var(--mute);font-size:16px}
+</style></head><body>
+<div class="k">7 · Next steps to production</div>
+<h1>Earn trust, one step at a time</h1>
+<div class="row">
+ <div class="card" style="--c:#5ab0ff"><div class="n">STEP 1</div><h2>Prove it</h2><ul>
+  <li>Ask teams for their top pain points</li><li>Keep only rollback and restart: the safety code can enforce both</li><li>Write test cases with the right answer, run them many times</li></ul><div class="iss"><a>Wider benchmark #126</a></div>
+  <div class="exit"><b>Done when:</b> 0 unsafe actions, pass rate on target</div></div>
+ <div class="ar">→</div>
+ <div class="card" style="--c:#4cd08a"><div class="n">STEP 2</div><h2>Try it</h2><ul>
+  <li>Move to a real, controlled server</li><li>Plant bugs on purpose</li><li>See if it fixes them or hands over to a human</li></ul><div class="iss"><a>Real server #125</a><a>Small trial #127</a></div>
+  <div class="exit"><b>Done when:</b> every planted bug is handled right</div></div>
+ <div class="ar">→</div>
+ <div class="card" style="--c:#e3b341"><div class="n">STEP 3</div><h2>Run it</h2><ul>
+  <li>Production, suggestions only: it never acts</li><li>Compare with what humans did</li><li>Run a bought agent alongside and compare</li></ul><div class="iss"><a>Suggest-only #185</a></div>
+  <div class="exit"><b>Done when:</b> its suggestions match the humans'</div></div>
+</div>
+<div class="foot">Each step starts only when the one before it has passed.</div>
+</body></html>
