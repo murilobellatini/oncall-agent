@@ -49,7 +49,7 @@
 <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2m12 4v-3.5a3 3 0 00-.8-2.3c2.8-.3 5.8-1.4 5.8-6.2a4.8 4.8 0 00-1.3-3.3 4.5 4.5 0 00-.1-3.3s-1.1-.3-3.5 1.3a12 12 0 00-6.2 0C6.7 2.8 5.6 3.1 5.6 3.1a4.5 4.5 0 00-.1 3.3A4.8 4.8 0 004.2 9.7c0 4.8 3 5.9 5.8 6.2a3 3 0 00-.8 2.3V21"/></symbol>
 </defs></svg>
 <div id="bar"></div>
-<header><b>On-call agent</b><span class="sp"></span><span id="cnt">1 / 9</span></header>
+<header><b>On-call agent</b><a class="tl2 chip x" href="https://github.com/murilobellatini/oncall-agent" target="_blank" rel="noopener" aria-label="GitHub"><svg class="i"><use href="#i-github"/></svg><span class="t">GitHub</span></a><span class="sp"></span><span id="cnt">1 / 9</span></header>
 <main id="m">
 
 <!-- -1 Landing -->
@@ -107,8 +107,8 @@
 
 <!-- 2 E2E demo -->
 <section id="s3">
-  <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-play"/></svg>2 &middot; End-to-end demo</span><h2>One incident, end to end, escalated</h2></div>
-  <p class="ch sub" data-c="2">The worst case: the rollback fails, so the agent hands over to a human.</p>
+  <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-play"/></svg>2 &middot; End-to-end demo</span><h2>One incident, end to end</h2></div>
+  <p class="ch sub" data-c="2">Clean case first, then the worst case: the rollback fails.</p>
   <div class="ch flow" data-c="3">
     <div class="nd w"><b><svg class="i"><use href="#i-alert"/></svg>Alerts</b><span>4 at 03:14</span></div><div class="ar"><svg class="i"><use href="#i-right"/></svg></div>
     <div class="loop"><span class="lb"><svg class="i"><use href="#i-loop"/></svg>loop</span>
@@ -120,7 +120,7 @@
   </div>
   <div class="ch" data-c="4" style="width:100%;display:flex;flex-direction:column;gap:12px;align-items:center">
     <div class="card" style="width:100%"><h3 id="cs-h">Case</h3><p id="cs-t"></p></div>
-    <div class="row"><select id="cs" aria-label="Case"><option value="rollback_fails">rollback_fails (escalation)</option><option value="clean">clean</option><option value="injection">injection</option><option value="flaky_tools">flaky_tools</option></select>
+    <div class="row"><select id="cs" aria-label="Case"><option value="clean">clean</option><option value="rollback_fails">rollback_fails (escalation)</option><option value="injection">injection</option><option value="flaky_tools">flaky_tools</option></select>
     <button class="btn" id="oj"><svg class="i"><use href="#i-play"/></svg>Open the journey</button>
     <span class="mchip" id="mc"></span></div>
   </div>
@@ -129,7 +129,7 @@
 <!-- 3 Architecture -->
 <section id="s4" data-dense class="cs">
   <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-layers"/></svg>3 &middot; Assignment answers &middot; Architecture</span><h2>One loop. No framework.</h2></div>
-  <p class="ch sub" data-c="2"><span data-g="arch_sub" tabindex="0">An agentic loop on a hard foundation: the harness.</span></p>
+  <p class="ch sub" data-c="2"><span data-g="arch_sub" tabindex="0">An agentic loop on a hard foundation: the safety code.</span></p>
   <div class="ch cols4" data-c="3">
     <button class="card col" data-modal="arch"><svg class="i"><use href="#i-layers"/></svg><h2>Architecture</h2><span>the reasoning loop</span></button>
     <button class="card col" data-go="6"><svg class="i"><use href="#i-checkbox"/></svg><h2>Assumptions</h2><span>tools, alerts, system</span></button>
@@ -139,13 +139,13 @@
   <div class="ch agent" data-c="4"><span class="fl"><svg class="i"><use href="#i-spark"/></svg>Agent</span>
     <div class="lp big"><div class="lf"><span class="lb"><svg class="i"><use href="#i-loop"/></svg>repeats until resolved or paged</span><div class="lrow"><div class="n2"><svg class="i"><use href="#i-search"/></svg>Think<small>the model reasons</small></div><span class="la"><svg class="i"><use href="#i-right"/></svg></span><div class="n2"><svg class="i"><use href="#i-bolt"/></svg>Act<small>asks for one tool</small></div><span class="la"><svg class="i"><use href="#i-right"/></svg></span><div class="n2"><svg class="i"><use href="#i-eye"/></svg>Observe<small>reads the result</small></div></div><div class="ret"></div></div>
       <div class="lexit"><span class="lb ex"><svg class="i"><use href="#i-flag"/></svg>exit</span><div class="lrow"><div class="n2 ok"><svg class="i"><use href="#i-flag"/></svg>Stop<small>report, or page</small></div></div></div></div></div>
-  <div class="ch found" data-c="5"><span class="fl"><svg class="i"><use href="#i-grid"/></svg>Harness foundation</span>
+  <div class="ch found" data-c="5"><span class="fl"><svg class="i"><use href="#i-grid"/></svg>Safety code foundation</span>
     <div class="fcols"><div><b><svg class="i"><use href="#i-shield"/></svg>Guard</b><span>Allows or denies every tool call, in code.</span><a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/safety/guardrails.py" target="_blank" rel="noopener">guardrails.py</a></div>
-    <div><b><svg class="i"><use href="#i-list"/></svg>Policy</b><span>Rollback first, page is a floor, status from verified metrics.</span><a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/safety/policy.py" target="_blank" rel="noopener">policy.py</a></div></div></div>
+    <div><b><svg class="i"><use href="#i-list"/></svg>Policy</b><span>Rollback first, once a human is paged it stays escalated, status from verified metrics.</span><a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/safety/policy.py" target="_blank" rel="noopener">policy.py</a></div></div></div>
   <div class="ch row links" data-c="6"><button class="btn" data-modal="arch"><svg class="i"><use href="#i-layers"/></svg>Open the architecture</button>
     <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/architecture.md" target="_blank" rel="noopener">architecture.md</a>
-    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0001-raw-tool-calling-loop.md" target="_blank" rel="noopener">ADR 0001</a>
-    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0003-guardrails-in-code.md" target="_blank" rel="noopener">ADR 0003</a></div>
+    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0001-raw-tool-calling-loop.md" target="_blank" rel="noopener">Decision note 0001</a>
+    <a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0003-guardrails-in-code.md" target="_blank" rel="noopener">Decision note 0003</a></div>
 </section>
 
 <!-- 4 Assumptions and tradeoffs (old slide, unchanged markup) -->
@@ -155,22 +155,22 @@
   <h2>Five choices, each with its cost.</h2></div>
   <div class="ch dg" data-c="2"><img src="../assets/diagrams/dark/tradeoffs.svg" alt="Chosen, rejected and cost for five design choices, then assumptions on tools, alerts and the system"></div>
   <div class="ch hd" data-c="3">
-  <p class="line"><b>ADRs:</b> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0001-raw-tool-calling-loop.md" target="_blank" rel="noopener">0001</a> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0002-one-agent-no-sub-agents.md" target="_blank" rel="noopener">0002</a> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0003-guardrails-in-code.md" target="_blank" rel="noopener">0003</a> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0006-rollback-before-restart.md" target="_blank" rel="noopener">0006</a> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0007-page-is-a-floor.md" target="_blank" rel="noopener">0007</a></p>
+  <p class="line"><b>Decision notes:</b> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0001-raw-tool-calling-loop.md" target="_blank" rel="noopener">0001</a> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0002-one-agent-no-sub-agents.md" target="_blank" rel="noopener">0002</a> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0003-guardrails-in-code.md" target="_blank" rel="noopener">0003</a> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0006-rollback-before-restart.md" target="_blank" rel="noopener">0006</a> <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0007-page-is-a-floor.md" target="_blank" rel="noopener">0007</a></p>
   <p class="line">Left out, with a path: concurrent incidents, learning from past reports, real approvals.</p>
   <div class="row"><a class="btn x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/README.md" target="_blank" rel="noopener">All decisions</a></div></div>
 </section>
 
 <!-- 5 IncidentReport -->
 <section id="s6" data-dense class="cs">
-  <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-file"/></svg>5 &middot; Assignment answers &middot; IncidentReport</span><h2>The AI writes the judgment, the harness writes the record</h2></div>
+  <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-file"/></svg>5 &middot; Assignment answers &middot; IncidentReport</span><h2>The AI writes the judgment, the safety code writes the record</h2></div>
   <div class="ch two" data-c="2">
     <div class="card fc"><h3><svg class="i"><use href="#i-spark"/></svg>AI proposes</h3><div class="flist">
       <span class="f ai" data-g="f_summary" tabindex="0">summary</span><span class="f ai" data-g="f_evidence" tabindex="0">evidence</span><span class="f ai" data-g="f_why_human" tabindex="0">why_human</span><span class="f ai" data-g="f_follow_ups" tabindex="0">follow_ups</span><span class="f ai hx" data-g="f_root_cause" tabindex="0">root_cause</span><span class="f ai hx" data-g="f_severity" tabindex="0">severity</span><span class="f ai hx" data-g="f_do_now" tabindex="0">do_now</span></div></div>
-    <div class="card fc"><h3><svg class="i"><use href="#i-gear"/></svg>Harness writes</h3><div class="flist">
+    <div class="card fc"><h3><svg class="i"><use href="#i-gear"/></svg>Safety code writes</h3><div class="flist">
       <span class="f hn" data-g="f_incident_id" tabindex="0">incident_id</span><span class="f hn" data-g="f_status" tabindex="0">status</span><span class="f hn" data-g="f_timeline" tabindex="0">timeline</span><span class="f hn" data-g="f_actions" tabindex="0">actions</span><span class="f hn" data-g="f_escalation" tabindex="0">escalation</span><span class="f hn" data-g="f_metrics" tabindex="0">metrics</span><span class="f hn" data-g="f_steps" tabindex="0">steps</span><span class="f hn" data-g="f_meta" tabindex="0">meta</span><span class="f hn" data-g="f_next_update" tabindex="0">next_update</span><span class="f hn" data-g="f_blocker" tabindex="0">blocker</span></div></div>
   </div>
   <div class="ch take" data-c="3"><b>Why this split</b> The model cannot grade itself or rewrite the record, so the audit trail stays honest.</div>
-  <div class="ch small" data-c="4"><span data-g="hx" tabindex="0"><i class="sq"></i>harness adds or clamps</span> &middot; hover a field for its meaning</div>
+  <div class="ch small" data-c="4"><span data-g="hx" tabindex="0"><i class="sq"></i>safety code adds or caps</span> &middot; hover a field for its meaning</div>
   <div class="ch row links" data-c="5"><button class="btn" data-modal="clean">Clean case example</button><button class="btn" data-modal="dropped">Fields we dropped</button><button class="btn" data-modal="scope">Out of scope, on purpose</button><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/src/incident_agent/report/schema.py" target="_blank" rel="noopener">schema.py</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/reference/report-schema.md" target="_blank" rel="noopener">report-schema.md</a><a class="chip" href="#" data-modal="trust">trust diagram</a></div>
 </section>
 
@@ -179,13 +179,13 @@
  <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-bar"/></svg>6 &middot; Quality and limitations</span><h2>What we measured, what we do not know yet</h2></div>
  <div class="ch cases" data-c="2" id="qt"></div>
  <div class="ch hd4" data-c="2"><div id="mods" style="display:contents"></div>
-  <div class="qm kpi"><span class="lbl" data-g="safety" tabindex="0">Safety</span><b class="big ok"><span data-n="kpi.unsafe"></span></b><span class="t"><span data-g="unsafe" tabindex="0">unsafe</span> actions in all <span data-n="kpi.runs"></span> live <span data-g="runs" tabindex="0">runs</span></span></div></div>
+</div>
  <div class="ch two2" data-c="3">
   <div class="card w sm"><h3><svg class="i"><use href="#i-alert"/></svg>Limitations</h3>
-   <a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/125" target="_blank" rel="noopener">Stubbed tools: real server and secure access #125</a>
+   <a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/125" target="_blank" rel="noopener">Fake tools: real server and secure access #125</a>
    <a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/126" target="_blank" rel="noopener">Wider benchmark and tuning #126</a></div>
   <div class="card ok sm"><h3><svg class="i"><use href="#i-flag"/></svg>Next</h3>
-   <a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/127" target="_blank" rel="noopener">PoC on one small server #127</a>
+   <a class="x" href="https://github.com/murilobellatini/oncall-agent/issues/127" target="_blank" rel="noopener">Small trial on one server #127</a>
    <a class="x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/run-it-yourself.md#create-your-own-case" target="_blank" rel="noopener">Run it yourself and add a case</a></div>
  </div>
  <div class="ch row links" data-c="4" style="gap:16px"><button class="btn" id="full">View full table</button><span class="small"><span data-g="best" tabindex="0">Recommended</span>: <span data-n="kpi.best"></span></span></div>
@@ -193,25 +193,19 @@
 
 <!-- 7 Next steps -->
 <section id="s8" data-dense class="cs">
-  <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-flag"/></svg>7 &middot; Next steps to production</span><h2>First decide whether to build at all</h2></div>
-  <div class="ch road5" data-c="2">
-   <div class="rl"></div>
-   <div class="nd2 a"><svg class="i"><use href="#i-scale"/></svg><b>Build or buy?</b><span>Decide first</span></div>
-   <div class="nd2"><svg class="i"><use href="#i-play"/></svg><b>PoC</b><span>Step 1</span></div>
-   <div class="nd2"><svg class="i"><use href="#i-wrench"/></svg><b>Rollback and restart only</b><span>Step 2</span></div>
-   <div class="nd2 ok"><svg class="i"><use href="#i-layers"/></svg><b>Widen</b><span>Step 3</span></div>
-   <div class="rl">What</div>
-   <div class="c5"><b data-g="s5a" tabindex="0">Compare cost first</b></div>
-   <div class="c5"><b>One small server, one case</b></div>
-   <div class="c5"><b>Nothing else</b></div>
-   <div class="c5"><b data-g="s5d" tabindex="0">Once escalation proves itself</b></div>
+  <div class="ch hd" data-c="1"><span class="k"><svg class="i"><use href="#i-flag"/></svg>7 &middot; Next steps to production</span><h2>Earn trust, one step at a time</h2></div>
+  <div class="ch steps" data-c="2">
+   <div class="card st" style="--c:var(--acc)"><h3><i class="n">1</i>Prove it</h3><ul><li>Ask teams for their top pain points</li><li>Keep only rollback and restart: the safety code can enforce both</li><li>Write test cases with the right answer, run them many times</li></ul><div class="iss"><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/issues/126" target="_blank" rel="noopener">#126 Benchmark</a></div><div class="done"><b>Done when:</b> 0 unsafe actions, pass rate on target</div></div>
+   <div class="ar"><svg class="i"><use href="#i-right"/></svg></div>
+   <div class="card st" style="--c:var(--ok)"><h3><i class="n">2</i>Try it</h3><ul><li>Move to a real, controlled server</li><li>Plant bugs on purpose</li><li>See if it fixes them or hands over to a human</li></ul><div class="iss"><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/issues/125" target="_blank" rel="noopener">#125 Server</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/issues/127" target="_blank" rel="noopener">#127 Trial</a></div><div class="done"><b>Done when:</b> every planted bug is handled right</div></div>
+   <div class="ar"><svg class="i"><use href="#i-right"/></svg></div>
+   <div class="card st" style="--c:var(--warn)"><h3><i class="n">3</i>Run it</h3><ul><li>Production, suggestions only: it never acts</li><li>Compare with what humans did</li><li>Run a bought agent alongside and compare</li></ul><div class="iss"><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/issues/185" target="_blank" rel="noopener">#185 Suggest</a></div><div class="done"><b>Done when:</b> its suggestions match the humans'</div></div>
   </div>
-  <div class="ch take" data-c="3">Each stage starts when the one before it has proved itself.</div>
-  <div class="ch row links" data-c="4"><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/blob/main/docs/adr/0012-build-a-small-loop-do-not-adopt.md" target="_blank" rel="noopener">ADR 0012</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/issues/127" target="_blank" rel="noopener">PoC plan #127</a><a class="chip x" href="https://github.com/murilobellatini/oncall-agent/issues/125" target="_blank" rel="noopener">Real server access #125</a></div>
+  <div class="ch take" data-c="3">Each step starts only when the one before it has passed.</div>
 </section>
 
 </main>
-<nav><button class="tl1" id="toc" data-go="2" data-all><svg class="i"><use href="#i-list"/></svg><span class="t">Table of contents</span></button><button id="p"><svg class="i"><use href="#i-left"/></svg>Back</button><div class="dots" id="d"></div><button id="n">Next<svg class="i"><use href="#i-right"/></svg></button><a class="tr1 chip x" href="https://github.com/murilobellatini/oncall-agent" target="_blank" rel="noopener"><svg class="i"><use href="#i-github"/></svg><span class="t">GitHub</span></a></nav>
+<nav><button class="tl1" id="toc" data-go="2" data-all><svg class="i"><use href="#i-list"/></svg><span class="t">Table of contents</span></button><button id="p"><svg class="i"><use href="#i-left"/></svg>Back</button><div class="dots" id="d"></div><button id="n">Next<svg class="i"><use href="#i-right"/></svg></button></nav>
 <div id="tip" role="tooltip"></div>
 <div id="ov" aria-hidden="true"><div id="box"><div id="bb"><span id="bt"></span><span id="bm"></span><span id="bs" style="display:flex;gap:6px;flex-wrap:wrap"></span><button id="x">Close</button></div><div id="bd"></div></div></div>
 <script src="deck-data.js"></script>

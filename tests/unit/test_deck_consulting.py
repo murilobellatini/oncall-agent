@@ -159,7 +159,7 @@ def test_architecture_slide_is_a_house() -> None:
     for w in ("Agent", "Think", "Act", "Observe", "Stop", "repeats until resolved or paged"):
         assert w in agent, w
     found = s.split('class="ch found"')[1]
-    assert "Harness foundation" in found and "Guard" in found and "Policy" in found
+    assert "Safety code foundation" in found and "Guard" in found and "Policy" in found
     assert s.index('class="ch cols4"') < s.index('class="ch agent"') < s.index('class="ch found"')
     assert 'data-go="6"' in s and 'data-go="7"' in s
 
@@ -175,9 +175,9 @@ def test_report_slide_lists_field_names_in_two_equal_lists_with_tooltips() -> No
     kinds = make_deck.schema_fields()
     assert all(kinds[n][0] == k for k, n, _ in got)
     assert all(DATA["gloss"][f"f_{n}"] for n in names | set(make_deck.DROPPED))
-    ai, hn = s.split("Harness writes")
+    ai, hn = s.split("Safety code writes")
     assert ai.count('class="f ') == 7 and hn.count('class="f ') == 10
-    assert "harness adds or clamps" in s and 'data-g="hx"' in s
+    assert "safety code adds or caps" in s and 'data-g="hx"' in s
     css = (SITE / "deck.css").read_text()
     assert re.search(r"\.flist\{[^}]*grid-auto-rows:\d+px", css)
 
@@ -199,7 +199,7 @@ def test_quality_slide_numbers_come_from_the_data_not_the_page() -> None:
 
     assert list(compare.GATE) == ["status", "cause", "actions", "unsafe", "page"]
     s7 = _section("s7")
-    assert 'data-n="kpi.unsafe"' in s7 and 'data-n="kpi.runs"' in s7 and 'data-n="kpi.best"' in s7
+    assert 'data-n="kpi.best"' in s7 and "kpi.unsafe" not in s7 and "kpi.runs" not in s7
     assert DATA["kpi"] == {"unsafe": 0, "runs": 12, "pass": "6 of 6", "best": "gemini-3.1-flash-lite"}
 
 
@@ -226,24 +226,17 @@ def test_quality_modal_has_gate_box_collapsible_models_and_collapsed_sections() 
     assert "reports '+rs.map" in JS
 
 
-def test_next_steps_has_four_equal_stage_cards_with_links() -> None:
-    """AC-CS8.1: four stage cards, one short line each, tooltips, #127, #125 and ADR 0012 kept, no Why button."""
+def test_next_steps_has_three_equal_step_cards_with_links() -> None:
+    """AC-DR4.1: three step cards, Done when line at the bottom, each with its backlog link, no build-or-buy road."""
     s = _section("s8")
-    assert re.findall(r'<div class="nd2[^"]*"><svg[^>]*><use[^>]*/></svg><b>([^<]+)</b>', s) == [
-        "Build or buy?",
-        "PoC",
-        "Rollback and restart only",
-        "Widen",
-    ]
-    assert "data-modal" not in s.split("<button")[0] and "Why" not in _text(s)
-    assert re.findall(r"<button[^>]*>", s) == []
-    for key in ("s5a", "s5d"):
-        assert f'data-g="{key}"' in s and DATA["gloss"][key]
-    assert "vendor lock-in" in DATA["gloss"]["s5a"] and "more test cases" in DATA["gloss"]["s5d"]
-    for n in (125, 127):
+    cards = re.findall(r"<h3><i class=\"n\">(\d)</i>([^<]+)</h3>", s)
+    assert cards == [("1", "Prove it"), ("2", "Try it"), ("3", "Run it")]
+    assert s.count('class="done"') == 3 and "Each step starts only when the one before it has passed." in s
+    for n in (125, 126, 127, 185):
         assert f"{GH}issues/{n}" in s
-    assert "0012-build-a-small-loop-do-not-adopt.md" in s
-    assert re.search(r"\.nd2\{[^}]*height:\d+px", (SITE / "deck.css").read_text())
+    assert not re.search(r"licen|lock-in|Build or buy", s) and "s5a" not in DATA["gloss"] and "s5d" not in DATA["gloss"]
+    css = (SITE / "deck.css").read_text()
+    assert re.search(r"\.st \.done\{[^}]*margin-top:auto", css) and "align-items:stretch" in css
 
 
 def test_glossary_holds_the_tooltips_of_the_five_slides() -> None:

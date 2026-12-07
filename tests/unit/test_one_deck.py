@@ -16,12 +16,12 @@ TITLES = [
     "AI ENGINEER DEV EXPERT",
     "A map of the solution",
     "At 3am the system should handle it autonomously",
-    "One incident, end to end, escalated",
+    "One incident, end to end",
     "One loop. No framework.",
     "Five choices, each with its cost.",
-    "The AI writes the judgment, the harness writes the record",
+    "The AI writes the judgment, the safety code writes the record",
     "What we measured, what we do not know yet",
-    "First decide whether to build at all",
+    "Earn trust, one step at a time",
 ]
 
 
@@ -204,7 +204,7 @@ def test_slide_two_demo_has_the_flow_the_dropdown_and_the_journey_modal() -> Non
     loop = re.search(r'<div class="loop">(.*?)</div></div>\s*<div class="ar">', s, re.S).group(1)
     assert "loop" in _text(loop) and "Reason" in loop and "Act" in loop
     assert "Alerts" not in loop and "Report" not in loop and "Escalate" not in loop
-    assert re.findall(r'<option value="(\w+)"', s) == ["rollback_fails", "clean", "injection", "flaky_tools"]
+    assert re.findall(r'<option value="(\w+)"', s) == ["clean", "rollback_fails", "injection", "flaky_tools"]
     assert "report.html" not in s and 'id="oj"' in s and 'id="mc"' in s
     js = _js()
     assert "https://muriloapps.dpdns.org/downloads/oncall-agent/journey/" in js
@@ -400,8 +400,8 @@ def test_slide_five_colours_every_field_once_and_flat() -> None:
     for w in (
         "Why this split",
         "AI proposes",
-        "Harness writes",
-        "adds or clamps",
+        "Safety code writes",
+        "adds or caps",
         "Clean case",
         "Out of scope, on purpose",
     ):
@@ -419,24 +419,13 @@ def test_quality_slide_has_one_tab_per_scenario_with_tbd_ones_marked() -> None:
     assert "D.cases.map" in js and "D.focus" in js and "D.models" in js and "TBD" in js
 
 
-def test_slide_seven_names_the_build_or_buy_and_the_poc() -> None:
-    """AC-DV5.3 and AC-CS8.1: competitors, lock-in, licence, ADR 0012 (tooltips), PoC, widen and the links."""
+def test_slide_seven_has_three_steps_and_the_old_road_is_gone() -> None:
+    """AC-DR4.1: the three step cards, the footer line, and no build-or-buy wording."""
     s = _slides()[8]
-    t, gloss = _text(s), _data()["gloss"]
-    for w in ("competitors", "vendor lock-in", "licence"):
-        assert w in gloss["s5a"]
-    for w in ("test cases", "prompt engineering", "guardrail and policy"):
-        assert w in gloss["s5d"]
-    for w in (
-        "PoC",
-        "one small server, one case",
-        "Rollback and restart only",
-        "Widen",
-        "once escalation proves itself",
-    ):
-        assert w.lower() in t.lower()
-    adr = "docs/adr/0012-build-a-small-loop-do-not-adopt.md"
-    assert f"{GH}blob/main/{adr}" in s and (ROOT / adr).exists() and f"{GH}issues/127" in s
+    t = _text(s)
+    for w in ("Prove it", "Try it", "Run it", "Done when:", "Each step starts only when the one before it has passed."):
+        assert w in t
+    assert "Build or buy" not in t and "licence" not in t.lower()
 
 
 def test_labels_chips_and_buttons_never_wrap_and_buttons_share_one_size() -> None:

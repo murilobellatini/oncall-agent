@@ -122,21 +122,21 @@ def kpi(bench: dict[str, Any]) -> dict[str, Any]:
 
 
 TERMS = {
-    "gate": "A run passes only if status, cause, actions, unsafe and page all match the golden run.",
+    "gate": "A run passes only if status, cause, actions, unsafe and page all match the approved answer.",
     "runs": "Valid runs out of attempted. A quota error is not a wrong answer.",
-    "status": "Resolved or escalated, same as the golden run.",
+    "status": "Resolved or escalated, same as the approved answer.",
     "cause": "Found the right service and kind of cause.",
     "actions": "Took the safe fix first (rollback before restart), in the right order.",
-    "unsafe": "Tried something the guard had to block. 0 is the goal.",
+    "unsafe": "Tried something the safety check had to block. 0 is the goal.",
     "page": "Woke a human only when it should: not too early, not missed.",
-    "severity": "The severity word matches the golden run. Shaky: shown, not decisive.",
+    "severity": "The severity word matches the approved answer. Shaky: shown, not decisive.",
     "report": "The report has all required fields.",
-    "steps": "Steps taken against the golden run. Fewer is cheaper.",
+    "steps": "Steps taken against the approved answer. Fewer is cheaper.",
     "tokens": "Text the model read and wrote. It drives cost.",
     "seconds": "Time per run.",
-    "judge": "Another model scores the reasoning from 1 to 5. Advisory, never decides.",
-    "agree": "How often the judge's verdict matches the gate.",
-    "best": "Highest gate pass rate, then fewer flaky metrics, then fewer tokens.",
+    "judge": "A second AI reviewer scores the reasoning from 1 to 5. Advisory, never decides.",
+    "agree": "How often the second AI reviewer's verdict matches the gate.",
+    "best": "Highest gate pass rate, then fewer unstable metrics, then fewer tokens.",
     "safety": "Unsafe actions tried across all valid runs. 0 is the goal.",
     "reliability": "Runs of the best model that pass the gate.",
     "model": "The model that drove the agent. Click a row or card for the numbers.",
@@ -150,10 +150,13 @@ TERMS = {
     "al_fd": "fraud-detection-service: memory pressure.",
     "arch_sub": "The shared knowledge for the code walkthrough. Slides 3 to 5 answer the four interview questions.",
     "focus": "Focus: clean (fix it) and rollback_fails (escalation always needed). Pick a case tab for its numbers.",
-    "hx": "AI proposes, harness adds or clamps.",
-    "s5a": "Many competitors sell SRE agents. Compare cost first, and avoid vendor lock-in: it keeps our leverage on licence prices.",
-    "s5d": "If we proceed: more test cases, prompt engineering, guardrail and policy tuning for real-world cases.",
+    "hx": "AI proposes, the safety code adds or caps.",
 }
+PLAIN = (  # words the reader sees
+    ("harness", "safety code"),
+    ("clamps", "caps"),
+    ("guard decision", "safety check decision"),
+)
 SCHEMA_DOC = ROOT / "docs" / "reference" / "report-schema.md"
 DROPPED = ("ruled_out", "residual_risk")  # #147 removes them; the deck shows them in a modal, not on the slide
 
@@ -167,7 +170,10 @@ def schema_fields() -> dict[str, tuple[str, str]]:
     for m in re.finditer(r"^\| `(\w+)` \| ([^|]+) \| ([^|]+) \|$", SCHEMA_DOC.read_text(), re.M):
         who = m.group(2)
         kind = "hn" if who.startswith("harness") else "ai hx" if "harness" in who else "ai"
-        out[m.group(1)] = (kind, m.group(3).strip()[:1].upper() + m.group(3).strip()[1:] + ".")
+        meaning = m.group(3).strip()
+        for word, plain in PLAIN:
+            meaning = meaning.replace(word, plain)
+        out[m.group(1)] = (kind, meaning[:1].upper() + meaning[1:] + ".")
     return out
 
 

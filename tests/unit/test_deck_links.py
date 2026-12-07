@@ -43,12 +43,13 @@ def test_publish_script_renders_the_pages_it_publishes() -> None:
     assert sh.index("journey --runs") < sh.index("rsync -rt")
 
 
-def test_footer_holds_the_contents_button_and_the_github_link() -> None:
-    """AC-DL2.1: the footer has Table of contents (all items shown) and the GitHub link, in the footer only."""
+def test_header_holds_the_github_link_and_the_footer_the_contents_button() -> None:
+    """AC-DR3.1: the GitHub chip sits in the header next to the title; Table of contents stays in the footer."""
     html = (SITE / "deck.html").read_text()
     nav = re.search(r"<nav>(.*?)</nav>", html, re.S).group(1)
+    head = re.search(r"<header>(.*?)</header>", html, re.S).group(1)
     assert 'id="toc" data-go="2" data-all' in nav and "Table of contents" in nav
-    assert 'href="https://github.com/murilobellatini/oncall-agent"' in nav and "#i-github" in nav
-    body = html.replace(nav, "")
-    assert "Table of contents" not in body and '#i-github"/></svg>Code' not in body
+    assert "github.com/murilobellatini/oncall-agent" not in nav and "#i-github" not in nav
+    assert head.index("On-call agent") < head.index('href="https://github.com/murilobellatini/oncall-agent"')
+    assert "#i-github" in head and "nav .t{display:none}" in (SITE / "deck.css").read_text()
     assert "hasAttribute('data-all')?maxC(i):1" in (SITE / "deck.js").read_text()

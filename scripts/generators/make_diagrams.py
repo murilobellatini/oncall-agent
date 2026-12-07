@@ -784,7 +784,7 @@ def tradeoffs() -> str:
         ("One agent", "planner, multi-agent", "no parallel investigation"),
         ("Safety rules in code", "rules only in a prompt", "policy to maintain"),
         ("Rollback before restart", "restart first", "slower when restart was enough"),
-        ("Code decides the page", "page only if the model asks", "a few extra pages"),
+        ("Code decides who is woken", "wake a human only if the model asks", "a few extra wake-ups"),
     ]
     b = txt(40, 38, "WE CHOSE", 13, OK, 700, "start") + txt(470, 38, "WE REJECTED", 13, BAD, 700, "start")
     b += txt(860, 38, "IT COSTS", 13, WARN, 700, "start")
