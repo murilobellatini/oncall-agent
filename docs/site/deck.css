@@ -212,4 +212,4 @@ a.pend{display:inline-block;color:var(--warn);border:1px dashed var(--warn);bord
 .st .iss{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
 .st .done{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.st .done b{color:var(--c)}
 .steps>.ar{padding:0}
-@media(max-width:700px){.steps{flex-direction:column}.steps>.ar{display:none}}
+@media(max-width:699px){.steps{flex-direction:column}.steps>.ar{display:none}}

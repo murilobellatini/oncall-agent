@@ -44,7 +44,7 @@ def test_publish_script_renders_the_pages_it_publishes() -> None:
 
 
 def test_header_holds_the_github_link_and_the_footer_the_contents_button() -> None:
-    """AC-DR3.1: the GitHub chip sits in the header next to the title; Table of contents stays in the footer."""
+    """AC-RF3.1: the GitHub chip sits in the header next to the title; Table of contents stays in the footer."""
     html = (SITE / "deck.html").read_text()
     nav = re.search(r"<nav>(.*?)</nav>", html, re.S).group(1)
     head = re.search(r"<header>(.*?)</header>", html, re.S).group(1)

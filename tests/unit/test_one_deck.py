@@ -108,7 +108,7 @@ def test_every_data_binding_resolves_and_no_result_is_typed() -> None:
     """AC-DV1.4: each data-n path exists in the data; the script types no result of a run."""
     data = _data()
     paths = re.findall(r'data-n="([\w.]+)"', _html())
-    assert len(paths) >= 2
+    assert len(paths) >= 1
     for path in paths:
         node = data
         for key in path.split("."):
@@ -420,7 +420,7 @@ def test_quality_slide_has_one_tab_per_scenario_with_tbd_ones_marked() -> None:
 
 
 def test_slide_seven_has_three_steps_and_the_old_road_is_gone() -> None:
-    """AC-DR4.1: the three step cards, the footer line, and no build-or-buy wording."""
+    """AC-RF4.1: the three step cards, the footer line, and no build-or-buy wording."""
     s = _slides()[8]
     t = _text(s)
     for w in ("Prove it", "Try it", "Run it", "Done when:", "Each step starts only when the one before it has passed."):

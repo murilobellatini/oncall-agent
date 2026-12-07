@@ -80,6 +80,7 @@ Every release has one short PRD and, when it adds criteria, one SPEC (`SPEC-vX.Y
 | [v0.81.0](PRD-v0.81.0.md) | Verbose run report | [SPEC](SPEC-v0.81.0.md) | n/a |
 | [v0.81.1](PRD-v0.81.1.md) | Sequence diagrams | [SPEC](SPEC-v0.81.1.md) | n/a |
 | [v0.82.0](PRD-v0.82.0.md) | Verbosity levels for run.py | [SPEC](SPEC-v0.82.0.md) | n/a |
+| [v0.82.1](PRD-v0.82.1.md) | Deck review fixes | [SPEC](SPEC-v0.82.1.md) | n/a |
 | [v0.79.7](PRD-v0.79.7.md) | Tag versions a squash merge skipped | [SPEC](SPEC-v0.79.7.md) | n/a |
 | [v0.79.6](PRD-v0.79.6.md) | Readable help for every script | [SPEC](SPEC-v0.79.6.md) | n/a |
 | [v0.79.5](PRD-v0.79.5.md) | Nightly check finds the saved report | [SPEC](SPEC-v0.79.5.md) | n/a |

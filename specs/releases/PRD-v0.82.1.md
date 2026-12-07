@@ -31,7 +31,7 @@ status: in-progress
 
 ## Spec
 
-Criteria DR1.1 to DR5.1 in [SPEC-v0.82.1](SPEC-v0.82.1.md).
+Criteria RF1.1 to RF5.1 in [SPEC-v0.82.1](SPEC-v0.82.1.md).
 
 ## Acceptance
 

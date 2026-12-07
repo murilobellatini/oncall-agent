@@ -13,7 +13,7 @@ SITE = ROOT / "docs" / "site"
 GH = "https://github.com/murilobellatini/oncall-agent/"
 HOSTS = {"github.com", "muriloapps.dpdns.org"}
 FIVE = ("s2", "s4", "s6", "s7", "s8")  # slides 1, 3, 5, 6 and 7 of the agenda
-ISSUES = {125, 126, 127, 147, 148}
+ISSUES = {125, 126, 127, 147, 148, 185}
 
 
 def _load(name: str, rel: str):  # noqa: ANN202
@@ -227,7 +227,7 @@ def test_quality_modal_has_gate_box_collapsible_models_and_collapsed_sections() 
 
 
 def test_next_steps_has_three_equal_step_cards_with_links() -> None:
-    """AC-DR4.1: three step cards, Done when line at the bottom, each with its backlog link, no build-or-buy road."""
+    """AC-RF4.1: three step cards, Done when line at the bottom, each with its backlog link, no build-or-buy road."""
     s = _section("s8")
     cards = re.findall(r"<h3><i class=\"n\">(\d)</i>([^<]+)</h3>", s)
     assert cards == [("1", "Prove it"), ("2", "Try it"), ("3", "Run it")]
@@ -252,7 +252,7 @@ def test_titles_are_centered_and_every_link_row_closes_its_slide() -> None:
     css = (SITE / "deck.css").read_text()
     assert re.search(r"\.cs\{[^}]*align-items:center;text-align:center;justify-content:safe center", css)
     assert re.search(r"\.cs \.hd\{align-items:center", css) and re.search(r"\.cs \.row\{justify-content:center", css)
-    for sid in FIVE:
+    for sid in FIVE[:-1]:  # slide 7 closes on its footer line; its links sit in the cards
         s = _section(sid)
         last = max(int(c) for c in re.findall(r'data-c="(\d+)"', s))
         row = re.search(rf'<div class="ch row links" data-c="{last}"[^>]*>(.*?)</div>\n', s, re.S)
